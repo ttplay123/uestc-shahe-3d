@@ -1,0 +1,17 @@
+import {readFile,writeFile,mkdir}from'node:fs/promises';
+import {build} from 'esbuild';
+import './catalog.mjs';
+const result=await build({entryPoints:['src/app.js'],bundle:true,write:false,loader:{'.webp':'dataurl','.jpg':'dataurl'},minify:true,charset:'utf8',format:'iife',target:['chrome110','edge110','safari16'],legalComments:'none'});
+const read=p=>readFile(p,'utf8');
+const [tpl,css]=await Promise.all([read('src/site.html'),read('src/site.css')]);
+const script=result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+let license='';
+for(const lib of ['three','lucide','dijkstrajs']){
+ const path='node_modules/'+lib+'/';
+ const txt=await read(path+'LICENSE').catch(()=>read(path+'LICENSE.md').catch(()=>read(path+'LICENSE.txt')));
+ license+='\n'+lib+'\n'+txt;
+}
+const html=tpl.replace('/*STYLE*/',()=>css).replace('/*APP*/',()=> '/*\n'+license.replace(/\*\//g,'* /')+'\n*/\n'+script);
+await mkdir('docs',{recursive:true});
+await writeFile('docs/index.html',html);await writeFile('docs/.nojekyll','');
+console.log('Built docs/index.html',Math.round(Buffer.byteLength(html)/1024),'KiB');

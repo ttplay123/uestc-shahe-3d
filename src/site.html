@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f1">
+<title>沙河漫游 · 电子科技大学沙河校区</title>
+<meta name="description" content="电子科技大学沙河校区个人三维复原作品。走过主楼广场、林荫道和欣苑，沿步道探索校园。">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main id="viewport">
+ <canvas id="campus" aria-label="沙河校区三维场景" tabindex="0"></canvas>
+ <canvas id="flat" aria-label="沙河校区平面图" tabindex="0" hidden></canvas>
+ <div id="markers"></div>
+ <div id="progress"><strong>沙河漫游</strong><span>电子科技大学沙河校区</span><i></i></div>
+</main>
+<header id="head">
+ <button id="brand" type="button" title="回到主楼" aria-label="沙河漫游，回到主楼"><span class="seal"><i data-icon="Landmark" data-size="25"></i></span><span class="brandWords"><b>沙河漫游</b><small>电子科技大学</small></span></button>
+ <div id="searchWrap">
+   <label id="searchBar"><i data-icon="Search" data-size="18"></i><input type="search" id="query" placeholder="搜索地点、楼栋或餐厅" aria-label="搜索地点、楼栋或餐厅" autocomplete="off" enterkeyhint="search"><button type="button" id="cancelQuery" title="清空搜索" aria-label="清空搜索" hidden><i data-icon="X" data-size="17"></i></button></label>
+ </div>
+ <div id="headtools">
+  <div id="lightGroup" class="segments" aria-label="光照选择">
+   <button data-sun="0" class="on" title="日间" aria-label="日间" aria-pressed="true"><i data-icon="Sun" data-size="17"></i><span>日间</span></button>
+   <button data-sun="1" title="黄昏" aria-label="黄昏"><i data-icon="Sunset" data-size="18"></i><span>黄昏</span></button>
+   <button data-sun="2" title="夜晚" aria-label="夜晚"><i data-icon="Moon" data-size="17"></i><span>夜晚</span></button>
+  </div>
+  <button class="icon" id="share" title="分享当前视角" aria-label="分享当前视角"><i data-icon="Share2" data-size="18"></i></button>
+  <button class="icon" id="more" title="关于与数据来源" aria-label="关于与数据来源"><i data-icon="Info" data-size="19"></i></button>
+ </div>
+</header>
+<section id="left" class="surface" aria-label="地点与路线" hidden></section>
+<nav id="tools" aria-label="地图工具">
+ <button class="surface round" id="compass" title="朝向正北" aria-label="朝向正北"><b>N</b><i data-icon="Navigation2" data-size="20"></i></button>
+ <div class="toolrow surface">
+  <button id="topView" title="全校视角" aria-label="全校视角"><i data-icon="Scan" data-size="20"></i></button>
+  <button id="tagView" title="地点名称" aria-label="地点名称" aria-pressed="true"><i data-icon="Tags"></i></button>
+  <button id="resetView" title="主楼视角" aria-label="主楼视角"><i data-icon="House" data-size="19"></i></button>
+ </div>
+ <div class="toolrow surface">
+  <button id="zoomIn" title="放大" aria-label="放大"><i data-icon="Plus" data-size="21"></i></button>
+  <button id="zoomOut" title="缩小" aria-label="缩小"><i data-icon="Minus" data-size="21"></i></button>
+ </div>
+ <button class="surface square" id="fs" title="全屏" aria-label="全屏"><i data-icon="Maximize" data-size="18"></i></button>
+</nav>
+<nav id="modes" class="surface" aria-label="校园漫游模式">
+ <button data-mode="explore"><i data-icon="MapPin" data-size="20"></i><span>地点</span></button>
+ <button data-mode="route"><i data-icon="Route" data-size="21"></i><span>路线</span></button>
+ <button data-mode="walk"><i data-icon="Footprints" data-size="20"></i><span>步行</span></button>
+ <button data-mode="tour"><i data-icon="Compass" data-size="20"></i><span>导览</span></button>
+</nav>
+<button id="mapSwitch" class="surface" title="切换平面图或三维视图" aria-label="切换平面图或三维视图">
+ <canvas id="locator"></canvas>
+ <span><i data-icon="Map" data-size="14"></i><span id="switchText">平面图</span></span>
+</button>
+<section id="quick" class="surface" aria-label="常用视角">
+ <button id="prevPlace" title="上一处" aria-label="上一处"><i data-icon="ChevronLeft"></i></button>
+ <button id="preset" title="地标视角"><span id="presetName">主楼广场</span><i data-icon="ChevronUp" data-size="15"></i></button>
+ <button id="nextPlace" title="下一处" aria-label="下一处"><i data-icon="ChevronRight"></i></button>
+</section>
+<section id="presets" class="surface" aria-label="地标视角" hidden></section>
+<section id="tourBar" class="surface" aria-label="校园导览" hidden></section>
+<section id="walkBar" class="surface" aria-label="步行漫游" hidden></section>
+<div id="pad" hidden><span id="nub"></span></div>
+<button id="restore" class="surface square" title="返回初始视角" aria-label="返回初始视角" hidden><i data-icon="Undo2"></i></button>
+<footer id="credit"><span>非官方复原</span><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a target="_blank" rel="noopener" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="about">
+ <div class="dialogtop"><h2>关于沙河漫游</h2><button class="icon" data-close title="关闭" aria-label="关闭"><i data-icon="X"></i></button></div>
+ <div class="reader">
+  <p><strong>电子科技大学沙河校区</strong><br>成都 · 成华区 · 建设北路二段 4 号</p>
+  <p>这是一份个人校园复原作品。沿着南校门、主楼广场、后花园与欣苑之间的路，留下一幅可以走进去的校园地图。</p>
+  <h3>场景依据</h3>
+  <p>校园边界、建筑轮廓和步行路网采用 2026 年 12 月 14 日取得的 <a href="https://www.openstreetmap.org/relation/19816230" target="_blank" rel="noopener">OpenStreetMap 地块与周边数据</a>。参考<a href="https://gis.uestc.edu.cn/#/" target="_blank" rel="noopener">学校公开地图</a>和<a href="https://commons.wikimedia.org/wiki/Category:Shahe_Campus,_University_of_Electronic_Science_and_Technology_of_China" target="_blank" rel="noopener">校园照片</a>制作外观。风华餐厅、阳光餐厅名称已由校内使用者核对。</p>
+  <p>楼高根据层数和外观估计，缺记录的楼体、欣苑阳台、植被、路灯和周边街区采用近似造型。校园全景来自外部链接，年代与现状可能不同。</p>
+  <h3>路线说明</h3>
+  <p>路线距离沿参考路网计算，默认允许穿过部分推定广场通路，终点取建筑附近的步道。路线不反映开放时段、施工与无障碍条件。请以现场标识为准。</p>
+  <h3>数据与署名</h3>
+  <p>地理数据 © OpenStreetMap contributors，按 <a target="_blank" rel="noopener" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> 提供。天空素材来自 <a target="_blank" rel="noopener" href="https://polyhaven.com/">Poly Haven</a>（CC0）。采用 Three.js、Lucide 和 DijkstraJS。</p>
+  <div class="dialoglinks"><a href="https://github.com/ttplay123/uestc-shahe-3d" target="_blank" rel="noopener"><i data-icon="Github" data-size="17"></i>项目主页</a><button id="dataDownload"><i data-icon="Download" data-size="17"></i>地理数据</button></div>
+ </div>
+</dialog>
+<dialog id="sharePanel">
+ <div class="dialogtop"><h2>分享视角</h2><button class="icon" data-close title="关闭" aria-label="关闭"><i data-icon="X"></i></button></div>
+ <div class="reader shareBox">
+  <input id="permalink" aria-label="当前视角地址" readonly>
+  <p id="offlineNote" class="routeNote" hidden>离线版生成的是 GitHub Pages 地址，网站发布后可访问。</p>
+  <div class="dialoglinks"><button id="copyLink" class="primary"><i data-icon="Copy" data-size="18"></i>复制链接</button><button id="saveImage"><i data-icon="ImageDown" data-size="18"></i>导出画面</button></div>
+ </div>
+</dialog>
+<noscript>请在支持 JavaScript 的浏览器中打开校园地图。</noscript>
+<script>/*APP*/</script>
+</body></html>

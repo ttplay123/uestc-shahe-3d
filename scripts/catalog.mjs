@@ -1,0 +1,21 @@
+import {data,places,topOf} from '../src/places.js';
+import {mkdir,writeFile} from 'node:fs/promises';
+const head=['编号','片区','展示名称','原始地图名称','地图主体层数','分段层数','模型主体最高估算（米）','轮廓面积（平方米）','说明','来源网址'];
+const quote=x=>'"'+String(x??'').replaceAll('"','""')+'"';
+const remarks={
+ A12:'校内使用者补充，风华餐厅',A15:'校内使用者补充，阳光餐厅',
+ A14:'邻近小轮廓。原始名称与 A12 冲突，未设独立目的地',
+ A51:'包含门廊、台阶、立柱与局部高段',
+ B12:'与 B13 部分重叠，归入 B13 展示',B13:'该处建筑名称及使用范围待核',
+ A49:'地下通道入口附近，采用推定外观',A50:'地下通道入口附近，采用推定外观',
+ A55:'入口建筑按照片参考重建',A61:'校名石按照片参考重建',A23:'看台按参考外观分层重建'
+};
+const rows=data.buildings.map(b=>[
+ b.id,b.id.startsWith('B')?'欣苑片区':'沙河主区',places[b.id]?.name||b.name||'',b.osmName??b.name,
+ b.levels,b.partlevels.join(' / '),b.id==='B12'?'':topOf(b).toFixed(1),Math.round(b.area),
+ remarks[b.id]||(b.kind==='roof'?'独立顶棚':!b.levels?'缺主体层数，依分段或外观估计':'按层数估算高度'),
+ 'https://www.openstreetmap.org/'+(b.ref.startsWith('w')?'way/':'relation/')+b.ref.slice(1)
+]);
+await mkdir('data',{recursive:true});
+await writeFile('data/buildings.csv','\uFEFF'+[head,...rows].map(r=>r.map(quote).join(',')).join('\r\n')+'\r\n');
+console.log('Building catalogue:',rows.length);

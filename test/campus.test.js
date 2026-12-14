@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {places,list,data,d2,match,itinerary,panoramaUrl,topOf} from '../src/places.js';
+import {routeFrom,canWalk,sampleRoute,turns} from '../src/routes.js';
+import {passage,tunnel,tunnelWorld,tunnelLocal} from '../src/passage.js';
+
+test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
+  assert.equal(data.campus.length,2);
+  assert.equal(data.buildings.length,85);
+  assert.equal(match('A12')[0].name,'风华餐厅');
+  assert.equal(match('a15')[0].name,'阳光餐厅');
+  assert.equal(match('风华').length,1);
+  assert.equal(places.A14,undefined);
+  const homes=['B10','B07','B06','B02','B05','B18'];
+  assert.equal(new Set(homes.map(id=>data.network.anchors[id])).size,6);
+  homes.forEach((key,i)=>{
+    assert.equal(places[key].name,'欣苑 '+(i+1)+' 栋');
+    assert.equal(match('欣苑'+(i+1)+'号楼')[0].id,key);
+    assert.equal(match('欣苑'+(i+1)+'幢')[0].id,key);
+    assert.equal(places[key].zone,'欣苑片区');
+    assert.equal(places[key].kind,'宿舍')
+  });
+  assert.ok(match('男生宿舍').length>=7);
+  assert.equal(match('图书馆')[0].id,'A58');
+  assert.equal(match('二食堂')[0].id,'A15');
+  assert.equal(match('二教')[0].id,'A47');
+  assert.ok(itinerary.every(id=>Object.hasOwn(places,id)));
+  assert.equal(new Set(itinerary).size,itinerary.length);
+});
+test('Address book, heights, source links, network and polygons are internally consistent',()=>{
+  const {network:{nodes,edges,anchors}}=data;
+  assert.equal(list.length,56);
+  for(const p of list){
+    assert.ok(p.entry&&p.entry.every(Number.isFinite),p.id);
+    assert.ok(p.label.every(Number.isFinite));
+    assert.equal(anchors[p.id],nodes.indexOf(p.entry));
+    for(const key of p.refs)assert.match(panoramaUrl(key),/^https:\/\/720yun\.com\/t\/48e26ma6qli\?scene_id=\d+$/);
+  }
+  for(const [u,v] of edges)assert.ok(nodes[u]&&nodes[v]&&d2(nodes[u],nodes[v])>0);
+  for(const b of data.buildings){
+    assert.ok(topOf(b)>0&&topOf(b)<100,b.id);
+    for(const poly of b.rings)for(const ring of poly){
+      assert.ok(ring.length>=4);
+      assert.deepEqual(ring[0],ring.at(-1));
+    }
+  }
+});
+test('Each named pair routes both ways, with estimated paths either enabled or disabled',()=>{
+  for(const strict of [false,true]){
+    for(let i=0;i<list.length;i++){
+      const a=list[i].id;
+      assert.equal(routeFrom(a,a,strict),null);
+      for(let j=i+1;j<list.length;j++){
+        const b=list[j].id,context=[a,b,strict].join(' ');
+        const rt=routeFrom(a,b,strict),rev=routeFrom(b,a,strict);
+        assert.ok(rt.length>=0&&Number.isFinite(rt.length),context);
+        assert.ok(Math.abs(rt.length-rev.length)<1e-5,context);
+        assert.equal(rt.points.length,rt.segments.length+1);
+        if(strict)assert.ok(!rt.segments.some(s=>s.infer),context);
+        const turnDistance=turns(rt).reduce((sum,step)=>sum+step.len,0);
+        assert.ok(Math.abs(turnDistance-rt.length)<1e-5,context);
+        assert.ok(d2(sampleRoute(rt,-1).p,rt.points[0])<.001,context);
+        assert.ok(d2(sampleRoute(rt,rt.length+1).p,rt.points.at(-1))<.001,context);
+      }
+    }
+  }
+});
+test('The walking graph preserves the main campus to Xinyuan crossing',()=>{
+  const path=routeFrom('G00','B10');
+  const metres=path.segments.filter(s=>s.tunnel).reduce((sum,s)=>sum+s.len,0);
+  assert.ok(Math.abs(metres-tunnel.len)<1,'underpass length');
+  assert.ok(path.length>700&&path.length<725);
+  assert.ok(path.stairs>46);
+  assert.ok(turns(path).some(t=>t.text.includes('地下通道')));
+  for(const s of path.segments.filter(s=>s.tunnel)){
+    for(let u=0;u<=s.len;u+=.25){
+      const p=sampleRoute(path,s.start+u).p;
+      assert.ok(canWalk(p));
+      assert.ok(Math.abs(tunnelLocal(p)[1])<.55)
+    }
+  }
+  const route=routeFrom('G00','A12');
+  assert.ok(route.gap>0&&routeFrom('G00','A12',true).length>route.length);
+});
+test('Underground movement follows the stairs and is continuous at both exits',()=>{
+  const {len,height}=tunnel;
+  assert.equal(passage(tunnelWorld(-.1)),0);
+  assert.equal(passage(tunnelWorld(len+.1)),0);
+  assert.equal(passage(tunnelWorld(len/2)),-height);
+  assert.equal(passage(tunnelWorld(len/2,3)),0);
+  assert.equal(canWalk(tunnelWorld(len/2,2.35)),false);
+  for(let x=0;x<len;x+=.2){
+    assert.ok(Math.abs(tunnelLocal(tunnelWorld(x,1))[0]-x)<1e-8);
+    assert.ok(Math.abs(passage(tunnelWorld(x+.2))-passage(tunnelWorld(x)))<.08)
+  }
+});

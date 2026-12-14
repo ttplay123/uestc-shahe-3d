@@ -1,0 +1,110 @@
+import {groups,places,list,match,osmLink,panoramaUrl,topOf} from './places.js';
+import {turns} from './routes.js';
+import {$,all,icon,iconButton,escapeText as esc,mount,symbol} from './ui.js';
+
+const shell=$('#left'),query=$('#query');
+function heading(text,back=false){
+ return '<div class="panelhead"><div class="rowTitle">'+(back?iconButton('backPanel','返回地点列表','ArrowLeft'):'')+
+ '<h2>'+esc(text)+'</h2></div><div class="headActions">'+iconButton('panelMap','切换平面图或三维视图','Map')+
+ iconButton('foldPanel','收起面板','ChevronUp')+iconButton('closePanel','关闭','X')+'</div></div>'
+}
+function links(url,words,ico){
+ return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+icon(ico,15)+esc(words)+icon('ArrowUpRight',13)+'</a>'
+}
+const shortRef=(str,i)=>str.includes('（')?'校园全景':str.length>10?'校园全景 '+(i+1):str;
+function options(selected){
+ return groups.slice(1).map(g=>'<optgroup label="'+g+'">'+list.filter(p=>p.kind===g).map(p=>
+   '<option value="'+p.id+'"'+(selected===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</optgroup>').join('')
+}
+const portal=(name,key,ico,id)=>'<label>'+icon(ico,17)+'<select id="'+key+'" aria-label="'+name+'">'+options(id)+'</select></label>';
+const lineIcon=t=>t==='右转'?'CornerUpRight':t==='左转'?'CornerUpLeft':t.includes('下行')?'ArrowDownToLine':t.startsWith('走出')?'ArrowUpFromLine':'MoveUp';
+export function routeSteps(trip){
+ return '<ol class="steps">'+turns(trip).map(s=>'<li>'+icon(lineIcon(s.text),16)+esc(s.text)+'<span>'+Math.round(s.len)+' 米</span></li>').join('')+
+   '<li>'+icon('Flag',16)+'到达'+esc(places[trip.b].name)+'附近</li></ol>'
+}
+export function panels(app){
+ let group='全部',lastTop=0;
+ function show(type,html){
+   shell.hidden=!type;shell.dataset.kind=type;
+   delete shell.dataset.folded;
+   if(type)document.body.dataset.panel=type;else delete document.body.dataset.panel;
+   shell.innerHTML=html||'';
+   if(type){
+     mount(shell);$('#closePanel').onclick=()=>app.close();
+     $('#panelMap').hidden=!app.can3D();
+     $('#panelMap').onclick=()=>app.switchView();
+     $('#foldPanel').onclick=()=>{
+       const fold=!shell.dataset.folded;
+       if(fold)shell.dataset.folded='true';else delete shell.dataset.folded;
+       const el=$('#foldPanel');
+       el.ariaLabel=el.title=fold?'展开面板':'收起面板';
+       el.setAttribute('aria-expanded',String(!fold));
+       app.layout();if(type==='route')app.fit()
+     };
+     if($('#backPanel'))$('#backPanel').onclick=()=>app.explore(true)
+   }
+   app.layout()
+ }
+ function browse(back=false){
+   const rows=match(query.value,group);
+   const filters=groups.map(g=>'<button data-group="'+g+'" aria-pressed="'+(g===group)+'" class="'+(g===group?'on':'')+'">'+g+'</button>').join('');
+   const items=rows.map(p=>'<button class="item" data-place="'+p.id+'">'+
+   '<span class="glyph" data-kind="'+p.kind+'">'+icon(symbol(p),18)+'</span><span class="name"><b>'+esc(p.name)+
+   '</b><span>'+p.zone+' · '+p.kind+(p.b?' · '+p.id:'')+'</span></span><span class="end">'+icon('ChevronRight',16)+'</span></button>').join('');
+   show('explore',heading((query.value.trim()?'搜索结果':'校园地点')+' · '+rows.length)+
+      '<div id="filters">'+filters+'</div><div class="scroll results">'+(items||'<p class="empty">没有符合条件的地点</p>')+'</div>');
+   for(const b of all('[data-group]'))b.onclick=()=>{group=b.dataset.group;browse()};
+   const tabs=$('#filters'),chosen=tabs.querySelector('.on');
+   tabs.scrollLeft=chosen.offsetLeft+chosen.clientWidth/2-tabs.clientWidth/2;
+   if(back)$('#left .results').scrollTop=lastTop;
+   for(const b of all('[data-place]'))b.onclick=()=>{
+      lastTop=$('#left .results').scrollTop;app.select(b.dataset.place)
+   }
+ }
+ function detail(p){
+   const facts=[];
+   if(p.b){
+     const b=p.b;
+     const levels=[...new Set([b.levels,...b.partlevels].filter(Boolean))].sort((a,b)=>a-b);
+     if(levels.length)facts.push('地图记录 '+levels.join('、')+' 层');
+     facts.push('模型最高约 '+Math.round(topOf(b))+' 米')
+   }else if(p.id==='B00')facts.push('欣苑 1 至 6 栋 · 男生宿舍');
+   const refs=p.refs.map((r,i)=>links(panoramaUrl(r),p.refs.length===1?'校园全景':shortRef(r,i),'Camera'));
+   if(p.b)refs.push(links(osmLink(p.b),'地图来源','ExternalLink'));
+   const nearby=p.id==='B00'?'<div class="dormList" aria-label="欣苑楼栋">'+['B10','B07','B06','B02','B05','B18'].map((k,i)=>'<button data-dorm="'+k+'">'+(i+1)+' 栋</button>').join('')+'</div>':'';
+   show('detail',heading(p.zone+' · '+p.kind,true)+'<div class="scroll">'+
+     '<div class="headerrow"><h3 class="placeTitle">'+esc(p.name)+'</h3><span class="glyph" data-kind="'+p.kind+'">'+icon(symbol(p),19)+'</span></div>'+
+     '<p class="intro">'+esc(p.detail)+'</p>'+(facts.length?'<p class="source">'+esc(facts.join(' · '))+'</p>':'')+nearby+
+     '<div class="actions"><button class="primary" id="routeHere">'+icon('Route')+'到这里</button>'+
+     (app.can3D()?'<button class="secondary" id="walkHere">'+icon('Footprints')+'附近步行</button>':'')+'</div>'+
+     (refs.length?'<div class="extra">'+refs.join('')+'</div>':'')+'</div>');
+   for(const b of all('[data-dorm]'))b.onclick=()=>app.select(b.dataset.dorm);
+   $('#routeHere').onclick=()=>app.plan(p.id==='G00'?'A51':'G00',p.id);
+   if($('#walkHere'))$('#walkHere').onclick=()=>app.walk(p.id)
+ }
+ function route({a,b,mapped},trip){
+   const viable=trip?.segments.length>0,remark=[];
+   if(viable){
+     if(trip.stairs>0)remark.push(trip.segments.some(s=>s.tunnel)?'经地下通道，有台阶':'含台阶');
+     if(trip.gap>0)remark.push('含约 '+Math.round(trip.gap)+' 米推定通路');
+     if(trip.altered)remark.push('起终点已就近匹配已记录道路');
+   }
+   const stats=viable?'<div class="tripstats"><b>'+Math.round(trip.length)+' 米</b><span>步行约 '+trip.minutes+' 分钟</span></div>'+
+    (remark.length?'<p class="routeNote warn">'+remark.join(' · ')+'</p>':'')+
+    '<div class="actions">'+(app.can3D()?'<button id="previewRoute" class="primary">'+icon('Play',17)+'沿路漫游</button>':'')+
+    '<button id="fit" class="secondary">'+icon('Scan',17)+'全程</button></div>'+
+    '<div class="legend"><span>地图道路</span>'+(trip.gap?'<span class="approx">推定通路</span>':'')+
+    (trip.segments.some(s=>s.tunnel)?'<span class="under">地下通道</span>':'')+'</div>'+
+    routeSteps(trip)+'<p class="routeNote">终点位于附近步道。开放状况以现场为准。</p>':
+    '<p class="empty">'+(a===b?'起点和终点相同':trip?'两个地点共用一处步道接入点':'未找到连接两地的步行道路')+'</p>';
+   show('route',heading('步行路线')+'<div class="scroll"><div class="tripInputs">'+portal('起点','from','CircleDot',a)+
+     portal('终点','to','Flag',b)+iconButton('swap','交换起终点','ArrowDownUp','icon swap')+'</div>'+
+     '<label class="routeSettings"><input id="mapped" type="checkbox" '+(mapped?'checked':'')+'>仅走地图已记录道路</label>'+stats+'</div>');
+   const onChange=()=>app.plan($('#from').value,$('#to').value,$('#mapped').checked);
+   $('#from').onchange=$('#to').onchange=$('#mapped').onchange=onChange;
+   $('#swap').onclick=()=>app.plan(b,a,mapped);
+   if($('#previewRoute'))$('#previewRoute').onclick=()=>app.walk(a,true);
+   if($('#fit'))$('#fit').onclick=()=>app.fit()
+ }
+ return {browse,detail,route,hide:()=>show(''),reset:()=>{group='全部';lastTop=0}}
+}

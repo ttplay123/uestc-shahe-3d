@@ -1,0 +1,112 @@
+import {places,itinerary} from './places.js';
+import {$,iconButton,mount,setIcon,escapeText as esc} from './ui.js';
+
+export function movement(rig,app){
+ const walkBar=$('#walkBar'),tourBar=$('#tourBar'),pad=$('#pad');
+ let index=0,timer=0,playing=false,finished=false,speed=6,wasJourney=false;
+ const exit=iconButton('stopMode','退出','X');
+ const bar='<div class="progressline"><i></i></div>';
+ function bindExit(){
+   const exitButton=$('#stopMode');
+   exitButton.onclick=()=>stop();
+   exitButton.addEventListener('touchend',e=>{
+     if(e.touches.length||!e.changedTouches.length)return;
+     const {clientX:x,clientY:y}=e.changedTouches[0];
+     if(!exitButton.contains(document.elementFromPoint(x,y)))return;
+     if(e.cancelable)e.preventDefault();
+     stop()
+   },{passive:false})
+ }
+ function stop(restore=true){
+   if(!rig.active)return;
+   clearTimeout(timer);playing=false;
+   const showRoute=wasJourney&&restore;
+   rig.leave();delete document.body.dataset.active;
+   pad.hidden=walkBar.hidden=tourBar.hidden=true;
+   walkBar.replaceChildren();tourBar.replaceChildren();
+   wasJourney=false;
+   if(showRoute)app.resumeRoute();else app.layout()
+ }
+ function resume(){
+   const paused=playing;
+   playing=!paused;rig.pause(paused);
+   if(finished){finished=false;$('#stationTitle').textContent='沿路漫游'}
+   setIcon($('#pauseWalk'),paused?'Play':'Pause',paused?'继续':'暂停')
+ }
+ function walk(id,journey=false){
+   if(!rig.can3D)return;
+   stop(false);
+   app.clearForMotion(journey);
+   if(!rig.walk(id,journey)){app.resumeRoute();return}
+   document.body.dataset.active=rig.active;
+   wasJourney=journey;speed=6;playing=true;finished=false;
+   pad.hidden=journey||!matchMedia('(any-pointer:coarse)').matches&&innerWidth>900;
+   walkBar.hidden=false;
+   walkBar.innerHTML='<div class="station"><span id="stationTitle">'+(journey?'沿路漫游':'自由步行')+'</span><small id="distance">'+
+     (journey?'':esc(places[id]?.name||'沙河校区'))+'</small></div>'+
+     (journey?iconButton('pauseWalk','暂停','Pause','icon green')+'<button class="icon speed" id="pace" title="漫游速度" aria-label="漫游速度">1×</button>':
+      iconButton('returnSpot','回到步行起点','RotateCcw'))+exit+(journey?bar:'');
+   mount(walkBar);
+   bindExit();
+   if(journey){
+    $('#pauseWalk').onclick=resume;
+    $('#pace').onclick=()=>{speed=speed===6?12:speed===12?24:speed===24?3:6;rig.speed(speed);$('#pace').textContent=speed/6+'×'}
+   }else $('#returnSpot').onclick=()=>walk(id);
+   app.layout()
+ }
+ function journeyProgress(dist,total,segment){
+   if(!wasJourney)return;
+   const label=segment?.kind==='stairs'?'台阶':segment?.tunnel?'地下通道':segment?.infer?'推定通路':'';
+   $('#distance').textContent=(label&&!finished?label+' · ':'')+'剩余 '+Math.ceil(total-dist)+' 米';
+   $('#walkBar .progressline i').style.width=(dist/total*100)+'%'
+ }
+ function arrived(){
+   playing=false;finished=true;
+   $('#stationTitle').textContent='已抵达附近';
+   setIcon($('#pauseWalk'),'RotateCcw','重新出发')
+ }
+ function schedule(){
+   clearTimeout(timer);
+   if(playing)timer=setTimeout(()=>{
+     if(index===itinerary.length-1){playing=false;finished=true;setIcon($('#auto'),'RotateCcw','重新导览')}
+     else station(index+1)
+   },6400);
+ }
+ function station(i){
+   index=(i+itinerary.length)%itinerary.length;
+   const id=itinerary[index];
+   finished=false;
+   rig.showPlace(places[id]);app.title(id);
+   $('#tourTitle').textContent=places[id].name;
+   $('#tourCount').textContent='校园导览 · '+(index+1)+' / '+itinerary.length;
+   $('#tourBar .progressline i').style.width=((index+1)/itinerary.length*100)+'%';
+   setIcon($('#auto'),playing?'Pause':'Play',playing?'暂停':'继续');
+   schedule()
+ }
+ function tour(){
+   if(!rig.can3D)return;
+   stop(false);app.clearForMotion(false);
+   rig.tour(true);document.body.dataset.active='tour';
+   tourBar.hidden=false;
+   tourBar.innerHTML='<div class="station"><span id="tourTitle"></span><small id="tourCount"></small></div>'+
+    iconButton('prior','上一站','SkipBack')+iconButton('auto','暂停','Pause','icon green')+iconButton('following','下一站','SkipForward')+exit+bar;
+   mount(tourBar);
+   bindExit();
+   $('#prior').onclick=()=>station(index-1);
+   $('#following').onclick=()=>station(index+1);
+   $('#auto').onclick=()=>{
+     playing=!playing;
+     if(finished)return station(0);
+     setIcon($('#auto'),playing?'Pause':'Play',playing?'暂停':'继续');
+     schedule()
+   };
+   app.layout();playing=true;station(0)
+ }
+ function pauseIfMoving(){
+   if(!playing)return;
+   if(rig.active==='tour')$('#auto').click();
+   if(rig.active==='journey')resume()
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseIfMoving()});
+ return {walk,journeyProgress,arrived,tour,stop,pauseIfMoving}
+}

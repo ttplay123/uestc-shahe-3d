@@ -1,0 +1,20 @@
+{
+  "name": "uestc-shahe-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A personal 3D walking atlas of the UESTC Shahe Campus in Chengdu.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "start": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "lucide": "0.542.0",
+    "dijkstrajs": "1.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
