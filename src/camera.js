@@ -6,19 +6,22 @@ import {v3} from './architecture.js';
 import {world,groundImage} from './environment.js';
 import {walkHeight,stairRim,dining,stair} from './activity.js';
 import {standing,fronts} from './entrances.js';
+import {student} from './student.js';
+import {advance,followCamera,footLevel} from './walking.js';
+import {inHall} from './hall.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
 const rad=(a)=>a*Math.PI/180;
 const clamp=T.MathUtils.clamp;
 const cx=(a,b,t)=>a+(b-a)*t;
 const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const serviceViews=new Set(['A15','S02','L05',...data.edits.shops.map(s=>s.id)]);
+const serviceViews=new Set(['A15','S02','L05','L01','L08',...data.edits.shops.map(s=>s.id)]);
 const fallbackImage=new Image();
 fallbackImage.src=groundImage;
 const spots={
  S05:[[-92,-106,61],[-117.44,-30.34,0]],
  S06:[[-67,147,44],[-119.79,194.04,1.4]],
- L01:[[-59.2,246.48,6.65],[-69.8,254.12,1.88]],
+
  A54:[[300.65,-139.9,4.65],[305.9,-153.23,4.15]],
  main:[[192,-341,92],[77,-104,8]],wide:[[269,-505,243],[10,5,2]],
  G00:[[150.35,-264.25,2.1],[120,-179,6.1]],Y00:[[141.6,-241.16,2.1],[120,-179,8.25]],
@@ -32,7 +35,7 @@ const spots={
 for(const {id,center:point,az} of data.edits.pitches){
   spots[id]=[[...basis(point,az)(-33,3),35],[...point,1]]
 }
-for(const [id,d,h,u,z] of [['L02',13,5.87,-6.08,2.12],['L03',15.9,4.5,-.4,2.43],['L04',19.4,5.28,2.05,2.44],['L05',23.3,6.89,1.64,3.18],['L06',10.5,4.23,2.8,1.76]]){
+for(const [id,d,h,u,z] of [['L01',17.5,6.35,5.05,1.82],['L07',16.8,4.9,-3.4,2.08],['L08',16.6,4.5,3.82,2.03],['L02',13,5.87,-6.08,2.12],['L03',15.9,4.5,-.4,2.43],['L04',19.4,5.28,2.05,2.44],['L05',23.3,6.89,1.64,3.18],['L06',10.5,4.23,2.8,1.76]]){
   const [pt,a]=fronts[id];
   spots[id]=[[...basis(pt,a)(u,d),h],[...basis(pt,a)(0,id==='L05'?4.4:0),z]]
 }
@@ -64,7 +67,7 @@ function bird(key){
    const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
    if(key==='A15'){delta.multiplyScalar(1.73);delta.y+=16.2}
    if(['L02','L03','L04','L06'].includes(key))delta.multiplyScalar(key==='L06'?1.42:1.33);
-   if(!['A54','L01','L02','L03','L04','L05','L06','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
+   if(!['A54','L01','L02','L03','L04','L05','L06','L07','L08','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
    pos.copy(target).add(delta)
  }
  return {pos,target}
@@ -163,7 +166,11 @@ export async function makeCamera(ui){
        if(key==='S05'||id===key)for(const point of ring)include(point)
      }
    }else{
-     const shop=data.edits.shops.find(s=>s.id===key);
+     const shop=key==='L01'?data.edits.station:key==='L08'?data.edits.rear:data.edits.shops.find(s=>s.id===key);
+     if(key==='L08'){
+       const [center,az]=fronts.L08,point=basis(center,az);
+       for(const x of [-3.85,3.85]){include(point(x,3));include(point(x,3),3.9)}
+     }
      for(const point of shop.ring){include(point);include(point,key==='L06'?3.12:3.98)}
    }
    pos.copy(target).addScaledVector(back,distance)
@@ -267,6 +274,7 @@ export async function makeCamera(ui){
         ctx.fillStyle=active?'#006c59':'#ae541d';ctx.fill();ctx.strokeStyle='#fcfff9';ctx.lineWidth=1.6/s;ctx.stroke()
       }
     }
+    polygon([data.edits.rear.ring],selection?.id==='L08'?'#006c59':'#bf642b','#fff',.8/s);
     polygon([stairRim],selection?.id==='L05'?'#006c59':'#9a7152','#6b5540',.72/s);
     if(!small&&s>2.5)for(let i=1;i<7;i++){
       const v=stair.foot*i/7;
@@ -300,13 +308,34 @@ export async function makeCamera(ui){
   tiny.fillStyle='#0b77ab';tiny.strokeStyle='#fff';tiny.lineWidth=1.6;
   tiny.beginPath();tiny.arc(0,0,4.3,0,Math.PI*2);tiny.fill();tiny.stroke();tiny.restore()
  }
- function aimWalk(){
-   const y=walkHeight(position);
-   camera.position.copy(v3(position,1.68+y));
-   camera.rotation.order='YXZ';camera.rotation.y=-theta;camera.rotation.x=pitch+groundPitch;camera.rotation.z=0;camera.updateMatrixWorld()
+ let avatar=null,third=false,running=false,arm=4.32,actorYaw=0;
+ const sprint=()=>active==='journey'?autowalk?.speed>=6:running||pressed.has('ShiftLeft')||pressed.has('ShiftRight');
+ function aimWalk(previous=position,dt=0){
+   const y=walkHeight(position),dist=d2(position,previous),angle=pitch+groundPitch;
+   const prior=arm;
+   const follow=third?followCamera(position,theta,angle,Math.min(4.32,arm+dt*6.4)):null;
+   arm=follow?.dist??(third?1.32:4.32);
+   if(arm>prior+.001&&arm<4.32)dirty();
+   engine.doorway(position,follow?.pt);
+   camera.position.copy(follow?v3(follow.pt,follow.y):v3(position,1.68+y));
+   camera.rotation.set(follow?.pitch??angle,-theta,0,'YXZ');camera.updateMatrixWorld();
+   if(follow){
+     avatar??=student(engine.scene);
+     if(dist>.0001)actorYaw=Math.atan2(position[0]-previous[0],position[1]-previous[1]);
+     else actorYaw=theta;
+     if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true}))dirty()
+   }else avatar?.hide();
+   ui.walkState({third,running:!!sprint(),indoor:inHall(position)});
+ }
+ function changeView(){
+   third=!third;arm=4.32;dirty()
+ }
+ function changePace(){
+   running=!running;dirty()
  }
  let joy=[0,0],yawOffset=0,wheelMotion=0,groundPitch=0;
  function move(dt){
+   const previous=position;
    if(active==='journey'&&autowalk){
      if(!autowalk.paused){
        run=Math.min(trip.length,run+dt*autowalk.speed);
@@ -323,28 +352,22 @@ export async function makeCamera(ui){
        const direction=Math.atan2(arrival[0]-position[0],arrival[1]-position[1]);
        const t=1-(trip.length-run)/4.5;
        desired+=wrap(direction-desired)*t;
-       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,A15:.29}[trip.b]??.04;
+       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,L07:.17,L08:.098,A15:.29}[trip.b]??.04;
        pitch=cx(-.09,finalPitch,t);
        if(run>=trip.length){theta=desired+yawOffset;groundPitch=0}
      }
      theta+=wrap(desired+yawOffset-theta)*Math.min(1,dt*7.5);
      if(!autowalk.paused)yawOffset*=Math.pow(.13,dt);
      ui.journeyProgress(run,trip.length,view.segment);
-     aimWalk();return
+     aimWalk(previous,dt);return
    }
    const f=Number(pressed.has('KeyW')||pressed.has('ArrowUp'))-Number(pressed.has('KeyS')||pressed.has('ArrowDown'))-joy[1]+wheelMotion;
    const side=Number(pressed.has('KeyD'))-Number(pressed.has('KeyA'))+joy[0];
    const turn=Number(pressed.has('ArrowRight'))-Number(pressed.has('ArrowLeft'));
    theta+=turn*dt*1.63;wheelMotion*=Math.pow(.001,dt);
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
-   const step=dt*(pressed.has('ShiftLeft')||pressed.has('ShiftRight')?7.2:3.65)/Math.max(1,Math.hypot(f,side));
-   const dx=(Math.sin(theta)*f+Math.cos(theta)*side)*step,dy=(Math.cos(theta)*f-Math.sin(theta)*side)*step;
-   const prospective=[position[0]+dx,position[1]+dy];
-   const legal=p=>canWalk(p)&&Math.abs(walkHeight(position)-walkHeight(p))<.55;
-   if(legal(prospective))position=prospective;
-   else if(legal([prospective[0],position[1]]))position[0]=prospective[0];
-   else if(legal([position[0],prospective[1]]))position[1]=prospective[1];
-   aimWalk()
+   position=advance(position,theta,f,side,dt,sprint());
+   aimWalk(previous,dt)
  }
  function tick(t){
    ticket=0;const dt=Math.min(.09,Math.max(0,(t-last)/1000));last=t;
@@ -392,11 +415,11 @@ export async function makeCamera(ui){
      let base=places[id]?.entry||[135,-220];
      const possible=data.network.nodes.filter(canWalk).sort((a,b)=>d2(a,base)-d2(b,base));position=[...possible[0]]
    }
-   aimWalk();dirty();return true
+   arm=4.32;last=performance.now();aimWalk();dirty();return true
  }
  function leave(){
    if(active==='tour'){active='';controls.enabled=!plan;dirty();return}
-   active='';pressed.clear();joy=[0,0];wheelMotion=0;controls.enabled=!plan;autowalk=null;engine?.overlay(true);
+   active='';pressed.clear();joy=[0,0];wheelMotion=0;controls.enabled=!plan;autowalk=null;engine?.overlay(true);engine?.doorway(null);avatar?.hide();
    if(before){setOrbit(before.pos,before.target);before=null}dirty()
  }
  function tour(on){if(on&&plan)togglePlan(false);active=on?'tour':'';controls.enabled=true;dirty()}
@@ -420,6 +443,7 @@ export async function makeCamera(ui){
      const q=planPoint(x,y);
      if(contains(q,data.edits.station.ring))return 'L01';
      if(contains(q,stairRim))return 'L05';
+     if(contains(q,data.edits.rear.ring)||d2(q,data.edits.rear.center)<Math.min(3.75,13/scale))return 'L08';
      const shop=data.edits.shops.find(b=>contains(q,b.ring)||d2(q,b.center)<Math.min(6.5,16/scale));
      if(shop)return shop.id;
      if(data.grounds.some(([k,poly])=>k==='basketball'&&contains(q,poly[0])))return 'S02';
@@ -483,12 +507,18 @@ export async function makeCamera(ui){
  pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))stick(e)});
  pad.addEventListener('lostpointercapture',()=>{joy=[0,0];nub.style.transform='';dirty()});
  window.addEventListener('keydown',e=>{
-  if(active!=='walk'||document.querySelector('dialog[open]')||e.target.matches('select,input'))return;
+  if(!['walk','journey'].includes(active)||document.querySelector('dialog[open]')||e.target.matches('select,input,textarea')||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code==='KeyV'||e.code==='KeyR'&&active==='walk'){
+    e.preventDefault();if(!e.repeat)(e.code==='KeyV'?changeView:changePace)();return
+  }
+  if(active!=='walk')return;
   if(!['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code))return;
   e.preventDefault();pressed.add(e.code);dirty()
  });
  window.addEventListener('keyup',e=>{pressed.delete(e.code);dirty()});
- window.addEventListener('blur',()=>{pressed.clear();joy=[0,0];press=null;fingers.clear()});
+ function releaseInputs(){pressed.clear();joy=[0,0];wheelMotion=0;press=null;fingers.clear();nub.style.transform='';dirty()}
+ window.addEventListener('blur',releaseInputs);
+ for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('beforetoggle',releaseInputs);
  controls.addEventListener('start',()=>{transition=null;if(active==='tour')ui.stopTour()});
  controls.addEventListener('change',()=>{if(!active&&controls.enabled){
    const t=controls.target,rx=clamp(t.x,-465,449)-t.x,rz=clamp(t.z,-456,450)-t.z;
@@ -497,7 +527,7 @@ export async function makeCamera(ui){
  }dirty()});
  function state(){
    if(plan)return ['m',...mapCenter,scale];
-   if(active==='walk'||active==='journey')return ['w',...position,theta,pitch];
+   if(active==='walk'||active==='journey')return ['w',...position,theta,pitch,Number(third),Number(running)];
    return ['b',...camera.position.toArray(),...controls.target.toArray()]
  }
  function restore(arr){
@@ -506,8 +536,9 @@ export async function makeCamera(ui){
    if(type==='b'&&number.length===6&&number[1]>0&&engine){
      const pos=new T.Vector3(...number.slice(0,3)),target=new T.Vector3(...number.slice(3));transition=null;setOrbit(pos,target);return true
    }
-   if(type==='w'&&number.length===4&&canWalk(number.slice(0,2))&&engine){
-     ui.resumeWalk();position=number.slice(0,2);theta=number[2];pitch=clamp(number[3],-1.19,1.09);aimWalk();dirty();return true
+   if(type==='w'&&[4,6].includes(number.length)&&number.slice(4).every(n=>n===1||n===0)&&canWalk(number.slice(0,2))&&engine){
+     third=!!number[4];running=!!number[5];
+     ui.resumeWalk();position=number.slice(0,2);theta=number[2];pitch=clamp(number[3],-1.19,1.09);arm=4.32;aimWalk();dirty();return true
    }
    return false
  }
@@ -516,5 +547,5 @@ export async function makeCamera(ui){
  resize();window.addEventListener('resize',resize);
  new ResizeObserver(()=>{cssShift()}).observe(document.querySelector('#left'));
  shot('main',true);togglePlan(!engine);dirty();
- return{dirty,resize,cssShift,orient,zoom,shot,showPlace,route,fitRoute,walk,tour,leave,pause,speed,clock,pins,togglePlan,state,restore,photo,get plan(){return plan},get can3D(){return!!engine},get active(){return active},get pose(){return poseName},get time(){return clockMode}}
+ return{dirty,resize,cssShift,orient,zoom,shot,showPlace,route,fitRoute,walk,tour,leave,pause,speed,changeView,changePace,clock,pins,togglePlan,state,restore,photo,get plan(){return plan},get can3D(){return!!engine},get active(){return active},get pose(){return poseName},get time(){return clockMode}}
 }

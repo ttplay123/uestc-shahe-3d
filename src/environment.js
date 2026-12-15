@@ -188,6 +188,7 @@ export async function world(canvas,low){
    if(!v)return null;
    const q=[v.x,-v.z];
    if(contains(q,data.edits.station.ring))return 'L01';
+   if(contains(q,data.edits.rear.ring))return 'L08';
    const shop=data.edits.shops.find(a=>contains(q,a.ring));
    if(shop)return shop.id;
    if(data.grounds.some(([k,poly])=>k==='basketball'&&contains(q,poly[0])))return 'S02';
@@ -232,5 +233,5 @@ export async function world(canvas,low){
      const line=new Line2(geom,mat);line.computeLineDistances();line.renderOrder=edge?4:5;pathway.add(line)
    }
  }
- return{renderer,scene,setTime,render,pick,visible,highlightPlace,setRoute,overlay:on=>{pathway.visible=highlight.visible=on},refresh:()=>renderer.shadowMap.needsUpdate=true}
+ return{renderer,scene,setTime,render,pick,visible,highlightPlace,setRoute,doorway:built.doorway,overlay:on=>{pathway.visible=highlight.visible=on},refresh:()=>renderer.shadowMap.needsUpdate=true}
 }

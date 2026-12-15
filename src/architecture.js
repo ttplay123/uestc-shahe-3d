@@ -2,6 +2,7 @@ import * as T from 'three';
 import {underpass} from './passage.js';
 import {sports,basketball} from './sports.js';
 import {services} from './services.js';
+import {hall,overDoor,splitRearWall} from './hall.js';
 import {residences,residenceEdge,fronts} from './entrances.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {basis, data, d2, angle, main, center, height, places, topOf, indexById} from './places.js';
@@ -100,9 +101,16 @@ function shapeFor(poly){
  for(const h of poly.slice(1))shape.holes.push(new T.Path(h.map(v)));
  return shape
 }
-function blockGeo(rings,h,base,n,width){
+function blockGeo(rings,h,base,n,width,door=false){
  const geo=new T.ExtrudeGeometry(shapeFor(rings),{depth:h-base,bevelEnabled:false,curveSegments:1});
  const p=geo.attributes.position,uv=geo.attributes.uv,norm=geo.attributes.normal;
+ if(door){
+   const xy=i=>[p.getX(i),p.getY(i)];
+   for(let i=0;i<p.count;i+=3){
+     if(Math.abs(norm.getZ(i))>.85||!overDoor(xy(i),xy(i+1))||!overDoor(xy(i+1),xy(i+2)))continue;
+     for(let j=i;j<i+3;j++)if(p.getZ(j)<.01)p.setZ(j,hall.lintel)
+   }
+ }
  for(let j=0;j<p.count;j++){
    const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
    if(Math.abs(norm.getZ(j))>.85){uv.setXY(j,x/10,y/10);continue}
@@ -170,7 +178,9 @@ export function architecture(scene,low){
    const n=part||b.levels||Math.min(...(b.partlevels.length?b.partlevels:[Math.round(height(b)/3.8)]))||1;
    const h=height(b,part),isRoof=b.kind==='roof',z0=isRoof?h-.42:0;
    const style=styleFor(b);
-   const geo=blockGeo(poly,h,z0,n,style==='main'?3.85:style==='dorm'?3.28:style==='cafe'?4.12:3.85);
+   const original=poly;
+   if(b.id==='A15')poly=splitRearWall(poly);
+   const geo=blockGeo(poly,h,z0,n,style==='main'?3.85:style==='dorm'?3.28:style==='cafe'?4.12:3.85,poly!==original);
    const top=roofMats[b.id==='A51'?1:Math.floor(rng()*roofMats.length)];
    const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):fac(style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id;
@@ -330,7 +340,8 @@ export function architecture(scene,low){
      for(let z=1;z<9;z++)q(x,2.92,z+.5,2.31,.058,.09,'#afa891')
    }
  }
- services(scene,{plane,label,pick,boxes,posts,lobby,glowing:streetlamps});
+ const indoor=[];
+ const doorway=services(scene,{plane,label,pick,boxes,posts,lobby,glowing:streetlamps,indoor});
  const libOrigin=[-59.65,-202.46],libAngle=angle+Math.PI/2;
  const lib=plane(libOrigin,libAngle),lpos=basis(libOrigin,libAngle);
  lib(0,1.28,9.06,31.0,16.9,1.44,'#5b8d96');
@@ -481,7 +492,7 @@ export function architecture(scene,low){
     const az=Math.atan2(b[1]-y,b[0]-x),f=basis([x,y],az),len=d2([x,y],b);
     for(let d=9;d<len;d+=27){
       const p=f(d,3.33);
-      if(d2(p,center)<42||d2(p,main(0,43))<28||data.edits.shops.some(s=>d2(p,s.center)<s.width*.6+2))continue;
+      if(d2(p,center)<42||d2(p,main(0,43))<28||[...data.edits.shops,data.edits.station,data.edits.rear].some(s=>d2(p,s.center)<s.width*.6+3))continue;
       box(p,2.53,.122,5.06,.122,az,'#505955',posts);box(p,5.07,.31,.42,.31,az,'#fbebc2',streetlamps);lights.push(p)
     }
  }
@@ -491,6 +502,30 @@ export function architecture(scene,low){
  }
  const unit=new T.BoxGeometry(),details=finishBatch(boxes,unit,new T.MeshLambertMaterial());
  finishBatch(subway,unit,new T.MeshBasicMaterial(),false);
+ const interior=new T.MeshBasicMaterial();
+ // Ceiling fill and contact shadows stay lit at night without per-fixture point lights.
+ interior.onBeforeCompile=shader=>{
+   const vars='varying vec3 roomPos; varying vec3 roomNormal;\n';
+   shader.vertexShader=vars+shader.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     roomPos = (instanceMatrix * vec4(position,1.)).xyz;
+     roomNormal = normalize(mat3(instanceMatrix)*normal);`);
+   shader.fragmentShader=vars+shader.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec2 p=roomPos.xz-vec2(${data.edits.rear.center[0]},${-data.edits.rear.center[1]});
+     vec2 axis=vec2(${Math.cos(data.edits.rear.az)},${-Math.sin(data.edits.rear.az)});
+     float x=abs(dot(p,axis)), z=dot(p,vec2(axis.y,-axis.x));
+     float tone=.71+.23*roomNormal.y+.10*roomNormal.x+.13*roomNormal.z;
+     tone+=.08*smoothstep(0.,2.5,roomPos.y);
+     if(roomPos.y<.1){
+       vec2 under=vec2(min(abs(x-3.1),abs(x-6.68)),abs(mod(z-1.37,3.34)-1.67));
+       float seat=(1.-smoothstep(.72,1.36,max(under.x,under.y)))*step(1.37,z)*step(z,11.39);
+       tone*=1.-.39*seat-.31*smoothstep(7.8,9.,x)-.30*smoothstep(11.37,12.4,z);
+     }
+     tone*=.965+.035*cos(1.91*x)*cos(2.18*(z-1.61));
+     diffuseColor.rgb*=max(tone,.18);`);
+ };
+ finishBatch(indoor,unit,interior,false);
  const eveningGlass=new T.MeshLambertMaterial({emissive:0xffbe72,emissiveIntensity:0});
  const doorGlass=new T.MeshLambertMaterial({emissive:0xffd08f,emissiveIntensity:0});
  finishBatch(litPanes,unit,eveningGlass,false);finishBatch(lobby,unit,doorGlass,false);
@@ -503,7 +538,7 @@ export function architecture(scene,low){
  spr.fillStyle=gl;spr.fillRect(0,0,64,64);
  const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
- return{pick,lights,apply(night){
+ return{pick,lights,doorway,apply(night){
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;
     for(const m of lit)m.emissiveIntensity=night*.96;
     for(const m of names)m.emissiveIntensity=night*.43;

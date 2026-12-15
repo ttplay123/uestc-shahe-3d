@@ -1,8 +1,10 @@
 import * as T from 'three';
 import {data,basis} from './places.js';
 import {dining,stair,stairHeight} from './activity.js';
+import {diningRoom} from './dining.js';
+import {drinks} from './drinks.js';
 
-export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts}){
+export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoor}){
  const {origin,az,u,width:w,run,rise,top,steps,foot,landing}=stair;
  const q=plane(origin,az),f=dining;
  const wall='#e4b35d',frame='#f1e5cc',steel='#6c838a',glass='#274658';
@@ -29,7 +31,23 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts}){
  for(const s of [-1,0,1])q(u+s*1.31,.648,rise+1.14,.048,2.27,.055,frame);
  q(u,.654,rise+2.24,2.66,.066,.06,frame);
  q(u,.57,rise+2.54,2.57,.49,.1,'#365451');
- label('学生活动中心',f(u,.633),az,.83,.21,rise+2.53,'#fff5dc',null,'sans','L05');
+ label('学生活动中心',f(u,.633),az,1.99,.345,rise+2.53,'#fff5dc',null,'sans','L05');
+ q(u,1.86,7.36,1.57,.097,.28,'#fff2cd',glowing);
+ q(u,1.39,rise+.018,2.22,.029,.99,'#475f58');
+ for(const side of [-1,1]){
+   q(u+side*.678,.671,rise+.88,1.231,.117,.032,'#c3c5b7');
+   q(u+side*1.551,.635,rise+1.65,.382,.53,.076,'#39534b');
+   label('2F',f(u+side*1.551,.682),az,.337,.246,rise+1.65,'#fff4d6',null,'sans','L05');
+   q(u+side*1.732,1.66,rise+1.44,.117,1.09,1.073,'#416258');
+   for(let i=0;i<3;i++){
+     const v=1.339+i*.31;
+     q(u+side*1.663,v,rise+1.45,.026,.73,.266,['#efe3bd','#f2f1db','#d8e6e6'][i]);
+     for(let j=0;j<5;j++)q(u+side*1.645,v,rise+1.71-.074*j,.014,j===0?.047:.015,.189,j===0?'#ae5031':steel)
+   }
+   for(const v of [top,top+run+.7,foot-.3]){
+     q(u+side*(w/2-.06),v,stairHeight(v)+.83,.083,.111,.099,'#ffe9af',glowing)
+   }
+ }
  q(0,1.23,8.62,19.43,1.56,1.87,'#e6c16e');
  for(let i=0;i<6;i++){
    const x=(i-2.5)*1.73;
@@ -82,10 +100,11 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts}){
    }
  }
  for(const shop of data.edits.shops)shopFront(shop);
+ return diningRoom(scene,{plane,label,selectable,glowing,indoor});
  function shopFront(shop){
    const {id,center,az:a,width,depth}=shop;
    const pos=basis(center,a),draw=plane(center,a),v=depth/2;
-   const length={L02:6.16,L03:4.26,L04:7.2,L06:1.94}[id];
+   const length={L02:6.16,L03:4.26,L04:7.2,L06:1.94,L07:4.33}[id];
    const span=width+(id==='L02'?.48:1.06);
    draw(0,v+length/2,.012,span,.024,length,'#bcb6ab');
    const nx=Math.round(span/1.13),ny=Math.ceil(length/.86);
@@ -135,10 +154,11 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts}){
      draw(0,v+.17,.155,width+.36,.25,1.05,'#b5b3a7');
      return
    }
-   const kiosk=id==='L02',paper=id==='L03';
-   const red=paper?'#a7352b':kiosk?'#006856':'#135a84';
-   const detail=paper?'#f0c481':kiosk?'#ffe3a4':'#f0c45d';
-   const title=paper?'新华文体办公':kiosk?'欣苑小卖部':'校园超市';
+   if(id==='L03'||id==='L07')return drinks(shop,{pos,draw,selectable,label,glowing,posts,lobby});
+   const kiosk=id==='L02';
+   const red=kiosk?'#006856':'#135a84';
+   const detail=kiosk?'#ffe3a4':'#f0c45d';
+   const title=kiosk?'欣苑小卖部':'校园超市';
    selectable(id,center,a,1.94,width,3.88,depth+.15);
    draw(0,-.045,1.89,width,3.78,depth,'#d1c7b0');
    draw(0,v,1.46,width-.18,2.85,.12,'#243e48');
@@ -146,8 +166,8 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts}){
    draw(0,v+.28,3.24,width+.09,.97,.46,red);
    draw(0,v+.54,2.77,width+.23,.083,.29,detail);
    draw(0,v+.21,3.79,width+.34,.16,.85,frame);
-   label(title,pos(0,v+.538),a,paper?5.5:kiosk?4.22:5.16,.84,3.24,'#ffffff',null,'sans',id);
-   const count=kiosk?5:paper?7:9,period=(width-.22)/count;
+   label(title,pos(0,v+.538),a,kiosk?4.22:5.16,.84,3.24,'#ffffff',null,'sans',id);
+   const count=kiosk?5:9,period=(width-.22)/count;
    for(let i=0;i<count;i++){
      const shift=i-(count-1)/2,x=shift*period;
      draw(x,v+.122,1.425,period-.085,2.46,.067,shift===0?'#183640':'#486771',shift===0?lobby:boxes);
@@ -182,7 +202,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts}){
      draw(0,.24,4.03,width+.4,.094,depth+1.1,'#6e8785');
      for(let j=-10;j<=10;j++)draw(j*.38,.2,4.1,.045,.06,depth+1.14,'#b4c4b9')
    }
-   if(!paper){
+   {
      draw(0,v+.76,2.68,width+.12,.123,1.18,frame);
      for(let i=0;i<19;i++){
        const x=(i-9)*width/19;

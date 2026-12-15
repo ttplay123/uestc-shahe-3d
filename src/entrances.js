@@ -17,7 +17,8 @@ export function residenceEdge(id){
 // Position, facade angle, walking distance and optional lateral offset.
 export const fronts={
  A54:[[305.9,-153.23],Math.PI+.335,15.5],
- L01:[data.edits.station.center,data.edits.station.az,8.02],
+ L01:[data.edits.station.center,data.edits.station.az,10.4],
+ L08:[data.edits.rear.center,data.edits.rear.az,9.65],
  A38:[[-193.9,-67.3],.741,27],
  A41:[[302.1,-52.1],-1.17,24],
  A47:[[289.7,-138.7],.335,18.5],
@@ -30,7 +31,7 @@ export const fronts={
  T01:[tunnel.to,angle-Math.PI/2,8.5]
 };
 for(const {id,center,az} of data.edits.shops){
-  fronts[id]=[center,az,{L02:11.7,L03:12.1,L04:14.8,L06:8.95}[id]]
+  fronts[id]=[center,az,{L02:11.7,L03:12.1,L04:14.8,L06:8.95,L07:11.25}[id]]
 }
 fronts.L05=[dining(stair.u,0),angle,stair.foot+4.1];
 for(const id of residences){
@@ -49,9 +50,11 @@ for(const [id,[poi,az,distance]] of Object.entries(fronts)){
  }
 }
 standing.L05.pitch=.26;
+standing.L08.pitch=.055;
+standing.L07.pitch=.064;
 standing.L02.pos=basis(...fronts.L02.slice(0,2))(-3.89,10.88);
 const gaps=Object.entries(fronts).map(([key,[p,az,dist]])=>{
- const extended={A58:52,A15:41,A12:42,A38:52,A47:29,A22:35,A41:38,B09:26,A54:18,L01:19,L02:14,L03:18,L04:22,L05:21,L06:19}[key];
+ const extended={A58:52,A15:41,A12:42,A38:52,A47:29,A22:35,A41:38,B09:26,A54:18,L01:22,L02:14,L03:18,L04:22,L05:21,L06:19,L07:21,L08:21}[key];
  return[p,Math.cos(az),Math.sin(az),extended||dist+2.5,extended?6:2.8]
 });
 gaps.push([[144.21,-246.46],Math.cos(angle),Math.sin(angle),31,9.5]);

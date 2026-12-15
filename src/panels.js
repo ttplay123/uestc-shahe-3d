@@ -72,11 +72,12 @@ export function panels(app){
    }else if(p.id==='B00')facts.push('欣苑 1 至 6 栋 · 男生宿舍');
    const refs=p.refs.map((r,i)=>links(panoramaUrl(r),p.refs.length===1?'校园全景':shortRef(r,i),'Camera'));
    if(p.b)refs.push(links(osmLink(p.b),'地图来源','ExternalLink'));
-   if(['A54','L01','L04','A17'].includes(p.id))refs.push(links('https://gis.uestc.edu.cn/#/','学校地图','Map'));
+   if(['A54','L01','L03','L04','A17'].includes(p.id))refs.push(links('https://gis.uestc.edu.cn/#/','学校地图','Map'));
    if(p.id==='L06')refs.push(links(data.edits.shops.find(s=>s.id==='L06').source,'顺丰网点查询','Package'));
-   const neighbours={A15:'正门',L03:'小卖部',L04:'侧门超市',L05:'二楼学活'};
+   const neighbours={A15:'正门',L03:'瑞幸咖啡',L05:'二楼学活',L04:'侧门超市',L08:'后门',L07:'书亦烧仙草'};
    const cluster=neighbours[p.id]?neighbours:['B09','B05','L02'].includes(p.id)?{B09:'桂苑餐厅',L02:'小卖部',B05:'欣苑 5 栋'}:
      ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站'}:
+     ['A06','L01'].includes(p.id)?{A06:'学生宿舍 14 栋',L01:'菜鸟驿站'}:
      p.id==='B00'?{L02:'欣苑小卖部',L06:'顺丰驿站'}:p.id==='A17'?{L04:'阳光侧门校园超市'}:null;
    const shortcuts=cluster?'<div class="dormList" aria-label="附近地点">'+Object.entries(cluster).filter(([id])=>id!==p.id).map(([id,text])=>
      '<button data-neighbour="'+id+'" title="'+esc(places[id].name)+'">'+text+'</button>').join('')+'</div>':'';

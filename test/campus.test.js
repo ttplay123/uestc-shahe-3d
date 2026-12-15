@@ -32,7 +32,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,68);
+  assert.equal(list.length,70);
   for(const p of list){
     assert.ok(p.entry&&p.entry.every(Number.isFinite),p.id);
     assert.ok(p.label.every(Number.isFinite));

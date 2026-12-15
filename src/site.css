@@ -219,6 +219,25 @@ dialog::backdrop{background:#10292670}
 .legend span:before{content:"";width:15px;border-top:3px solid #1278ec}
 .legend .under:before{border-top:3px dashed #ce8329}.legend .approx:before{border-top:3px dashed #0ca182}
 .station{white-space:nowrap}.speed{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent)}
+#walkBar{width:max-content}
+#walkBar .station{min-width:0;white-space:nowrap;overflow:hidden}
+#walkBar .station small{overflow:hidden;text-overflow:ellipsis}
+#walkBar button{flex:none}
+.walkToggle{height:38px;background:#f0f4f2;color:#234b41;border-radius:6px;font-size:13px;font-weight:600;gap:6px}
+#gait{width:71px}#perspective{width:99px}
+#walkBar .walkToggle[aria-pressed=true]{background:var(--accent);color:#fff}
+.dormList [data-neighbour]{flex:1 0 auto;padding:0 6px}
+@media(max-width:720px){
+ #walkBar{padding:6px;gap:4px}
+ #walkBar .station{max-width:105px;padding:0 4px}
+ #walkBar .station small{font-size:10.5px}
+ #walkBar .walkToggle{height:43px;flex-direction:column;gap:1px;font-size:11px}
+ #walkBar .icon{width:38px;height:43px}
+ #walkBar #gait{width:46px}#walkBar #perspective{width:62px}
+}
+@media(max-width:600px) and (orientation:landscape){
+ body[data-active=walk] #pad{bottom:calc(var(--bottom) + 65px)}
+}
 body:not([data-ready]) #viewport{z-index:11}
 body.mapOnly #modes{width:auto}
 body.mapOnly #modes button{min-width:76px}

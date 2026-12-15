@@ -1,11 +1,27 @@
 import {places,itinerary} from './places.js';
-import {$,iconButton,mount,setIcon,escapeText as esc} from './ui.js';
+import {$,icon,iconButton,mount,setIcon,escapeText as esc} from './ui.js';
 
 export function movement(rig,app){
  const walkBar=$('#walkBar'),tourBar=$('#tourBar'),pad=$('#pad');
  let index=0,timer=0,playing=false,finished=false,speed=6,wasJourney=false;
  const exit=iconButton('stopMode','退出','X');
  const bar='<div class="progressline"><i></i></div>';
+ const toggle=(id,key)=>'<button id="'+id+'" class="walkToggle" aria-keyshortcuts="'+key+'"></button>';
+ let startName='',lastState='';
+ function walkState({third,running,indoor}){
+   const flags=[third,running,indoor].join();
+   if(walkBar.hidden||flags===lastState)return;
+   lastState=flags;
+   function set(btn,on,glyph,text,action){
+     btn.setAttribute('aria-pressed',String(on));btn.title=action;btn.ariaLabel=action;
+     btn.innerHTML=icon(glyph,18)+'<span>'+text+'</span>';
+     mount(btn)
+   }
+   set($('#perspective'),third,third?'PersonStanding':'Eye',third?'第三人称':'第一人称',third?'切换到第一人称':'切换到第三人称');
+   if(wasJourney)return;
+   set($('#gait'),running,running?'Gauge':'Footprints',running?'跑步':'步行',running?'切换到步行':'切换到跑步');
+   $('#distance').textContent=indoor?'阳光餐厅 · 一楼':startName
+ }
  function bindExit(){
    const exitButton=$('#stopMode');
    exitButton.onclick=()=>stop();
@@ -41,12 +57,15 @@ export function movement(rig,app){
    document.body.dataset.active=rig.active;
    wasJourney=journey;speed=6;playing=true;finished=false;
    pad.hidden=journey||!matchMedia('(any-pointer:coarse)').matches&&innerWidth>900;
-   walkBar.hidden=false;
-   walkBar.innerHTML='<div class="station"><span id="stationTitle">'+(journey?'沿路漫游':'自由步行')+'</span><small id="distance">'+
-     (journey?'':esc(places[id]?.name||'沙河校区'))+'</small></div>'+
+   walkBar.hidden=false;lastState='';startName=places[id]?.name||'沙河校区';
+   walkBar.innerHTML='<div class="station"><span id="stationTitle">'+(journey?'沿路漫游':'自由漫游')+'</span><small id="distance">'+
+     (journey?'':esc(startName))+'</small></div>'+
      (journey?iconButton('pauseWalk','暂停','Pause','icon green')+'<button class="icon speed" id="pace" title="漫游速度" aria-label="漫游速度">1×</button>':
-      iconButton('returnSpot','回到步行起点','RotateCcw'))+exit+(journey?bar:'');
+      toggle('gait','R'))+toggle('perspective','V')+
+     (journey?'':iconButton('returnSpot','回到步行起点','RotateCcw'))+exit+(journey?bar:'');
    mount(walkBar);
+   $('#perspective').onclick=rig.changeView;
+   if(!journey)$('#gait').onclick=rig.changePace;
    bindExit();
    if(journey){
     $('#pauseWalk').onclick=resume;
@@ -108,5 +127,5 @@ export function movement(rig,app){
    if(rig.active==='journey')resume()
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseIfMoving()});
- return {walk,journeyProgress,arrived,tour,stop,pauseIfMoving}
+ return {walk,walkState,journeyProgress,arrived,tour,stop,pauseIfMoving}
 }

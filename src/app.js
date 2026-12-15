@@ -212,7 +212,8 @@ async function init(){
      }
    },
    stopTour:()=>travel?.stop(),arrived:()=>travel.arrived(),journeyProgress:(...args)=>travel.journeyProgress(...args),
-   resumeWalk:()=>travel.walk(current?.id||'Y00')
+   walkState:state=>travel?.walkState(state),
+   resumeWalk:()=>travel.walk(current?.id||route?.a||(Object.hasOwn(places,pose)?pose:'Y00'))
  });
  travel=movement(rig,{title,layout,clearForMotion,resumeRoute:()=>plan(filters.a,filters.b,filters.mapped,false)});
  panel=panels({layout,select,explore,plan,close,walk:travel.walk,fit:()=>rig.fitRoute(route),can3D:()=>rig.can3D,switchView:()=>rig.togglePlan()});

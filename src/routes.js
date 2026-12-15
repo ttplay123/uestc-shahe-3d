@@ -2,6 +2,7 @@ import dijkstra from 'dijkstrajs';
 import {data,places,d2,lerpXY} from './places.js';
 import {tunnelLocal,tunnel} from './passage.js';
 import {onRail,stair} from './activity.js';
+import {hallSpace} from './hall.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
 const graph={},strict={};
@@ -83,8 +84,10 @@ for(const b of data.buildings){
    walls.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),poly])
  }
 }
-export function canWalk(p){
+export function canWalk(p,camera=false){
  const[x,y]=p;
+ const room=hallSpace(p,camera===true);
+ if(room!==undefined)return room;
  if(contains(p,data.edits.station.ring))return false;
  if(onRail(p)||data.edits.shops.some(s=>contains(p,s.ring)))return false;
  for(const {center,az} of data.edits.courts){
