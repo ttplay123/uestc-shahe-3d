@@ -1,4 +1,4 @@
-import {basis,data} from './places.js';
+import {basis,data,d2} from './places.js';
 import {planters} from './crossings.js';
 
 export function serviceFronts({plane,label,posts,lobby,glowing,hitBox}){
@@ -6,6 +6,10 @@ export function serviceFronts({plane,label,posts,lobby,glowing,hitBox}){
  for(const site of data.edits.services){
    const {id,az,center,width:w,depth}=site;
    const f=plane(center,az),p=basis(center,az),printer=id==='L10',xin=id==='A14';
+   if(id==='L12'){
+     campusShop(site,{f,p,plane,label,glowing,hitBox,lobby});
+     continue
+   }
    const z=printer?depth*.5:.41;
    const shade=printer?'#23596a':xin?'#146559':'#9e3826';
    if(printer){
@@ -142,4 +146,57 @@ export function serviceFronts({plane,label,posts,lobby,glowing,hitBox}){
  f(0,-.19,2.26,w+.15,.19,.81,'#858e89');
  f(0,-.25,2.43,w-.26,.17,.58,'#adb4ac');
  f(-.64,-.31,2.637,.37,.34,.38,'#6e7775')
+}
+
+// A separate storefront on the west wall, leaving the building above intact.
+function campusShop({id,center,az,width:w,access},{f,p,plane,label,glowing,hitBox,lobby}){
+ const navy='#16395a',gold='#ceb586',white='#fff1cd',oak='#b88956';
+ hitBox(id,p(0,.27),az,w,3.83,.86,1.93);
+ const walk=access.map(i=>data.network.nodes[i]);
+ for(const [i,a] of walk.slice(0,2).entries()){
+   const b=walk[i+1],len=d2(a,b),at=plane(a,Math.atan2(b[1]-a[1],b[0]-a[0]));
+   at(len/2,0,.011+i*.002,len+.75,.021,3.12,'#b5afa1');
+   for(let j=1;j<len-1.1;j+=1.28)at(j,0,.025+i*.002,.024,.004,3.07,'#928d85')
+ }
+ f(0,1.23,.021,w+.33,.051,2.61,'#d2c8b4');
+ for(let x=-4.6;x<=4.6;x+=1.15)f(x,1.22,.048,.018,.006,2.62,'#9d988c');
+ f(0,.11,1.49,w,2.96,.26,navy);
+ for(const side of [-1,1]){
+   f(side*(w/2-.105),.24,1.47,.21,2.94,.42,navy);
+   f(side*(w/2-.105),.46,1.47,.043,2.92,.045,gold);
+   f(side*.593,.258,1.44,1.127,2.68,.09,'#355267',lobby);
+   f(side*.13,.386,1.34,.039,.61,.063,gold);
+   f(side*.61,.335,.302,1.17,.13,.046,navy);
+   f(side*1.22,.32,1.43,.096,2.91,.12,gold);
+   const mid=side*2.96;
+   f(mid,.25,1.47,3.36,2.53,.097,'#395262');
+   for(const y of [.42,1.16,1.90,2.68]){
+     f(mid,.43,y,3.39,.07,.49,oak);
+     f(mid,.576,y-.049,3.26,.022,.068,'#ffedc8',glowing)
+   }
+   const colors=['#b9623f','#2c5d75','#ede1bd','#7a997f','#d3a647'];
+   for(let j=0;j<5;j++){
+     const u=mid+(j-2)*.61;
+     for(let k=0;k<2;k++){
+       const y=.46+k*.74,tone=colors[(j+k*2+(side>0?1:0))%5];
+       f(u,.483,y+.204,.36,.407,.172,tone);
+       f(u,.581,y+.238,.202,.115,.026,white);
+       f(u,.602,y+.238,.117,.04,.027,navy)
+     }
+     f(u,.48,2.112,.35,.356,.127,j%2?'#efe0bd':'#cfcca9');
+     for(const s of [-1,1])f(u+.086*s,.49,2.34,.02,.135,.027,gold);
+     f(u,.49,2.402,.18,.025,.027,gold);
+     f(u,.554,2.135,.156,.071,.024,navy)
+   }
+   f(mid,.62,1.47,.051,2.53,.061,gold)
+ }
+ f(0,.33,3.323,w+.18,.924,.68,navy);
+ for(const y of [2.867,3.779])f(0,.681,y,w+.2,.047,.047,gold);
+ f(0,.43,2.806,w+.22,.09,1.04,'#866d4e');
+ for(const x of [-3.35,-1.15,1.15,3.35])f(x,.76,2.746,1.86,.03,.085,white,glowing);
+ for(const s of [-1,1]){
+   f(s*3.93,.686,3.32,1.08,.022,.025,gold);
+   f(s*3.28,.686,3.32,.072,.072,.025,gold)
+ }
+ label('校园文创店',p(0,.705),az,4.85,.836,3.315,white,null,'sans',id)
 }

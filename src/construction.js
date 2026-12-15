@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {site,sitePoint,siteOutline,siteLocal,carFence,barrierHeight,bypass,signPosts} from './worksite.js';
+import {site,sitePoint,siteOutline,siteLocal,carFence,barrierHeight,bypass,lanePost,junction} from './worksite.js';
 
 const {az,origin,pit:[west,north,east,south]}=site;
 const floor=-6.4;
@@ -344,7 +344,6 @@ function hoardings({part,panel,lamp,hitBox,group}){
  ]){
    panel(x,3.68+(x-14.28)*Math.tan(t)+.13,1.55,txt.length*.425,.58,txt,ink,bg,t)
  }
- panel(81.68,9.03,1.62,3.2,.59,'←  地下通道','#fff','#145c7a');
  return night=>{material.emissiveIntensity=night*.42}
 }
 
@@ -418,14 +417,15 @@ function pavements({part,panel,beam}){
  }
  for(const x of [77,79.6,83.6,86.2])part(x,33.4,.047,1.76,.034,.22,'#eae7d4');
  for(let i=0;i<24;i++)part(81.66,34+i*1.7,.057,5.78,.016,.04,'#aca796');
- const [[x,z],[u,v]]=signPosts;
- for(const [a,b] of signPosts){
-   part(a,b,.13,.28,.19,.28,'#787c79');
-   part(a,b,1.27,.105,2.54,.105,'#435058')
- }
+ // Continue beside the fence to the existing road. Keep the junction clear.
+ const [turn,join]=junction.map(siteLocal);
+ draw(turn,join,3.04,.048,'#747b7b',0,.5);
+ draw([turn[0]-1.45,turn[1]],[join[0]-2.6,join[1]],.075,.057,'#e7cd82',-1.35);
+ draw([turn[0]+2.77,turn[1]],[join[0]-2.6,join[1]],.075,.057,'#e7cd82',1.35);
+ const [x,z]=lanePost;
+ part(x,z,.13,.28,.19,.28,'#787c79');
+ part(x,z,1.27,.105,2.54,.105,'#435058');
  beam([x,z,1.63],[x-.73,z,2.16],.055,'#526066');
  part(x-.96,z,2.35,2.32,.53,.12,'#adbfc3');
  panel(x-.96,z-.08,2.35,2.26,.47,'←  图书馆','#ffffff','#145c7a',Math.PI,'A58');
- part(u,v,1.86,.12,.55,2.57,'#adbfc3');
- panel(u-.08,v,1.86,2.51,.49,'图书馆  →','#ffffff','#145c7a',Math.PI/2,'A58')
 }

@@ -19,7 +19,7 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 78 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”“工地”。
+- 79 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”“工地”“文创店”。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。自由漫游链接保留位置、朝向、视角与步行或跑步档位。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
@@ -32,7 +32,7 @@
 
 1. ① 右转进两排绿色围挡之间的窄路，停车场仍在右手边。
 2. ② 左转，沿施工围挡直走。
-3. ③ 右转，走到图书馆正门前的小广场。
+3. ③ 经过[桂花树旁的便道](https://ttplay123.github.io/uestc-shahe-3d/#place=T00&labels=0&view=w,-95.64656,-142.86104,1.7678,-0.063,0,0)，右转到图书馆正门前的小广场。也可[直行汇入校内道路](https://ttplay123.github.io/uestc-shahe-3d/#from=T00&to=A38)，前往体育馆方向。
 
 [回放这段路线](https://ttplay123.github.io/uestc-shahe-3d/#from=T00&to=A58) · [四楼看工地](https://ttplay123.github.io/uestc-shahe-3d/#shot=libraryWindow&labels=0&light=2) · [停车场与便道](https://ttplay123.github.io/uestc-shahe-3d/#shot=libraryLane&labels=0) · [施工区鸟瞰](https://ttplay123.github.io/uestc-shahe-3d/#place=C01)
 
@@ -60,6 +60,8 @@
 
 ## 校园生活
 
+[校园文创店](https://ttplay123.github.io/uestc-shahe-3d/#place=L12)在风华餐厅新疆菜小餐厅旁。可从[两店之间的步行路线](https://ttplay123.github.io/uestc-shahe-3d/#from=A14&to=L12)前往门前，或[查看夜间招牌](https://ttplay123.github.io/uestc-shahe-3d/#place=L12&light=2)。
+
 [阳光餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15)正面左侧是[瑞幸咖啡](https://ttplay123.github.io/uestc-shahe-3d/#place=L03)。店旁的楼梯通向二楼[学生活动中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L05)，可以[从正门沿楼梯上楼](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L05)。[侧门超市](https://ttplay123.github.io/uestc-shahe-3d/#place=L04)面朝[蓝色篮球场](https://ttplay123.github.io/uestc-shahe-3d/#place=S02)，风华餐厅东侧另有[校园超市](https://ttplay123.github.io/uestc-shahe-3d/#place=A17)。
 
 [风华餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A12)旁的[新疆菜小餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A14)门口有烧烤架。餐厅后方靠近东门的是[文印中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L10)，可搜索“打印”或“补办学生卡”。[西北美食屋](https://ttplay123.github.io/uestc-shahe-3d/#place=L09)在阳光餐厅的东侧单层凸出部分，搜索“西北美食坊”也能找到。
@@ -84,7 +86,7 @@
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 路网含 465 个节点、496 条边。默认允许部分推定广场通路、施工便道和阳光餐厅楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 路网含 468 个节点、501 条边。默认允许部分推定广场通路、施工便道和阳光餐厅楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -111,9 +113,10 @@ npm run build
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
 | `src/gui.js`、`src/gui-room.js` | 桂苑双向出入口、家具碰撞、自动门与餐厅室内 |
 | `src/crossings.js`、`src/overpass.js` | 天桥高度、校门碰撞、楼梯和岗亭模型 |
-| `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋及文印中心 |
+| `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋、校园文创店及文印中心 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |
 | `src/construction.js`、`src/worksite.js` | 基坑、塔吊、停车场、施工围挡与便道通行边界 |
+| `src/osmanthus.js` | 图书馆旁桂花树、树池和铺装 |
 | `src/camera.js`、`src/movement.js` | 相机、平面图、小地图和漫游控制 |
 | `src/site.html`、`src/site.css`、`src/app.js`、`src/ui.js`、`src/panels.js` | 界面和交互 |
 

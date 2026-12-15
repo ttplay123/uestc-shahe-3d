@@ -81,7 +81,7 @@ export function panels(app){
    if(construction)refs.push(links(data.edits.construction.source,'施工公示','ExternalLink'),links(data.edits.construction.location,'项目位置','Map'));
    const library={T01:'欣苑口',T00:'主区口',C01:'施工区',A58:'图书馆'};
    const neighbours={A15:'正门',L09:'西北美食屋',L03:'瑞幸咖啡',L05:'二楼学活',L04:'侧门超市',L08:'后门',L07:'书亦烧仙草'};
-   const food={A12:'风华餐厅',A14:'新疆菜',L10:'文印中心',G02:'东门'};
+   const food={A12:'风华餐厅',A14:'新疆菜',L12:'校园文创店',L10:'文印中心',G02:'东门'};
    const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
    const cluster=library[p.id]?library:neighbours[p.id]?neighbours:food[p.id]?food:
      ['A38','G03','T02','G04','L11'].includes(p.id)?crossing:

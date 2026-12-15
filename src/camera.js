@@ -11,7 +11,7 @@ import {steering,followCamera,footLevel,groundLevel,reach} from './walking.js';
 import {inHall,indoorPortals} from './hall.js';
 import {gui,inGui} from './gui.js';
 import {tunnelLocal,tunnel} from './passage.js';
-import {site,sitePoint,siteLocation,siteRect,bypass,corners} from './worksite.js';
+import {site,sitePoint,siteLocation,siteRect,bypass,corners,osmanthus} from './worksite.js';
 import {entryAt} from './porticos.js';
 import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates} from './crossings.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
@@ -52,6 +52,7 @@ for(const [id,d,h,u,z] of [['L01',17.5,6.35,5.05,1.82],['L07',16.8,4.9,-3.4,2.08
 }
 for(const [id,d,h,u,targetH] of [
  ['A14',4.25,2.71,8.73,1.95],['L11',8.95,2.76,1.86,1.89],['L09',14.75,3.27,.2,2.04],['L10',24,5.44,-2,2],
+ ['L12',11.8,2.66,1.93,2.03],
  ['G02',16.85,3.28,-2.4,1.78],['G03',23.25,4.49,-1.7,2.25],['G04',16,3.22,1.1,1.86],
  ['A12',37.5,9.6,-2,5.7],['B09',24,7,0,4.8],
  ['A41',33,12,1,6.4],['A47',21.4,7,-1,6.2],['A22',32,11,0,6.4],
@@ -70,6 +71,13 @@ export function titleFor(key){
 }
 const point3=a=>v3(a,a[2]);
 function paintWorksite(ctx,polygon,s,small,active,trip){
+ polygon([site.osmanthus.ring],'#d3c9b6');
+ for(const {p:[x,y],r} of osmanthus){
+   ctx.beginPath();ctx.arc(x,-y,r,0,Math.PI*2);ctx.fillStyle='#447355';ctx.fill();
+   if(!small&&s>1.5){
+     ctx.beginPath();ctx.arc(x-.38,-y-.52,r*.73,0,Math.PI*2);ctx.fillStyle='#659667';ctx.fill()
+   }
+ }
  const color=active?'#a54a1c':'#a46731';
  polygon([site.ring],small?'#df9949':'#f7dfba',color,(active?2:1)/s);
  if(small||s<.75)return;
@@ -464,7 +472,13 @@ export async function makeCamera(ui){
    const follow=third?followCamera(position,theta,angle,Math.min(reach,arm+dt*6.4)):null;
    arm=follow?.dist??reach;
    if(arm>prior+.001&&arm<reach)dirty();
-   setLens((follow?.wide||0)*14,.075);
+   let extra=(follow?.wide||0)*14;
+   if(active==='journey'&&trip.b==='L12'&&!trip.altered&&trip.length-run<6){
+     const distance=d2(follow?.pt||position,places.L12.label)-.705;
+     const needed=2*Math.atan(2.84*H/(W*Math.max(1,distance)))*180/Math.PI;
+     extra+=clamp(needed-(narrow()?63:51),0,38)*(1-(trip.length-run)/6)
+   }
+   setLens(extra,.075);
    engine.doorway(position,follow?.pt);
    camera.position.copy(follow?v3(follow.pt,follow.y):v3(position,1.68+y));
    camera.rotation.set(follow?.pitch??angle,-theta,0,'YXZ');camera.updateMatrixWorld();
@@ -504,7 +518,7 @@ export async function makeCamera(ui){
        const direction=Math.atan2(arrival[0]-position[0],arrival[1]-position[1]);
        const t=1-(trip.length-run)/4.5;
        desired+=wrap(direction-desired)*t;
-       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,L07:.17,L08:.098,L09:.16,L10:.16,L11:.09,A14:.093,A15:.29}[trip.b]??.04;
+       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,L07:.17,L08:.098,L09:.16,L10:.16,L11:.09,L12:.156,A14:.093,A15:.29}[trip.b]??.04;
        pitch=cx(-.09,finalPitch,t);
        if(run>=trip.length){theta=desired+yawOffset;groundPitch=0}
      }

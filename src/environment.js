@@ -6,6 +6,7 @@ import {v3,architecture,prng} from './architecture.js';
 import {places,topOf,data} from './places.js';
 import {cutawayShader} from './passage.js';
 import {pitShader} from './construction.js';
+import {plantOsmanthus} from './osmanthus.js';
 import {site,barrierHeight} from './worksite.js';
 import {walkHeight} from './activity.js';
 import {contains} from './routes.js';
@@ -143,6 +144,7 @@ export async function world(canvas,low){
  const floor=new T.Mesh(new T.PlaneGeometry(extent,extent),groundMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const far=new T.Mesh(new T.PlaneGeometry(6400,6400),new T.MeshLambertMaterial({color:'#9ca995'}));far.position.y=-8;far.rotation.x=-Math.PI/2;scene.add(far);
  const built=architecture(scene,low);
+ plantOsmanthus(scene,low);
  const crowns=await load(crownsURL);crowns.anisotropy=low?2:4;
  const ginkgo=await load(ginkgoURL);ginkgo.anisotropy=low?2:4;
  const caps=[...buildGrove(scene,crowns,streetTrees),...buildGrove(scene,ginkgo,golden,true)];
