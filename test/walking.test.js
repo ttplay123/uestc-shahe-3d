@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {places,match,data,d2,basis} from '../src/places.js';
 import {canWalk,routeFrom,contains,sampleRoute} from '../src/routes.js';
 import {standing,scenicTree} from '../src/entrances.js';
-import {rear,atRear,hallLocal,doorFraction,tables,splitRearWall,overDoor,inHall} from '../src/hall.js';
+import {rear,atRear,hallLocal,doorFraction,tables,pillars,counters,openWalls,partitionHeight,inHall,along,hall,indoorPortals} from '../src/hall.js';
 import {dining,stair,walkHeight} from '../src/activity.js';
 import {tunnelWorld} from '../src/passage.js';
-import {advance,runningSpeed,walkingSpeed,followCamera,cameraCeiling} from '../src/walking.js';
+import {porticos,porticoLocal,fronts} from '../src/porticos.js';
+import {steering,footLevel,advance,runningSpeed,walkingSpeed,followCamera,cameraCeiling} from '../src/walking.js';
 import grove from '../src/grove.json' with {type:'json'};
 
 test('The coffee bar, Shuyi and the rear entrance have independent addresses and walkable approaches',()=>{
@@ -47,19 +48,26 @@ test('Cainiao is on the residence side of the road, faces the footpath and clear
  const r=routeFrom('A06','L01');
  for(let i=0;i<r.length;i+=.12)assert.ok(canWalk(sampleRoute(r,i).p))
 });
-test('The opening is cut once in the rear wall. There is no access through glass, seats or the counter',()=>{
- let holes=0;
+test('Both doors and the shared section walls open only under the ceiling. Furniture remains solid',()=>{
+ let holes=0,joins=0;
  for(const [idx,,polys] of data.solid){
    if(data.buildings[idx].id!=='A15')continue;
    for(const poly of polys){
-     const [ring]=splitRearWall(poly);
-     for(let i=1;i<ring.length;i++)if(overDoor(ring[i-1],ring[i]))holes++;
+     const [ring]=openWalls(poly);
+     for(let i=1;i<ring.length;i++){
+       const h=partitionHeight(ring[i-1],ring[i]);
+       if(h===hall.lintel)holes++;
+       if(h>4)joins++
+     }
    }
  }
- assert.equal(holes,1);
+ assert.equal(holes,2);
+ assert.equal(joins,12);
  for(let v=-11.5;v<10;v+=.08)assert.ok(canWalk(atRear(0,v)));
  for(const u of [-3,-2,-1.5,1.5,2,3])assert.ok(!canWalk(atRear(u,0)));
- assert.ok(!canWalk(atRear(0,-12.4)));
+ for(const [x,v] of pillars)assert.ok(!canWalk(atRear(x,v)));
+ for(const {x,t} of counters)assert.ok(!canWalk(atRear(x,-t)));
+ for(const point of Object.values(indoorPortals))assert.equal(doorFraction(point,point),1);
  for(const [u,v] of tables)assert.ok(!canWalk(atRear(u,v)));
  assert.equal(doorFraction(atRear(0,6)),0);
  for(const v of [-1,0,1])assert.equal(doorFraction(atRear(0,v)),1);
@@ -79,7 +87,7 @@ test('Walking and running are normalized and can cross the threshold in both dir
  const hit=advance(atRear(-3.1,5),angle,1,0,1.4,true);
  assert.ok(!inHall(hit)&&canWalk(hit));
  const desk=advance(atRear(0,-3),angle,0,1,1,true);
- assert.ok(Math.abs(hallLocal(desk)[0])<2)
+ assert.ok(Math.abs(hallLocal(desk)[0])<2.6)
 });
 test('Follow mode respects the stair, tunnel roof and the door canopy',()=>{
  for(const v of [0,1,3,5,-1,-2,-4,-8]){
@@ -96,4 +104,75 @@ test('Follow mode respects the stair, tunnel roof and the door canopy',()=>{
  const tunnelCam=followCamera(tunnelWorld(53),1.91,-.4);
  assert.ok(tunnelCam&&tunnelCam.y< -1.8);
  assert.ok(tunnelCam.y>walkHeight(tunnelCam.pt)+.9)
+});
+
+test('Walking straight from either dining entrance reaches the opposite side, both by hand and by route',()=>{
+ for(const [from,to] of [['A15','L08'],['L08','A15']]){
+   const {pos,target}=standing[from],dir=Math.atan2(target[0]-pos[0],target[1]-pos[1]);
+   const r=routeFrom(from,to),outdoor=routeFrom(from,to,true);
+   assert.ok(r.length<90&&r.length>86&&r.gap>72);
+   assert.equal(r.segments.filter(s=>s.kind==='diningHall').length,1);
+   assert.ok(outdoor.length>r.length&&!outdoor.segments.some(s=>s.kind==='diningHall'));
+   for(let n=0;n<r.length;n+=.15)assert.ok(canWalk(sampleRoute(r,n).p),from+' '+n);
+   for(const fast of [false,true]){
+     let p=pos;
+     const dt=.084;
+     for(let i=0;i<400;i++){
+       p=advance(p,dir,1,0,dt,fast);
+       if(i%6===0){
+         const cam=followCamera(p,dir,0);
+         assert.ok(cam.dist>3.9,from+' '+i);
+         assert.ok(cam.y<=cameraCeiling(cam.pt)+.0001)
+       }
+       const v=hallLocal(p)[1];
+       if(from==='A15'?v>3:v< -hall.exit-4)break
+     }
+     assert.ok(from==='A15'?hallLocal(p)[1]>3:hallLocal(p)[1]<-hall.exit-4)
+   }
+ }
+ for(let v=-4;v<hall.exit+4;v+=.22){
+   for(const dx of [-.79,0,.79])assert.ok(canWalk(along(v,dx)),v+' '+dx)
+ }
+ assert.ok(!routeFrom('G00','A06').segments.some(s=>s.kind==='diningHall'))
+});
+test('The library door stops a sprint, permits sliding and never loses a third-person camera',()=>{
+ const site=porticos.find(s=>s.id==='A58'),a=site.az;
+ const halt=advance(standing.A58.pos,-a,1,0,5.6,true);
+ const [u,v]=porticoLocal(site,halt);
+ assert.ok(Math.abs(u)<.01&&v>=.86&&v<1.01);
+ assert.equal(footLevel(halt),.45);
+ assert.ok(d2(advance(halt,-a,1,0,1.2,true),halt)<.13);
+ const drift=advance(halt,-a,1,1,.63,true),[x,z]=porticoLocal(site,drift);
+ assert.ok(x>2.4&&z>.85&&z<1.2);
+ for(let j=0;j<72;j++){
+   const cam=followCamera(halt,-a+j*Math.PI/36,.13);
+   assert.ok(canWalk(cam.pt,true)&&Number.isFinite(cam.pitch)&&cam.y<cameraCeiling(cam.pt)+.0001);
+   assert.ok(cam.dist>.17||cam.y>footLevel(halt)+2.27);
+   assert.ok(cam.y>footLevel(halt)+1.7)
+ }
+ for(const entry of porticos){
+   const f=basis(entry.origin,entry.az);
+   if(entry.id!=='A15')assert.ok(!canWalk(f(0,.35)),entry.id);
+   for(const side of [-1,1])assert.ok(!canWalk(f(side*entry.post,entry.row)),entry.id);
+ }
+});
+test('Holding a direction does not orbit. The lens catches up to each direction at a bounded rate',()=>{
+ const start=standing.A58.pos;
+ for(const [forward,side] of [[0,1],[0,-1],[-1,0],[1,-1],[1,1]]){
+   const controller=steering();
+   const base=-fronts.A58[1],bearing=base+Math.atan2(side,forward);
+   let p=start,yaw=base;
+   for(let i=0;i<120;i++){
+     const out=controller.drive(p,yaw,forward,side,1/60,true);
+     assert.ok(Math.abs(out.yaw-yaw)<.1);
+     p=out.point;yaw=out.yaw
+   }
+   assert.ok(Math.abs(d2(start,p)-runningSpeed*2)<.005);
+   assert.ok(Math.cos(yaw-bearing)>.9999);
+   const still=controller.drive(p,yaw,0,0,.09,true);
+   assert.deepEqual(still.point,p);
+   controller.release();
+   const next=controller.drive(p,yaw,1,0,.05,false);
+   assert.ok(Math.abs(next.yaw-yaw)<.002)
+ }
 });

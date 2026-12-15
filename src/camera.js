@@ -7,8 +7,9 @@ import {world,groundImage} from './environment.js';
 import {walkHeight,stairRim,dining,stair} from './activity.js';
 import {standing,fronts} from './entrances.js';
 import {student} from './student.js';
-import {advance,followCamera,footLevel} from './walking.js';
-import {inHall} from './hall.js';
+import {steering,followCamera,footLevel,groundLevel,reach} from './walking.js';
+import {inHall,indoorPortals} from './hall.js';
+import {entryAt} from './porticos.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
 const rad=(a)=>a*Math.PI/180;
 const clamp=T.MathUtils.clamp;
@@ -16,6 +17,7 @@ const cx=(a,b,t)=>a+(b-a)*t;
 const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const serviceViews=new Set(['A15','S02','L05','L01','L08',...data.edits.shops.map(s=>s.id)]);
+const servicePoints=[...data.edits.shops,{...data.edits.station,id:'L01'}];
 const fallbackImage=new Image();
 fallbackImage.src=groundImage;
 const spots={
@@ -308,14 +310,37 @@ export async function makeCamera(ui){
   tiny.fillStyle='#0b77ab';tiny.strokeStyle='#fff';tiny.lineWidth=1.6;
   tiny.beginPath();tiny.arc(0,0,4.3,0,Math.PI*2);tiny.fill();tiny.stroke();tiny.restore()
  }
- let avatar=null,third=false,running=false,arm=4.32,actorYaw=0;
+ let avatar=null,third=false,running=false,arm=reach,actorYaw=0,nearby='';
+ function placeAt(p){
+   if(inHall(p))return '阳光餐厅 · 一楼';
+   if(d2(p,indoorPortals.L08)<6.3)return places.L08.name;
+   if(d2(p,indoorPortals.A15)<8)return '阳光餐厅正门';
+   const entry=entryAt(p);
+   if(entry)return places[entry.site.id]?.name||'';
+   if(walkHeight(p)<-.1)return '地下通道';
+   if(walkHeight(p)>.1)return places.L05.name;
+   for(const shop of servicePoints){
+     if(d2(p,shop.center)<shop.width*.5+1.2)return places[shop.id].name
+   }
+   return ''
+ }
+ const steeringInput=steering();
+ function manualTurn(delta){
+   theta+=delta;steeringInput.turn(delta)
+ }
  const sprint=()=>active==='journey'?autowalk?.speed>=6:running||pressed.has('ShiftLeft')||pressed.has('ShiftRight');
+ function setLens(extra=0,near=.19){
+   const fov=(narrow()?63:51)+extra;
+   if(camera.fov===fov&&camera.near===near)return;
+   camera.fov=fov;camera.near=near;camera.updateProjectionMatrix()
+ }
  function aimWalk(previous=position,dt=0){
-   const y=walkHeight(position),dist=d2(position,previous),angle=pitch+groundPitch;
+   const y=groundLevel(position),dist=d2(position,previous),angle=pitch+groundPitch;
    const prior=arm;
-   const follow=third?followCamera(position,theta,angle,Math.min(4.32,arm+dt*6.4)):null;
-   arm=follow?.dist??(third?1.32:4.32);
-   if(arm>prior+.001&&arm<4.32)dirty();
+   const follow=third?followCamera(position,theta,angle,Math.min(reach,arm+dt*6.4)):null;
+   arm=follow?.dist??reach;
+   if(arm>prior+.001&&arm<reach)dirty();
+   setLens((follow?.wide||0)*14,.075);
    engine.doorway(position,follow?.pt);
    camera.position.copy(follow?v3(follow.pt,follow.y):v3(position,1.68+y));
    camera.rotation.set(follow?.pitch??angle,-theta,0,'YXZ');camera.updateMatrixWorld();
@@ -325,10 +350,11 @@ export async function makeCamera(ui){
      else actorYaw=theta;
      if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true}))dirty()
    }else avatar?.hide();
-   ui.walkState({third,running:!!sprint(),indoor:inHall(position)});
+   if(active==='walk')nearby=placeAt(position)||nearby;
+   ui.walkState({third,running:!!sprint(),nearby});
  }
  function changeView(){
-   third=!third;arm=4.32;dirty()
+   third=!third;arm=reach;dirty()
  }
  function changePace(){
    running=!running;dirty()
@@ -345,7 +371,8 @@ export async function makeCamera(ui){
      position=view.p;
      const inclination=Math.atan2(walkHeight(ahead.p)-walkHeight(position),3);
      groundPitch+=(inclination*.88-groundPitch)*Math.min(1,dt*6);
-     const storefront=trip.b.startsWith('L')||trip.b==='A15';
+     const exiting=(trip.b==='L08'||trip.b==='A15')&&trip.segments.some(s=>s.kind==='diningHall');
+     const storefront=!exiting&&(trip.b.startsWith('L')||trip.b==='A15');
      const arrival=trip.altered&&trip.points.at(-1)!==places[trip.b].entry?null:storefront?standing[trip.b]?.target:trip.b.startsWith('S05')?places[trip.b].label:null;
      let desired=run>=trip.length-.25?view.angle:Math.atan2(ahead.p[0]-position[0],ahead.p[1]-position[1]);
      if(arrival&&trip.length-run<4.5){
@@ -364,9 +391,12 @@ export async function makeCamera(ui){
    const f=Number(pressed.has('KeyW')||pressed.has('ArrowUp'))-Number(pressed.has('KeyS')||pressed.has('ArrowDown'))-joy[1]+wheelMotion;
    const side=Number(pressed.has('KeyD'))-Number(pressed.has('KeyA'))+joy[0];
    const turn=Number(pressed.has('ArrowRight'))-Number(pressed.has('ArrowLeft'));
-   theta+=turn*dt*1.63;wheelMotion*=Math.pow(.001,dt);
+   if(turn)manualTurn(turn*dt*1.63);
+   wheelMotion*=Math.pow(.001,dt);
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
-   position=advance(position,theta,f,side,dt,sprint());
+   const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0);
+   position=control.point;theta=control.yaw;
+   if(control.settling)dirty();
    aimWalk(previous,dt)
  }
  function tick(t){
@@ -415,11 +445,11 @@ export async function makeCamera(ui){
      let base=places[id]?.entry||[135,-220];
      const possible=data.network.nodes.filter(canWalk).sort((a,b)=>d2(a,base)-d2(b,base));position=[...possible[0]]
    }
-   arm=4.32;last=performance.now();aimWalk();dirty();return true
+   nearby='';steeringInput.reset();arm=reach;last=performance.now();aimWalk();dirty();return true
  }
  function leave(){
    if(active==='tour'){active='';controls.enabled=!plan;dirty();return}
-   active='';pressed.clear();joy=[0,0];wheelMotion=0;controls.enabled=!plan;autowalk=null;engine?.overlay(true);engine?.doorway(null);avatar?.hide();
+   active='';pressed.clear();joy=[0,0];wheelMotion=0;controls.enabled=!plan;autowalk=null;engine?.overlay(true);engine?.doorway(null);avatar?.hide();setLens();
    if(before){setOrbit(before.pos,before.target);before=null}dirty()
  }
  function tour(on){if(on&&plan)togglePlan(false);active=on?'tour':'';controls.enabled=true;dirty()}
@@ -472,7 +502,7 @@ export async function makeCamera(ui){
    const pt=[e.clientX,e.clientY],dx=pt[0]-old[0],dy=pt[1]-old[1];
    if(press&&Math.hypot(pt[0]-press.x,pt[1]-press.y)>5)press.valid=false;
    if(active==='walk'||active==='journey'){
-     if(active==='walk')theta+=dx*.0046;else yawOffset+=dx*.004;
+     if(active==='walk')manualTurn(dx*.0046);else yawOffset+=dx*.004;
      pitch=clamp(pitch-dy*.0038,-1.19,1.09);dirty()
    }else if(plan){
      if(fingers.size===1){
@@ -500,12 +530,15 @@ export async function makeCamera(ui){
  const pad=ui.pad,nub=pad.querySelector('span');
  function stick(e){
    const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-   const r0=r.width*.30,d=Math.max(Math.hypot(x,y),r0);
-   joy=[x/d,y/d];nub.style.transform='translate('+joy[0]*r0+'px,'+joy[1]*r0+'px)';dirty()
+   const r0=r.width*.30,len=Math.hypot(x,y),d=Math.max(len,r0);
+   joy=len<r0*.13?[0,0]:[x/d,y/d];
+   if(Math.abs(joy[0])<.075*Math.abs(joy[1]))joy[0]=0;
+   if(Math.abs(joy[1])<.075*Math.abs(joy[0]))joy[1]=0;
+   nub.style.transform='translate('+joy[0]*r0+'px,'+joy[1]*r0+'px)';dirty()
  }
  pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);stick(e)});
  pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))stick(e)});
- pad.addEventListener('lostpointercapture',()=>{joy=[0,0];nub.style.transform='';dirty()});
+ pad.addEventListener('lostpointercapture',()=>{joy=[0,0];steeringInput.release();nub.style.transform='';dirty()});
  window.addEventListener('keydown',e=>{
   if(!['walk','journey'].includes(active)||document.querySelector('dialog[open]')||e.target.matches('select,input,textarea')||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.code==='KeyV'||e.code==='KeyR'&&active==='walk'){
@@ -515,8 +548,12 @@ export async function makeCamera(ui){
   if(!['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code))return;
   e.preventDefault();pressed.add(e.code);dirty()
  });
- window.addEventListener('keyup',e=>{pressed.delete(e.code);dirty()});
- function releaseInputs(){pressed.clear();joy=[0,0];wheelMotion=0;press=null;fingers.clear();nub.style.transform='';dirty()}
+ window.addEventListener('keyup',e=>{
+   pressed.delete(e.code);
+   if(!joy.some(Boolean)&&!['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown'].some(k=>pressed.has(k)))steeringInput.release();
+   dirty()
+ });
+ function releaseInputs(){pressed.clear();steeringInput.reset();joy=[0,0];wheelMotion=0;press=null;fingers.clear();nub.style.transform='';dirty()}
  window.addEventListener('blur',releaseInputs);
  for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('beforetoggle',releaseInputs);
  controls.addEventListener('start',()=>{transition=null;if(active==='tour')ui.stopTour()});
@@ -538,7 +575,7 @@ export async function makeCamera(ui){
    }
    if(type==='w'&&[4,6].includes(number.length)&&number.slice(4).every(n=>n===1||n===0)&&canWalk(number.slice(0,2))&&engine){
      third=!!number[4];running=!!number[5];
-     ui.resumeWalk();position=number.slice(0,2);theta=number[2];pitch=clamp(number[3],-1.19,1.09);arm=4.32;aimWalk();dirty();return true
+     ui.resumeWalk();position=number.slice(0,2);theta=number[2];pitch=clamp(number[3],-1.19,1.09);arm=reach;aimWalk();dirty();return true
    }
    return false
  }

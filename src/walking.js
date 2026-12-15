@@ -1,10 +1,40 @@
 import {walkHeight,localStair,stair,stairHeight} from './activity.js';
-import {canWalk} from './routes.js';
-import {hallLocal,hall} from './hall.js';
+import {canWalk,contains} from './routes.js';
+import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal} from './passage.js';
-import {d2} from './places.js';
+import {data,height} from './places.js';
+import {entryAt,entryLevel} from './porticos.js';
 
 export const walkingSpeed=3.65,runningSpeed=7.6;
+
+// A held direction uses the bearing at the start of that gesture, not the rotating lens.
+export function steering(){
+ let base=null,goal=null;
+ function reset(){base=goal=null}
+ function turn(delta){
+   if(base!==null)base+=delta;
+   goal=null
+ }
+ function drive(p,theta,forward,side,dt,running,manual=false){
+   const magnitude=Math.hypot(forward,side);
+   let next=p;
+   if(magnitude>.0001){
+     base??=theta;
+     next=advance(p,base,forward,side,dt,running);
+     const dx=next[0]-p[0],dy=next[1]-p[1];
+     if(Math.hypot(dx,dy)>.0001)goal=Math.atan2(dx,dy)
+   }else base=null;
+   if(manual)goal=null;
+   if(goal!==null){
+     const diff=Math.atan2(Math.sin(goal-theta),Math.cos(goal-theta));
+     const step=Math.min(Math.abs(diff)*(1-Math.exp(-9*dt)),dt*5.7);
+     theta+=Math.sign(diff)*step;
+     if(Math.abs(diff)-step<.002){theta+=diff-Math.sign(diff)*step;goal=null}
+   }
+   return {point:next,yaw:theta,settling:goal!==null}
+ }
+ return {reset,turn,drive,release(){base=null}}
+}
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
 export function footLevel(p){
@@ -17,10 +47,13 @@ export function footLevel(p){
    return stairHeight(v)
  }
  const [u,z]=hallLocal(p);
- if(Math.abs(u)<hall.width/2&&z<0&&z>-hall.length)return .078;
+ if(inHall(p))return .078;
+ const porch=entryAt(p);
+ if(porch?.site.id==='A15'&&porch.v<5.31&&Math.abs(porch.u)<9.31)return .075;
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
- return walkHeight(p)
+ return entryLevel(porch)||walkHeight(p)
 }
+export const groundLevel=p=>entryLevel(entryAt(p),true)||walkHeight(p);
 
 // Bound substeps even on slow devices, so a sprint cannot skip over a rail or a thin wall.
 export function advance(start,theta,forward,side,dt,running){
@@ -31,40 +64,82 @@ export function advance(start,theta,forward,side,dt,running){
  const y=(Math.cos(theta)*forward-Math.sin(theta)*side)*stride/n;
  let p=start;
  for(let i=0;i<n;i++){
-   const legal=q=>canWalk(q)&&Math.abs(walkHeight(p)-walkHeight(q))<.24;
+   const legal=q=>canWalk(q)&&Math.abs(groundLevel(p)-groundLevel(q))<.24;
    const q=[p[0]+x,p[1]+y];
    if(legal(q))p=q;
-   else if(legal([q[0],p[1]]))p=[q[0],p[1]];
-   else if(legal([p[0],q[1]]))p=[p[0],q[1]];
-   else break
+   else {
+     // Infer the free half-plane at contact. Project along it, even for rotated walls.
+     let nx=0,ny=0;
+     for(let k=0;k<16;k++){
+       const a=k*Math.PI/8,dx=Math.cos(a),dy=Math.sin(a);
+       if(!legal([q[0]+.24*dx,q[1]+.24*dy])){nx-=dx;ny-=dy}
+     }
+     const norm=Math.hypot(nx,ny);
+     if(norm<.01)break;
+     nx/=norm;ny/=norm;
+     const slide=x*ny-y*nx;
+     if(Math.abs(slide)<.24*Math.hypot(x,y))break;
+     const step=[p[0]+slide*ny,p[1]-slide*nx];
+     if(legal(step))p=step;
+     else {
+       const gap=Math.abs(slide)*.20;
+       const away=[step[0]+gap*nx,step[1]+gap*ny];
+       if(!legal(away))break;
+       p=away
+     }
+   }
  }
  return p
 }
+const roofs=data.buildings.filter(b=>b.kind==='roof'&&b.id!=='A55').map(b=>({
+ bounds:b.rings.map(r=>r[0]),limit:height(b)-.68
+}));
 export function cameraCeiling(p){
  const [x,v]=hallLocal(p);
- if(Math.abs(x)<hall.width/2&&v>=-hall.length&&v<=3.15){
-   if(v<-.6)return 3.54;
-   if(Math.abs(x)<3.8)return 2.42
- }
+ if(Math.abs(x)<3.91&&v>-.74&&v<=3.15)return 2.39;
+ if(Math.abs(x-hall.frontX)<2.75&&-v>=hall.length-.68&&-v<=hall.exit+1)return 2.39;
+ if(x>hall.left&&x<hall.right&&v<0&&-v<hall.length)return 2.81;
+ const porch=entryAt(p);
+ let cap=porch&&porch.v<=porch.site.d+.2&&Math.abs(porch.u)<porch.site.w/2+.2?porch.site.h-.6:Infinity;
+ for(const roof of roofs)if(roof.limit<cap&&roof.bounds.some(r=>contains(p,r)))cap=roof.limit;
  const [u,w]=tunnelLocal(p);
  if(Math.abs(w)<tunnel.halfWidth&&u>tunnel.left-.3&&u<tunnel.len-tunnel.right+.3)return -1.86;
  const [sx,sv]=localStair(p);
  if(Math.abs(sx)<stair.width/2&&sv>=0&&sv<3.25)return stair.rise+2.35;
- return Infinity
+ return cap
 }
-export function followCamera(position,theta,pitch,desired=4.32){
- const s=Math.sin(theta),c=Math.cos(theta),eye=walkHeight(position)+1.29;
- let pt=position,dist=0,maxSlope=Infinity;
- // Test the segment, not just its end. Include the ceiling as the camera passes through doors.
- const n=Math.ceil(desired/.19);
+export const reach=4.32;
+export function followCamera(position,theta,pitch,desired=reach){
+ const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position),eye=level+1.29;
+ let pt=position,dist=0,maxSlope=Infinity,prior=level;
+ // A swept arm clips against the first obstacle. It cannot jump through a thin window frame.
+ const test=d=>[position[0]-s*d,position[1]-c*d];
+ const n=Math.ceil(desired/.15);
  for(let i=1;i<=n;i++){
-   const d=desired*i/n,q=[position[0]-s*d,position[1]-c*d];
-   if(!canWalk(q,true)||Math.abs(walkHeight(q)-walkHeight(pt))>.44)break;
-   pt=q;dist=d;maxSlope=Math.min(maxSlope,(cameraCeiling(pt)-eye)/d)
+   let d=desired*i/n,q=test(d);
+   const free=p=>canWalk(p,true)&&Math.abs(groundLevel(p)-prior)<.5;
+   const blocked=!free(q);
+   if(blocked){
+     let lo=dist,hi=d;
+     for(let j=0;j<4;j++){
+       const mid=(lo+hi)*.5;
+       if(free(test(mid)))lo=mid;else hi=mid
+     }
+     if(lo<=dist+.002)break;
+     d=lo;q=test(d)
+   }
+   pt=q;dist=d;prior=groundLevel(pt);
+   maxSlope=Math.min(maxSlope,(cameraCeiling(pt)-eye)/d);
+   if(blocked)break
  }
- const h=walkHeight(pt);
- const rise=Math.tan(Math.min(.89,Math.max(-.27,.285-pitch*.84)))*dist;
- const y=Math.min(eye+maxSlope*dist,Math.max(h+1.04,eye+rise+(h-walkHeight(position))*.72));
- if(dist<1.25||!Number.isFinite(y))return null;
- return {pt,y,dist,pitch:Math.atan2(eye-y,d2(pt,position))}
+ // When the character turns with their back against a wall, look over their shoulder
+ // from above. Never remove the character or put the lens inside the head.
+ const tight=Math.max(0,Math.min(1,(3.18-dist)/2.77));
+ const lift=tight*tight*(3-2*tight);
+ const rise=Math.tan(Math.min(.9,Math.max(-.26,.285-pitch*.82)))*dist;
+ const ideal=eye+rise+(prior-level)*.72;
+ const limit=dist>0?eye+maxSlope*dist:cameraCeiling(position);
+ const y=Math.min(limit,Math.max(prior+1.05,ideal*(1-lift)+(level+3.07)*lift));
+ const angle=Math.atan2(eye-y,dist+lift*.46);
+ return {pt,y,dist,pitch:angle,wide:lift}
 }

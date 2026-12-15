@@ -104,6 +104,7 @@ export function panels(app){
    if(viable){
      if(trip.stairs>0)remark.push(trip.segments.some(s=>s.tunnel)?'经地下通道，有台阶':'含台阶');
      if(trip.gap>0)remark.push('含约 '+Math.round(trip.gap)+' 米推定通路');
+     if(trip.segments.some(s=>s.kind==='diningHall'))remark.push('经餐厅一楼，室内布局为示意');
      if(trip.altered)remark.push('起终点已就近匹配已记录道路');
      if(data.edits.pitches.some(p=>p.id===b))remark.push('终点在场地南侧路边，距场边约 19 米');
    }

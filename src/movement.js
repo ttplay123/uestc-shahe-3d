@@ -8,8 +8,8 @@ export function movement(rig,app){
  const bar='<div class="progressline"><i></i></div>';
  const toggle=(id,key)=>'<button id="'+id+'" class="walkToggle" aria-keyshortcuts="'+key+'"></button>';
  let startName='',lastState='';
- function walkState({third,running,indoor}){
-   const flags=[third,running,indoor].join();
+ function walkState({third,running,nearby}){
+   const flags=[third,running,nearby].join();
    if(walkBar.hidden||flags===lastState)return;
    lastState=flags;
    function set(btn,on,glyph,text,action){
@@ -20,7 +20,7 @@ export function movement(rig,app){
    set($('#perspective'),third,third?'PersonStanding':'Eye',third?'第三人称':'第一人称',third?'切换到第一人称':'切换到第三人称');
    if(wasJourney)return;
    set($('#gait'),running,running?'Gauge':'Footprints',running?'跑步':'步行',running?'切换到步行':'切换到跑步');
-   $('#distance').textContent=indoor?'阳光餐厅 · 一楼':startName
+   $('#distance').textContent=nearby||startName
  }
  function bindExit(){
    const exitButton=$('#stopMode');
@@ -75,7 +75,7 @@ export function movement(rig,app){
  }
  function journeyProgress(dist,total,segment){
    if(!wasJourney)return;
-   const label=segment?.kind==='activitySteps'?(segment.ascending?'上楼':'下楼'):segment?.kind==='stairs'?'台阶':segment?.tunnel?'地下通道':segment?.infer?'推定通路':'';
+   const label=segment?.kind==='diningHall'?'餐厅一楼':segment?.kind==='activitySteps'?(segment.ascending?'上楼':'下楼'):segment?.kind==='stairs'?'台阶':segment?.tunnel?'地下通道':segment?.infer?'推定通路':'';
    $('#distance').textContent=(label&&!finished?label+' · ':'')+'剩余 '+Math.ceil(total-dist)+' 米';
    $('#walkBar .progressline i').style.width=(dist/total*100)+'%'
  }

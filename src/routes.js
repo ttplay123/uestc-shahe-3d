@@ -3,14 +3,16 @@ import {data,places,d2,lerpXY} from './places.js';
 import {tunnelLocal,tunnel} from './passage.js';
 import {onRail,stair} from './activity.js';
 import {hallSpace} from './hall.js';
+import {entryAt,entrySolid} from './porticos.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
-const graph={},strict={};
+const graph={},strict={},diningGraph={};
 const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;(g[j]||={})[i]=weight};
-const interpolated=t=>['plaza','garden','activitySteps'].includes(t);
+const interpolated=t=>['plaza','garden','activitySteps','diningHall'].includes(t);
 for(const [u,v,k,id] of edges){
  const costs=Math.hypot(d2(nodes[u],nodes[v]),k==='activitySteps'?stair.rise:0);
- add(graph,u,v,costs);
+ add(diningGraph,u,v,costs);
+ if(k!=='diningHall')add(graph,u,v,costs);
  if(!interpolated(k))add(strict,u,v,costs);
  links.set(u+','+v,{k,id});links.set(v+','+u,{k,id});
 }
@@ -28,7 +30,10 @@ export function routeFrom(a,b,mapped=false){
  if(!places[a]||!places[b]||a===b)return null;
  const from=selectNode(a,mapped),to=selectNode(b,mapped);
  if(from===to)return{a,b,mapped,points:[nodes[from]],segments:[],length:0,minutes:0};
- const vertex=dijkstra.find_path(mapped?strict:graph,from,to).map(Number);
+ // Only visits within the dining complex may use the illustrative indoor shortcut.
+ const local=id=>['A15','L03','L04','L05','L07','L08'].includes(id);
+ const roads=mapped?strict:local(a)&&local(b)?diningGraph:graph;
+ const vertex=dijkstra.find_path(roads,from,to).map(Number);
  const points=vertex.map(i=>nodes[i]),segments=[];
  let length=0,stairs=0,gap=0;
  for(let j=1;j<vertex.length;j++){
@@ -58,6 +63,7 @@ export function turns(route){
    const degree=prev?Math.atan2(Math.sin(s.yaw-prev.yaw),Math.cos(s.yaw-prev.yaw))*180/Math.PI:0;
    let text='';
    if(s.kind==='activitySteps')text=s.ascending?'沿楼梯上二楼':'沿楼梯下一楼';
+   else if(s.kind==='diningHall')text='穿过阳光餐厅一楼，从'+(s.to===nodes[data.edits.hall.front]?'正门':'后门')+'离开';
    else if(s.tunnel&&!prev?.tunnel)text='经地下通道，沿台阶下行';
    else if(!s.tunnel&&prev?.tunnel)text='走出地下通道';
    else if(!prev)text='向'+compass[(Math.round(s.yaw*4/Math.PI)+8)%8]+'出发';
@@ -84,12 +90,24 @@ for(const b of data.buildings){
    walls.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),poly])
  }
 }
+function touches([x,y],ring,r){
+ for(let i=1;i<ring.length;i++){
+   const [a,b]=ring[i-1],[u,v]=ring[i];
+   if(x<Math.min(a,u)-r||x>Math.max(a,u)+r||y<Math.min(b,v)-r||y>Math.max(b,v)+r)continue;
+   const dx=u-a,dy=v-b;
+   const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+   if((x-a-dx*t)**2+(y-b-dy*t)**2<r*r)return true
+ }
+ return false
+}
 export function canWalk(p,camera=false){
  const[x,y]=p;
- const room=hallSpace(p,camera===true);
+ const eye=camera===true,r=eye?.16:.42;
+ if(entrySolid(entryAt(p),r))return false;
+ const room=hallSpace(p,eye);
  if(room!==undefined)return room;
- if(contains(p,data.edits.station.ring))return false;
- if(onRail(p)||data.edits.shops.some(s=>contains(p,s.ring)))return false;
+ if(contains(p,data.edits.station.ring)||touches(p,data.edits.station.ring,r+.46))return false;
+ if(onRail(p)||data.edits.shops.some(s=>contains(p,s.ring)||touches(p,s.ring,r+(s.id==='L03'||s.id==='L07'?.89:.38))))return false;
  for(const {center,az} of data.edits.courts){
    const dx=x-center[0],dy=y-center[1];
    if(Math.abs(dx)>13||Math.abs(dy)>13)continue;
@@ -105,9 +123,10 @@ export function canWalk(p,camera=false){
    if(t!=='tunnel'&&t!=='stairs')return false;
    const a=nodes[u],b=nodes[v];return d2(a,p)+d2(p,b)<d2(a,b)+.28
  }))return false;
- for(const[x0,y0,x1,y1,r]of walls){
-  if(x<x0||x>x1||y<y0||y>y1)continue;
-  if(contains(p,r[0])&&!r.slice(1).some(h=>contains(p,h)))return false
+ const clearance=r+.2;
+ for(const[x0,y0,x1,y1,poly]of walls){
+  if(x<x0-clearance||x>x1+clearance||y<y0-clearance||y>y1+clearance)continue;
+  if(contains(p,poly[0])&&!poly.slice(1).some(h=>contains(p,h))||poly.some(ring=>touches(p,ring,clearance)))return false
  }
  return true;
 }

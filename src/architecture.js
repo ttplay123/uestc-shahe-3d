@@ -2,8 +2,8 @@ import * as T from 'three';
 import {underpass} from './passage.js';
 import {sports,basketball} from './sports.js';
 import {services} from './services.js';
-import {hall,overDoor,splitRearWall} from './hall.js';
-import {residences,residenceEdge,fronts} from './entrances.js';
+import {partitionHeight,openWalls} from './hall.js';
+import {residences,residenceEdge,fronts,porticos,mainPosts} from './porticos.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {basis, data, d2, angle, main, center, height, places, topOf, indexById} from './places.js';
 export const v3=(xy,y=0)=>new T.Vector3(xy[0],y,-xy[1]);
@@ -107,8 +107,10 @@ function blockGeo(rings,h,base,n,width,door=false){
  if(door){
    const xy=i=>[p.getX(i),p.getY(i)];
    for(let i=0;i<p.count;i+=3){
-     if(Math.abs(norm.getZ(i))>.85||!overDoor(xy(i),xy(i+1))||!overDoor(xy(i+1),xy(i+2)))continue;
-     for(let j=i;j<i+3;j++)if(p.getZ(j)<.01)p.setZ(j,hall.lintel)
+     if(Math.abs(norm.getZ(i))>.85)continue;
+     const a=xy(i),b=xy(i+1);
+     const lift=partitionHeight(a,d2(a,b)<.001?xy(i+2):b);
+     if(lift)for(let j=i;j<i+3;j++)if(p.getZ(j)<.01)p.setZ(j,lift)
    }
  }
  for(let j=0;j<p.count;j++){
@@ -178,9 +180,9 @@ export function architecture(scene,low){
    const n=part||b.levels||Math.min(...(b.partlevels.length?b.partlevels:[Math.round(height(b)/3.8)]))||1;
    const h=height(b,part),isRoof=b.kind==='roof',z0=isRoof?h-.42:0;
    const style=styleFor(b);
-   const original=poly;
-   if(b.id==='A15')poly=splitRearWall(poly);
-   const geo=blockGeo(poly,h,z0,n,style==='main'?3.85:style==='dorm'?3.28:style==='cafe'?4.12:3.85,poly!==original);
+   const isDining=b.id==='A15';
+   if(isDining)poly=openWalls(poly);
+   const geo=blockGeo(poly,h,z0,n,style==='main'?3.85:style==='dorm'?3.28:style==='cafe'?4.12:3.85,isDining);
    const top=roofMats[b.id==='A51'?1:Math.floor(rng()*roofMats.length)];
    const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):fac(style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id;
@@ -192,7 +194,7 @@ export function architecture(scene,low){
      if(l<.5)continue;
      segment(p,q,h+.23,.29,.47,'#e5dfd2',roofPieces);
      if(l>3.5)segment(p,q,h-.11,.72,.23,'#bfb6a6',roofPieces);
-     if(l>5&&style!=='gym'){
+     if(l>5&&style!=='gym'&&!(isDining&&partitionHeight(p,q))){
        segment(p,q,.49,.39,.98,style==='cafe'?'#8f6752':'#a19887');
        if(n>=3)segment(p,q,3.7,.45,.19,'#dad3c3');
      }
@@ -263,8 +265,8 @@ export function architecture(scene,low){
    for(let j=-2;j<=2;j++)m(u+j*.96,1.65,3.1,.09,2.88,.08,'#c7a273');
    m(u,1.65,3.68,3.85,.09,.08,'#b49770');
  }
- for(let j=0;j<6;j++){
-   const u=-17.25+j*6.9;col(main,u,4.13,5.51,.83,'#dfc9a4');
+ for(const u of mainPosts){
+   col(main,u,4.13,5.51,.83,'#dfc9a4');
    for(const y of [.98,1.23,5.17])m(u,4.13,y,1.23,.33,1.23,'#c4a986')
  }
  m(0,0,21.72,62.3,.41,1.75,cream);m(0,0,21.98,62.7,.16,1.81,'#b9ae9e');
@@ -302,8 +304,11 @@ export function architecture(scene,low){
    gate(s*8.35,0,1.37,4.76,.12,.14,'#a4aba7');
  }
  // Extra entrance elements modeled separately for each landmark.
- function canopy(origin,az,w,h,depth,shade,sign,id){
+ function canopy({origin,az,w,h,d:depth,shade,sign,id,post,row}){
     const f=basis(origin,az),q=plane(origin,az);
+    q(0,depth*.47,h,w,.41,depth,shade);q(0,depth*.48,h+.29,w+.25,.20,depth+.15,'#d5cdbd');
+    for(const x of [-post,post])q(x,row,h/2,.53,h,.53,shade);
+    if(id==='A15')return;
     q(0,0,h*.51,w*.94,h*.98,.48,'#414f52');
     const divisions=Math.max(4,Math.round(w/2.7)*2),step=.9*w/divisions;
     for(let j=0;j<=divisions;j++){
@@ -316,18 +321,17 @@ export function architecture(scene,low){
     q(0,.32,h*.67,.91*w,.085,.067,'#c3c3b9');
     for(const k of [-.14,.14])q(k,.38,1.55,.049,.59,.115,'#e0dfd6');
     q(0,depth/2,.225,w,.45,depth+.36,'#b4ada2');
-    q(0,depth*.47,h,w,.41,depth,shade);q(0,depth*.48,h+.29,w+.25,.20,depth+.15,'#d5cdbd');
     for(let i=0;i<3;i++)q(0,depth+.18+i*.31,.08+(2-i)*.16,w+i*.46,.16,.46,'#b4ada2');
-    for(const x of [-.4,.4])q(x*w,depth*.84,h/2,.53,h,.53,shade);
     if(id==='A54'){
       q(0,depth+.08,h-.07,w+.08,.84,.18,'#cebfaa');
       label(sign,f(0,depth+.185),az,5.75,.76,h-.045,'#692e22',null,'sans',id)
     }else if(sign)label(sign,f(0,.39),az,Math.max(3.38,w*.71),Math.min(1.22,w*.15),h-.85,'#fff2d8','#824935','sans',id)
  }
  // A12 and A15 share the pale ochre dining hall palette, with different entrance proportions.
- for(const [id,p,w] of [['A12',[108.0,171.0],17.2],['A15',[23.4,144.3],18.6]]){
+ for(const site of porticos)canopy(site);
+ for(const id of ['A12','A15']){
+   const [p]=fronts[id];
    const f=basis(p),q=plane(p,angle);
-   canopy(f(0,2.1),angle,w,4.65,4.25,'#dfcba4',null,id);
    for(const s of [-1,1]){
      q(s*4.85,2.73,3.59,.44,.54,.44,'#ac3827',posts);
      q(s*4.85,2.73,3.12,.053,.5,.053,'#dca856')
@@ -342,25 +346,13 @@ export function architecture(scene,low){
  }
  const indoor=[];
  const doorway=services(scene,{plane,label,pick,boxes,posts,lobby,glowing:streetlamps,indoor});
- const libOrigin=[-59.65,-202.46],libAngle=angle+Math.PI/2;
- const lib=plane(libOrigin,libAngle),lpos=basis(libOrigin,libAngle);
+ const [libOrigin,libAngle]=fronts.A58;
+ const lib=plane(libOrigin,libAngle);
  lib(0,1.28,9.06,31.0,16.9,1.44,'#5b8d96');
  for(let j=-9;j<=9;j++)lib(j*1.71,2.06,9.06,.071,16.92,.12,'#39616c');
  for(let j=0;j<=9;j++)lib(0,2.06,.76+j*1.82,31.16,.081,.13,'#456773');
  for(const u of[-15.6,-5.22,5.22,15.6])lib(u,2.12,9.02,.48,17.38,.88,'#c3b394');
  lib(0,1.75,17.33,32.2,1.05,1.96,'#d2c1aa');
- canopy(lpos(0,2.44),libAngle,32.32,4.91,4.28,'#e5dfd1','图书馆','A58');
- for(const [id,w,h,d,shade,name] of [
-   ['A41',16.8,5.52,4.72,'#cabfae','逸夫楼'],
-   ['A47',12.9,4.34,3.95,'#dbd3c3','第二教学楼'],
-   ['A54',15.8,4.62,3.6,'#e0cdb1','第一教学楼'],
-   ['A22',15.5,4.6,3.4,'#e1dcd3','信息与软件工程学院'],
-   ['B09',13.6,4.1,3.85,'#d9cbbc','桂苑餐厅'],
-   ['A38',28.8,6.1,5.0,'#d4d7d2','体育馆']
- ]){
-   const [origin,az]=fronts[id];
-   canopy(basis(origin,az)(0,.72),az,w,h,d,shade,name,id)
- }
  // Raked spectator benches and edge of the field.
  for(let k=0;k<10;k++){
    const z=.46+(9-k)*.43;
@@ -463,8 +455,7 @@ export function architecture(scene,low){
    const site=indexById[id],edge=residenceEdge(id);
    if(!edge)continue;
    const {cen,az,l}=edge;
-   const f=basis(cen,az),q=plane(cen,az);
-   canopy(f(0,.69),az,5.1,3.46,2.7,'#c5baa6',places[id].name,id);
+   const q=plane(cen,az);
    if(!id.startsWith('B'))continue;
    for(let j=1;j<site.levels;j++)for(let u=-l/2+2;u<l/2-1.6;u+=3.60){
      const y=j*3.15+.31;
@@ -514,13 +505,21 @@ export function architecture(scene,low){
      #include <color_fragment>
      vec2 p=roomPos.xz-vec2(${data.edits.rear.center[0]},${-data.edits.rear.center[1]});
      vec2 axis=vec2(${Math.cos(data.edits.rear.az)},${-Math.sin(data.edits.rear.az)});
-     float x=abs(dot(p,axis)), z=dot(p,vec2(axis.y,-axis.x));
+     float x=dot(p,axis), z=dot(p,vec2(axis.y,-axis.x));
      float tone=.71+.23*roomNormal.y+.10*roomNormal.x+.13*roomNormal.z;
      tone+=.08*smoothstep(0.,2.5,roomPos.y);
      if(roomPos.y<.1){
-       vec2 under=vec2(min(abs(x-3.1),abs(x-6.68)),abs(mod(z-1.37,3.34)-1.67));
-       float seat=(1.-smoothstep(.72,1.36,max(under.x,under.y)))*step(1.37,z)*step(z,11.39);
-       tone*=1.-.39*seat-.31*smoothstep(7.8,9.,x)-.30*smoothstep(11.37,12.4,z);
+       vec2 tile=vec2(x,z)*1.07;
+       vec2 edge=abs(fract(tile+.5)-.5)/max(fwidth(tile),vec2(.001));
+       float seam=1.-smoothstep(.0,.84,min(edge.x,edge.y));
+       float shade=1.-.23*seam;
+       float aisle=abs(x+z*.1815);
+       float row=abs(mod(z-1.95,3.4)-1.7);
+       float seat=abs(mod(aisle-2.07,3.74)-1.87);
+       float border=min(x+22.1,9.45-x);
+       shade*=1.-.20*(1.-smoothstep(.64,1.47,max(row,seat)))*smoothstep(2.2,3.3,aisle)*smoothstep(2.6,3.7,border);
+       shade*=.69+.31*smoothstep(.19,2.38,border);
+       tone*=shade;
      }
      tone*=.965+.035*cos(1.91*x)*cos(2.18*(z-1.61));
      diffuseColor.rgb*=max(tone,.18);`);

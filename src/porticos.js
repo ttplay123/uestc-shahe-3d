@@ -1,0 +1,98 @@
+import {basis,angle,d2,indexById,places,data,center} from './places.js';
+import {tunnel} from './passage.js';
+import {dining,stair} from './activity.js';
+export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
+export function residenceEdge(id){
+ const site=indexById[id],e=places[id].entry,r=site.rings[0][0],segs=[];
+ for(let i=1;i<r.length;i++){
+   const p=r[i-1],q=r[i],l=d2(p,q);
+   if(l<8)continue;
+   const cen=[(p[0]+q[0])*.5,(p[1]+q[1])*.5],az=Math.atan2(q[1]-p[1],q[0]-p[0]);
+   const sign=(e[0]-cen[0])*Math.sin(az)-(e[1]-cen[1])*Math.cos(az);
+   segs.push({dist:d2(cen,e)/Math.sqrt(l),cen,az:sign>=0?az:az+Math.PI,l});
+ }
+ return segs.sort((a,b)=>a.dist-b.dist)[0]
+}
+// Position, facade angle, walking distance and optional lateral offset.
+export const fronts={
+ A54:[[305.9,-153.23],Math.PI+.335,15.5],
+ L01:[data.edits.station.center,data.edits.station.az,10.4],
+ L08:[data.edits.rear.center,data.edits.rear.az,9.65],
+ A38:[[-193.9,-67.3],.741,27],
+ A41:[[302.1,-52.1],-1.17,24],
+ A47:[[289.7,-138.7],.335,18.5],
+ A22:[[212,78.1],.335,19],
+ B09:[[-282.2,-161.8],-1.341,17.5],
+ A12:[[108,171],angle,24.7],
+ A15:[[23.4,144.3],angle,23],
+ A58:[[-59.65,-202.46],angle+Math.PI/2,33],
+ T00:[tunnel.from,angle+Math.PI/2,8.5],
+ T01:[tunnel.to,angle-Math.PI/2,8.5]
+};
+for(const {id,center,az} of data.edits.shops){
+  fronts[id]=[center,az,{L02:11.7,L03:12.1,L04:14.8,L06:8.95,L07:11.25}[id]]
+}
+fronts.L05=[dining(stair.u,0),angle,stair.foot+4.1];
+for(const id of residences){
+  const edge=residenceEdge(id);
+  if(edge)fronts[id]=[edge.cen,edge.az,id==='B05'?10.5:12.6]
+}
+
+// Entry frames are shared by facade geometry, the pedestrian and the chase camera.
+export const porticos=[
+ ['A58',2.44,32.32,4.91,4.28,'#e5dfd1','图书馆'],
+ ['A12',2.1,17.2,4.65,4.25,'#dfcba4'],
+ ['A15',2.1,18.6,4.65,4.25,'#dfcba4'],
+ ['A41',.72,16.8,5.52,3.12,'#cabfae','逸夫楼'],
+ ['A47',.72,12.9,4.34,3.95,'#dbd3c3','第二教学楼'],
+ ['A54',.72,15.8,4.62,3.6,'#e0cdb1','第一教学楼'],
+ ['A22',.72,15.5,4.6,3.4,'#e1dcd3','信息与软件工程学院'],
+ ['B09',.72,13.6,4.1,3.85,'#d9cbbc','桂苑餐厅'],
+ ['A38',.72,28.8,6.1,5,'#d4d7d2','体育馆'],
+ ...residences.filter(id=>fronts[id]).map(id=>[id,.69,5.1,3.46,2.7,'#c5baa6',places[id].name])
+].map(([id,offset,w,h,d,shade,sign])=>{
+ const [pt,az]=fronts[id],origin=basis(pt,az)(0,offset);
+ return {id,origin,az,w,h,d,shade,sign,c:Math.cos(az),s:Math.sin(az),post:w*.4,row:d*.84}
+});
+export const mainPosts=Array.from({length:6},(_,i)=>-17.25+i*6.9);
+const entranceAreas=[...porticos,{id:'A51',origin:center,az:angle,c:Math.cos(angle),s:Math.sin(angle),w:39.36,h:5.88,d:5.32}];
+export function porticoLocal(site,[x,y]){
+ const dx=x-site.origin[0],dy=y-site.origin[1];
+ return [dx*site.c+dy*site.s,dx*site.s-dy*site.c]
+}
+export function entryAt(pt){
+ for(const site of entranceAreas){
+   if(Math.abs(pt[0]-site.origin[0])>site.w/2+8||Math.abs(pt[1]-site.origin[1])>site.w/2+8)continue;
+   const [u,v]=porticoLocal(site,pt);
+   if(Math.abs(u)<site.w/2+1.1&&v> -1.2&&v<site.d+1.38)return {site,u,v}
+ }
+}
+export function entrySolid(entry,r){
+ if(!entry)return false;
+ const {site:{id,w,post,row},u,v}=entry,x=Math.abs(u);
+ if(id==='A51')return x<18.25+r&&v<1.69+r||
+   Math.abs(v-4.13)<.615+r&&mainPosts.some(column=>Math.abs(u-column)<.615+r);
+ if(Math.abs(x-post)<.265+r&&Math.abs(v-row)<.265+r)return true;
+ if(id==='A15')return false; // the dining hall supplies both sides of its open doors
+ return x<w*.47+r&&v<.44+r
+}
+export function entryLevel(entry,smooth=false){
+ if(!entry)return 0;
+ const {site:{d,w,id},u,v}=entry;
+ if(id==='A15')return 0;
+ const x=Math.abs(u);
+ if(id==='A51'){
+   if(x>19.66||v>6.725)return 0;
+   if(smooth)return Math.min(.85,Math.max(0,(6.725-v)*.408),(19.85-x)*.78);
+   return v<4.135?.84:Math.max(0,Math.min(6,Math.ceil((6.725-v)/.37)))*.15
+ }
+ if(v<-.18||v>d+1.03||x>w/2+.46)return 0;
+ if(smooth){
+   return Math.max(0,Math.min(.45,(d+1.03-v)*.51,(w/2+.46-x)*.78))
+ }
+ if(v<=d+.18&&x<=w/2)return .45;
+ if(v<=d+.41&&x<=w/2)return .48;
+ if(v>=d+.26&&v<=d+.72&&x<=w/2+.23)return .32;
+ if(v>=d+.57&&v<=d+1.03)return .16;
+ return 0
+}

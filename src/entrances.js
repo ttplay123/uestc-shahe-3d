@@ -1,43 +1,10 @@
-import {basis,angle,d2,indexById,places,data} from './places.js';
+import {d2,basis,angle,places,data} from './places.js';
 import {canWalk} from './routes.js';
 import {tunnel,tunnelLocal} from './passage.js';
-import {dining,stair} from './activity.js';
-export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
-export function residenceEdge(id){
- const site=indexById[id],e=places[id].entry,r=site.rings[0][0],segs=[];
- for(let i=1;i<r.length;i++){
-   const p=r[i-1],q=r[i],l=d2(p,q);
-   if(l<8)continue;
-   const cen=[(p[0]+q[0])*.5,(p[1]+q[1])*.5],az=Math.atan2(q[1]-p[1],q[0]-p[0]);
-   const sign=(e[0]-cen[0])*Math.sin(az)-(e[1]-cen[1])*Math.cos(az);
-   segs.push({dist:d2(cen,e)/Math.sqrt(l),cen,az:sign>=0?az:az+Math.PI,l});
- }
- return segs.sort((a,b)=>a.dist-b.dist)[0]
-}
-// Position, facade angle, walking distance and optional lateral offset.
-export const fronts={
- A54:[[305.9,-153.23],Math.PI+.335,15.5],
- L01:[data.edits.station.center,data.edits.station.az,10.4],
- L08:[data.edits.rear.center,data.edits.rear.az,9.65],
- A38:[[-193.9,-67.3],.741,27],
- A41:[[302.1,-52.1],-1.17,24],
- A47:[[289.7,-138.7],.335,18.5],
- A22:[[212,78.1],.335,19],
- B09:[[-282.2,-161.8],-1.341,17.5],
- A12:[[108,171],angle,24.7],
- A15:[[23.4,144.3],angle,23],
- A58:[[-59.65,-202.46],angle+Math.PI/2,33],
- T00:[tunnel.from,angle+Math.PI/2,8.5],
- T01:[tunnel.to,angle-Math.PI/2,8.5]
-};
-for(const {id,center,az} of data.edits.shops){
-  fronts[id]=[center,az,{L02:11.7,L03:12.1,L04:14.8,L06:8.95,L07:11.25}[id]]
-}
-fronts.L05=[dining(stair.u,0),angle,stair.foot+4.1];
-for(const id of residences){
-  const edge=residenceEdge(id);
-  if(edge)fronts[id]=[edge.cen,edge.az,id==='B05'?10.5:12.6]
-}
+import {dining} from './activity.js';
+import {fronts} from './porticos.js';
+import {along,hall} from './hall.js';
+export {fronts,residenceEdge,residences} from './porticos.js';
 export const standing={};
 for(const [id,[poi,az,distance]] of Object.entries(fronts)){
  const map=basis(poi,az);
@@ -50,7 +17,8 @@ for(const [id,[poi,az,distance]] of Object.entries(fronts)){
  }
 }
 standing.L05.pitch=.26;
-standing.L08.pitch=.055;
+standing.L08={pos:along(-10.45),target:along(0),pitch:.052};
+standing.A15={pos:along(hall.exit+21),target:along(hall.exit),pitch:.063};
 standing.L07.pitch=.064;
 standing.L02.pos=basis(...fronts.L02.slice(0,2))(-3.89,10.88);
 const gaps=Object.entries(fronts).map(([key,[p,az,dist]])=>{
