@@ -1,4 +1,4 @@
-import {basis,angle,d2,indexById,places} from './places.js';
+import {basis,angle,d2,indexById,places,data} from './places.js';
 import {canWalk} from './routes.js';
 import {tunnel,tunnelLocal} from './passage.js';
 export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
@@ -15,6 +15,8 @@ export function residenceEdge(id){
 }
 // Position, facade angle, walking distance and optional lateral offset.
 export const fronts={
+ A54:[[305.9,-153.23],Math.PI+.335,15.5],
+ L01:[data.edits.station.center,data.edits.station.az,8.02],
  A38:[[-193.9,-67.3],.741,27],
  A41:[[302.1,-52.1],-1.17,24],
  A47:[[289.7,-138.7],.335,18.5],
@@ -42,13 +44,21 @@ for(const [id,[poi,az,distance]] of Object.entries(fronts)){
  }
 }
 const gaps=Object.entries(fronts).map(([key,[p,az,dist]])=>{
- const extended={A58:52,A15:41,A12:42,A38:52,A47:29,A22:35,A41:38,B09:26}[key];
+ const extended={A58:52,A15:41,A12:42,A38:52,A47:29,A22:35,A41:38,B09:26,A54:18,L01:19}[key];
  return[p,Math.cos(az),Math.sin(az),extended||dist+2.5,extended?6:2.8]
 });
 gaps.push([[144.21,-246.46],Math.cos(angle),Math.sin(angle),31,9.5]);
+const pitchViews=data.edits.pitches.map(({id,az})=>[places[id].entry,Math.cos(az),Math.sin(az)]);
 export function scenicTree([x,y,r,h]){
+ const site=data.edits.station,dx=x-site.center[0],dy=y-site.center[1];
+ if(Math.abs(dx*Math.cos(site.az)+dy*Math.sin(site.az))<site.width/2+r*.72&&
+    Math.abs(dx*Math.sin(site.az)-dy*Math.cos(site.az))<site.depth/2+r*.8)return false;
  const [along,side]=tunnelLocal([x,y]);
  if(along>-7&&along<tunnel.len+7&&Math.abs(side)<3.2+r*.58)return false;
+ for(const [[px,py],c,s] of pitchViews){
+   const dx=x-px,dy=y-py,forward=dx*c+dy*s;
+   if(forward>0&&forward<19&&Math.abs(dx*s-dy*c)<1.55)return false
+ }
  for(const [[px,py],c,s,len,w] of gaps){
    const dx=x-px,dy=y-py;
    if(Math.abs(dx)>len+13||Math.abs(dy)>len+13)continue;

@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {places,list,data,d2,match,itinerary,panoramaUrl,topOf} from '../src/places.js';
-import {routeFrom,canWalk,sampleRoute,turns} from '../src/routes.js';
+import {places,list,data,d2,match,itinerary,panoramaUrl,topOf,basis} from '../src/places.js';
+import {routeFrom,canWalk,sampleRoute,turns,contains} from '../src/routes.js';
+import {standing,scenicTree} from '../src/entrances.js';
+import grove from '../src/grove.json' with {type:'json'};
 import {passage,tunnel,tunnelWorld,tunnelLocal} from '../src/passage.js';
 
 test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
@@ -29,7 +31,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,56);
+  assert.equal(list.length,63);
   for(const p of list){
     assert.ok(p.entry&&p.entry.every(Number.isFinite),p.id);
     assert.ok(p.label.every(Number.isFinite));
@@ -44,6 +46,50 @@ test('Address book, heights, source links, network and polygons are internally c
       assert.deepEqual(ring[0],ring.at(-1));
     }
   }
+});
+test('Four mapped pitches stay separate, with the running track and both northern padel areas preserved',()=>{
+  const fields=data.edits.pitches;
+  assert.deepEqual(fields.map(f=>f.osm),[488588529,665501092,665501093,665501094]);
+  assert.equal(new Set(fields.map(f=>data.network.anchors[f.id])).size,4);
+  assert.equal(data.grounds.filter(([k])=>k==='soccer').length,5);
+  assert.equal(data.grounds.filter(([k])=>k==='padel').length,2);
+  assert.equal(match('小足球场')[0].id,'S05');
+  assert.equal(match('五人制足球场')[0].id,'S05');
+  assert.equal(match('板式网球')[0].id,'S06');
+  for(const [i,field]of fields.entries()){
+    assert.equal(field.westIndex,i+1);
+    assert.ok(data.grounds.some(([k,p])=>k==='soccer'&&JSON.stringify(p[0])===JSON.stringify(field.ring)));
+    assert.equal(fields.filter(f=>contains(field.center,f.ring)).length,1);
+    assert.ok(canWalk(places[field.id].entry));
+    const end=places[field.id].entry;
+    const southMid=field.ring[1].map((n,i)=>(n+field.ring[2][i])/2);
+    assert.ok(Math.abs(d2(end,southMid)-19)<1);
+    assert.deepEqual(routeFrom('G00',field.id,true).points.at(-1),end);
+    if(i)assert.ok(fields[i-1].center[0]<field.center[0]);
+    assert.ok(field.center[1]<0);
+    assert.ok(d2(field.ring[0],field.ring[1])>43);
+    assert.ok(d2(field.ring[1],field.ring[2])>18)
+  }
+  for(const c of data.edits.courts){
+    assert.ok(c.center[1]>160);
+    assert.ok(canWalk(c.center));
+    assert.ok(!canWalk(basis(c.center,c.az)(10,0)));
+    assert.ok(canWalk(basis(c.center,c.az)(0,5)))
+  }
+});
+test('Campus names and map access points match local references',()=>{
+  for(const alias of ['一教','第一教学楼','学术交流中心','学术报告厅','A54']){
+    assert.equal(match(alias)[0]?.name,'第一教学楼')
+  }
+  assert.equal(places.A54.b.osmName,'学术报告厅');
+  for(const q of ['快递站','取件点','菜鸟驿站'])assert.equal(match(q)[0]?.id,'L01');
+  assert.ok(places.L01.xy[0]<places.A06.xy[0]);
+  assert.ok(routeFrom('A06','L01').length<30);
+  assert.ok(!canWalk(places.L01.xy));
+  for(const pt of [places.L01.entry,standing.L01.pos,standing.A54.pos])assert.ok(canWalk(pt));
+  const inside=grove.filter(scenicTree).filter(p=>data.campus.some(g=>contains(p,g[0])));
+  assert.ok(inside.length>1200);
+  assert.ok(!inside.some(p=>contains(p,data.edits.station.ring)))
 });
 test('Each named pair routes both ways, with estimated paths either enabled or disabled',()=>{
   for(const strict of [false,true]){

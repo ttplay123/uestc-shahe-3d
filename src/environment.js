@@ -5,15 +5,21 @@ import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
 import {v3,architecture,prng} from './architecture.js';
 import {places,topOf,data} from './places.js';
 import {cutawayShader} from './passage.js';
+import {contains} from './routes.js';
 import {scenicTree} from './entrances.js';
 import candidates from './grove.json' with {type:'json'};
 import terrainURL from './art/terrain.webp';
 import crownsURL from './art/crowns.webp';
+import ginkgoURL from './art/ginkgo.webp';
 import dayURL from './art/day.webp';
 import duskURL from './art/dusk.webp';
 export const groundImage=terrainURL;
 const extent=1536;
-const trees=candidates.filter(scenicTree);
+const golden=[],streetTrees=[];
+for(const tree of candidates.filter(scenicTree)){
+ const inside=data.campus.some(r=>contains(tree,r[0])&&!r.slice(1).some(h=>contains(tree,h)));
+ (inside?golden:streetTrees).push(tree)
+}
 const skyVertex='varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const skyFragment=[
 'varying vec3 vDir; uniform sampler2D dayTex;uniform sampler2D duskTex;uniform float amber;uniform float night;uniform vec3 haze;',
@@ -25,29 +31,33 @@ const skyFragment=[
 'sky=mix(sky,dark,night);sky=mix(haze,sky,smoothstep(-.03,.157,d.y));gl_FragColor=vec4(sky,1.);',
 '#include <colorspace_fragment>',
 '}'].join('\n');
-function buildGrove(scene,atlas,low){
+function buildGrove(scene,atlas,trees,autumn=false){
  const rng=prng(419);
  const plane=new T.PlaneGeometry(1,1);
  const temp=new T.Object3D();
  const caps=[];
  for(let type=0;type<8;type++){
-   const matAtlas=atlas.clone();matAtlas.repeat.set(.249,.498);matAtlas.offset.set(type%4*.25+.0005,type<4?.501:.001);matAtlas.needsUpdate=true;
+   const matAtlas=atlas.clone();matAtlas.repeat.set(.248,.496);matAtlas.offset.set(type%4*.25+.001,type<4?.502:.002);matAtlas.needsUpdate=true;
    const cap=type>=6;
    const set=trees.filter(([, , , ,t])=>cap?6+t%2===type:t===type);
    const count=cap?set.length:set.length*2;
-   const mat=new T.MeshLambertMaterial({map:matAtlas,side:T.DoubleSide,alphaTest:.45,color:cap?'#b1ba96':'#f8f7eb'});
+   const mat=new T.MeshLambertMaterial({map:matAtlas,side:T.DoubleSide,alphaTest:.45,color:autumn?(cap?'#f6e6c9':'#fffeed'):(cap?'#b1ba96':'#f8f7eb')});
+   if(autumn)mat.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',
+       '#include <normal_fragment_maps>\n normal = normalize(normal * .74 + mat3(viewMatrix) * vec3(0.,.58,0.));')
+   };
    mat.forceSinglePass=true;mat.shadowSide=T.DoubleSide;
    const mesh=new T.InstancedMesh(plane,mat,count);
    for(let i=0;i<set.length;i++){
      const [x,y,r,h]=set[i],a=rng()*Math.PI;
      if(!cap){
-       temp.position.set(x,h*.5,-y);temp.scale.set(r*2.47,h,1);
+       temp.position.set(x,h*.5,-y);temp.scale.set(r*(autumn?2.29:2.47),h,1);
        for(let k=0;k<2;k++){
         temp.rotation.set(0,a+k*Math.PI*.5,0);temp.updateMatrix();mesh.setMatrixAt(i*2+k,temp.matrix);
-        mesh.setColorAt(i*2+k,new T.Color().setScalar(.87+rng()*.34));
+        mesh.setColorAt(i*2+k,new T.Color().setScalar(autumn?.84+rng()*.27:.87+rng()*.34));
        }
      }else{
-       temp.position.set(x,h*.709,-y);temp.scale.set(r*2.25,r*2.36,1);
+       temp.position.set(x,h*(autumn?.665:.709),-y);temp.scale.set(r*(autumn?1.89:2.25),r*(autumn?1.98:2.36),1);
        temp.rotation.set(-Math.PI/2+a*.08,0,a);temp.updateMatrix();mesh.setMatrixAt(i,temp.matrix);
        mesh.setColorAt(i,new T.Color().setScalar(.9+rng()*.26));
      }
@@ -55,6 +65,29 @@ function buildGrove(scene,atlas,low){
    mesh.receiveShadow=true;mesh.castShadow=!cap;scene.add(mesh);if(cap)caps.push(mesh)
  }
  return caps
+}
+function fallenLeaves(scene){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=432;
+ const c=canvas.getContext('2d'),random=prng(121511);
+ for(let n=0;n<540;n++){
+   const a=random()*Math.PI*2,d=Math.sqrt(random())*201;
+   if(random()<d/285)continue;
+   c.save();c.translate(216+Math.cos(a)*d,216+Math.sin(a)*d);
+   c.rotate(6.283*random());c.scale(1,.45+.6*random());
+   c.fillStyle=['#eab536','#d4a329','#ffd763','#bb811b','#fece47'][n%5];
+   c.beginPath();c.moveTo(0,0);c.arc(0,0,2.5+random()*4.9,-1.12,1.12);c.closePath();c.fill();
+   c.restore()
+ }
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const mat=new T.MeshLambertMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const litter=new T.InstancedMesh(new T.PlaneGeometry(1,1),mat,golden.length);
+ const o=new T.Object3D();
+ golden.forEach(([x,y,r],i)=>{
+   o.position.set(x+random()*.76,.022,-y-random()*.92);
+   o.rotation.set(-Math.PI/2,0,random()*6.28);o.scale.set(r*2.59,r*2.16,1);o.updateMatrix();
+   litter.setMatrixAt(i,o.matrix)
+ });
+ litter.receiveShadow=true;litter.renderOrder=1;scene.add(litter);return litter
 }
 function roadNoise(){
  const s=384,rand=prng(158),d=new Uint8Array(s*s*4);
@@ -107,7 +140,9 @@ export async function world(canvas,low){
  const far=new T.Mesh(new T.PlaneGeometry(6400,6400),new T.MeshLambertMaterial({color:'#9ca995'}));far.position.y=-8;far.rotation.x=-Math.PI/2;scene.add(far);
  const built=architecture(scene,low);
  const crowns=await load(crownsURL);crowns.anisotropy=low?2:4;
- const caps=buildGrove(scene,crowns,low);
+ const ginkgo=await load(ginkgoURL);ginkgo.anisotropy=low?2:4;
+ const caps=[...buildGrove(scene,crowns,streetTrees),...buildGrove(scene,ginkgo,golden,true)];
+ const litter=fallenLeaves(scene);
  // An emissive pool at the base of each symbolic street light.
  const poolGeom=new T.PlaneGeometry(13,13);
  const glows=new T.InstancedMesh(poolGeom,new T.ShaderMaterial({
@@ -135,6 +170,7 @@ export async function world(canvas,low){
  setTime(0);
  function render(camera){
    for(const cap of caps)cap.visible=camera.position.y>28;
+   litter.visible=camera.position.y<95;
    scene.fog.density=baseDensity/Math.max(1,camera.position.y/240);
    const size=2*Math.tan(camera.fov*Math.PI/360)*Math.max(36,camera.position.y)/Math.max(1,canvas.clientHeight);
    for(const line of pathway.children)if(line.material.dashed){
@@ -149,6 +185,11 @@ export async function world(canvas,low){
    }
    const v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
    if(!v)return null;
+   const q=[v.x,-v.z];
+   if(contains(q,data.edits.station.ring))return 'L01';
+   const pitch=data.edits.pitches.find(p=>contains(q,p.ring));
+   if(pitch)return pitch.id;
+   if(data.grounds.some(([k,poly])=>k==='padel'&&contains(q,poly[0])))return 'S06';
    return Object.values(places).filter(p=>!p.b).map(p=>[p.id,Math.hypot(v.x-p.xy[0],v.z+p.xy[1])]).sort((a,b)=>a[1]-b[1]).find(([id,l])=>l<({S01:49,S02:29,Y00:16,G00:12,Y01:21,B00:35}[id]||10))?.[0]||null;
  }
  const highlight=new T.Group(),pathway=new T.Group();scene.add(highlight,pathway);
@@ -157,6 +198,12 @@ export async function world(canvas,low){
  }
  function highlightPlace(place){
    clear(highlight);if(!place)return;
+   const rings=place.id==='L01'?[data.edits.station.ring]:place.id==='S06'?data.edits.courts.map(c=>c.ring):
+     data.edits.pitches.filter(p=>place.id==='S05'||p.id===place.id).map(p=>p.ring);
+   for(const ring of rings){
+     const geom=new T.BufferGeometry().setFromPoints(ring.map(p=>v3(p,place.id==='L01'?3.75:.18)));
+     highlight.add(new T.Line(geom,new T.LineBasicMaterial({color:'#ffefa9'})))
+   }
    if(place.b){
      for(const poly of place.b.rings){
        const h=topOf(place.b)+1;

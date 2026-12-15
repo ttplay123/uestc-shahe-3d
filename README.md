@@ -2,11 +2,13 @@
 
 电子科技大学沙河校区的个人三维复原作品。主楼广场、图书馆、教学区、西操场与一环路另一侧的欣苑都可以步行探索。网页从主楼上空开始，能切换到南门前的行人视角，沿地下通道走到宿舍区。
 
-![主楼和广场的三维鸟瞰图](preview/shahe.jpg)
+[![初冬银杏与主楼广场的三维鸟瞰图](preview/shahe.jpg)](https://ttplay123.github.io/uestc-shahe-3d/)
 
 ## 浏览
 
-可直接打开 [docs/index.html](docs/index.html) 的本地文件。脚本、模型数据、纹理与图标都放在这个文件中。校园实景全景由外部站点提供。开启 GitHub Pages 后，项目地址为 [ttplay123.github.io/uestc-shahe-3d/](https://ttplay123.github.io/uestc-shahe-3d/)。
+[在线漫游](https://ttplay123.github.io/uestc-shahe-3d/) · [五人制足球场](https://ttplay123.github.io/uestc-shahe-3d/#place=S05) · [板式网球场](https://ttplay123.github.io/uestc-shahe-3d/#place=S06) · [菜鸟驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L01) · [第一教学楼](https://ttplay123.github.io/uestc-shahe-3d/#place=A54)
+
+也可在本地浏览器直接打开 [docs/index.html](docs/index.html)。脚本、模型数据、纹理与图标都放在这个文件中。校园实景全景由外部站点提供。
 
 | 操作 | 电脑 | 手机 |
 | --- | --- | --- |
@@ -15,19 +17,26 @@
 | 自由步行 | WASD 或方向键移动，拖动转向，Shift 加速 | 左下角摇杆移动，拖动画面转向 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 56 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”。
+- 63 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“快递站”“五人制”。
 - 路线支持交换起终点、逐段指引和第一人称回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
 
 ![从南门到欣苑的路线和欣苑学生公寓](preview/xinyuan.jpg)
 
+## 西操场
+
+跑道南侧的四片小足球场可以分别选中、分享和规划路线。在[场地总览](https://ttplay123.github.io/uestc-shahe-3d/#place=S05)点击中圈数字，或直接前往[西起第 1 片](https://ttplay123.github.io/uestc-shahe-3d/#place=S05A)、[第 2 片](https://ttplay123.github.io/uestc-shahe-3d/#place=S05B)、[第 3 片](https://ttplay123.github.io/uestc-shahe-3d/#place=S05C)、[第 4 片](https://ttplay123.github.io/uestc-shahe-3d/#place=S05D)。数字按由西到东的顺序标注，仅供作品内定位。
+
+[![西操场跑道南侧四片小足球场](preview/futsal.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=S05)
+
 ## 复原依据
 
 - 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。85 条主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆等按公开影像单独制作入口与局部构件。
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。相邻 A14 原始地图名称冲突，保留来源，暂不列为独立地点。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
-- 路网含 418 个节点、449 条边。默认允许穿越部分推定广场通路。只走地图已记录道路时，起终点可能移动到附近的已记录节点。行走速度按 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
+- 路网含 424 个节点、455 条边。默认允许穿越部分推定广场通路。只走地图已记录道路时，起终点可能移动到附近的已记录节点。行走速度按 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -47,6 +56,7 @@ npm run build
 | `src/data.json` | 地块、楼体、分段、环境和路网 |
 | `src/places.js` | 地名、搜索别名、导览次序、层高规则 |
 | `src/architecture.js`、`src/entrances.js` | 建筑立面、构件、入口与取景 |
+| `src/sports.js` | 五人制足球场的场线、球门与球网，板式网球场的中网和围挡 |
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |
 | `src/camera.js`、`src/movement.js` | 相机、平面图、小地图和漫游控制 |

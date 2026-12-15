@@ -5,15 +5,15 @@ import {
  School, Building2, BedDouble, Utensils, Trees, Goal, DoorOpen, ChevronsUpDown, ArrowDownUp, Circle,
  Flag, Play, Pause, SkipBack, SkipForward, RotateCcw, MoveUp, CornerUpLeft, CornerUpRight, ArrowDownToLine,
  Milestone, Camera, Box, Target, GraduationCap, Trophy, Waves, Check, Move3d, StepForward, CircleDot,
- ShoppingBasket, Church, ArrowUpRight, Navigation, ArrowUpFromLine
+ ShoppingBasket, Church, ArrowUpRight, Navigation, ArrowUpFromLine, Package, Volleyball
 } from 'lucide';
-import {list,places,popular,topOf} from './places.js';
+import {list,places,popular,topOf,data} from './places.js';
 const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags,House,Plus,Minus,
  Maximize,Minimize,MapPin,Route,Footprints,Compass,Map:MapIcon,ChevronLeft,ChevronRight,ChevronUp,Undo2,
  Github,Download,Copy,ImageDown,ArrowLeft,ExternalLink,LibraryBig,School,Building2,BedDouble,Utensils,
  Trees,Goal,DoorOpen,ChevronsUpDown,ArrowDownUp,Circle,Flag,Play,Pause,SkipBack,SkipForward,RotateCcw,
  MoveUp,CornerUpLeft,CornerUpRight,ArrowDownToLine,Milestone,Camera,Box,Target,GraduationCap,Trophy,Waves,
- Check,Move3d,StepForward,CircleDot,ShoppingBasket,Church,ArrowUpRight,Navigation,ArrowUpFromLine};
+ Check,Move3d,StepForward,CircleDot,ShoppingBasket,Church,ArrowUpRight,Navigation,ArrowUpFromLine,Package,Volleyball};
 export const $=s=>document.querySelector(s);
 export const all=s=>[...document.querySelectorAll(s)];
 export const escapeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -31,7 +31,7 @@ export function mount(root=document){
 export function setIcon(btn,name,label){
  drawIcon(btn,name,19);btn.title=label;btn.ariaLabel=label
 }
-export const symbol=p=>({A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
+export const symbol=p=>p.id.startsWith('S05')?'Goal':({A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
  ({教学:'School',宿舍:'BedDouble',校门:'DoorOpen',生活:'Utensils',运动:'Trophy',景观:'Trees'}[p.kind]||'MapPin'));
 let messageTimer;
 export function toast(text,ms=2600){
@@ -52,8 +52,13 @@ export function makeLabels(choose){
    const b=document.createElement('button');
    b.className='marker';b.hidden=true;b.dataset.id=p.id;
    b.innerHTML=icon(symbol(p),14)+'<span>'+escapeText(p.name)+'</span>';
+   const field=data.edits.pitches.find(s=>s.id===p.id);
+   if(field){
+     b.title=b.ariaLabel=p.name;
+     b.dataset.number=field.westIndex
+   }
    b.addEventListener('click',()=>choose(p.id));
-   root.append(b);labels.set(p.id,{b,h:p.b?topOf(p.b)+.65:2.5});
+   root.append(b);labels.set(p.id,{b,h:p.b?topOf(p.b)+.65:p.id==='L01'?4.5:p.id==='S06'?4:2.5});
  }
  mount(root);
  let shown=new Set();
@@ -67,10 +72,28 @@ export function makeLabels(choose){
      const candidates=route?[trip.a,trip.b]:[...new Set([chosen,...ranked].filter(Boolean))];
      yard.font='600 '+(small?11:12)+'px "Microsoft YaHei UI", "PingFang SC",system-ui,sans-serif';
      const adjustments=[];
+     // Keep all four numbers together or fall back to the group label at distant zooms.
+     if(!route&&!active&&chosen==='S05'){
+       const badges=[];
+       for(const {id,center} of data.edits.pitches){
+         const [x,y,z]=project(center,.12).map((n,i)=>i<2?Math.round(n):n);
+         const rect={left:x-14,right:x+14,top:y-14,bottom:y+14};
+         if(!Number.isFinite(x+y)||z>1||z< -1||rect.left<5||rect.right>W-5||rect.top<5||rect.bottom>H-5||
+           obstacles.some(r=>boundsOverlap(rect,r,6))||badges.some(a=>boundsOverlap(rect,a.rect,5))||!clearView(center,.12,id))break;
+         badges.push({id,rect,b:labels.get(id).b,x,y,cls:'marker pitchPin'});
+       }
+       if(badges.length===data.edits.pitches.length){
+         for(const badge of badges){
+           obstacles.push(badge.rect);visible.add(badge.id);adjustments.push(badge)
+         }
+       }
+     }
      for(const key of candidates){
        if(visible.size>=cap)break;
        const {b,h}=labels.get(key),p=places[key];
        const selected=key===chosen,from=route&&key===trip.a;
+       if(selected&&key==='S05'&&adjustments.length)continue;
+       if(!route&&key.startsWith('S05')&&!selected&&(key!=='S05'||chosen?.startsWith('S05')))continue;
        const point=route?(from?trip.points[0]:trip.points.at(-1)):p.label;
        const [tx,ty,z]=project(point,route?.5:h);
        if(z>1||z< -1||!Number.isFinite(tx+ty)||tx<-1||ty<-1||tx>W+1||ty>H+1)continue;

@@ -15,6 +15,10 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fallbackImage=new Image();
 fallbackImage.src=groundImage;
 const spots={
+ S05:[[-92,-106,61],[-117.44,-30.34,0]],
+ S06:[[-67,147,44],[-119.79,194.04,1.4]],
+ L01:[[-59.2,246.48,6.65],[-69.8,254.12,1.88]],
+ A54:[[300.65,-139.9,4.65],[305.9,-153.23,4.15]],
  main:[[192,-341,92],[77,-104,8]],wide:[[269,-505,243],[10,5,2]],
  G00:[[150.35,-264.25,2.1],[120,-179,6.1]],Y00:[[141.6,-241.16,2.1],[120,-179,8.25]],
  A51:[[160,-292,39],[117,-174,8.5]],Y01:[[68.5,-56.2,21.2],[106,-139,4.8]],
@@ -24,6 +28,9 @@ const spots={
  A47:[[337,-210,64],[280,-115,9]],A22:[[261,27,31],[222,86,9]],B09:[[-325,-206,24],[-272,-152,4]],
  B05:[[-265,-162,65],[-318,-100,9]],T00:[[-107,-139,10],[-139,-150,2]],T01:[[-282,-202,11],[-254,-189,2]]
 };
+for(const {id,center:point,az} of data.edits.pitches){
+  spots[id]=[[...basis(point,az)(-33,3),35],[...point,1]]
+}
 for(const [id,d,h,u,targetH] of [
  ['A15',36.5,9.6,1.2,5.7],['A12',37.5,9.6,-2,5.7],['B09',24,7,0,4.8],
  ['A41',33,12,1,6.4],['A47',21.4,7,-1,6.2],['A22',32,11,0,6.4],
@@ -31,7 +38,7 @@ for(const [id,d,h,u,targetH] of [
 ]){
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,targetH]]
 }
-export const shots=['main','G00','Y00','Y01','A58','A47','A41','A12','A15','S01','B00','B09','wide'];
+export const shots=['main','G00','Y00','Y01','A58','A54','A47','A41','A12','A15','L01','S01','S05','S06','B00','B09','wide'];
 export function titleFor(key){return key==='main'?'主楼广场':key==='wide'?'校园全貌':places[key]?.name||'沙河校区'}
 const point3=a=>v3(a,a[2]);
 function bird(key){
@@ -48,7 +55,9 @@ function bird(key){
  }
  const target=point3(vals[1]),pos=point3(vals[0]);
  if(portrait&&!['G00','main','wide','Y00'].includes(key)){
-   const delta=pos.clone().sub(target);delta.multiplyScalar(fronts[key]?1.06:1.31);delta.y+=Math.min(35,delta.length()*.2);pos.copy(target).add(delta)
+   const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
+   if(!['A54','L01'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
+   pos.copy(target).add(delta)
  }
  return {pos,target}
 }
@@ -91,7 +100,9 @@ export async function makeCamera(ui){
    flat.width=Math.round(W*ratio);flat.height=Math.round(H*ratio);
    base=Math.min((W-55)/870,(H-132)/732);
    if(plan&&scale<base*.7)scale=base;
-   cssShift();dirty()
+   cssShift();
+   if(!active&&selection?.id.startsWith('S05'))shot(selection.id,true);
+   dirty()
  }
  function fly(config,instant=false,time=transTime){
    if(!engine)return;
@@ -101,22 +112,51 @@ export async function makeCamera(ui){
    transition={from:controls.target.clone(),to:target,r0:start.r,r1:o.radius,a0:start.a,a1:start.a+wrap(o.theta-start.a),p0:start.p,p1:o.phi,t:performance.now(),time};
    dirty()
  }
+ function planScale(key,factor){
+   if(key?.startsWith('S05')){
+     const available=ui.overlay();
+     return Math.max(.6,Math.min((W-2*Math.abs(available.x)-(narrow()?38:114))/(key==='S05'?100:77),(available.free||H-110)/79,14*base));
+   }
+   return base*factor
+ }
+ function fitPitches(key,view){
+   const {pos,target}=view,side=ui.overlay();
+   const width=Math.max(120,W-2*Math.abs(side.x)-(narrow()?26:142));
+   const height=Math.max(112,(side.free||H-138)-34);
+   const focal=H/(2*Math.tan(rad(camera.fov/2)));
+   const back=pos.clone().sub(target).normalize();
+   const right=new T.Vector3().crossVectors(camera.up,back).normalize();
+   const up=new T.Vector3().crossVectors(back,right);
+   let distance=pos.distanceTo(target);
+   // Bound the near goal and far corners in the area left by the open panel.
+   for(const {id,ring} of data.edits.pitches){
+     if(key!=='S05'&&id!==key)continue;
+     for(const point of ring){
+       const offset=v3(point).sub(target);
+       const span=Math.max(Math.abs(offset.dot(right))/width,Math.abs(offset.dot(up))/height);
+       distance=Math.max(distance,offset.dot(back)+2*focal*span)
+     }
+   }
+   pos.copy(target).addScaledVector(back,distance)
+ }
  function shot(key,instant=false){
    poseName=key;
    const p=places[key];
    if(plan){
     mapCenter=p?[...p.label]:[-13,21];
-    scale=base*(p?(key==='B00'?2.3:3.4):1);
+    scale=planScale(key,p?(key==='B00'?2.3:3.4):1);
     dirty();return
    }
-   fly(bird(key),instant)
+   const view=bird(key);
+   if(key.startsWith('S05'))fitPitches(key,view);
+   fly(view,instant)
  }
  function togglePlan(next=!plan){
    if(!next&&!engine)return;
    transition=null;plan=next;controls.enabled=!plan&&!active;
    canvas.hidden=plan;flat.hidden=!plan;
    if(plan){
-    mapCenter=selection?[...selection.label]:[-16,17];scale=base*(selection?2.9:1);
+    mapCenter=selection?[...selection.label]:[-16,17];scale=planScale(selection?.id,selection?2.9:1);
     if(trip)fitRoute(trip,true);
    }else if(trip)fitRoute(trip,true);else if(selection)shot(selection.id,true);
    ui.planChanged(plan);dirty()
@@ -172,7 +212,13 @@ export async function makeCamera(ui){
     }
     for(const[k,r]of data.grounds){
       if(k==='green')polygon(r,'#8ab475bb');
-      else polygon(r,k==='swimming_pool'?'#60a9b5aa':k==='running'?'#bf725d66':k==='soccer'?'#6c9e7099':'#c3876599')
+      else polygon(r,k==='swimming_pool'?'#60a9b5aa':k==='running'?'#bf725d66':k==='soccer'?'#6c9e7099':k==='padel'||k==='tennis'?'#4b9d9bbb':'#c3876599')
+    }
+    for(const {ring} of data.edits.courts)polygon([ring],selection?.id==='S06'?'#006c59':'#3978a7','#fff',1/s);
+    polygon([data.edits.station.ring],selection?.id==='L01'?'#006c59':'#4782ac','#285775',1/s);
+    for(const p of data.edits.pitches){
+      const picked=selection?.id===p.id||selection?.id==='S05';
+      polygon([p.ring],picked?'#17634e55':'#50904333',picked?'#006c59':'#fafbea',(picked?2:1)/s)
     }
     for(const [a,b,t] of data.network.edges){
       const p=data.network.nodes[a],q=data.network.nodes[b];
@@ -227,7 +273,16 @@ export async function makeCamera(ui){
      position=view.p;
      const inclination=Math.atan2(passage(ahead.p)-passage(position),3);
      groundPitch+=(inclination*.88-groundPitch)*Math.min(1,dt*6);
-     const desired=run>=trip.length-.25?view.angle:Math.atan2(ahead.p[0]-position[0],ahead.p[1]-position[1]);
+     const parcel=trip.b==='L01';
+     const arrival=parcel?standing.L01.target:trip.b.startsWith('S05')?places[trip.b].label:null;
+     let desired=run>=trip.length-.25?view.angle:Math.atan2(ahead.p[0]-position[0],ahead.p[1]-position[1]);
+     if(arrival&&trip.length-run<4.5){
+       const direction=Math.atan2(arrival[0]-position[0],arrival[1]-position[1]);
+       const t=1-(trip.length-run)/4.5;
+       desired+=wrap(direction-desired)*t;
+       pitch=-.09+(parcel?.21:.13)*t;
+       if(run>=trip.length)theta=desired+yawOffset
+     }
      theta+=wrap(desired+yawOffset-theta)*Math.min(1,dt*7.5);
      if(!autowalk.paused)yawOffset*=Math.pow(.13,dt);
      ui.journeyProgress(run,trip.length,view.segment);
@@ -280,10 +335,14 @@ export async function makeCamera(ui){
    }else{
      const p=places[id]||places.Y00;
      const ready={G00:[141,-237],Y00:[138.2,-231.7],A51:[137,-228],A58:[-34,-193],A12:[91,155],A15:[9,128],B00:[-350,-108],Y01:[96,-111],S01:[-203,91],S02:[-58,70]};
+     ready.S05=[-84.7,-21.1];
+     const court=data.edits.courts[0];
+     ready.S06=basis(court.center,court.az)(-7.7,1.45);
+     for(const pitch of data.edits.pitches)ready[pitch.id]=basis(pitch.center,pitch.az)(-16,0);
      position=[...(standing[id]?.pos||ready[id]||p.entry)];
-     const target=standing[id]?.target||(['G00','Y00','Y01','A51'].includes(id)?center:p.label);
+     const target=standing[id]?.target||(id==='S06'?court.center:['G00','Y00','Y01','A51'].includes(id)?center:p.label);
      theta=Math.atan2(target[0]-position[0],target[1]-position[1]);
-     pitch=standing[id]?.pitch??(id==='A51'||id==='Y00'?.12:.04);
+     pitch=id==='S06'||id?.startsWith('S05')?-.051:standing[id]?.pitch??(id==='A51'||id==='Y00'?.12:.04);
    }
    if(!canWalk(position)&&!journey){
      let base=places[id]?.entry||[135,-220];
@@ -297,7 +356,7 @@ export async function makeCamera(ui){
    if(before){setOrbit(before.pos,before.target);before=null}dirty()
  }
  function tour(on){if(on&&plan)togglePlan(false);active=on?'tour':'';controls.enabled=true;dirty()}
- function pause(f){if(autowalk){autowalk.paused=f;if(!f&&run>=trip.length){run=0;theta=trip.segments[0].yaw}dirty()}}
+ function pause(f){if(autowalk){autowalk.paused=f;if(!f&&run>=trip.length){run=0;theta=trip.segments[0].yaw;pitch=-.09;yawOffset=0}dirty()}}
  function speed(f){if(autowalk){autowalk.speed=f;dirty()}}
  function photo(){
    if(engine&&!plan)engine.render(camera);
@@ -315,6 +374,10 @@ export async function makeCamera(ui){
  function hit(x,y){
    if(plan){
      const q=planPoint(x,y);
+     if(contains(q,data.edits.station.ring))return 'L01';
+     const pitch=data.edits.pitches.find(p=>contains(q,p.ring));
+     if(pitch)return pitch.id;
+     if(data.grounds.some(([k,poly])=>k==='padel'&&contains(q,poly[0])))return 'S06';
      const b=data.buildings.find(b=>places[b.id]&&b.rings.some(r=>contains(q,r[0])&&!r.slice(1).some(h=>contains(q,h))));
      if(b)return b.id;
      const areas=Object.values(places).filter(p=>!p.b).sort((a,b)=>d2(q,a.label)-d2(q,b.label));

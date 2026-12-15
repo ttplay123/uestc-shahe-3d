@@ -1,4 +1,5 @@
 import {groups,places,list,match,osmLink,panoramaUrl,topOf} from './places.js';
+import {data} from './places.js';
 import {turns} from './routes.js';
 import {$,all,icon,iconButton,escapeText as esc,mount,symbol} from './ui.js';
 
@@ -71,14 +72,21 @@ export function panels(app){
    }else if(p.id==='B00')facts.push('欣苑 1 至 6 栋 · 男生宿舍');
    const refs=p.refs.map((r,i)=>links(panoramaUrl(r),p.refs.length===1?'校园全景':shortRef(r,i),'Camera'));
    if(p.b)refs.push(links(osmLink(p.b),'地图来源','ExternalLink'));
+   if(['A54','L01'].includes(p.id))refs.push(links('https://gis.uestc.edu.cn/#/','学校地图','Map'));
+   const pitch=data.edits.pitches.find(s=>s.id===p.id);
+   if(pitch)refs.push(links('https://www.openstreetmap.org/way/'+pitch.osm,'场地轮廓','ExternalLink'));
+   const pitchLinks=p.id.startsWith('S05')?'<div class="dormList pitchList" aria-label="从西向东">'+
+     (pitch?'<button data-field="S05">全区</button>':'')+
+     data.edits.pitches.map(s=>'<button aria-pressed="'+(s.id===p.id)+'" data-field="'+s.id+'">第 '+s.westIndex+' 片</button>').join('')+'</div>':'';
    const nearby=p.id==='B00'?'<div class="dormList" aria-label="欣苑楼栋">'+['B10','B07','B06','B02','B05','B18'].map((k,i)=>'<button data-dorm="'+k+'">'+(i+1)+' 栋</button>').join('')+'</div>':'';
    show('detail',heading(p.zone+' · '+p.kind,true)+'<div class="scroll">'+
      '<div class="headerrow"><h3 class="placeTitle">'+esc(p.name)+'</h3><span class="glyph" data-kind="'+p.kind+'">'+icon(symbol(p),19)+'</span></div>'+
-     '<p class="intro">'+esc(p.detail)+'</p>'+(facts.length?'<p class="source">'+esc(facts.join(' · '))+'</p>':'')+nearby+
+     '<p class="intro">'+esc(p.detail)+'</p>'+(facts.length?'<p class="source">'+esc(facts.join(' · '))+'</p>':'')+nearby+pitchLinks+
      '<div class="actions"><button class="primary" id="routeHere">'+icon('Route')+'到这里</button>'+
      (app.can3D()?'<button class="secondary" id="walkHere">'+icon('Footprints')+'附近步行</button>':'')+'</div>'+
      (refs.length?'<div class="extra">'+refs.join('')+'</div>':'')+'</div>');
    for(const b of all('[data-dorm]'))b.onclick=()=>app.select(b.dataset.dorm);
+   for(const b of all('[data-field]'))b.onclick=()=>app.select(b.dataset.field);
    $('#routeHere').onclick=()=>app.plan(p.id==='G00'?'A51':'G00',p.id);
    if($('#walkHere'))$('#walkHere').onclick=()=>app.walk(p.id)
  }
@@ -88,6 +96,7 @@ export function panels(app){
      if(trip.stairs>0)remark.push(trip.segments.some(s=>s.tunnel)?'经地下通道，有台阶':'含台阶');
      if(trip.gap>0)remark.push('含约 '+Math.round(trip.gap)+' 米推定通路');
      if(trip.altered)remark.push('起终点已就近匹配已记录道路');
+     if(data.edits.pitches.some(p=>p.id===b))remark.push('终点在场地南侧路边，距场边约 19 米');
    }
    const stats=viable?'<div class="tripstats"><b>'+Math.round(trip.length)+' 米</b><span>步行约 '+trip.minutes+' 分钟</span></div>'+
     (remark.length?'<p class="routeNote warn">'+remark.join(' · ')+'</p>':'')+

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {underpass} from './passage.js';
+import {sports} from './sports.js';
 import {residences,residenceEdge,fronts} from './entrances.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {basis, data, d2, angle, main, center, height, places, topOf, indexById} from './places.js';
@@ -116,7 +117,7 @@ function styleFor(b){
  if(b.id==='A12'||b.id==='A15')return'cafe';
  if(b.id==='A58')return'library';
  if(b.id==='A38')return'gym';
- if(b.id==='A41'||b.id==='A47'||b.id==='B09')return'hall';
+ if(b.id==='A41'||b.id==='A47'||b.id==='B09'||b.id==='A54')return'hall';
  if(['A24','A27','A22'].includes(b.id))return'office';
  return b.kind==='school'?'hall':'sand'
 }
@@ -307,7 +308,10 @@ export function architecture(scene,low){
     q(0,depth*.47,h,w,.41,depth,shade);q(0,depth*.48,h+.29,w+.25,.20,depth+.15,'#d5cdbd');
     for(let i=0;i<3;i++)q(0,depth+.18+i*.31,.08+(2-i)*.16,w+i*.46,.16,.46,'#b4ada2');
     for(const x of [-.4,.4])q(x*w,depth*.84,h/2,.53,h,.53,shade);
-    if(sign)label(sign,f(0,.39),az,Math.max(3.38,w*.71),Math.min(1.22,w*.15),h-.85,'#fff2d8','#824935','sans',id)
+    if(id==='A54'){
+      q(0,depth+.08,h-.07,w+.08,.84,.18,'#cebfaa');
+      label(sign,f(0,depth+.185),az,5.75,.76,h-.045,'#692e22',null,'sans',id)
+    }else if(sign)label(sign,f(0,.39),az,Math.max(3.38,w*.71),Math.min(1.22,w*.15),h-.85,'#fff2d8','#824935','sans',id)
  }
  // A12 and A15 share the pale ochre dining hall palette, with different entrance proportions.
  for(const [id,p,w] of [['A12',[108.0,171.0],17.2],['A15',[23.4,144.3],18.6]]){
@@ -335,6 +339,7 @@ export function architecture(scene,low){
  for(const [id,w,h,d,shade,name] of [
    ['A41',16.8,5.52,4.72,'#cabfae','逸夫楼'],
    ['A47',12.9,4.34,3.95,'#dbd3c3','第二教学楼'],
+   ['A54',15.8,4.62,3.6,'#e0cdb1','第一教学楼'],
    ['A22',15.5,4.6,3.4,'#e1dcd3','信息与软件工程学院'],
    ['B09',13.6,4.1,3.85,'#d9cbbc','桂苑餐厅'],
    ['A38',28.8,6.1,5.0,'#d4d7d2','体育馆']
@@ -351,6 +356,36 @@ export function architecture(scene,low){
  box([-222.2,88],10.65,16,.48,119,0,'#e1ded1');
  for(let z=32;z<150;z+=14)box([-228,z],5.25,.41,10.5,.51,0,'#686a68');
  const netFrames=[];
+ sports(scene,{plane,segment,netFrames,posts,createTexture:texture,pick});
+ // A schematic parcel kiosk follows the covered strip west of residence 14.
+ {
+   const {center:origin,az,width:w,depth:d}=data.edits.station;
+   const q=plane(origin,az),f=basis(origin,az);
+   const shell=new T.Mesh(new T.BoxGeometry(w,3.07,d),new T.MeshLambertMaterial({color:'#d6d9cd'}));
+   shell.position.copy(v3(origin,1.565));shell.rotation.y=az;shell.userData.key='L01';pick.push(shell);
+   shell.castShadow=shell.receiveShadow=true;scene.add(shell);
+   q(0,.51,3.24,w+.67,.24,d+1.56,'#286d9f');
+   for(let i=-17;i<=17;i++)q(i*.39,.51,3.39,.065,.083,d+1.53,'#4d8eb4');
+   q(0,3.63,2.96,w+.68,.59,.15,'#176eaa');
+   label('菜鸟驿站',f(0,3.735),az,2.23,.53,2.96,'#ffffff',null,'sans','L01');
+   for(let i=-2;i<=2;i++){
+     const u=i*2.42;
+     q(u,2.335,1.27,2.3,2.42,.071,'#30474e');
+     for(const k of [-1,1])q(u+k*1.13,2.38,1.23,.086,2.46,.09,'#b8c3c5');
+     if(i===0)continue;
+     for(let row=0;row<4;row++){
+       const y=.27+row*.51;
+       q(u,2.53,y,2.23,.055,.40,'#aeb7ba');
+       for(let j=-2;j<=2;j++)if((j+row+i+8)%4){
+         const h=.18+((j*5+row*2+i+29)%4)*.062;
+         q(u+j*.417,2.54,y+.035+h*.5,.367,h,.27,['#c19868','#d2b894','#ad8863','#e0d8be'][(j+i+row+20)%4]);
+         q(u+j*.417,2.684,y+.055+h*.5,.091,.066,.018,'#ecebdc')
+       }
+     }
+   }
+   for(const u of [-6.27,-3.62,3.62,6.27])q(u,3.49,1.46,.101,2.9,.096,'#dadcd8');
+   q(0,3.05,.061,w+1,.122,1.65,'#bdbbb2')
+ }
  for(const [sport,poly,area] of data.grounds){
    if(!['basketball','soccer','tennis'].includes(sport))continue;
    const rim=poly[0];

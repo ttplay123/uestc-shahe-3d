@@ -82,6 +82,13 @@ for(const b of data.buildings){
 }
 export function canWalk(p){
  const[x,y]=p;
+ if(contains(p,data.edits.station.ring))return false;
+ for(const {center,az} of data.edits.courts){
+   const dx=x-center[0],dy=y-center[1];
+   if(Math.abs(dx)>13||Math.abs(dy)>13)continue;
+   const u=Math.abs(dx*Math.cos(az)+dy*Math.sin(az)),v=Math.abs(dx*Math.sin(az)-dy*Math.cos(az));
+   if((Math.abs(u-10)<.36&&v<=5.24)||(Math.abs(v-5)<.36&&u>.77&&u<=10.24))return false
+ }
  const [u,w]=tunnelLocal(p);
  if(u>0&&u<tunnel.len){
    if(Math.abs(w)<tunnel.halfWidth-.17)return true;
