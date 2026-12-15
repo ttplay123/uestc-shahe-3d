@@ -64,7 +64,7 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor}){
    const tone=['#dedace','#dcd8cb','#e1ded3','#e1ddd2'][(i*j+3*i+j)%4];
    room((i-8.5)*w/18,-(j+.5)*l/15,.064,w/18-.014,.027,l/15-.014,tone)
  }
- room(0,-l/2,4.13,w,.2,l,ivory);
+ room(0,-l/2-.07,4.13,w,.2,l-.14,ivory);
  room(0,-l,2.05,w,4.13,.22,'#e5dbc2');
  room(0,-.175,3.505,w,.99,.23,ivory);
  room(0,-.15,2.844,opening+.22,.43,.23,black);
@@ -74,11 +74,11 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor}){
    const span=(w-opening)/2;
    room(side*(opening+span)/2,-.16,1.58,span,3.16,.23,ivory);
    room(side*(opening+span)/2,-.31,.58,span,1.16,.105,wood);
-   room(side*w/2,-l/2,2.05,.2,4.1,l,ivory);
-   room(side*(w/2-.12),-l/2,.63,.09,1.26,l,wood);
-   room(side*(w/2-.14),-l/2,1.26,.12,.08,l,brass);
+   room(side*(w/2-.09),-l/2-.08,2.05,.2,4.1,l-.16,ivory);
+   room(side*(w/2-.21),-l/2-.08,.63,.09,1.26,l-.16,wood);
+   room(side*(w/2-.23),-l/2-.08,1.26,.12,.08,l-.16,brass);
    for(let i=0;i<4;i++){
-     const v=-2.13-3.25*i,x=side*(w/2-.185);
+     const v=-2.13-3.25*i,x=side*(w/2-.275);
      room(x,v,2.32,.08,1.89,2.48,'#395651');
      room(x-side*.046,v,2.32,.038,1.7,2.31,'#9bad9d');
      for(const t of [-1,0,1])room(x-side*.071,v+t*.75,2.32,.047,1.74,.046,ivory);
