@@ -5,7 +5,7 @@ import {
  School, Building2, BedDouble, Utensils, Trees, Goal, DoorOpen, ChevronsUpDown, ArrowDownUp, Circle,
  Flag, Play, Pause, SkipBack, SkipForward, RotateCcw, MoveUp, CornerUpLeft, CornerUpRight, ArrowDownToLine,
  Milestone, Camera, Box, Target, GraduationCap, Trophy, Waves, Check, Move3d, StepForward, CircleDot,
- ShoppingBasket, Church, ArrowUpRight, Navigation, ArrowUpFromLine, Package, Volleyball, Coffee, CupSoda, Eye, PersonStanding, Gauge, Printer
+ ShoppingBasket, Church, ArrowUpRight, Navigation, ArrowUpFromLine, Package, Volleyball, Coffee, CupSoda, Eye, PersonStanding, Gauge, Printer, Construction
 } from 'lucide';
 import {list,places,popular,topOf,data} from './places.js';
 const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags,House,Plus,Minus,
@@ -13,7 +13,7 @@ const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags
  Github,Download,Copy,ImageDown,ArrowLeft,ExternalLink,LibraryBig,School,Building2,BedDouble,Utensils,
  Trees,Goal,DoorOpen,ChevronsUpDown,ArrowDownUp,Circle,Flag,Play,Pause,SkipBack,SkipForward,RotateCcw,
  MoveUp,CornerUpLeft,CornerUpRight,ArrowDownToLine,Milestone,Camera,Box,Target,GraduationCap,Trophy,Waves,
- Check,Move3d,StepForward,CircleDot,ShoppingBasket,Church,ArrowUpRight,Navigation,ArrowUpFromLine,Package,Volleyball,Coffee,CupSoda,Eye,PersonStanding,Gauge,Printer};
+ Check,Move3d,StepForward,CircleDot,ShoppingBasket,Church,ArrowUpRight,Navigation,ArrowUpFromLine,Package,Volleyball,Coffee,CupSoda,Eye,PersonStanding,Gauge,Printer,Construction};
 export const $=s=>document.querySelector(s);
 export const all=s=>[...document.querySelectorAll(s)];
 export const escapeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -31,7 +31,7 @@ export function mount(root=document){
 export function setIcon(btn,name,label){
  drawIcon(btn,name,19);btn.title=label;btn.ariaLabel=label
 }
-export const symbol=p=>p.id.startsWith('S05')?'Goal':({L11:'DoorOpen',L10:'Printer',T02:'ArrowUpFromLine',A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',L06:'Package',L02:'ShoppingBasket',L03:'Coffee',L07:'CupSoda',L08:'DoorOpen',L04:'ShoppingBasket',L05:'GraduationCap',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
+export const symbol=p=>p.id.startsWith('S05')?'Goal':({C01:'Construction',L11:'DoorOpen',L10:'Printer',T02:'ArrowUpFromLine',A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',L06:'Package',L02:'ShoppingBasket',L03:'Coffee',L07:'CupSoda',L08:'DoorOpen',L04:'ShoppingBasket',L05:'GraduationCap',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
  ({教学:'School',宿舍:'BedDouble',校门:'DoorOpen',生活:'Utensils',运动:'Trophy',景观:'Trees'}[p.kind]||'MapPin'));
 let messageTimer;
 export function toast(text,ms=2600){
@@ -62,14 +62,16 @@ export function makeLabels(choose){
  }
  mount(root);
  let shown=new Set();
- return ({W,H,project,plan,zoom,selection,trip,active,showPins,angle,visible:clearView})=>{
+ return ({W,H,project,plan,reservedPins,zoom,selection,trip,active,showPins,angle,visible:clearView})=>{
    needle.style.transform='rotate('+angle+'rad)';
    const visible=new Set();
    if((showPins||trip)&&!['walk','journey'].includes(active)){
      const small=W<=720,route=!!trip,chosen=selection?.id;
      const obstacles=elements.map(el=>el.getBoundingClientRect()).filter(r=>r.width>0);
+     if(plan)obstacles.push(...reservedPins);
      const cap=route?2:active?1:plan?(small?9:22):small?(zoom<.44?6:4):zoom<.6?11:zoom>2.7?3:7;
-     const candidates=route?[trip.a,trip.b]:[...new Set([chosen,...ranked].filter(Boolean))];
+     const nearby=plan&&chosen==='C01'?['T00','A58']:[];
+     const candidates=route?[trip.a,trip.b]:[...new Set([chosen,...nearby,...ranked].filter(Boolean))];
      yard.font='600 '+(small?11:12)+'px "Microsoft YaHei UI", "PingFang SC",system-ui,sans-serif';
      const adjustments=[];
      // Keep all four numbers together or fall back to the group label at distant zooms.
@@ -107,6 +109,11 @@ export function makeLabels(choose){
        const width=Math.ceil(yard.measureText(p.name).width)+(small?33:40);
        const ht=small?26:29,offset=small?13:16;
        let x=Math.round(tx),y=Math.round(ty)-offset;
+       if(plan&&key==='T00'&&reservedPins.length){
+          const first=reservedPins[0];
+          if(x+width/2>first.left-6)y=Math.min(y,first.top-offset-7);
+          if(chosen==='C01')x=Math.max(width/2+8,x-width*.32)
+       }
        if(route||selected)x=Math.min(W-width/2-8,Math.max(width/2+8,x));
        const rect={left:x-width/2,right:x+width/2,top:y-ht,bottom:y+offset};
        if(rect.left<5||rect.right>W-5||rect.top<4||rect.bottom>H-1)continue;

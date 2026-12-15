@@ -1,6 +1,6 @@
 import {places,data} from './places.js';
 import {routeFrom} from './routes.js';
-import {makeCamera,shots,titleFor,narrow} from './camera.js';
+import {makeCamera,shots,titleFor,narrow,libraryView} from './camera.js';
 import {$,all,icon,mount,escapeText as esc,toast,download,setIcon,makeLabels,symbol} from './ui.js';
 import {panels} from './panels.js';
 import {movement} from './movement.js';
@@ -10,6 +10,7 @@ const pages='https://ttplay123.github.io/uestc-shahe-3d/';
 let rig,travel,panel,current=null,route=null,filters={a:'G00',b:'B00',mapped:false,via:''};
 let pins=true,pose='main',lastPanel='',ready=false;
 const press=(btn,on)=>{btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on)};
+const walkStart=()=>current?.id||route?.a||(libraryView(pose)?pose==='libraryWindow'?'A58':'T00':Object.hasOwn(places,pose)?pose:'Y00');
 function title(key){
  pose=key;$('#presetName').textContent=titleFor(key);
  for(const b of all('[data-pose]'))press(b,b.dataset.pose===key)
@@ -42,7 +43,8 @@ function close(){
  current=null;route=null;rig.route(null);rig.showPlace(null,false);panel.hide()
 }
 function preset(key){
- close();title(key);rig.shot(key)
+ close();if(libraryView(key)&&rig.plan&&rig.can3D)rig.togglePlan(false);
+ title(key);rig.shot(key)
 }
 function select(id){
  if(!id){
@@ -163,7 +165,7 @@ function connect(){
       if(current)plan(current.id==='G00'?'A51':'G00',current.id);
       else plan(filters.a,filters.b,filters.mapped,true,filters.via)
     }
-    if(mode==='walk')travel.walk(current?.id||route?.a||(Object.hasOwn(places,pose)?pose:'Y00'));
+    if(mode==='walk')travel.walk(walkStart());
     if(mode==='tour')travel.tour()
  };
  window.addEventListener('keydown',e=>{
@@ -221,10 +223,10 @@ async function init(){
    stopTour:()=>travel?.stop(),arrived:()=>travel.arrived(),journeyProgress:(...args)=>travel.journeyProgress(...args),
    exitCampus:()=>openDialog($('#exitCampus')),
    walkState:state=>travel?.walkState(state),
-   resumeWalk:()=>travel.walk(current?.id||route?.a||(Object.hasOwn(places,pose)?pose:'Y00'))
+   resumeWalk:()=>travel.walk(walkStart())
  });
  travel=movement(rig,{title,layout,clearForMotion,resumeRoute:()=>plan(filters.a,filters.b,filters.mapped,false,filters.via)});
- panel=panels({layout,select,explore,plan,close,walk:travel.walk,fit:()=>rig.fitRoute(route),can3D:()=>rig.can3D,switchView:()=>rig.togglePlan()});
+ panel=panels({layout,select,explore,plan,close,preset,walk:travel.walk,fit:()=>rig.fitRoute(route),can3D:()=>rig.can3D,switchView:()=>rig.togglePlan()});
  connect();planChanged(rig.plan);clock(0);layout();restoreHash();rig.dirty()
 }
 init().catch(error=>{

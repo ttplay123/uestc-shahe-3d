@@ -11,6 +11,7 @@ import {steering,followCamera,footLevel,groundLevel,reach} from './walking.js';
 import {inHall,indoorPortals} from './hall.js';
 import {gui,inGui} from './gui.js';
 import {tunnelLocal,tunnel} from './passage.js';
+import {site,sitePoint,siteLocation,siteRect,bypass,corners} from './worksite.js';
 import {entryAt} from './porticos.js';
 import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates} from './crossings.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
@@ -25,6 +26,9 @@ const servicePoints=[...data.edits.services,...data.edits.shops,{...data.edits.s
 const fallbackImage=new Image();
 fallbackImage.src=groundImage;
 const spots={
+ libraryWindow:[[...sitePoint(46.6,35.48),15.25],[...sitePoint(48,-25),8.25]],
+ libraryLane:[[...sitePoint(13.88,42.7),15.45],[...sitePoint(9.4,6.1),1.72]],
+ C01:[[...sitePoint(50,87),58],[...sitePoint(42,-24),5]],
  T02:[[-192,-207,23],[-223.5,-161.98,3.9]],
  S05:[[-92,-106,61],[-117.44,-30.34,0]],
  S06:[[-67,147,44],[-119.79,194.04,1.4]],
@@ -55,13 +59,46 @@ for(const [id,d,h,u,targetH] of [
 ]){
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,targetH]]
 }
+spots.T00=[[...sitePoint(11.3,.02),2.96],[...site.origin,1.79]];
 spots.A15=[[...dining(-4,40.6),8.25],[...dining(-6.7,2.8),4.96]];
-export const shots=['main','G00','Y00','Y01','A58','A54','A47','A41','A12','A15','L03','L05','L04','L01','A14','L09','L10','G02','S01','S02','S05','S06','A38','G03','T02','G04','L11','B00','B09','L02','L06','wide'];
-export function titleFor(key){return key==='main'?'主楼广场':key==='wide'?'校园全貌':places[key]?.name||'沙河校区'}
+export const shots=['main','G00','Y00','Y01','A58','libraryWindow','libraryLane','C01','A54','A47','A41','A12','A15','L03','L05','L04','L01','A14','L09','L10','G02','S01','S02','S05','S06','A38','G03','T02','G04','L11','B00','B09','L02','L06','wide'];
+export const libraryView=key=>key==='libraryWindow'||key==='libraryLane';
+export function titleFor(key){
+ if(key==='libraryWindow')return '图书馆四楼窗边';
+ if(key==='libraryLane')return '停车场与便道';
+ return key==='main'?'主楼广场':key==='wide'?'校园全貌':places[key]?.name||'沙河校区'
+}
 const point3=a=>v3(a,a[2]);
+function paintWorksite(ctx,polygon,s,small,active,trip){
+ const color=active?'#a54a1c':'#a46731';
+ polygon([site.ring],small?'#df9949':'#f7dfba',color,(active?2:1)/s);
+ if(small||s<.75)return;
+ ctx.save();ctx.clip();
+ const [cx,cy]=site.center;
+ ctx.beginPath();
+ for(let d=-220;d<175;d+=Math.max(3,9/s)){
+   ctx.moveTo(cx+d,-cy+95);ctx.lineTo(cx+d+120,-cy-95)
+ }
+ ctx.lineWidth=1.1/s;ctx.strokeStyle='#cd833955';ctx.stroke();ctx.restore();
+ polygon([siteRect(site.pit)],'#cc8a514d',color,1/s);
+ for(const [x,y,,az,len] of site.cranes){
+    const at=basis(sitePoint(x,y),site.az-az);
+    polygon([[at(-9,0),at(len,0)]],null,'#bf7828',1.8/s);
+    polygon([[at(-1.5,-1.5),at(1.5,-1.5),at(1.5,1.5),at(-1.5,1.5)]],'#efae44','#9d5818',1/s);
+ }
+ polygon([siteRect(site.parking)],'#adb7b9','#798889',.75/s);
+ polygon([siteRect(site.annex)],'#dfdad0','#938f84',.8/s);
+ for(const [x,y] of site.cars)polygon([siteRect([x-2.3,y-1,x+2.3,y+1])],'#f4f7ee','#6a7779',.58/s);
+ const [p,q,r]=site.parkingFence;
+ for(const line of [[p,q],[q,r]])polygon([line],null,'#205c45',1/s);
+ if(!trip&&s>1.15){
+   for(const [i,p] of bypass.entries())if(i)polygon([[bypass[i-1],p]],null,'#fffdf6',2.4);
+ }
+}
 function bird(key){
  let vals=spots[key];
  const portrait=narrow();
+ if(portrait&&key==='libraryWindow')vals=[vals[0],[...sitePoint(50.94,-25),7.7]];
  if(key==='main'&&portrait)vals=[[198,-387,115],[100,-134,8]];
  if(key==='wide')vals=portrait?[[275,-1010,1050],[-5,12,0]]:[[245,-614,554],[-20,21,0]];
  if(key==='G00'&&portrait)vals=[[151.15,-266.7,2],[120,-179,5.6]];
@@ -72,7 +109,7 @@ function bird(key){
    vals=[[point[0],point[1],r*.55+k*.71],[p[0],p[1],k*.28]]
  }
  const target=point3(vals[1]),pos=point3(vals[0]);
- if(portrait&&!['G00','main','wide','Y00'].includes(key)){
+ if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00'].includes(key)){
    const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
    if(key==='A15'){delta.multiplyScalar(1.73);delta.y+=16.2}
    if(['L02','L03','L04','L06'].includes(key))delta.multiplyScalar(key==='L06'?1.42:1.33);
@@ -103,7 +140,8 @@ export async function makeCamera(ui){
  const cssShift=()=>{
    const side=ui.overlay();
    shiftX=side.x;shiftY=side.y;
-   camera.zoom=!plan&&!active&&shiftX&&serviceViews.has(selection?.id)?clamp((W-2*Math.abs(shiftX))/H,.36,1):1;
+   camera.zoom=!plan&&!active&&!trip&&libraryView(poseName)&&narrow()?clamp(1.64*W/H,.56,1):
+     !plan&&!active&&shiftX&&serviceViews.has(selection?.id)?clamp((W-2*Math.abs(shiftX))/H,.36,1):1;
    if(shiftX||shiftY)camera.setViewOffset(W,H,-shiftX,-shiftY,W,H);
    else camera.clearViewOffset();
    camera.updateProjectionMatrix();dirty()
@@ -122,7 +160,7 @@ export async function makeCamera(ui){
    base=Math.min((W-55)/870,(H-132)/732);
    if(plan&&scale<base*.7)scale=base;
    cssShift();
-   if(!active&&(selection?.id.startsWith('S05')||serviceViews.has(selection?.id)))shot(selection.id,true);
+   if(!active&&(selection?.id===site.id||selection?.id.startsWith('S05')||serviceViews.has(selection?.id)))shot(selection.id,true);
    dirty()
  }
  function fly(config,instant=false,time=transTime){
@@ -134,6 +172,10 @@ export async function makeCamera(ui){
    dirty()
  }
  function planScale(key,factor){
+   if(key===site.id){
+     const side=ui.overlay();
+     return Math.min((W-2*Math.abs(side.x)-38)/208,(side.free||H-130)/137,base*14)
+   }
    if(key?.startsWith('S05')){
      const available=ui.overlay();
      return Math.max(.6,Math.min((W-2*Math.abs(available.x)-(narrow()?38:114))/(key==='S05'?100:77),(available.free||H-110)/79,14*base));
@@ -160,7 +202,10 @@ export async function makeCamera(ui){
      const span=Math.max(Math.abs(offset.dot(right))/width,Math.abs(offset.dot(up))/height);
      distance=Math.max(distance,offset.dot(back)+2*focal*span)
    }
-   if(key==='S02'){
+   if(key===site.id){
+     for(const p of site.ring)include(p);
+     for(const [x,y,h] of site.cranes)include(sitePoint(x,y),h+4);
+   }else if(key==='S02'){
      for(const [k,r] of data.grounds)if(k==='basketball')for(const p of r[0])include(p)
    }else if(key==='T02'){
      for(const leg of [deck,...flights]){
@@ -207,7 +252,9 @@ export async function makeCamera(ui){
    pos.copy(target).addScaledVector(back,distance)
  }
  function shot(key,instant=false){
+   const changedWindow=libraryView(key)!==libraryView(poseName);
    poseName=key;
+   if(changedWindow)cssShift();
    const p=places[key];
    if(plan){
     mapCenter=p?[...p.label]:[-13,21];
@@ -215,7 +262,7 @@ export async function makeCamera(ui){
     dirty();return
    }
    const view=bird(key);
-   if(key.startsWith('S05')||serviceViews.has(key))fitSelection(key,view);
+   if(key===site.id||key.startsWith('S05')||serviceViews.has(key))fitSelection(key,view);
    fly(view,instant)
  }
  function togglePlan(next=!plan){
@@ -255,13 +302,18 @@ export async function makeCamera(ui){
    const y=clamp(H/(pixels*2*Math.tan(rad(camera.fov/2))),86,2420);
    fly({target,pos:target.clone().add(new T.Vector3(0,y,y*.155))},instant,650)
  }
- function route(rt,focus=true){trip=rt;engine?.setRoute(rt);if(rt&&focus)fitRoute(rt);dirty()}
+ function route(rt,focus=true){
+   trip=rt;engine?.setRoute(rt);
+   if(libraryView(poseName))cssShift();
+   if(rt&&focus)fitRoute(rt);dirty()
+ }
  function project(pt,h=0){
   if(plan)return [W*.5+shiftX+(pt[0]-mapCenter[0])*scale,H*.5+shiftY-(pt[1]-mapCenter[1])*scale,0];
   const loc=v3(pt,h).project(camera);
   return [(loc.x+1)*W*.5,(1-loc.y)*H*.5,loc.z]
  }
  function planPoint(x,y){return [mapCenter[0]+(x-W/2-shiftX)/scale,mapCenter[1]-(y-H/2-shiftY)/scale]}
+ const reservedPins=[];
  function paintMap(ctx,w,h,mid,s,small=false){
     ctx.save();
     ctx.fillStyle='#d3dbd4';ctx.fillRect(0,0,w,h);
@@ -297,6 +349,7 @@ export async function makeCamera(ui){
       if(b.id==='B12')continue;
       for(const ring of b.rings)polygon(ring,selection?.id===b.id?'#016e58':small?'#719188':'#e7dfd3',small?'#597869':'#7e847a',.8/s)
     }
+    paintWorksite(ctx,polygon,s,small,selection?.id===site.id,trip);
     for(const leg of ramps){
       if(leg.kind==='footway')continue;
       const selected=selection?.id==='T02';
@@ -331,6 +384,22 @@ export async function makeCamera(ui){
         if(seg.tunnel||seg.infer)ctx.setLineDash([6/s,3.25/s]);ctx.stroke();ctx.setLineDash([])
       }
     }
+    if(!small)reservedPins.length=0;
+    if(!small&&s>1.2&&(selection?.id===site.id||corners.every(p=>trip?.points.includes(p)))){
+      ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+(12/s)+'px "Microsoft YaHei", sans-serif';
+      corners.forEach(([px,py],i)=>{
+        const size=9/s;
+        const x=px+(i===0?9:i===1?7:0)/s;
+        const y=py+(i===0?13:i===1?-15:0)/s;
+        const [cx,cy]=project([x,y]);
+        reservedPins.push({left:cx-11,top:cy-11,right:cx+11,bottom:cy+11});
+        ctx.beginPath();ctx.moveTo(px,-py);ctx.lineTo(x,-y);
+        ctx.lineWidth=1.45/s;ctx.strokeStyle='#1b548c';ctx.stroke();
+        ctx.beginPath();ctx.arc(x,-y,size,0,Math.PI*2);ctx.fillStyle='#1162ba';ctx.fill();
+        ctx.lineWidth=1.5/s;ctx.strokeStyle='white';ctx.stroke();
+        ctx.fillStyle='white';ctx.fillText(String(i+1),x,-y+.7/s)
+      });ctx.restore()
+    }
     ctx.restore()
  }
  function tinyMap(){
@@ -353,6 +422,8 @@ export async function makeCamera(ui){
  }
  let avatar=null,third=false,running=false,arm=reach,actorYaw=0,nearby='';
  function placeAt(p){
+   const detour=siteLocation(p);
+   if(detour)return detour;
    if(inHall(p))return '阳光餐厅 · 一楼';
    if(inGui(p))return '桂苑餐厅 · 一楼';
    if(d2(p,gui.street.center)<8.3)return places.L11.name;
@@ -427,7 +498,7 @@ export async function makeCamera(ui){
      const exiting=(trip.b==='L08'||trip.b==='A15')&&trip.segments.some(s=>s.kind==='diningHall')||
        trip.b==='L11'&&trip.segments.some(s=>s.kind==='guiHall');
      const storefront=!exiting&&(trip.b.startsWith('L')||trip.b==='A15'||trip.b==='A14');
-     const arrival=trip.altered&&trip.points.at(-1)!==places[trip.b].entry?null:storefront?standing[trip.b]?.target:trip.b.startsWith('S05')?places[trip.b].label:null;
+     const arrival=trip.altered&&trip.points.at(-1)!==places[trip.b].entry?null:storefront||trip.b==='C01'||trip.b==='A58'?standing[trip.b]?.target:trip.b.startsWith('S05')?places[trip.b].label:null;
      let desired=run>=trip.length-.25?view.angle:Math.atan2(ahead.p[0]-position[0],ahead.p[1]-position[1]);
      if(arrival&&trip.length-run<4.5){
        const direction=Math.atan2(arrival[0]-position[0],arrival[1]-position[1]);
@@ -475,7 +546,7 @@ export async function makeCamera(ui){
      flatctx.setTransform(flat.width/W,0,0,flat.height/H,0,0);paintMap(flatctx,W,H,mapCenter,scale)
    }else if(engine)engine.render(camera);
    tinyMap();
-   ui.renderTicks({W,H,project,plan,visible:(pt,h,id)=>plan||engine.visible(camera,pt,h,id),zoom:plan?scale/base:235/(camera.position.distanceTo(controls.target)||1),selection,trip,active,showPins,
+   ui.renderTicks({W,H,project,plan,reservedPins,visible:(pt,h,id)=>plan||engine.visible(camera,pt,h,id),zoom:plan?scale/base:235/(camera.position.distanceTo(controls.target)||1),selection,trip,active,showPins,
      angle:plan?0:active==='walk'||active==='journey'?-theta:controls.getAzimuthalAngle(),busy:!!transition});
  }
  let before=null;
@@ -533,6 +604,7 @@ export async function makeCamera(ui){
  function hit(x,y){
    if(plan){
      const q=planPoint(x,y);
+     if(contains(q,site.ring))return site.id;
      if(contains(q,data.edits.station.ring))return 'L01';
      if(contains(q,stairRim))return 'L05';
      if(contains(q,data.edits.rear.ring)||d2(q,data.edits.rear.center)<Math.min(3.75,13/scale))return 'L08';

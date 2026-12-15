@@ -5,6 +5,8 @@ import {guiRoom} from './gui-room.js';
 import {cover,coveredSides} from './covered.js';
 import {clearOfCrossing} from './crossings.js';
 import {underpass,portals,portal} from './passage.js';
+import {buildSite} from './construction.js';
+import {clearOfSite} from './worksite.js';
 import {sports,basketball} from './sports.js';
 import {services} from './services.js';
 import {partitionHeight,openWalls} from './hall.js';
@@ -168,6 +170,9 @@ export function architecture(scene,low){
    const letters=Array.from(text),spacing=905/letters.length;
    letters.forEach((ch,i)=>c.fillText(ch,512+(i-(letters.length-1)/2)*spacing,wh*.53,spacing*.96));
    const m=new T.MeshLambertMaterial({map:texture(c,false),transparent:true,alphaTest:.24,side:T.DoubleSide,emissive:ink,emissiveIntensity:0});
+   if(id==='C01'||id==='A58'&&bg==='#145c7a'){
+     m.emissive.set(0xffffff);m.emissiveMap=m.map
+   }
    const obj=new T.Mesh(new T.PlaneGeometry(w,h),m);obj.position.copy(v3(xy,y));obj.rotation.y=az;
    if(id){obj.userData.key=id;pick.push(obj)}
    names.push(m);scene.add(obj)
@@ -502,6 +507,7 @@ export function architecture(scene,low){
  const doorway=(p,eye)=>{sunDoors(p,eye);guiDoors(p,eye)};
  serviceFronts(localKit);
  buildCrossings(localKit);
+ const siteTime=buildSite(scene,{...localKit,low});
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
  for(const [u,v,kind]of data.network.edges){
@@ -510,6 +516,7 @@ export function architecture(scene,low){
     const az=Math.atan2(b[1]-y,b[0]-x),f=basis([x,y],az),len=d2([x,y],b);
     for(let d=9;d<len;d+=27){
       const p=f(d,3.33);
+      if(!clearOfSite(p,1.5))continue;
       if(!clearOfCrossing(p,1)||data.edits.services.some(s=>d2(p,s.center)<s.width*.62+1.4)||d2(p,center)<42||d2(p,main(0,43))<28||[...data.edits.shops,data.edits.station,data.edits.rear].some(s=>d2(p,s.center)<s.width*.6+3))continue;
       box(p,2.53,.122,5.06,.122,az,'#505955',posts);box(p,5.07,.31,.42,.31,az,'#fbebc2',streetlamps);lights.push(p)
     }
@@ -573,6 +580,7 @@ export function architecture(scene,low){
  const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
  return{pick,lights,doorway,apply(night){
+    siteTime(night);
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;
     for(const m of lit)m.emissiveIntensity=night*.96;
     for(const m of names)m.emissiveIntensity=night*.43;

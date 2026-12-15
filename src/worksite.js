@@ -1,0 +1,57 @@
+import {data,basis,d2} from './places.js';
+
+export const site=data.edits.construction;
+const {origin,az,route}=site,{nodes}=data.network;
+const c=Math.cos(az),s=Math.sin(az);
+export const sitePoint=basis(origin,az);
+export const siteLocal=([x,y])=>[(x-origin[0])*c+(y-origin[1])*s,(x-origin[0])*s-(y-origin[1])*c];
+export const corners=site.turns.map(i=>nodes[i]);
+export const bypass=route.map(i=>nodes[i]);
+export const siteOutline=site.ring.map(siteLocal);
+export const carFence=site.parkingFence.map(siteLocal);
+export const siteRect=([x,y,u,v])=>[[x,y],[u,y],[u,v],[x,v],[x,y]].map(p=>sitePoint(...p));
+export const barrierHeight=2.46;
+export const signPosts=[[14.52,7.57],[83.16,11.3]];
+const inBox=([x,y],[a,b,u,v],r)=>x>a-r&&x<u+r&&y>b-r&&y<v+r;
+const fenceDepth=.14;
+const a=siteOutline.map(p=>p[0]),b=siteOutline.map(p=>p[1]);
+const bounds=[Math.min(...a),Math.min(...b),Math.max(...a),Math.max(...b)];
+export const nearSite=(p,r=0)=>inBox(siteLocal(p),bounds,r);
+export function siteBlocked(p,r,contains,touches){
+ const q=siteLocal(p),clear=r+fenceDepth;
+ if(inBox(q,bounds,clear)&&(contains(p,site.ring)||touches(p,site.ring,clear)))return true;
+ if(signPosts.some(p=>d2(q,p)<r+.14)||inBox(q,[83.05,10.04,83.23,12.56],r))return true;
+ if(!inBox(q,site.parking,clear+1))return false;
+ return touches(p,site.parkingFence,clear)||inBox(q,site.annex,r)||
+   site.cars.some(([x,y])=>Math.abs(q[0]-x)<2.37+r&&Math.abs(q[1]-y)<1.02+r)
+}
+export function clearOfSite(p,r=0){
+ const q=siteLocal(p);
+ if(inBox(q,site.parking,r+.45))return false;
+ if(q[0]<bounds[0]-r||q[0]>bounds[2]+r)return true;
+ if(q[1]>bounds[1]-r&&q[1]<bounds[3]+r+3.1)return false;
+ return !(q[1]>=0&&q[1]<76&&(Math.abs(q[0]-siteLocal(corners[2])[0])<r+3.6||
+    q[0]>39-r&&q[0]<77+r&&q[1]<38+r))
+}
+export function detourStep(segment,prev){
+ if(!prev)return '';
+ const i=corners.indexOf(segment.from);
+ if(i===0&&prev.from===bypass[0])return '右转，进入围挡间的便道';
+ if(i===0&&segment.to===bypass[0])return '左转，前往地下通道';
+ if(i===1){
+   // An existing service-road vertex lies between the two tight corners.
+   const towardFirst=p=>d2(p,corners[0])<d2(corners[1],corners[0]);
+   if(segment.to===bypass[3]&&towardFirst(prev.from))return '左转，沿工地围挡直行';
+   if(prev.from===bypass[3]&&towardFirst(segment.to))return '右转，进入围挡间的便道';
+ }
+ if(i===2)return segment.to===bypass[5]?'右转，走到图书馆小广场':'左转，沿围挡往地下通道走';
+ return ''
+}
+export function siteLocation(p){
+ if(d2(p,bypass.at(-1))<24)return '图书馆 · 门前小广场';
+ if(d2(p,corners[2])+d2(p,bypass.at(-1))<d2(corners[2],bypass.at(-1))+.68)return '图书馆方向';
+ if(!nearSite(p,14))return '';
+ if(d2(p,corners[0])+d2(p,corners[1])<d2(corners[0],corners[1])+1.85)return '施工便道 · 停车场旁';
+ if(d2(p,corners[1])+d2(p,corners[2])<d2(corners[1],corners[2])+.85)return '图书馆旁 · 施工便道';
+ return ''
+}

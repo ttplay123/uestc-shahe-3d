@@ -6,6 +6,7 @@ import {fronts} from './porticos.js';
 import {along,hall} from './hall.js';
 import {gui,alongGui} from './gui.js';
 import {clearOfCrossing,flights,bridge} from './crossings.js';
+import {site,clearOfSite,bypass} from './worksite.js';
 export {fronts,residenceEdge,residences} from './porticos.js';
 export const standing={};
 for(const [id,[poi,az,distance]] of Object.entries(fronts)){
@@ -31,6 +32,8 @@ standing.L08={pos:along(-10.45),target:along(0),pitch:.052};
 standing.A15={pos:along(hall.exit+21),target:along(hall.exit),pitch:.063};
 standing.L07.pitch=.064;
 standing.L02.pos=basis(...fronts.L02.slice(0,2))(-3.89,10.88);
+standing.T00={pos:bypass[0],target:bypass[1],pitch:.022};
+standing.C01={pos:bypass[3],target:site.center,pitch:.18};
 const gaps=Object.entries(fronts).map(([key,[p,az,dist]])=>{
  const extended={A14:8,L11:13,L09:16,L10:51,G02:24,G03:26,G04:19,A58:52,A15:41,A12:42,A38:52,A47:29,A22:35,A41:38,B09:26,A54:18,L01:22,L02:14,L03:18,L04:22,L05:21,L06:19,L07:21,L08:21}[key];
  return[p,Math.cos(az),Math.sin(az),extended||dist+2.5,extended?6:2.8]
@@ -39,6 +42,7 @@ gaps.push([[144.21,-246.46],Math.cos(angle),Math.sin(angle),31,9.5]);
 gaps.push([dining(-7,0),Math.cos(angle),Math.sin(angle),47,14.9]);
 const pitchViews=data.edits.pitches.map(({id,az})=>[places[id].entry,Math.cos(az),Math.sin(az)]);
 export function scenicTree([x,y,r,h]){
+ if(!clearOfSite([x,y],r*.95))return false;
  if(!clearOfCrossing([x,y],r*.85+1.2)||data.edits.services.some(s=>d2(s.center,[x,y])<s.width*.57+r*.63))return false;
  const site=data.edits.station,dx=x-site.center[0],dy=y-site.center[1];
  if(Math.abs(dx*Math.cos(site.az)+dy*Math.sin(site.az))<site.width/2+r*.72&&

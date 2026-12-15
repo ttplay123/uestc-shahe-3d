@@ -33,7 +33,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,77);
+  assert.equal(list.length,78);
   for(const p of list){
     assert.ok(p.entry&&p.entry.every(Number.isFinite),p.id);
     assert.ok(p.label.every(Number.isFinite));
@@ -112,7 +112,7 @@ test('Xinyuan, both sides of Sunshine Hall and the original market have distinct
     assert.equal(places[id].xy[0],center[0])
   }
   assert.ok(places.L02.xy[1]<places.B05.xy[1]&&places.L02.xy[1]>places.B09.xy[1]);
-  assert.ok(routeFrom('L02','L05').segments.some(seg=>seg.tunnel));
+  assert.ok(routeFrom('L02','L05',false,'tunnel').segments.some(seg=>seg.tunnel));
 });
 test('SF is a separate container at the east end of Xinyuan 6, with a path on the south road',()=>{
   for(const alias of ['SF欣苑集装箱店','顺丰','顺丰驿站','欣苑顺丰','欣苑6栋顺丰'])assert.equal(match(alias)[0].id,'L06');
@@ -124,7 +124,7 @@ test('SF is a separate container at the east end of Xinyuan 6, with a path on th
   assert.ok(site.entry[1]<site.xy[1]&&d2(site.entry,site.xy)<8);
   assert.ok(canWalk(standing.L06.pos)&&canWalk(site.entry));
   assert.equal(routeFrom('T01','L06',true).gap,0);
-  assert.ok(routeFrom('L01','L06').segments.some(s=>s.tunnel));
+  assert.ok(routeFrom('L01','L06',false,'tunnel').segments.some(s=>s.tunnel));
   const shop=data.edits.shops.find(s=>s.id==='L06');
   assert.equal(shop.source,'https://www.sf-express.com/chn/sc/outlets-query');
   assert.equal(shop.outlet,'SF欣苑集装箱店');

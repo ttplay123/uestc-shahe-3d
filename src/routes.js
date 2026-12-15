@@ -7,6 +7,7 @@ import {inCovered} from './covered.js';
 import {onRail,stair} from './activity.js';
 import {hallSpace} from './hall.js';
 import {entryAt,entrySolid} from './porticos.js';
+import {detourStep,siteBlocked} from './worksite.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
 const graph={},strict={},diningGraph={},courtyard={};
@@ -18,7 +19,7 @@ export function canChooseVia(a,b){
  return !!places[a]&&!!places[b]&&zone(a)!==zone(b)&&![a,b].some(id=>id==='L11'||id==='T02')
 }
 const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;(g[j]||={})[i]=weight};
-const interpolated=t=>['plaza','garden','activitySteps','diningHall','guiApproach','guiEntrance','guiHall'].includes(t);
+const interpolated=t=>['plaza','garden','activitySteps','diningHall','guiApproach','guiEntrance','guiHall','detour'].includes(t);
 for(const [u,v,k,id] of edges){
 
  const costs=Math.hypot(d2(nodes[u],nodes[v]),k==='activitySteps'?stair.rise:k==='bridgeSteps'?bridge.rise:0);
@@ -87,8 +88,10 @@ export function turns(route){
  let lastAt=0;
  for(const [i,s] of route.segments.entries()){
    const degree=prev?Math.atan2(Math.sin(s.yaw-prev.yaw),Math.cos(s.yaw-prev.yaw))*180/Math.PI:0;
+   const turn=detourStep(s,prev);
    let text='';
-   if(s.kind==='coveredPassage')text='穿过翰海楼旁的通道';
+   if(turn)text=turn;
+   else if(s.kind==='coveredPassage')text='穿过翰海楼旁的通道';
    else if(s.kind==='bridgeSteps')text=s.ascending?'沿台阶走上天桥':'沿台阶走下天桥';
    else if(s.kind==='bridge'&&prev?.kind!=='bridge')text='沿天桥横过一环路';
    else if(s.kind==='activitySteps')text=s.ascending?'沿楼梯上二楼':'沿楼梯下一楼';
@@ -98,6 +101,7 @@ export function turns(route){
    else if(s.tunnel&&!prev?.tunnel)text='经地下通道，沿台阶下行';
    else if(!s.tunnel&&prev?.tunnel)text='走出地下通道';
    else if(!prev)text='向'+compass[(Math.round(s.yaw*4/Math.PI)+8)%8]+'出发';
+   else if(s.kind==='detour'&&prev.kind!=='detour')text='沿施工便道走';
    else if(s.infer&&!prev.infer&&s.len>8)text='穿过广场';
    else if(!s.tunnel&&Math.abs(degree)>37&&s.start-lastAt>9)text=degree>0?'右转':'左转';
    if(text){out.push({at:s.start,text,len:0,idx:i});lastAt=s.start}
@@ -134,6 +138,7 @@ function touches([x,y],ring,r){
 export function canWalk(p,camera=false){
  const[x,y]=p;
  const eye=camera===true,r=eye?.16:.42;
+ if(siteBlocked(p,r,contains,touches))return false;
  if(entrySolid(entryAt(p),r))return false;
  const room=hallSpace(p,eye);
  if(room!==undefined)return room;

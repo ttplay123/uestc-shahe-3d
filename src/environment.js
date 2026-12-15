@@ -5,6 +5,8 @@ import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
 import {v3,architecture,prng} from './architecture.js';
 import {places,topOf,data} from './places.js';
 import {cutawayShader} from './passage.js';
+import {pitShader} from './construction.js';
+import {site,barrierHeight} from './worksite.js';
 import {walkHeight} from './activity.js';
 import {contains} from './routes.js';
 import {scenicTree} from './entrances.js';
@@ -130,6 +132,7 @@ export async function world(canvas,low){
     '#include <map_fragment>',
     'vec2 m=(vMapUv-vec2(.5))*1536.;',
     cutawayShader(),
+    pitShader(),
     'float tile=texture2D(grainMap,m*.11).r;',
     'float roughnessScale=1.-smoothstep(20.,170.,-vViewPosition.z);',
     'diffuseColor.rgb*=mix(1.,tile*1.05,roughnessScale);',
@@ -187,6 +190,7 @@ export async function world(canvas,low){
    const v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
    if(!v)return null;
    const q=[v.x,-v.z];
+   if(contains(q,site.ring))return site.id;
    if(contains(q,data.edits.station.ring))return 'L01';
    if(contains(q,data.edits.rear.ring))return 'L08';
    const shop=data.edits.shops.find(a=>contains(q,a.ring));
@@ -203,10 +207,10 @@ export async function world(canvas,low){
  }
  function highlightPlace(place){
    clear(highlight);if(!place)return;
-   const rings=place.id==='L01'?[data.edits.station.ring]:place.id==='S06'?data.edits.courts.map(c=>c.ring):
+   const rings=place.id===site.id?[site.ring]:place.id==='L01'?[data.edits.station.ring]:place.id==='S06'?data.edits.courts.map(c=>c.ring):
      data.edits.pitches.filter(p=>place.id==='S05'||p.id===place.id).map(p=>p.ring);
    for(const ring of rings){
-     const geom=new T.BufferGeometry().setFromPoints(ring.map(p=>v3(p,place.id==='L01'?3.75:.18)));
+     const geom=new T.BufferGeometry().setFromPoints(ring.map(p=>v3(p,place.id===site.id?barrierHeight+.1:place.id==='L01'?3.75:.18)));
      highlight.add(new T.Line(geom,new T.LineBasicMaterial({color:'#ffefa9'})))
    }
    if(place.b){
