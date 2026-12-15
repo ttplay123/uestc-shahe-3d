@@ -10,7 +10,7 @@ import grove from '../src/grove.json' with {type:'json'};
 
 test('Dining branches, print services and gates have independent and searchable entries',()=>{
  const keys={A14:['新疆菜','烧烤架','风华小餐厅'],L09:['西北美食屋','西北美食坊','西北菜'],L10:['文印中心','补办学生卡','打印'],
-    G02:['东门','保安亭'],G03:['西门','西校门'],G04:['桂苑门','桂苑临街门'],T02:['天桥','过街天桥','欣苑天桥']};
+    G02:['东门','保安亭'],G03:['西门','西校门'],G04:['欣苑大门','欣苑公寓入口'],L11:['桂苑门','桂苑临街门'],T02:['天桥','过街天桥','欣苑天桥']};
  const ids=Object.keys(keys);
  for(const id of ids){
    for(const name of keys[id])assert.equal(match(name)[0]?.id,id,name);
@@ -29,7 +29,9 @@ test('Dining branches, print services and gates have independent and searchable 
  }
  for(const {u,v} of planters)assert.ok(!canWalk(basis(print.center,print.az)(u,v)));
  const grill=data.edits.grill;
- const hit=advance(basis(grill.center,grill.az)(0,3),-grill.az,1,0,1,true);
+ const start=basis(grill.center,grill.az)(0,1.2);
+ assert.ok(canWalk(start));
+ const hit=advance(start,-grill.az,1,0,1,true);
  assert.ok(d2(hit,grill.center)>.8&&d2(hit,grill.center)<1.01)
 });
 

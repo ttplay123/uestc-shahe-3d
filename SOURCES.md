@@ -7,7 +7,7 @@
 - [校园地块 19816230](https://www.openstreetmap.org/relation/19816230) 及周边区域内的公开轮廓、层数、道路、球场、绿地、水体和校门是几何依据。楼栋条目中的 `ref` 用 `w` 或 `r` 标识 way 或 relation。
 - `origin` 和 `metresPerDegree` 描述局部近似投影。平面点为相对原点的东向米、北向米。渲染坐标采用 X 向东、Y 向上、Z 向南。面积和长度仅用于本作品。
 - `buildings` 保留原始轮廓。整理重叠和分段后得到 `solid`，各项为楼体索引、层数及多边形集合。为防止重复显示，B12 和 B13 重叠部分按 B13 展示。A12、A15 的展示名经校内使用者补充，A14 的原始名称保留在 `osmName`。
-- `network.edges` 的每条记录由起点索引、终点索引、路段类型及来源编号组成。`network.anchors` 指向地点附近的路网节点。保留连接两个地块的地下通道。`plaza`、`garden` 和 `activitySteps` 是补绘的通路，选用仅已记录道路时不参与寻路。
+- `network.edges` 的每条记录由起点索引、终点索引、路段类型及来源编号组成。`network.anchors` 指向地点附近的路网节点。保留连接两个地块的地下通道。`plaza`、`garden`、`activitySteps`、`diningHall`、`guiApproach`、`guiEntrance` 和 `guiHall` 是补绘的通路，选用仅已记录道路时不参与寻路。
 - 公开数据未直接记录主体米制高度。层高、立面比例、窗格、出入口构件、树木、路灯、地面材质、地下通道剖面及周边缺层数的楼体是为可视化估算的。模型未使用室内图纸或精密测绘。图书馆 A57 顶棚按 A58 门廊的模型高度对齐。门板、立柱、雨棚和台阶按人物漫游所需的通行空间校正。
 
 ## 沙河校区地点核对
@@ -42,13 +42,15 @@
 
 ## 餐厅与文印中心
 
-- [风华餐厅主体 A12](https://www.openstreetmap.org/way/187759175)东侧的[单层轮廓 A14](https://www.openstreetmap.org/way/665501072)在公开地图也标为“风华餐厅”。校内使用者补充了新疆菜小餐厅的用途、隶属关系和门前烧烤架。店名按用途展示，招牌和烤架为示意。
+- [风华餐厅主体 A12](https://www.openstreetmap.org/way/187759175)东侧的[单层轮廓 A14](https://www.openstreetmap.org/way/665501072)在公开地图也标为“风华餐厅”。校内使用者指正新疆菜店面朝向两楼间的小路。招牌、入口与烤架按截图移到[右侧矮楼](https://www.openstreetmap.org/way/479198055)西端，保留后勤中心和原始两栋轮廓。A14 作为原有分享编号指向校正后店面。
 - [西北美食坊](https://www.openstreetmap.org/node/6442973779)的点位落在[阳光餐厅 A15](https://www.openstreetmap.org/way/187759173)东翼。[学校地图](https://gis.uestc.edu.cn/#/)也使用“西北美食坊”。按校内使用者描述，单层东立面使用“西北美食屋”招牌，保留原名供搜索。导航点移到门前步道。
 - 学校地图的沙河校区图层在风华餐厅后部标注“文印中心”。校内使用者补充东门与风华餐厅之间的范围、打印和补办学生卡服务。后侧单层建筑和窗口为示意，没有独立实测轮廓，未计入 85 栋原始建筑目录。
 
 ## 三处校门与天桥
 
-- [东门](https://www.openstreetmap.org/node/6228930797)为具名出入口，岗亭按校内使用者描述绘制。出校询问是作品交互。体育馆南侧的[西门](https://www.openstreetmap.org/node/6868728844)对应主路出口，门柱和岗亭参考[校方历史全景](https://720yun.com/t/48e26ma6qli?scene_id=606007)。[桂苑临街门](https://www.openstreetmap.org/node/6868807344)设在桂苑餐厅南侧的道路出口，名称描述位置。后两处的原始节点未标正式门名。
+- [东门](https://www.openstreetmap.org/node/6228930797)为具名出入口，岗亭按校内使用者描述绘制。出校询问是作品交互。体育馆南侧的[西门](https://www.openstreetmap.org/node/6868728844)对应主路出口，门柱和岗亭参考[校方历史全景](https://720yun.com/t/48e26ma6qli?scene_id=606007)。[欣苑学生公寓大门](https://www.openstreetmap.org/node/6868807344)位于桂苑餐厅南侧，校内使用者确认岗亭归属。后两处的原始节点未标正式门名。
+- [桂苑餐厅](https://www.openstreetmap.org/way/543815819)沿一环路的临街门根据使用者截图和天桥北段楼梯估计位置，院内门沿用原门廊位置。两侧门洞、通道、家具、自动开门动画均为示意。未核实实际开放时间。
+- 门前落脚点的少量调整保存在 `edits.walkAlignment`。翰海楼旁[约 6 米的通道](https://www.openstreetmap.org/way/780896389)沿用原连接线，处理为有顶通道，净高、宽度和断面为估计。
 - [桥面](https://www.openstreetmap.org/way/558240062)长约 33 米。[主区侧楼梯](https://www.openstreetmap.org/way/558240061)、[欣苑侧楼梯](https://www.openstreetmap.org/way/558240063)各分南北两段。[主区北](https://www.openstreetmap.org/way/1241967259)、[主区南](https://www.openstreetmap.org/way/1241967258)、[欣苑北](https://www.openstreetmap.org/way/733459021)、[欣苑南](https://www.openstreetmap.org/way/733459020)步道沿用公开中心线。
 - 天桥估高 5.8 米，宽约 3.6 米。坡度、平台、净空、栏杆、标牌与铺装为视觉估计。楼梯采用 `bridgeSteps`，桥面采用 `bridge`，同坐标处的地道单独通行。欣苑一侧地道开口按楼梯投影缩短，地下通道的路线和两端坐标未改。
 

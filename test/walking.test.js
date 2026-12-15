@@ -152,7 +152,7 @@ test('The library door stops a sprint, permits sliding and never loses a third-p
  }
  for(const entry of porticos){
    const f=basis(entry.origin,entry.az);
-   if(entry.id!=='A15')assert.ok(!canWalk(f(0,.35)),entry.id);
+   assert.equal(canWalk(f(0,.35)),['A15','B09'].includes(entry.id),entry.id);
    for(const side of [-1,1])assert.ok(!canWalk(f(side*entry.post,entry.row)),entry.id);
  }
 });

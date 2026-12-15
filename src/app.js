@@ -7,7 +7,7 @@ import {movement} from './movement.js';
 
 const body=document.body,left=$('#left'),query=$('#query'),presets=$('#presets');
 const pages='https://ttplay123.github.io/uestc-shahe-3d/';
-let rig,travel,panel,current=null,route=null,filters={a:'G00',b:'B00',mapped:false};
+let rig,travel,panel,current=null,route=null,filters={a:'G00',b:'B00',mapped:false,via:''};
 let pins=true,pose='main',lastPanel='',ready=false;
 const press=(btn,on)=>{btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on)};
 function title(key){
@@ -62,12 +62,12 @@ function explore(back=false){
  current=null;route=null;rig.route(null);rig.showPlace(null,false);
  panel.browse(back)
 }
-function plan(a,b,mapped=filters.mapped,refocus=true){
+function plan(a,b,mapped=filters.mapped,refocus=true,via=''){
  if(!Object.hasOwn(places,a)||!Object.hasOwn(places,b))return;
  travel.stop(false);query.blur();presets.hidden=true;resetQuery();current=null;
- filters={a,b,mapped};
+ filters={a,b,mapped,via};
  rig.showPlace(null,false);
- try{route=routeFrom(a,b,mapped)}catch{route=null}
+ try{route=routeFrom(a,b,mapped,via);filters.via=route?.via||''}catch{route=null}
  panel.route(filters,route);
  rig.route(route,refocus)
 }
@@ -95,7 +95,7 @@ function noGL(){
 }
 function makeLink(){
  const hash=new URLSearchParams();
- if(route){hash.set('from',route.a);hash.set('to',route.b);if(route.mapped)hash.set('mapped','1')}
+ if(route){hash.set('from',route.a);hash.set('to',route.b);if(route.mapped)hash.set('mapped','1');if(route.via)hash.set('via',route.via)}
  else if(current)hash.set('place',current.id);
  else if(Object.hasOwn(places,pose)||shots.includes(pose))hash.set('shot',pose);
  if(rig.time)hash.set('light',rig.time);
@@ -107,7 +107,7 @@ function makeLink(){
 function restoreHash(){
  const h=new URLSearchParams(location.hash.slice(1));
  const a=h.get('from'),b=h.get('to'),p=h.get('place'),s=h.get('shot');
- if(Object.hasOwn(places,a)&&Object.hasOwn(places,b))plan(a,b,h.get('mapped')==='1');
+ if(Object.hasOwn(places,a)&&Object.hasOwn(places,b))plan(a,b,h.get('mapped')==='1',true,h.get('via')||'');
  else if(Object.hasOwn(places,p))select(p);
  else if(shots.includes(s)||Object.hasOwn(places,s))preset(s);
  if(h.has('light'))clock(Number(h.get('light')));
@@ -119,7 +119,7 @@ function openDialog(el){
 }
 function restartCampus(){
  $('#exitCampus').close();
- close();filters={a:'G00',b:'B00',mapped:false};
+ close();filters={a:'G00',b:'B00',mapped:false,via:''};
  if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
  tag(true);clock(0);title('main');rig.restart();layout()
 }
@@ -161,7 +161,7 @@ function connect(){
     if(mode==='explore'){resetQuery();explore()}
     if(mode==='route'){
       if(current)plan(current.id==='G00'?'A51':'G00',current.id);
-      else plan(filters.a,filters.b)
+      else plan(filters.a,filters.b,filters.mapped,true,filters.via)
     }
     if(mode==='walk')travel.walk(current?.id||route?.a||(Object.hasOwn(places,pose)?pose:'Y00'));
     if(mode==='tour')travel.tour()
@@ -223,7 +223,7 @@ async function init(){
    walkState:state=>travel?.walkState(state),
    resumeWalk:()=>travel.walk(current?.id||route?.a||(Object.hasOwn(places,pose)?pose:'Y00'))
  });
- travel=movement(rig,{title,layout,clearForMotion,resumeRoute:()=>plan(filters.a,filters.b,filters.mapped,false)});
+ travel=movement(rig,{title,layout,clearForMotion,resumeRoute:()=>plan(filters.a,filters.b,filters.mapped,false,filters.via)});
  panel=panels({layout,select,explore,plan,close,walk:travel.walk,fit:()=>rig.fitRoute(route),can3D:()=>rig.can3D,switchView:()=>rig.togglePlan()});
  connect();planChanged(rig.plan);clock(0);layout();restoreHash();rig.dirty()
 }

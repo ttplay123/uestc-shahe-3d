@@ -230,6 +230,11 @@ dialog::backdrop{background:#10292670}
 .walkToggle{height:38px;background:#f0f4f2;color:#234b41;border-radius:6px;font-size:13px;font-weight:600;gap:6px}
 #gait{width:71px}#perspective{width:99px}
 #walkBar .walkToggle[aria-pressed=true]{background:var(--accent);color:#fff}
+.arrival{display:flex;align-items:stretch;gap:3px;min-height:39px;padding:3px;background:#edf3f0;border-radius:7px;margin:10px 0 6px}
+.arrival button{flex:1;min-width:0;font-size:13px;font-weight:550;gap:4px;border-radius:5px;color:#35594d}
+.arrival button[aria-pressed=true]{color:white;background:var(--accent)}
+.arrival button:disabled{opacity:.52}
+@media(max-width:365px){.arrival button{font-size:12px;gap:2px}.arrival button i{display:none}}
 #crossRoute{flex:1 0 100%;gap:6px;color:var(--accent);background:#e1f1ea}
 .dormList [data-neighbour]{flex:1 0 auto;padding:0 6px}
 @media(max-width:720px){

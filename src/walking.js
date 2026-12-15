@@ -5,6 +5,8 @@ import {tunnel,tunnelLocal} from './passage.js';
 import {bridgeZ,surface} from './crossings.js';
 import {data,height} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
+import {guiLevel,guiCeiling} from './gui.js';
+import {inCovered} from './covered.js';
 
 export const walkingSpeed=3.65,runningSpeed=7.6;
 
@@ -52,9 +54,9 @@ export function footLevel(p){
  const porch=entryAt(p);
  if(porch?.site.id==='A15'&&porch.v<5.31&&Math.abs(porch.u)<9.31)return .075;
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
- return bridgeZ(p,true)??(entryLevel(porch)||walkHeight(p))
+ return bridgeZ(p,true)??(guiLevel(p)||entryLevel(porch)||walkHeight(p))
 }
-export const groundLevel=p=>entryLevel(entryAt(p),true)||walkHeight(p);
+export const groundLevel=p=>guiLevel(p)||entryLevel(entryAt(p),true)||walkHeight(p);
 
 // Bound substeps even on slow devices, so a sprint cannot skip over a rail or a thin wall.
 export function advance(start,theta,forward,side,dt,running){
@@ -98,6 +100,7 @@ const roofs=data.buildings.filter(b=>b.kind==='roof'&&b.id!=='A55').map(b=>({
  bounds:b.rings.map(r=>r[0]),limit:height(b)-.68
 }));
 export function cameraCeiling(p){
+ if(inCovered(p))return 2.91;
  const [x,v]=hallLocal(p);
  if(Math.abs(x)<3.91&&v>-.74&&v<=3.15)return 2.39;
  if(Math.abs(x-hall.frontX)<2.75&&-v>=hall.length-.68&&-v<=hall.exit+1)return 2.39;
@@ -109,7 +112,7 @@ export function cameraCeiling(p){
  if(p[2]!==1&&Math.abs(w)<tunnel.halfWidth&&u>tunnel.left-.3&&u<tunnel.len-tunnel.right+.3)return -1.86;
  const [sx,sv]=localStair(p);
  if(Math.abs(sx)<stair.width/2&&sv>=0&&sv<3.25)return stair.rise+2.35;
- return cap
+ return Math.min(cap,guiCeiling(p))
 }
 export const reach=4.32;
 export function followCamera(position,theta,pitch,desired=reach){

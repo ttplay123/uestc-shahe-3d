@@ -1,6 +1,6 @@
 import {groups,places,list,match,osmLink,panoramaUrl,topOf} from './places.js';
 import {data} from './places.js';
-import {turns} from './routes.js';
+import {turns,arrivals,canChooseVia} from './routes.js';
 import {$,all,icon,iconButton,escapeText as esc,mount,symbol} from './ui.js';
 
 const shell=$('#left'),query=$('#query');
@@ -79,16 +79,16 @@ export function panels(app){
    if(p.id==='T02')refs.push(links('https://www.openstreetmap.org/way/558240062','天桥位置','ExternalLink'));
    const neighbours={A15:'正门',L09:'西北美食屋',L03:'瑞幸咖啡',L05:'二楼学活',L04:'侧门超市',L08:'后门',L07:'书亦烧仙草'};
    const food={A12:'风华餐厅',A14:'新疆菜',L10:'文印中心',G02:'东门'};
-   const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'桂苑临街门',B09:'桂苑餐厅',B00:'欣苑'};
+   const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
    const cluster=neighbours[p.id]?neighbours:food[p.id]?food:
-     ['A38','G03','T02','G04'].includes(p.id)?crossing:
-     ['B09','B05','L02'].includes(p.id)?{B09:'桂苑餐厅',L02:'小卖部',B05:'欣苑 5 栋',G04:'临街门',T02:'过街天桥'}:
+     ['A38','G03','T02','G04','L11'].includes(p.id)?crossing:
+     ['B09','B05','L02'].includes(p.id)?{B09:'桂苑餐厅',L02:'小卖部',B05:'欣苑 5 栋',G04:'欣苑大门',L11:'桂苑临街门',T02:'过街天桥'}:
      ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站'}:
      ['A06','L01'].includes(p.id)?{A06:'学生宿舍 14 栋',L01:'菜鸟驿站'}:
-     p.id==='B00'?{T02:'过街天桥',G04:'临街门',L02:'欣苑小卖部',L06:'顺丰驿站'}:p.id==='A17'?{L04:'阳光侧门校园超市'}:null;
+     p.id==='B00'?{T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑餐厅',L02:'欣苑小卖部',L06:'顺丰驿站'}:p.id==='A17'?{L04:'阳光侧门校园超市'}:null;
    const shortcuts=cluster?'<div class="dormList" aria-label="附近地点">'+Object.entries(cluster).filter(([id])=>id!==p.id).map(([id,text])=>
      '<button data-neighbour="'+id+'" title="'+esc(places[id].name)+'">'+text+'</button>').join('')+
-     (crossing[p.id]?'<button id="crossRoute">'+icon('Route',14)+'过桥路线</button>':'')+'</div>':'';
+     (crossing[p.id]?'<button id="crossRoute">'+icon('Route',14)+(p.id==='L11'||p.id==='B09'?'穿过桂苑餐厅':p.id==='B00'?'欣苑进出路线':'过桥路线')+'</button>':'')+'</div>':'';
    const pitch=data.edits.pitches.find(s=>s.id===p.id);
    if(pitch)refs.push(links('https://www.openstreetmap.org/way/'+pitch.osm,'场地轮廓','ExternalLink'));
    const pitchLinks=p.id.startsWith('S05')?'<div class="dormList pitchList" aria-label="从西向东">'+
@@ -104,16 +104,25 @@ export function panels(app){
    for(const b of all('[data-dorm]'))b.onclick=()=>app.select(b.dataset.dorm);
    for(const b of all('[data-field]'))b.onclick=()=>app.select(b.dataset.field);
    for(const b of all('[data-neighbour]'))b.onclick=()=>app.select(b.dataset.neighbour);
-   if($('#crossRoute'))$('#crossRoute').onclick=()=>['B00','B09','G04'].includes(p.id)?app.plan('G04','G03'):app.plan('G03','G04');
+   if($('#crossRoute'))$('#crossRoute').onclick=()=>{
+     if(p.id==='L11'||p.id==='B09')return app.plan(p.id,p.id==='L11'?'B09':'L11',false);
+     if(p.id==='B00')return app.plan('G03','B00',false,true,'gate');
+     return p.id==='G04'?app.plan('G04','G03',false,true,'gate'):app.plan('G03','G04',false,true,'gate')
+   };
    $('#routeHere').onclick=()=>app.plan(p.id==='G00'?'A51':'G00',p.id);
    if($('#walkHere'))$('#walkHere').onclick=()=>app.walk(p.id)
  }
- function route({a,b,mapped},trip){
+ function route({a,b,mapped,via},trip){
+   const current=via||(trip?.segments.some(s=>s.tunnel)?'tunnel':trip?.segments.some(s=>s.kind==='guiHall')?'gui':'gate');
+   const choices=canChooseVia(a,b)?'<div class="arrival" aria-label="欣苑进出路线" role="group">'+Object.entries(arrivals).map(([key,title])=>
+     '<button data-via="'+key+'" aria-pressed="'+(key===current)+'" '+(key==='gui'&&mapped?'disabled title="室内通道为示意，限非地图模式"':'')+'>'+
+     icon({gate:'DoorOpen',gui:'Utensils',tunnel:'ArrowDownToLine'}[key],15)+title+'</button>').join('')+'</div>':'';
    const viable=trip?.segments.length>0,remark=[];
    if(viable){
      if(trip.segments.some(s=>s.kind==='bridge'))remark.push('经过街天桥，有台阶');
      else if(trip.stairs>0)remark.push(trip.segments.some(s=>s.tunnel)?'经地下通道，有台阶':'含台阶');
      if(trip.gap>0)remark.push('含约 '+Math.round(trip.gap)+' 米推定通路');
+     if(trip.segments.some(s=>s.kind==='guiHall'))remark.push('穿过桂苑餐厅一楼，室内布局为示意');
      if(trip.segments.some(s=>s.kind==='diningHall'))remark.push('经餐厅一楼，室内布局为示意');
      if(trip.altered)remark.push('起终点已就近匹配已记录道路');
      if(data.edits.pitches.some(p=>p.id===b))remark.push('终点在场地南侧路边，距场边约 19 米');
@@ -128,10 +137,11 @@ export function panels(app){
     '<p class="empty">'+(a===b?'起点和终点相同':trip?'两个地点共用一处步道接入点':'未找到连接两地的步行道路')+'</p>';
    show('route',heading('步行路线')+'<div class="scroll"><div class="tripInputs">'+portal('起点','from','CircleDot',a)+
      portal('终点','to','Flag',b)+iconButton('swap','交换起终点','ArrowDownUp','icon swap')+'</div>'+
-     '<label class="routeSettings"><input id="mapped" type="checkbox" '+(mapped?'checked':'')+'>仅走地图已记录道路</label>'+stats+'</div>');
-   const onChange=()=>app.plan($('#from').value,$('#to').value,$('#mapped').checked);
+     choices+'<label class="routeSettings"><input id="mapped" type="checkbox" '+(mapped?'checked':'')+'>仅走地图已记录道路</label>'+stats+'</div>');
+   for(const btn of all('[data-via]'))btn.onclick=()=>app.plan(a,b,mapped,true,btn.dataset.via);
+   const onChange=()=>app.plan($('#from').value,$('#to').value,$('#mapped').checked,true,via);
    $('#from').onchange=$('#to').onchange=$('#mapped').onchange=onChange;
-   $('#swap').onclick=()=>app.plan(b,a,mapped);
+   $('#swap').onclick=()=>app.plan(b,a,mapped,true,via);
    if($('#previewRoute'))$('#previewRoute').onclick=()=>app.walk(a,true);
    if($('#fit'))$('#fit').onclick=()=>app.fit()
  }

@@ -1,5 +1,5 @@
 import {basis,angle,d2,indexById,places,data,center} from './places.js';
-import {tunnel} from './passage.js';
+import {tunnel,portals} from './passage.js';
 import {dining,stair} from './activity.js';
 export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
 export function residenceEdge(id){
@@ -22,12 +22,13 @@ export const fronts={
  A41:[[302.1,-52.1],-1.17,24],
  A47:[[289.7,-138.7],.335,18.5],
  A22:[[212,78.1],.335,19],
- B09:[[-282.2,-161.8],-1.341,17.5],
+ B09:[data.edits.gui.court.center,data.edits.gui.court.az,17.5],
+ L11:[data.edits.gui.street.center,data.edits.gui.street.az,7.2],
  A12:[[108,171],angle,24.7],
  A15:[[23.4,144.3],angle,23],
  A58:[[-59.65,-202.46],angle+Math.PI/2,33],
- T00:[tunnel.from,angle+Math.PI/2,8.5],
- T01:[tunnel.to,angle-Math.PI/2,8.5]
+ T00:[tunnel.from,portals[0][1],8.5],
+ T01:[tunnel.to,portals[1][1],8.5]
 };
 for(const {id,center,az} of [...data.edits.gates,...data.edits.services]){
   fronts[id]=[center,az,{A14:9.1,L09:11.6,L10:17.7,G02:13.2,G03:18.1,G04:13.6}[id]]
@@ -76,13 +77,13 @@ export function entrySolid(entry,r){
  if(id==='A51')return x<18.25+r&&v<1.69+r||
    Math.abs(v-4.13)<.615+r&&mainPosts.some(column=>Math.abs(u-column)<.615+r);
  if(Math.abs(x-post)<.265+r&&Math.abs(v-row)<.265+r)return true;
- if(id==='A15')return false; // the dining hall supplies both sides of its open doors
+ if(id==='A15'||id==='B09')return false; // both dining halls have passable doors
  return x<w*.47+r&&v<.44+r
 }
 export function entryLevel(entry,smooth=false){
  if(!entry)return 0;
  const {site:{d,w,id},u,v}=entry;
- if(id==='A15')return 0;
+ if(id==='A15'||id==='B09')return 0;
  const x=Math.abs(u);
  if(id==='A51'){
    if(x>19.66||v>6.725)return 0;

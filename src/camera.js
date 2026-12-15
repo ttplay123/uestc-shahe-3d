@@ -9,6 +9,8 @@ import {standing,fronts} from './entrances.js';
 import {student} from './student.js';
 import {steering,followCamera,footLevel,groundLevel,reach} from './walking.js';
 import {inHall,indoorPortals} from './hall.js';
+import {gui,inGui} from './gui.js';
+import {tunnelLocal,tunnel} from './passage.js';
 import {entryAt} from './porticos.js';
 import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates} from './crossings.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
@@ -17,7 +19,7 @@ const clamp=T.MathUtils.clamp;
 const cx=(a,b,t)=>a+(b-a)*t;
 const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const newSites=[...data.edits.services,...gates];
+const newSites=[...data.edits.services,...gates,gui.street];
 const serviceViews=new Set([...newSites.map(s=>s.id),'T02','A15','S02','L05','L01','L08',...data.edits.shops.map(s=>s.id)]);
 const servicePoints=[...data.edits.services,...data.edits.shops,{...data.edits.station,id:'L01'}];
 const fallbackImage=new Image();
@@ -45,7 +47,7 @@ for(const [id,d,h,u,z] of [['L01',17.5,6.35,5.05,1.82],['L07',16.8,4.9,-3.4,2.08
   spots[id]=[[...basis(pt,a)(u,d),h],[...basis(pt,a)(0,id==='L05'?4.4:0),z]]
 }
 for(const [id,d,h,u,targetH] of [
- ['A14',13.5,3.14,.38,1.93],['L09',14.75,3.27,.2,2.04],['L10',24,5.44,-2,2],
+ ['A14',4.25,2.71,8.73,1.95],['L11',8.95,2.76,1.86,1.89],['L09',14.75,3.27,.2,2.04],['L10',24,5.44,-2,2],
  ['G02',16.85,3.28,-2.4,1.78],['G03',23.25,4.49,-1.7,2.25],['G04',16,3.22,1.1,1.86],
  ['A12',37.5,9.6,-2,5.7],['B09',24,7,0,4.8],
  ['A41',33,12,1,6.4],['A47',21.4,7,-1,6.2],['A22',32,11,0,6.4],
@@ -54,7 +56,7 @@ for(const [id,d,h,u,targetH] of [
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,targetH]]
 }
 spots.A15=[[...dining(-4,40.6),8.25],[...dining(-6.7,2.8),4.96]];
-export const shots=['main','G00','Y00','Y01','A58','A54','A47','A41','A12','A15','L03','L05','L04','L01','A14','L09','L10','G02','S01','S02','S05','S06','A38','G03','T02','G04','B00','B09','L02','L06','wide'];
+export const shots=['main','G00','Y00','Y01','A58','A54','A47','A41','A12','A15','L03','L05','L04','L01','A14','L09','L10','G02','S01','S02','S05','S06','A38','G03','T02','G04','L11','B00','B09','L02','L06','wide'];
 export function titleFor(key){return key==='main'?'主楼广场':key==='wide'?'校园全貌':places[key]?.name||'沙河校区'}
 const point3=a=>v3(a,a[2]);
 function bird(key){
@@ -85,7 +87,7 @@ export async function makeCamera(ui){
  let W=0,H=0,ratio=1,ticket=0,last=performance.now(),transition=null,engine=null,plan=false;
  const camera=new T.PerspectiveCamera(51,1,.19,3600);
  const controls=new OrbitControls(camera,canvas);
- controls.minDistance=12;controls.maxDistance=2550;controls.minPolarAngle=.002;controls.maxPolarAngle=Math.PI*.558;
+ controls.minDistance=6.5;controls.maxDistance=2550;controls.minPolarAngle=.002;controls.maxPolarAngle=Math.PI*.558;
  controls.enableDamping=false;controls.screenSpacePanning=false;controls.panSpeed=1;controls.rotateSpeed=.62;
  controls.zoomSpeed=.97;controls.zoomToCursor=true;
  let mapCenter=[0,0],scale=1,base=1,poseName='main',active='',selection=null,trip=null,showPins=true,autowalk=null,run=0;
@@ -182,7 +184,18 @@ export async function makeCamera(ui){
        const [center,az]=fronts.L08,point=basis(center,az);
        for(const x of [-3.85,3.85]){include(point(x,3));include(point(x,3),3.9)}
      }
-     if(key==='L10'&&narrow()){
+     if(key==='A14'){
+       // The opposite wall is close. Fit the whole short frontage from the alley.
+       const at=basis(shop.center,shop.az);
+       for(const u of [-3.14,3.14]){
+         include(at(u,.9));include(at(u,.9),4.5)
+       }
+       for(const p of data.edits.grill.ring)include(p);
+     }else if(key==='L11'){
+       for(const u of [-4.58,4.58])for(const v of [0,2.7]){
+         const point=basis(shop.center,shop.az)(u,v);include(point);include(point,4.32)
+       }
+     }else if(key==='L10'&&narrow()){
        for(const u of [-9.3,9.3])for(const v of [5.9,6.8]){
          const point=basis(shop.center,shop.az)(u,v);include(point);include(point,4.65)
        }
@@ -301,6 +314,9 @@ export async function makeCamera(ui){
         ctx.fillStyle=active?'#006c59':id.startsWith('G')?'#245b52':'#ae541d';ctx.fill();ctx.strokeStyle='#fcfff9';ctx.lineWidth=1.6/s;ctx.stroke()
       }
     }
+    polygon([[gui.court.center,gui.street.center]],null,'#fff9ef',2.25+.62/s);
+    polygon([[gui.court.center,gui.street.center]],null,'#97ab9c',1.14+.3/s);
+    polygon([gui.court.ring],selection?.id==='B09'?'#006c59':'#bc6428','#fff',.85/s);
     polygon([data.edits.rear.ring],selection?.id==='L08'?'#006c59':'#bf642b','#fff',.8/s);
     polygon([stairRim],selection?.id==='L05'?'#006c59':'#9a7152','#6b5540',.72/s);
     if(!small&&s>2.5)for(let i=1;i<7;i++){
@@ -338,11 +354,20 @@ export async function makeCamera(ui){
  let avatar=null,third=false,running=false,arm=reach,actorYaw=0,nearby='';
  function placeAt(p){
    if(inHall(p))return '阳光餐厅 · 一楼';
+   if(inGui(p))return '桂苑餐厅 · 一楼';
+   if(d2(p,gui.street.center)<8.3)return places.L11.name;
+   if(d2(p,gui.court.center)<10.8)return '桂苑餐厅院内门';
    if(d2(p,indoorPortals.L08)<6.3)return places.L08.name;
    if(d2(p,indoorPortals.A15)<8)return '阳光餐厅正门';
    const entry=entryAt(p);
    if(entry)return places[entry.site.id]?.name||'';
    const path=bridgeAt(p),gate=nearGate(p);
+   const [along,side]=tunnelLocal(p);
+   if(!path&&Math.abs(side)<5.2&&Math.min(along,tunnel.len-along)>-5.3){
+     if(walkHeight(p)<-.1)return '地下通道';
+     if(along<tunnel.left)return places.T00.name;
+     if(along>tunnel.len-tunnel.right)return places.T01.name
+   }
    if(gate)return places[gate.id].name;
    if(path)return path.leg.kind==='footway'?'天桥旁人行道':'过街天桥';
    if(walkHeight(p)<-.1)return '地下通道';
@@ -399,7 +424,8 @@ export async function makeCamera(ui){
      position=view.p;
      const inclination=Math.atan2(walkHeight(ahead.p)-walkHeight(position),3);
      groundPitch+=(inclination*.88-groundPitch)*Math.min(1,dt*6);
-     const exiting=(trip.b==='L08'||trip.b==='A15')&&trip.segments.some(s=>s.kind==='diningHall');
+     const exiting=(trip.b==='L08'||trip.b==='A15')&&trip.segments.some(s=>s.kind==='diningHall')||
+       trip.b==='L11'&&trip.segments.some(s=>s.kind==='guiHall');
      const storefront=!exiting&&(trip.b.startsWith('L')||trip.b==='A15'||trip.b==='A14');
      const arrival=trip.altered&&trip.points.at(-1)!==places[trip.b].entry?null:storefront?standing[trip.b]?.target:trip.b.startsWith('S05')?places[trip.b].label:null;
      let desired=run>=trip.length-.25?view.angle:Math.atan2(ahead.p[0]-position[0],ahead.p[1]-position[1]);
@@ -407,7 +433,7 @@ export async function makeCamera(ui){
        const direction=Math.atan2(arrival[0]-position[0],arrival[1]-position[1]);
        const t=1-(trip.length-run)/4.5;
        desired+=wrap(direction-desired)*t;
-       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,L07:.17,L08:.098,L09:.16,L10:.16,A14:.093,A15:.29}[trip.b]??.04;
+       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,L07:.17,L08:.098,L09:.16,L10:.16,L11:.09,A14:.093,A15:.29}[trip.b]??.04;
        pitch=cx(-.09,finalPitch,t);
        if(run>=trip.length){theta=desired+yawOffset;groundPitch=0}
      }
@@ -519,7 +545,7 @@ export async function makeCamera(ui){
      if(pitch)return pitch.id;
      if(data.grounds.some(([k,poly])=>k==='padel'&&contains(q,poly[0])))return 'S06';
      const b=data.buildings.find(b=>places[b.id]&&b.rings.some(r=>contains(q,r[0])&&!r.slice(1).some(h=>contains(q,h))));
-     if(b)return b.id;
+     if(b)return b.id==='A14'?'A12':b.id;
      const areas=Object.values(places).filter(p=>!p.b).sort((a,b)=>d2(q,a.label)-d2(q,b.label));
      return d2(q,areas[0].label)<Math.max(13,15/scale)?areas[0].id:null;
    }

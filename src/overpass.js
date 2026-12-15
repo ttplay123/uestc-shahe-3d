@@ -122,9 +122,9 @@ export function buildCrossings({plane,segment,label,posts,boxes,glowing,lobby,hi
      for(let j=-2;j<=2;j++)f(u+k*1.586,j*.69,1.78,.05,1.44,.052,'#d7d8cc');
      f(post,k*.616,h*.52,.65,h*.76,.08,'#6e7a7a');
      for(let i=1.05;i<h-.55;i+=.19)f(post,k*.672,i,.66,.046,.072,aluminium);
-     const board=east?'东门':west?'西门':'桂苑';
+     const board=east?'电子科技大学  东门':west?'电子科技大学  西门':'欣苑学生公寓';
      f(u,k*1.96,3.22,3.39,.61,.065,teal);
-     label('电子科技大学  '+board,at(u,k*2.002),az+(k<0?Math.PI:0),3.23,.41,3.24,'#fff9ec',null,'sans',id);
+     label(board,at(u,k*2.002),az+(k<0?Math.PI:0),3.23,.41,3.24,'#fff9ec',null,'sans',id);
      if(east)label('值班室',at(u,k*1.765),az+(k<0?Math.PI:0),1.05,.38,1.69,'#fffced',teal,'sans',id)
    }
    f(post,0,h/2,1,h,1.19,cream);

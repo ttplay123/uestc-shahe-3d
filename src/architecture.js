@@ -1,8 +1,10 @@
 import * as T from 'three';
 import {buildCrossings} from './overpass.js';
 import {serviceFronts} from './neighbourhood.js';
+import {guiRoom} from './gui-room.js';
+import {cover,coveredSides} from './covered.js';
 import {clearOfCrossing} from './crossings.js';
-import {underpass} from './passage.js';
+import {underpass,portals,portal} from './passage.js';
 import {sports,basketball} from './sports.js';
 import {services} from './services.js';
 import {partitionHeight,openWalls} from './hall.js';
@@ -183,12 +185,12 @@ export function architecture(scene,low){
    const n=part||b.levels||Math.min(...(b.partlevels.length?b.partlevels:[Math.round(height(b)/3.8)]))||1;
    const h=height(b,part),isRoof=b.kind==='roof',z0=isRoof?h-.42:0;
    const style=styleFor(b);
-   const isDining=b.id==='A15';
+   const isDining=b.id==='A15'||b.id==='B09';
    if(isDining)poly=openWalls(poly);
    const geo=blockGeo(poly,h,z0,n,style==='main'?3.85:style==='dorm'?3.28:style==='cafe'?4.12:3.85,isDining);
    const top=roofMats[b.id==='A51'?1:Math.floor(rng()*roofMats.length)];
    const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):fac(style)]);
-   mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id;
+   mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id;
    pick.push(mesh);scene.add(mesh);
    if(isRoof)return;
    for(const ring of poly){
@@ -224,7 +226,13 @@ export function architecture(scene,low){
    }
  }
  for(const [idx,n,polys] of data.solid){
-  for(const poly of polys)addBlock(data.buildings[idx],n,poly);
+  const site=data.buildings[idx];
+  for(const poly of polys){
+    if(site.id===data.edits.covered.building){
+      for(const side of coveredSides(poly))addBlock(site,n,side);
+      cover(plane,streetlamps)
+    }else addBlock(site,n,poly)
+  }
  }
  for(const [n,poly,id]of data.context.blocks){
    const l=n|| (id%8+3);
@@ -311,7 +319,7 @@ export function architecture(scene,low){
     const f=basis(origin,az),q=plane(origin,az);
     q(0,depth*.47,h,w,.41,depth,shade);q(0,depth*.48,h+.29,w+.25,.20,depth+.15,'#d5cdbd');
     for(const x of [-post,post])q(x,row,h/2,.53,h,.53,shade);
-    if(id==='A15')return;
+    if(id==='A15'||id==='B09')return;
     q(0,0,h*.51,w*.94,h*.98,.48,'#414f52');
     const divisions=Math.max(4,Math.round(w/2.7)*2),step=.9*w/divisions;
     for(let j=0;j<=divisions;j++){
@@ -348,7 +356,7 @@ export function architecture(scene,low){
    }
  }
  const indoor=[];
- const doorway=services(scene,{plane,label,pick,boxes,posts,lobby,glowing:streetlamps,indoor});
+ const sunDoors=services(scene,{plane,label,pick,boxes,posts,lobby,glowing:streetlamps,indoor});
  const [libOrigin,libAngle]=fronts.A58;
  const lib=plane(libOrigin,libAngle);
  lib(0,1.28,9.06,31.0,16.9,1.44,'#5b8d96');
@@ -468,14 +476,17 @@ export function architecture(scene,low){
    }
  }
  // Walking passage endpoints.
- for(const [o,az]of [[[-137.84,-149.36],angle+Math.PI/2],[[-256.12,-190.27],angle-Math.PI/2]]){
+ for(const [o,az] of portals){
    const q=plane(o,az),f=basis(o,az);
-   q(0,-4,3.45,5.1,.35,8.3,'#879793');
+   q(0,-4,3.45,5.1,.35,portal.roof,'#879793');
    for(let s of[-1,1]){
-    q(s*2.38,-4,1.24,.26,2.42,8.3,'#afada1');
-    for(let j=0;j<=8;j+=2)q(s*2.39,-j,2.73,.15,1.31,.17,'#48636a');
+    q(s*portal.post,-(portal.setback+8.15)/2,1.24,.26,2.42,8.15-portal.setback,'#afada1');
+    for(let j=0;j<=4;j++)q(s*portal.post,-portal.setback-j*1.75,2.73,.15,1.31,.17,'#48636a');
    }
-   label('地下通道',f(0,.16),az,3.96,.58,3.1,'#f6f6f4','#27514a','sans',az>0?'T00':'T01');
+   const mainSide=o===portals[0][0],key=mainSide?'T00':'T01';
+   q(0,.06,3.1,4.16,.61,.16,'#27514a');
+   label('地下通道',f(0,.16),az,3.96,.58,3.1,'#f6f6f4',null,'sans',key);
+   label(mainSide?'沙河主区  出口':'欣苑公寓  出口',f(0,-.04),az+Math.PI,3.77,.51,3.1,'#f6f6f4',null,'sans',key);
  }
  underpass(plane,subway,streetlamps);
  // Give groups of instanced details one pick volume, without extra draw calls.
@@ -486,6 +497,9 @@ export function architecture(scene,low){
    volume.rotation.y=a;volume.scale.set(w,h,d);volume.updateMatrixWorld();pick.push(volume)
  }
  const localKit={plane,segment,label,posts,boxes,glowing:streetlamps,lobby,hitBox};
+ const guiInside=[];
+ const guiDoors=guiRoom(scene,{...localKit,inside:guiInside});
+ const doorway=(p,eye)=>{sunDoors(p,eye);guiDoors(p,eye)};
  serviceFronts(localKit);
  buildCrossings(localKit);
  // Street furniture is symbolic. Its placement is independent of the route geometry.
@@ -538,6 +552,14 @@ export function architecture(scene,low){
      diffuseColor.rgb*=max(tone,.18);`);
  };
  finishBatch(indoor,unit,interior,false);
+ const diningLight=new T.MeshBasicMaterial();
+ diningLight.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 faceNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\nfaceNormal=normalize(mat3(instanceMatrix)*normal);');
+   shader.fragmentShader='varying vec3 faceNormal;\n'+shader.fragmentShader.replace('#include <color_fragment>',
+     '#include <color_fragment>\ndiffuseColor.rgb*=.77+.20*faceNormal.y+.08*faceNormal.x+.09*faceNormal.z;')
+ };
+ finishBatch(guiInside,unit,diningLight,false);
  const eveningGlass=new T.MeshLambertMaterial({emissive:0xffbe72,emissiveIntensity:0});
  const doorGlass=new T.MeshLambertMaterial({emissive:0xffd08f,emissiveIntensity:0});
  finishBatch(litPanes,unit,eveningGlass,false);finishBatch(lobby,unit,doorGlass,false);

@@ -19,7 +19,7 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 76 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”。
+- 77 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。自由漫游链接保留位置、朝向、视角与步行或跑步档位。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
@@ -28,7 +28,17 @@
 
 ## 过街天桥与校门
 
-从体育馆旁的[西门](https://ttplay123.github.io/uestc-shahe-3d/#place=G03)出校，向左沿人行道走，到[天桥](https://ttplay123.github.io/uestc-shahe-3d/#place=T02)后上楼右转。过桥后左转下楼，右转进[桂苑临街门](https://ttplay123.github.io/uestc-shahe-3d/#place=G04)。[两门之间的步行路线](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=G04)约 119 米。天桥和原有地道分层通行。
+从体育馆旁的[西门](https://ttplay123.github.io/uestc-shahe-3d/#place=G03)到[欣苑学生公寓](https://ttplay123.github.io/uestc-shahe-3d/#place=B00)，可在路线面板切换三种走法，也可以交换起终点。
+
+| 路线 | 走法 |
+| --- | --- |
+| [公寓大门](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=gate) | 过天桥走南段楼梯，从有岗亭的[欣苑学生公寓大门](https://ttplay123.github.io/uestc-shahe-3d/#place=G04)入院 |
+| [穿桂苑](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=gui) | 过天桥走北段楼梯，从[桂苑餐厅临街门](https://ttplay123.github.io/uestc-shahe-3d/#place=L11)穿过一楼，到[院内门](https://ttplay123.github.io/uestc-shahe-3d/#place=B09) |
+| [地下通道](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=tunnel) | 从[主区口](https://ttplay123.github.io/uestc-shahe-3d/#place=T00)下行，穿过一环路后从[欣苑口](https://ttplay123.github.io/uestc-shahe-3d/#place=T01)上行 |
+
+[从桂苑临街门直接开始步行](https://ttplay123.github.io/uestc-shahe-3d/#place=L11&view=w,-255.272,-141.002,-2.22957,0.032,1,0)或[回放两门之间的路线](https://ttplay123.github.io/uestc-shahe-3d/#from=L11&to=B09)。两门之间约 26 米，门洞位置、室内布局和陈设为示意。
+
+![欣苑公寓大门、桂苑两侧入口及室内通道](preview/guiyuan.jpg)
 
 在[东门附近步行](https://ttplay123.github.io/uestc-shahe-3d/#place=G02&view=w,58.079,241.949,0.760,0.048,1,0)，朝校外走近岗亭会询问是否离开。选择“继续漫游”可留在原地，选择“确认离开”会回到初始日间主楼广场视角。沿路漫游到东门只显示抵达状态。
 
@@ -57,10 +67,10 @@
 ## 复原依据
 
 - 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。85 条主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆等按公开影像单独制作入口与局部构件。
-- 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。A14 也标为风华餐厅，按校内使用者说明单独列出新疆菜小餐厅。
+- 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 路网含 456 个节点、492 条边。默认允许部分推定广场通路和阳光餐厅楼梯。餐厅及其周边地点之间可经一楼主通道，跨校区路线不借道室内。只走地图已记录道路时，起终点可能移动到附近的已记录节点。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 路网含 461 个节点、497 条边。默认允许部分推定广场通路和阳光餐厅楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -85,6 +95,7 @@ npm run build
 | `src/drinks.js`、`src/dining.js`、`src/hall.js` | 饮品店、餐厅后门、室内布置与通行边界 |
 | `src/student.js`、`src/walking.js` | 人物动作、移动速度、镜头跟随与避障、落脚高度 |
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
+| `src/gui.js`、`src/gui-room.js` | 桂苑双向出入口、家具碰撞、自动门与餐厅室内 |
 | `src/crossings.js`、`src/overpass.js` | 天桥高度、校门碰撞、楼梯和岗亭模型 |
 | `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋及文印中心 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |

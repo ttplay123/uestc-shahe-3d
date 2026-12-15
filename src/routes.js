@@ -1,19 +1,41 @@
 import dijkstra from 'dijkstrajs';
 import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface} from './crossings.js';
 import {data,places,d2,lerpXY} from './places.js';
-import {tunnelLocal,tunnel} from './passage.js';
+import {tunnelSpace} from './passage.js';
+import {guiSpace} from './gui.js';
+import {inCovered} from './covered.js';
 import {onRail,stair} from './activity.js';
 import {hallSpace} from './hall.js';
 import {entryAt,entrySolid} from './porticos.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
-const graph={},strict={},diningGraph={};
+const graph={},strict={},diningGraph={},courtyard={};
+const ways={gate:{},gui:{},tunnel:{}},recorded={gate:{},tunnel:{}};
+export const arrivals={gate:'公寓大门',gui:'穿桂苑',tunnel:'地下通道'};
+// Entrance choices apply to trips between parcels. The street door itself is outside.
+export function canChooseVia(a,b){
+ const zone=id=>places[id]?.zone==='欣苑片区';
+ return !!places[a]&&!!places[b]&&zone(a)!==zone(b)&&![a,b].some(id=>id==='L11'||id==='T02')
+}
 const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;(g[j]||={})[i]=weight};
-const interpolated=t=>['plaza','garden','activitySteps','diningHall'].includes(t);
+const interpolated=t=>['plaza','garden','activitySteps','diningHall','guiApproach','guiEntrance','guiHall'].includes(t);
 for(const [u,v,k,id] of edges){
+
  const costs=Math.hypot(d2(nodes[u],nodes[v]),k==='activitySteps'?stair.rise:k==='bridgeSteps'?bridge.rise:0);
- add(diningGraph,u,v,costs);
- if(k!=='diningHall')add(graph,u,v,costs);
+ const through=k==='guiHall'||k==='guiEntrance',under=k==='stairs'||k==='tunnel',onDeck=k==='bridge';
+ const byGate=(u===anchors.G04||v===anchors.G04)&&id===543815810&&nodes[u===anchors.G04?v:u][0]>nodes[anchors.G04][0];
+ if(!through)add(diningGraph,u,v,costs);
+ if(k!=='diningHall'){
+   add(courtyard,u,v,costs);
+   if(!under&&!byGate)add(ways.gui,u,v,costs);
+   if(!under&&!through)add(ways.gate,u,v,costs);
+   if(!onDeck&&!through)add(ways.tunnel,u,v,costs)
+ }
+ if(!interpolated(k)){
+   if(!under)add(recorded.gate,u,v,costs);
+   if(!onDeck)add(recorded.tunnel,u,v,costs)
+ }
+ if(!through&&k!=='diningHall')add(graph,u,v,costs);
  if(!interpolated(k))add(strict,u,v,costs);
  links.set(u+','+v,{k,id});links.set(v+','+u,{k,id});
 }
@@ -27,13 +49,15 @@ export function nearestVertex(q,onlyMapped=false){
  return result;
 }
 const selectNode=(id,pref)=>pref&&!strict[anchors[id]]?nearestVertex(places[id].entry,true):anchors[id];
-export function routeFrom(a,b,mapped=false){
+export function routeFrom(a,b,mapped=false,via=''){
  if(!places[a]||!places[b]||a===b)return null;
  const from=selectNode(a,mapped),to=selectNode(b,mapped);
  if(from===to)return{a,b,mapped,points:[nodes[from]],segments:[],length:0,minutes:0};
  // Only visits within the dining complex may use the illustrative indoor shortcut.
  const local=id=>['A15','L03','L04','L05','L07','L08'].includes(id);
- const roads=mapped?strict:local(a)&&local(b)?diningGraph:graph;
+ const fromGui=(a==='L11'&&places[b].zone==='欣苑片区')||(b==='L11'&&places[a].zone==='欣苑片区');
+ if(!canChooseVia(a,b)||!Object.hasOwn(arrivals,via)||mapped&&via==='gui')via='';
+ const roads=via?(mapped?recorded:ways)[via]:mapped?strict:fromGui?courtyard:local(a)&&local(b)?diningGraph:graph;
  const vertex=dijkstra.find_path(roads,from,to).map(Number);
  const points=vertex.map(i=>nodes[i]),segments=[];
  let length=0,stairs=0,gap=0;
@@ -46,7 +70,7 @@ export function routeFrom(a,b,mapped=false){
    segments.push({from:points[j-1],to:points[j],start:length,len,kind:k,id,yaw,tunnel,infer,ascending});
    length+=len;if(k==='steps'||k==='stairs'||k==='activitySteps'||k==='bridgeSteps')stairs+=len;if(infer)gap+=len;
  }
- return{a,b,mapped,points,segments,length,stairs,gap,minutes:Math.max(1,Math.ceil((length/1.27+stairs*.62)/60)),altered:from!==anchors[a]||to!==anchors[b]};
+ return{a,b,mapped,via,points,segments,length,stairs,gap,minutes:Math.max(1,Math.ceil((length/1.27+stairs*.62)/60)),altered:from!==anchors[a]||to!==anchors[b]};
 }
 export function sampleRoute(route,dist){
  const {segments,points,length}=route;
@@ -64,9 +88,12 @@ export function turns(route){
  for(const [i,s] of route.segments.entries()){
    const degree=prev?Math.atan2(Math.sin(s.yaw-prev.yaw),Math.cos(s.yaw-prev.yaw))*180/Math.PI:0;
    let text='';
-   if(s.kind==='bridgeSteps')text=s.ascending?'沿台阶走上天桥':'沿台阶走下天桥';
+   if(s.kind==='coveredPassage')text='穿过翰海楼旁的通道';
+   else if(s.kind==='bridgeSteps')text=s.ascending?'沿台阶走上天桥':'沿台阶走下天桥';
    else if(s.kind==='bridge'&&prev?.kind!=='bridge')text='沿天桥横过一环路';
    else if(s.kind==='activitySteps')text=s.ascending?'沿楼梯上二楼':'沿楼梯下一楼';
+   else if(s.kind==='guiHall')text='穿过桂苑餐厅，从'+(s.to===nodes[data.edits.gui.inner]?'院内门进入欣苑':'临街门走出');
+   else if(s.kind==='guiApproach'&&prev?.kind!=='guiApproach')text=s.from===nodes[data.edits.gui.stair]?'前往桂苑餐厅临街门':'前往天桥北侧楼梯';
    else if(s.kind==='diningHall')text='穿过阳光餐厅一楼，从'+(s.to===nodes[data.edits.hall.front]?'正门':'后门')+'离开';
    else if(s.tunnel&&!prev?.tunnel)text='经地下通道，沿台阶下行';
    else if(!s.tunnel&&prev?.tunnel)text='走出地下通道';
@@ -122,17 +149,20 @@ export function canWalk(p,camera=false){
  if(gate===false||onPlanter(p,r))return false;
  if(data.edits.services.some(s=>contains(p,s.ring)||touches(p,s.ring,r+.24)))return false;
  if(contains(p,data.edits.grill.ring)||touches(p,data.edits.grill.ring,r))return false;
- const path=bridgeAt(p,-r);
- if(!gate&&!path&&(p[2]===1||bridgeAt(p,.08)))return false;
- const [u,w]=tunnelLocal(p);
- if(!path&&u>.12&&u<tunnel.len-.12){
-   if(Math.abs(w)<tunnel.halfWidth-.17)return true;
-   if(Math.abs(w)<tunnel.halfWidth+.18)return false
+ const gui=guiSpace(p,eye),path=bridgeAt(p,-r);
+ if(!gate&&!path){
+   const rim=bridgeAt(p,.08);
+   const apron=gui===true&&rim&&(rim.leg.kind==='footway'||rim.u>=rim.leg.end);
+   if(p[2]===1||rim&&!apron)return false
  }
+ const passage=path?undefined:tunnelSpace(p,r);
+ if(passage!==undefined)return passage;
+ if(gui!==undefined)return gui;
  if(!path&&!gate&&d2(p,places.G00.entry)>.64&&!data.campus.some(g=>contains(p,g[0]))&&!data.network.edges.some(([u,v,t])=>{
    if(t!=='tunnel'&&t!=='stairs')return false;
    const a=nodes[u],b=nodes[v];return d2(a,p)+d2(p,b)<d2(a,b)+.28
  }))return false;
+ if(inCovered(p,r))return true;
  const clearance=r+.2;
  for(const[x0,y0,x1,y1,poly]of walls){
   if(x<x0-clearance||x>x1+clearance||y<y0-clearance||y>y1+clearance)continue;

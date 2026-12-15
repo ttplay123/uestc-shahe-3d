@@ -7,6 +7,15 @@ export function tunnelLocal(p){
  return [x*c+y*s,x*s-y*c]
 }
 export const tunnelWorld=(u,v=0)=>[from[0]+u*c+v*s,from[1]+u*s-v*c];
+// Both mouths start on a flat apron. The side walk crosses the end of the wall at T01.
+export const portal={setback:1.02,wall:2.49,cap:.19,rail:2.21,post:2.38,roof:8.3};
+export const portals=[[from,az-Math.PI/2],[to,az+Math.PI/2]];
+export function tunnelSpace(p,r){
+ const [u,w]=tunnelLocal(p),v=Math.abs(w),d=Math.min(u,len-u);
+ const edge=u<len/2?tunnel.left:tunnel.right;
+ if(d>portal.setback-.14-r&&d<edge+.07+r&&v>portal.rail-.065-r&&v<portal.wall+portal.cap+r)return false;
+ if(d>0&&v<tunnel.halfWidth)return d<=portal.setback-.14-r||v<tunnel.halfWidth-r-.06;
+}
 const run=4.95,steps=11;
 function stairDrop(d,span){
  const gap=(span-3*run)*.5;
@@ -15,8 +24,9 @@ function stairDrop(d,span){
 }
 export function levelAt(u){
  if(u<=0||u>=len)return 0;
- if(u<tunnel.left)return -stairDrop(u,tunnel.left);
- if(u>len-tunnel.right)return -stairDrop(len-u,tunnel.right);
+ if(u<portal.setback||len-u<portal.setback)return 0;
+ if(u<tunnel.left)return -stairDrop(u-portal.setback,tunnel.left-portal.setback);
+ if(u>len-tunnel.right)return -stairDrop(len-u-portal.setback,tunnel.right-portal.setback);
  return -tunnel.height
 }
 export function passage(p){
@@ -28,23 +38,23 @@ export function cutawayShader(){
    'vec2 tunnelDelta=m-vec2('+from[0]+','+from[1]+');',
    'float along=dot(tunnelDelta,vec2('+c+','+s+'));',
    'float sideway=dot(tunnelDelta,vec2('+s+','+(-c)+'));',
-   'if(abs(sideway)<2.365&&along>0.&&along<'+len+'&&(along<'+tunnel.left+'||along>'+(len-tunnel.right)+'))discard;'
+   'if(abs(sideway)<2.365&&along>'+portal.setback+'&&along<'+(len-portal.setback)+'&&(along<'+tunnel.left+'||along>'+(len-tunnel.right)+'))discard;'
  ].join('\n')
 }
 // Undocumented dimensions are inferred for the visual model. The two portals use mapped positions.
 export function underpass(plane,glowing,lamps){
  const q=plane(from,az),width=4.79,low=-tunnel.height,end=len-tunnel.right;
  for(const side of [-1,1]){
-   q(len/2,side*2.49,-2.49,len,4.87,.26,'#b9bebd',glowing);
-   for(const start of [0,end]){
-     const span=start===0?tunnel.left:tunnel.right;
-     q(start+span/2,side*2.49,.34,span+.1,.75,.28,'#96988e');
-     q(start+span/2,side*2.49,.74,span+.1,.10,.38,'#6e7979')
+   q(len/2,side*portal.wall,-2.49,len,4.87,.26,'#b9bebd',glowing);
+   for(const start of [portal.setback,end]){
+     const span=(start===end?tunnel.right:tunnel.left)-portal.setback;
+     q(start+span/2,side*portal.wall,.34,span+.1,.75,.28,'#96988e');
+     q(start+span/2,side*portal.wall,.74,span+.1,.10,2*portal.cap,'#6e7979')
    }
  }
  for(let dir=0;dir<2;dir++){
-   const span=dir?tunnel.right:tunnel.left,gap=(span-3*run)*.5;
-   const u=d=>dir?len-d:d;
+   const span=(dir?tunnel.right:tunnel.left)-portal.setback,gap=(span-3*run)*.5;
+   const u=d=>dir?len-portal.setback-d:d+portal.setback;
    for(let k=0;k<3;k++){
      const a=k*(run+gap),b=a+run,mark=levelAt(u(b));
      for(let j=0;j<steps;j++){
@@ -59,7 +69,7 @@ export function underpass(plane,glowing,lamps){
        q(x,0,mark+.002,gap,.01,.26,'#d7ad66',glowing)
      }
      for(const side of [-1,1]){
-       const v=2.21*side;
+       const v=portal.rail*side;
        for(let i=0;i<7;i++){
          const d=a+(i+.5)*run/7;
          q(u(d),v,levelAt(u(d))+.91,run/7+.02,.11,.085,'#576b6f');

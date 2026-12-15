@@ -1,5 +1,6 @@
 import {basis,data,d2,indexById,lerpXY} from './places.js';
 import {dining} from './activity.js';
+import {gui,guiDoors} from './gui.js';
 
 // +v points out of the rear door. Distances along the hall increase toward the main entrance.
 export const rear=data.edits.rear;
@@ -80,9 +81,9 @@ for(const [idx,,polys] of data.solid){
 }
 const joints=[...spans.values()].filter(Boolean);
 const matches=([a,b],p,q)=>d2(a,p)<.01&&d2(b,q)<.01||d2(a,q)<.01&&d2(b,p)<.01;
-const doors=[rear,front].map(({wall,center,width,az})=>{
+const doors=[rear,front,...guiDoors].map(({wall,center,width,az,id})=>{
  const f=basis(center,az);
- return {wall,a:f(-width/2,0),b:f(width/2,0)}
+ return {wall,a:f(-width/2,0),b:f(width/2,0),lintel:['B09','L11'].includes(id)?gui.lintel:hall.lintel}
 });
 export function openWalls(poly){
  const ring=poly[0],result=[ring[0]];
@@ -99,6 +100,7 @@ export function openWalls(poly){
 }
 export function partitionHeight(p,q){
  if(joints.some(edge=>matches(edge,p,q)))return 4.22;
- if(doors.some(({a,b})=>matches([a,b],p,q)))return hall.lintel;
+ const door=doors.find(({a,b})=>matches([a,b],p,q));
+ if(door)return door.lintel;
  return 0
 }
