@@ -72,7 +72,14 @@ export function panels(app){
    }else if(p.id==='B00')facts.push('欣苑 1 至 6 栋 · 男生宿舍');
    const refs=p.refs.map((r,i)=>links(panoramaUrl(r),p.refs.length===1?'校园全景':shortRef(r,i),'Camera'));
    if(p.b)refs.push(links(osmLink(p.b),'地图来源','ExternalLink'));
-   if(['A54','L01'].includes(p.id))refs.push(links('https://gis.uestc.edu.cn/#/','学校地图','Map'));
+   if(['A54','L01','L04','A17'].includes(p.id))refs.push(links('https://gis.uestc.edu.cn/#/','学校地图','Map'));
+   if(p.id==='L06')refs.push(links(data.edits.shops.find(s=>s.id==='L06').source,'顺丰网点查询','Package'));
+   const neighbours={A15:'正门',L03:'小卖部',L04:'侧门超市',L05:'二楼学活'};
+   const cluster=neighbours[p.id]?neighbours:['B09','B05','L02'].includes(p.id)?{B09:'桂苑餐厅',L02:'小卖部',B05:'欣苑 5 栋'}:
+     ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站'}:
+     p.id==='B00'?{L02:'欣苑小卖部',L06:'顺丰驿站'}:p.id==='A17'?{L04:'阳光侧门校园超市'}:null;
+   const shortcuts=cluster?'<div class="dormList" aria-label="附近地点">'+Object.entries(cluster).filter(([id])=>id!==p.id).map(([id,text])=>
+     '<button data-neighbour="'+id+'" title="'+esc(places[id].name)+'">'+text+'</button>').join('')+'</div>':'';
    const pitch=data.edits.pitches.find(s=>s.id===p.id);
    if(pitch)refs.push(links('https://www.openstreetmap.org/way/'+pitch.osm,'场地轮廓','ExternalLink'));
    const pitchLinks=p.id.startsWith('S05')?'<div class="dormList pitchList" aria-label="从西向东">'+
@@ -81,12 +88,13 @@ export function panels(app){
    const nearby=p.id==='B00'?'<div class="dormList" aria-label="欣苑楼栋">'+['B10','B07','B06','B02','B05','B18'].map((k,i)=>'<button data-dorm="'+k+'">'+(i+1)+' 栋</button>').join('')+'</div>':'';
    show('detail',heading(p.zone+' · '+p.kind,true)+'<div class="scroll">'+
      '<div class="headerrow"><h3 class="placeTitle">'+esc(p.name)+'</h3><span class="glyph" data-kind="'+p.kind+'">'+icon(symbol(p),19)+'</span></div>'+
-     '<p class="intro">'+esc(p.detail)+'</p>'+(facts.length?'<p class="source">'+esc(facts.join(' · '))+'</p>':'')+nearby+pitchLinks+
+     '<p class="intro">'+esc(p.detail)+'</p>'+(facts.length?'<p class="source">'+esc(facts.join(' · '))+'</p>':'')+nearby+pitchLinks+shortcuts+
      '<div class="actions"><button class="primary" id="routeHere">'+icon('Route')+'到这里</button>'+
      (app.can3D()?'<button class="secondary" id="walkHere">'+icon('Footprints')+'附近步行</button>':'')+'</div>'+
      (refs.length?'<div class="extra">'+refs.join('')+'</div>':'')+'</div>');
    for(const b of all('[data-dorm]'))b.onclick=()=>app.select(b.dataset.dorm);
    for(const b of all('[data-field]'))b.onclick=()=>app.select(b.dataset.field);
+   for(const b of all('[data-neighbour]'))b.onclick=()=>app.select(b.dataset.neighbour);
    $('#routeHere').onclick=()=>app.plan(p.id==='G00'?'A51':'G00',p.id);
    if($('#walkHere'))$('#walkHere').onclick=()=>app.walk(p.id)
  }

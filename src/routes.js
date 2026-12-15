@@ -1,13 +1,14 @@
 import dijkstra from 'dijkstrajs';
 import {data,places,d2,lerpXY} from './places.js';
 import {tunnelLocal,tunnel} from './passage.js';
+import {onRail,stair} from './activity.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
 const graph={},strict={};
 const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;(g[j]||={})[i]=weight};
-const interpolated=t=>['plaza','garden'].includes(t);
+const interpolated=t=>['plaza','garden','activitySteps'].includes(t);
 for(const [u,v,k,id] of edges){
- const costs=d2(nodes[u],nodes[v]);
+ const costs=Math.hypot(d2(nodes[u],nodes[v]),k==='activitySteps'?stair.rise:0);
  add(graph,u,v,costs);
  if(!interpolated(k))add(strict,u,v,costs);
  links.set(u+','+v,{k,id});links.set(v+','+u,{k,id});
@@ -31,11 +32,12 @@ export function routeFrom(a,b,mapped=false){
  let length=0,stairs=0,gap=0;
  for(let j=1;j<vertex.length;j++){
    const {k,id}=links.get(vertex[j-1]+','+vertex[j]);
-   const len=d2(points[j-1],points[j]);
+   const len=Math.hypot(d2(points[j-1],points[j]),k==='activitySteps'?stair.rise:0);
    const tunnel=k==='tunnel'||k==='stairs',infer=interpolated(k);
    const yaw=Math.atan2(points[j][0]-points[j-1][0],points[j][1]-points[j-1][1]);
-   segments.push({from:points[j-1],to:points[j],start:length,len,kind:k,id,yaw,tunnel,infer});
-   length+=len;if(k==='steps'||k==='stairs')stairs+=len;if(infer)gap+=len;
+   const ascending=k==='activitySteps'&&vertex[j-1]===stair.footNode;
+   segments.push({from:points[j-1],to:points[j],start:length,len,kind:k,id,yaw,tunnel,infer,ascending});
+   length+=len;if(k==='steps'||k==='stairs'||k==='activitySteps')stairs+=len;if(infer)gap+=len;
  }
  return{a,b,mapped,points,segments,length,stairs,gap,minutes:Math.max(1,Math.ceil((length/1.27+stairs*.62)/60)),altered:from!==anchors[a]||to!==anchors[b]};
 }
@@ -54,7 +56,8 @@ export function turns(route){
  for(const [i,s] of route.segments.entries()){
    const degree=prev?Math.atan2(Math.sin(s.yaw-prev.yaw),Math.cos(s.yaw-prev.yaw))*180/Math.PI:0;
    let text='';
-   if(s.tunnel&&!prev?.tunnel)text='经地下通道，沿台阶下行';
+   if(s.kind==='activitySteps')text=s.ascending?'沿楼梯上二楼':'沿楼梯下一楼';
+   else if(s.tunnel&&!prev?.tunnel)text='经地下通道，沿台阶下行';
    else if(!s.tunnel&&prev?.tunnel)text='走出地下通道';
    else if(!prev)text='向'+compass[(Math.round(s.yaw*4/Math.PI)+8)%8]+'出发';
    else if(s.infer&&!prev.infer&&s.len>8)text='穿过广场';
@@ -83,6 +86,7 @@ for(const b of data.buildings){
 export function canWalk(p){
  const[x,y]=p;
  if(contains(p,data.edits.station.ring))return false;
+ if(onRail(p)||data.edits.shops.some(s=>contains(p,s.ring)))return false;
  for(const {center,az} of data.edits.courts){
    const dx=x-center[0],dy=y-center[1];
    if(Math.abs(dx)>13||Math.abs(dy)>13)continue;

@@ -17,12 +17,20 @@
 | 自由步行 | WASD 或方向键移动，拖动转向，Shift 加速 | 左下角摇杆移动，拖动画面转向 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 63 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“快递站”“五人制”。
+- 68 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”。
 - 路线支持交换起终点、逐段指引和第一人称回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
 
 ![从南门到欣苑的路线和欣苑学生公寓](preview/xinyuan.jpg)
+
+## 校园生活
+
+[阳光餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15)正面左侧是[小卖部](https://ttplay123.github.io/uestc-shahe-3d/#place=L03)。店旁的楼梯通向二楼[学生活动中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L05)，可以[从正门沿楼梯上楼](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L05)。[侧门超市](https://ttplay123.github.io/uestc-shahe-3d/#place=L04)面朝[蓝色篮球场](https://ttplay123.github.io/uestc-shahe-3d/#place=S02)，风华餐厅东侧另有[校园超市](https://ttplay123.github.io/uestc-shahe-3d/#place=A17)。
+
+欣苑 5 栋与桂苑餐厅之间有[小卖部](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。[欣苑顺丰驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L06)在 6 栋东端，可查看[从地下通道欣苑口到顺丰的路线](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=L06)。主区学生宿舍 14 栋旁为[菜鸟驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L01)。
+
+![阳光餐厅、篮球场、欣苑小卖部和欣苑顺丰驿站的模型预览](preview/services.jpg)
 
 ## 西操场
 
@@ -36,7 +44,7 @@
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。相邻 A14 原始地图名称冲突，保留来源，暂不列为独立地点。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 路网含 424 个节点、455 条边。默认允许穿越部分推定广场通路。只走地图已记录道路时，起终点可能移动到附近的已记录节点。行走速度按 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 路网含 433 个节点、464 条边。默认允许穿越部分推定广场通路和阳光餐厅楼梯。只走地图已记录道路时，起终点可能移动到附近的已记录节点。行走速度按 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -56,7 +64,8 @@ npm run build
 | `src/data.json` | 地块、楼体、分段、环境和路网 |
 | `src/places.js` | 地名、搜索别名、导览次序、层高规则 |
 | `src/architecture.js`、`src/entrances.js` | 建筑立面、构件、入口与取景 |
-| `src/sports.js` | 五人制足球场的场线、球门与球网，板式网球场的中网和围挡 |
+| `src/sports.js` | 篮球场蓝色地面与篮网、五人制场线与球门、板式网球场的中网与围挡 |
+| `src/services.js`、`src/activity.js` | 阳光餐厅入口、学生活动中心楼梯、商店和欣苑集装箱驿站 |
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |
 | `src/camera.js`、`src/movement.js` | 相机、平面图、小地图和漫游控制 |

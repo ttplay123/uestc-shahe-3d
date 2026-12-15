@@ -31,7 +31,7 @@ export function mount(root=document){
 export function setIcon(btn,name,label){
  drawIcon(btn,name,19);btn.title=label;btn.ariaLabel=label
 }
-export const symbol=p=>p.id.startsWith('S05')?'Goal':({A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
+export const symbol=p=>p.id.startsWith('S05')?'Goal':({A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',L06:'Package',L02:'ShoppingBasket',L03:'ShoppingBasket',L04:'ShoppingBasket',L05:'GraduationCap',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
  ({教学:'School',宿舍:'BedDouble',校门:'DoorOpen',生活:'Utensils',运动:'Trophy',景观:'Trees'}[p.kind]||'MapPin'));
 let messageTimer;
 export function toast(text,ms=2600){
@@ -58,7 +58,7 @@ export function makeLabels(choose){
      b.dataset.number=field.westIndex
    }
    b.addEventListener('click',()=>choose(p.id));
-   root.append(b);labels.set(p.id,{b,h:p.b?topOf(p.b)+.65:p.id==='L01'?4.5:p.id==='S06'?4:2.5});
+   root.append(b);labels.set(p.id,{b,h:p.b?topOf(p.b)+.65:p.id==='L05'?7.35:p.id.startsWith('L')?4.45:p.id==='S06'?4:2.5});
  }
  mount(root);
  let shown=new Set();

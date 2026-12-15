@@ -5,6 +5,7 @@ import {routeFrom,canWalk,sampleRoute,turns,contains} from '../src/routes.js';
 import {standing,scenicTree} from '../src/entrances.js';
 import grove from '../src/grove.json' with {type:'json'};
 import {passage,tunnel,tunnelWorld,tunnelLocal} from '../src/passage.js';
+import {walkHeight,stair,dining} from '../src/activity.js';
 
 test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
   assert.equal(data.campus.length,2);
@@ -31,7 +32,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,63);
+  assert.equal(list.length,68);
   for(const p of list){
     assert.ok(p.entry&&p.entry.every(Number.isFinite),p.id);
     assert.ok(p.label.every(Number.isFinite));
@@ -90,6 +91,65 @@ test('Campus names and map access points match local references',()=>{
   const inside=grove.filter(scenicTree).filter(p=>data.campus.some(g=>contains(p,g[0])));
   assert.ok(inside.length>1200);
   assert.ok(!inside.some(p=>contains(p,data.edits.station.ring)))
+});
+test('Xinyuan, both sides of Sunshine Hall and the original market have distinct locations',()=>{
+  assert.equal(data.grounds.filter(([type])=>type==='basketball').length,10);
+  assert.equal(match('欣5小卖部')[0].id,'L02');
+  assert.equal(match('阳光餐厅小卖部')[0].id,'L03');
+  assert.equal(match('阳光餐厅二楼')[0].id,'L05');
+  assert.equal(match('篮球场超市')[0].id,'L04');
+  assert.deepEqual(match('校园超市').map(p=>p.id),['A17','L04']);
+  assert.equal(places.L02.zone,'欣苑片区');
+  for(const key of ['L02','L03','L04','L05','A15']){
+    assert.ok(canWalk(places[key].entry),key);
+    assert.ok(canWalk(standing[key].pos),key)
+  }
+  assert.equal(new Set(['A15','L03','L04','L05'].map(k=>data.network.anchors[k])).size,4);
+  for(const {id,center,ring} of data.edits.shops){
+    assert.ok(!canWalk(center));
+    assert.ok(contains(center,ring));
+    assert.equal(places[id].xy[0],center[0])
+  }
+  assert.ok(places.L02.xy[1]<places.B05.xy[1]&&places.L02.xy[1]>places.B09.xy[1]);
+  assert.ok(routeFrom('L02','L05').segments.some(seg=>seg.tunnel));
+});
+test('SF is a separate container at the east end of Xinyuan 6, with a path on the south road',()=>{
+  for(const alias of ['SF欣苑集装箱店','顺丰','顺丰驿站','欣苑顺丰','欣苑6栋顺丰'])assert.equal(match(alias)[0].id,'L06');
+  assert.equal(match('菜鸟驿站')[0].id,'L01');
+  const site=places.L06;
+  assert.equal(site.zone,'欣苑片区');
+  assert.ok(site.xy[0]>Math.max(...places.B18.b.rings[0][0].map(p=>p[0])));
+  assert.ok(d2(site.xy,places.B18.b.rings[0][0][3])<7);
+  assert.ok(site.entry[1]<site.xy[1]&&d2(site.entry,site.xy)<8);
+  assert.ok(canWalk(standing.L06.pos)&&canWalk(site.entry));
+  assert.equal(routeFrom('T01','L06',true).gap,0);
+  assert.ok(routeFrom('L01','L06').segments.some(s=>s.tunnel));
+  const shop=data.edits.shops.find(s=>s.id==='L06');
+  assert.equal(shop.source,'https://www.sf-express.com/chn/sc/outlets-query');
+  assert.equal(shop.outlet,'SF欣苑集装箱店');
+  for(const pt of shop.ring)assert.ok(!places.B18.b.rings.some(r=>contains(pt,r[0])))
+});
+test('The stair at the activity centre has two flights, landings and a mapped-only bypass',()=>{
+  const up=routeFrom('A15','L05'),down=routeFrom('L05','A15'),strict=routeFrom('G00','L05',true);
+  assert.ok(turns(up).some(s=>s.text==='沿楼梯上二楼'));
+  assert.ok(turns(down).some(s=>s.text==='沿楼梯下一楼'));
+  assert.ok(up.segments.every(s=>!s.tunnel));
+  assert.ok(up.stairs>9&&up.stairs<11);
+  assert.ok(strict.altered&&!strict.segments.some(s=>s.kind==='activitySteps'));
+  assert.equal(walkHeight(places.L05.entry),stair.rise);
+  assert.equal(walkHeight(standing.L05.pos),0);
+  assert.ok(!canWalk(dining(stair.u+stair.width/2,stair.foot-3)));
+  assert.ok(!canWalk(dining(stair.u,.8)));
+  assert.ok(canWalk(dining(stair.u,stair.top)));
+  assert.ok(Math.abs(walkHeight(dining(stair.u,stair.top+stair.run+.5))-stair.rise/2)<.01);
+  let last=0;
+  for(let d=0;d<up.length;d+=.1){
+    const pt=sampleRoute(up,d).p,z=walkHeight(pt);
+    assert.ok(canWalk(pt));
+    assert.ok(z>=last-.001&&z-last<.08);
+    last=z
+  }
+  assert.ok(Math.abs(last-stair.rise)<.01)
 });
 test('Each named pair routes both ways, with estimated paths either enabled or disabled',()=>{
   for(const strict of [false,true]){

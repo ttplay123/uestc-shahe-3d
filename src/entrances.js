@@ -1,6 +1,7 @@
 import {basis,angle,d2,indexById,places,data} from './places.js';
 import {canWalk} from './routes.js';
 import {tunnel,tunnelLocal} from './passage.js';
+import {dining,stair} from './activity.js';
 export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
 export function residenceEdge(id){
  const site=indexById[id],e=places[id].entry,r=site.rings[0][0],segs=[];
@@ -28,6 +29,10 @@ export const fronts={
  T00:[tunnel.from,angle+Math.PI/2,8.5],
  T01:[tunnel.to,angle-Math.PI/2,8.5]
 };
+for(const {id,center,az} of data.edits.shops){
+  fronts[id]=[center,az,{L02:11.7,L03:12.1,L04:14.8,L06:8.95}[id]]
+}
+fronts.L05=[dining(stair.u,0),angle,stair.foot+4.1];
 for(const id of residences){
   const edge=residenceEdge(id);
   if(edge)fronts[id]=[edge.cen,edge.az,id==='B05'?10.5:12.6]
@@ -43,11 +48,14 @@ for(const [id,[poi,az,distance]] of Object.entries(fronts)){
    if(standing[id])break
  }
 }
+standing.L05.pitch=.26;
+standing.L02.pos=basis(...fronts.L02.slice(0,2))(-3.89,10.88);
 const gaps=Object.entries(fronts).map(([key,[p,az,dist]])=>{
- const extended={A58:52,A15:41,A12:42,A38:52,A47:29,A22:35,A41:38,B09:26,A54:18,L01:19}[key];
+ const extended={A58:52,A15:41,A12:42,A38:52,A47:29,A22:35,A41:38,B09:26,A54:18,L01:19,L02:14,L03:18,L04:22,L05:21,L06:19}[key];
  return[p,Math.cos(az),Math.sin(az),extended||dist+2.5,extended?6:2.8]
 });
 gaps.push([[144.21,-246.46],Math.cos(angle),Math.sin(angle),31,9.5]);
+gaps.push([dining(-7,0),Math.cos(angle),Math.sin(angle),47,14.9]);
 const pitchViews=data.edits.pitches.map(({id,az})=>[places[id].entry,Math.cos(az),Math.sin(az)]);
 export function scenicTree([x,y,r,h]){
  const site=data.edits.station,dx=x-site.center[0],dy=y-site.center[1];

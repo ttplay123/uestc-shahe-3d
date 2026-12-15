@@ -56,7 +56,7 @@ export function movement(rig,app){
  }
  function journeyProgress(dist,total,segment){
    if(!wasJourney)return;
-   const label=segment?.kind==='stairs'?'台阶':segment?.tunnel?'地下通道':segment?.infer?'推定通路':'';
+   const label=segment?.kind==='activitySteps'?(segment.ascending?'上楼':'下楼'):segment?.kind==='stairs'?'台阶':segment?.tunnel?'地下通道':segment?.infer?'推定通路':'';
    $('#distance').textContent=(label&&!finished?label+' · ':'')+'剩余 '+Math.ceil(total-dist)+' 米';
    $('#walkBar .progressline i').style.width=(dist/total*100)+'%'
  }

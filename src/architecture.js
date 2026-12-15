@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {underpass} from './passage.js';
-import {sports} from './sports.js';
+import {sports,basketball} from './sports.js';
+import {services} from './services.js';
 import {residences,residenceEdge,fronts} from './entrances.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {basis, data, d2, angle, main, center, height, places, topOf, indexById} from './places.js';
@@ -321,13 +322,15 @@ export function architecture(scene,low){
      q(s*4.85,2.73,3.59,.44,.54,.44,'#ac3827',posts);
      q(s*4.85,2.73,3.12,.053,.5,.053,'#dca856')
    }
+   if(id==='A15')continue;
    q(0,1.28,8.58,22.6,1.51,1.95,'#e6bc68');
    label(places[id].name,f(0,2.32),angle,10.1,1.45,8.62,'#902e24',null,'kai',id);
-   for(const x of id==='A15'?[-12]:[-12,13]){
+   for(const x of [-12,13]){
      q(x,1.37,5.38,4.55,10.66,2.71,'#d4a052');q(x,2.80,5.44,2.26,9.25,.17,'#304e65');
      for(let z=1;z<9;z++)q(x,2.92,z+.5,2.31,.058,.09,'#afa891')
    }
  }
+ services(scene,{plane,label,pick,boxes,posts,lobby,glowing:streetlamps});
  const libOrigin=[-59.65,-202.46],libAngle=angle+Math.PI/2;
  const lib=plane(libOrigin,libAngle),lpos=basis(libOrigin,libAngle);
  lib(0,1.28,9.06,31.0,16.9,1.44,'#5b8d96');
@@ -386,6 +389,7 @@ export function architecture(scene,low){
    for(const u of [-6.27,-3.62,3.62,6.27])q(u,3.49,1.46,.101,2.9,.096,'#dadcd8');
    q(0,3.05,.061,w+1,.122,1.65,'#bdbbb2')
  }
+ const hoops=basketball(scene,{createTexture:texture,pick,grain:speckle});
  for(const [sport,poly,area] of data.grounds){
    if(!['basketball','soccer','tennis'].includes(sport))continue;
    const rim=poly[0];
@@ -399,13 +403,14 @@ export function architecture(scene,low){
    if(width>length){[length,width]=[width,length];az+=Math.PI/2}
    if(length>45&&sport!=='soccer'||sport==='soccer'&&length<85)continue;
    const court=plane(mid,az),f=basis(mid,az);
+   if(sport==='basketball')hoops.court(mid,az);
    if(sport==='tennis'){
      for(const sv of [-1,1])court(0,sv*width*.42,.57,.095,1.16,.095,'#41524d');
      court(0,0,1.02,.05,.07,width*.85,'#eae7dd');
      netFrames.push([f(0,0),az+Math.PI/2,width*.84,.93,.53]);
    }
    for(const sign of [-1,1]){
-     const x=length*.447*sign;
+     const x=(sport==='basketball'?14:length*.447)*sign;
      if(sport==='basketball'){
        court(x+sign*.84,0,1.79,.19,3.6,.32,'#1e6259');
        court(x+sign*.84,0,.72,.58,1.45,.81,'#19665e');
@@ -413,9 +418,12 @@ export function architecture(scene,low){
        court(x-sign*.98,0,3.57,.079,1.08,1.8,'#e5e8df');
        court(x-sign*1.04,0,3.36,.07,.46,.62,'#bd573f');
        court(x-sign*1.09,0,3.36,.07,.36,.52,'#e7e8df');
-       for(let i=0;i<8;i++){
-         const a=i*Math.PI*.25,b=(i+1)*Math.PI*.25;
-         segment(f(x-sign*1.37+.24*Math.cos(a),.24*Math.sin(a)),f(x-sign*1.37+.24*Math.cos(b),.24*Math.sin(b)),3.05,.047,.056,'#c7452f')
+       const rim=x-sign*1.575;
+       court(x-sign*1.22,0,3.05,.30,.07,.13,'#bd4825');
+       hoops.net(f(rim,0));
+       for(let i=0;i<16;i++){
+         const a=i*Math.PI/8,b=(i+1)*Math.PI/8;
+         segment(f(rim+.233*Math.cos(a),.233*Math.sin(a)),f(rim+.233*Math.cos(b),.233*Math.sin(b)),3.05,.034,.034,'#d44825')
        }
      }else if(sport==='soccer'){
        for(const sv of [-1,1]){
@@ -428,6 +436,7 @@ export function architecture(scene,low){
      }
    }
  }
+ hoops.finish();
  if(netFrames.length){
    const c=drawing(128,128);
    c.fillStyle='#d8dfd8';c.fillRect(0,0,9,128);c.fillRect(0,0,128,9);
@@ -472,7 +481,7 @@ export function architecture(scene,low){
     const az=Math.atan2(b[1]-y,b[0]-x),f=basis([x,y],az),len=d2([x,y],b);
     for(let d=9;d<len;d+=27){
       const p=f(d,3.33);
-      if(d2(p,center)<42||d2(p,main(0,43))<28)continue;
+      if(d2(p,center)<42||d2(p,main(0,43))<28||data.edits.shops.some(s=>d2(p,s.center)<s.width*.6+2))continue;
       box(p,2.53,.122,5.06,.122,az,'#505955',posts);box(p,5.07,.31,.42,.31,az,'#fbebc2',streetlamps);lights.push(p)
     }
  }

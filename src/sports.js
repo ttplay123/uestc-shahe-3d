@@ -1,6 +1,58 @@
 import * as T from 'three';
 import {data,basis} from './places.js';
 
+// One shared surface for the ten 28 × 15 m courts. The blue run-off is part of the terrain.
+export function basketball(scene,{createTexture,pick,grain}){
+ const canvas=document.createElement('canvas');
+ canvas.width=1440;canvas.height=790;
+ const ctx=canvas.getContext('2d');
+ ctx.translate(720,395);ctx.scale(50,50);
+ ctx.fillStyle='#307fb7';ctx.fillRect(-14.4,-7.9,28.8,15.8);
+ ctx.fillStyle='#58a6d2';ctx.strokeStyle='#fbfcf6';ctx.lineWidth=.087;
+ const curve=(x,y,r,a=0,b=2*Math.PI)=>{ctx.beginPath();ctx.arc(x,y,r,a,b);ctx.stroke()};
+ const line=(a,b,c,d)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()};
+ for(const sign of [1,-1]){
+   ctx.save();ctx.scale(sign,1);
+   ctx.fillRect(8.2,-2.45,5.8,4.9);
+   ctx.strokeRect(8.2,-2.45,5.8,4.9);
+   curve(8.2,0,1.8,Math.PI/2,1.5*Math.PI);
+   ctx.setLineDash([.23,.19]);curve(8.2,0,1.8,-Math.PI/2,Math.PI/2);ctx.setLineDash([]);
+   const a=Math.asin(6.6/6.75),x=12.425-6.75*Math.cos(a);
+   curve(12.425,0,6.75,Math.PI-a,Math.PI+a);
+   curve(12.425,0,1.25,Math.PI/2,1.5*Math.PI);
+   for(const edge of [-1,1]){
+     line(x,6.6*edge,14,6.6*edge);
+     line(12.425,1.25*edge,12.8,1.25*edge);
+     for(const d of [1.75,2.7,3.65,4.6])line(14-d,2.45*edge,14-d,2.64*edge)
+   }
+   ctx.restore()
+ }
+ ctx.strokeRect(-14,-7.5,28,15);line(0,-7.7,0,7.7);curve(0,0,1.8);
+ grain(ctx,6248,12);
+ const mat=new T.MeshLambertMaterial({map:createTexture(ctx,false)});
+ const surface=new T.InstancedMesh(new T.PlaneGeometry(28.8,15.8).rotateX(-Math.PI/2),mat,
+   data.grounds.filter(([k])=>k==='basketball').length);
+ surface.receiveShadow=true;surface.userData.key='S02';pick.push(surface);scene.add(surface);
+ const hoopNet=[];
+ let idx=0;
+ return {
+   court([x,y],az){
+     surface.setMatrixAt(idx++,new T.Matrix4().makeRotationY(az).setPosition(x,.024,-y))
+   },
+   net([x,y]){
+     const point=(i,j)=>[x+(.229-.019*j)*Math.cos(Math.PI*i/12),3.035-j*.067,-y+(.229-.019*j)*Math.sin(Math.PI*i/12)];
+     for(let j=0;j<6;j++)for(let i=j%2;i<24;i+=2){
+       for(const d of [-1,1])hoopNet.push(...point(i,j),...point(i+d,j+1))
+     }
+   },
+   finish(){
+     const geo=new T.BufferGeometry();
+     geo.setAttribute('position',new T.Float32BufferAttribute(hoopNet,3));
+     scene.add(new T.LineSegments(geo,new T.LineBasicMaterial({color:'#f6f3e9',transparent:true,opacity:.8})))
+   }
+ }
+}
+
 // The four OSM rings follow the touchlines, with about two metres behind each goal.
 export function sports(scene,{plane,segment,netFrames,posts,createTexture,pick}){
  const white='#fcfbee',metal='#244f51',turf='#447352';

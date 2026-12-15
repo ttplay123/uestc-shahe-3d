@@ -5,6 +5,7 @@ import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
 import {v3,architecture,prng} from './architecture.js';
 import {places,topOf,data} from './places.js';
 import {cutawayShader} from './passage.js';
+import {walkHeight} from './activity.js';
 import {contains} from './routes.js';
 import {scenicTree} from './entrances.js';
 import candidates from './grove.json' with {type:'json'};
@@ -187,6 +188,9 @@ export async function world(canvas,low){
    if(!v)return null;
    const q=[v.x,-v.z];
    if(contains(q,data.edits.station.ring))return 'L01';
+   const shop=data.edits.shops.find(a=>contains(q,a.ring));
+   if(shop)return shop.id;
+   if(data.grounds.some(([k,poly])=>k==='basketball'&&contains(q,poly[0])))return 'S02';
    const pitch=data.edits.pitches.find(p=>contains(q,p.ring));
    if(pitch)return pitch.id;
    if(data.grounds.some(([k,poly])=>k==='padel'&&contains(q,poly[0])))return 'S06';
@@ -222,7 +226,7 @@ export async function world(canvas,low){
      strips.at(-1).points.push(s.to)
    }
    for(const {key,points}of strips)for(const edge of [true,false]){
-     const geom=new LineGeometry().setPositions(points.flatMap(([x,y])=>[x,.4,-y]));
+     const geom=new LineGeometry().setPositions(points.flatMap(([x,y])=>[x,.4+Math.max(0,walkHeight([x,y])),-y]));
      const color=edge?'#ffffff':key==='tunnel'?'#c56d1b':key==='gap'?'#009677':'#076fe7';
      const mat=new LineMaterial({color,linewidth:edge?7.7:4.7,dashed:!edge&&key!=='normal',transparent:true,depthTest:false,depthWrite:false,fog:false});
      const line=new Line2(geom,mat);line.computeLineDistances();line.renderOrder=edge?4:5;pathway.add(line)

@@ -4,7 +4,7 @@ import {data,places,topOf,center,main,basis,angle,d2,lerpXY} from './places.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
 import {v3} from './architecture.js';
 import {world,groundImage} from './environment.js';
-import {passage} from './passage.js';
+import {walkHeight,stairRim,dining,stair} from './activity.js';
 import {standing,fronts} from './entrances.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
 const rad=(a)=>a*Math.PI/180;
@@ -12,6 +12,7 @@ const clamp=T.MathUtils.clamp;
 const cx=(a,b,t)=>a+(b-a)*t;
 const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const serviceViews=new Set(['A15','S02','L05',...data.edits.shops.map(s=>s.id)]);
 const fallbackImage=new Image();
 fallbackImage.src=groundImage;
 const spots={
@@ -24,21 +25,26 @@ const spots={
  A51:[[160,-292,39],[117,-174,8.5]],Y01:[[68.5,-56.2,21.2],[106,-139,4.8]],
  A58:[[-13.6,-184.5,11.2],[-62,-203,7]],A24:[[120,-12,46],[95,58,17]],A38:[[-141,-122,33],[-213,-45,6]],
  A12:[[113,132,14],[101,183,5]],A15:[[51,77,15],[17,157,4.3]],B00:[[-207,-304,122],[-335,-116,7]],
- S01:[[-56,-22,107],[-150,89,1]],S02:[[-100,59,52],[-40,103,2]],A41:[[225,-89,27],[305,-52,8]],
+ S01:[[-56,-22,107],[-150,89,1]],S02:[[-94,79,123],[-51,97,1]],A41:[[225,-89,27],[305,-52,8]],
  A47:[[337,-210,64],[280,-115,9]],A22:[[261,27,31],[222,86,9]],B09:[[-325,-206,24],[-272,-152,4]],
  B05:[[-265,-162,65],[-318,-100,9]],T00:[[-107,-139,10],[-139,-150,2]],T01:[[-282,-202,11],[-254,-189,2]]
 };
 for(const {id,center:point,az} of data.edits.pitches){
   spots[id]=[[...basis(point,az)(-33,3),35],[...point,1]]
 }
+for(const [id,d,h,u,z] of [['L02',13,5.87,-6.08,2.12],['L03',15.9,4.5,-.4,2.43],['L04',19.4,5.28,2.05,2.44],['L05',23.3,6.89,1.64,3.18],['L06',10.5,4.23,2.8,1.76]]){
+  const [pt,a]=fronts[id];
+  spots[id]=[[...basis(pt,a)(u,d),h],[...basis(pt,a)(0,id==='L05'?4.4:0),z]]
+}
 for(const [id,d,h,u,targetH] of [
- ['A15',36.5,9.6,1.2,5.7],['A12',37.5,9.6,-2,5.7],['B09',24,7,0,4.8],
+ ['A12',37.5,9.6,-2,5.7],['B09',24,7,0,4.8],
  ['A41',33,12,1,6.4],['A47',21.4,7,-1,6.2],['A22',32,11,0,6.4],
  ['A38',47,11,1,6.2],['A58',43.5,8,0,7.8],['T00',17,5.4,0,2],['T01',15,4.8,0,2]
 ]){
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,targetH]]
 }
-export const shots=['main','G00','Y00','Y01','A58','A54','A47','A41','A12','A15','L01','S01','S05','S06','B00','B09','wide'];
+spots.A15=[[...dining(-4,40.6),8.25],[...dining(-6.7,2.8),4.96]];
+export const shots=['main','G00','Y00','Y01','A58','A54','A47','A41','A12','A15','L03','L05','L04','L01','S01','S02','S05','S06','B00','B09','L02','L06','wide'];
 export function titleFor(key){return key==='main'?'主楼广场':key==='wide'?'校园全貌':places[key]?.name||'沙河校区'}
 const point3=a=>v3(a,a[2]);
 function bird(key){
@@ -56,7 +62,9 @@ function bird(key){
  const target=point3(vals[1]),pos=point3(vals[0]);
  if(portrait&&!['G00','main','wide','Y00'].includes(key)){
    const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
-   if(!['A54','L01'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
+   if(key==='A15'){delta.multiplyScalar(1.73);delta.y+=16.2}
+   if(['L02','L03','L04','L06'].includes(key))delta.multiplyScalar(key==='L06'?1.42:1.33);
+   if(!['A54','L01','L02','L03','L04','L05','L06','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
    pos.copy(target).add(delta)
  }
  return {pos,target}
@@ -83,6 +91,7 @@ export async function makeCamera(ui){
  const cssShift=()=>{
    const side=ui.overlay();
    shiftX=side.x;shiftY=side.y;
+   camera.zoom=!plan&&!active&&shiftX&&serviceViews.has(selection?.id)?clamp((W-2*Math.abs(shiftX))/H,.36,1):1;
    if(shiftX||shiftY)camera.setViewOffset(W,H,-shiftX,-shiftY,W,H);
    else camera.clearViewOffset();
    camera.updateProjectionMatrix();dirty()
@@ -101,7 +110,7 @@ export async function makeCamera(ui){
    base=Math.min((W-55)/870,(H-132)/732);
    if(plan&&scale<base*.7)scale=base;
    cssShift();
-   if(!active&&selection?.id.startsWith('S05'))shot(selection.id,true);
+   if(!active&&(selection?.id.startsWith('S05')||serviceViews.has(selection?.id)))shot(selection.id,true);
    dirty()
  }
  function fly(config,instant=false,time=transTime){
@@ -117,25 +126,45 @@ export async function makeCamera(ui){
      const available=ui.overlay();
      return Math.max(.6,Math.min((W-2*Math.abs(available.x)-(narrow()?38:114))/(key==='S05'?100:77),(available.free||H-110)/79,14*base));
    }
+   if(serviceViews.has(key)){
+     const side=ui.overlay(),area=Math.max(135,W-2*Math.abs(side.x)-(narrow()?24:115));
+     const h=Math.max(116,(side.free||H-140)-30),d=key==='S02'?166:key==='A15'?110:key==='L02'?61:53;
+     return Math.min(area/d,h/d,14*base)
+   }
    return base*factor
  }
- function fitPitches(key,view){
+ function fitSelection(key,view){
    const {pos,target}=view,side=ui.overlay();
    const width=Math.max(120,W-2*Math.abs(side.x)-(narrow()?26:142));
    const height=Math.max(112,(side.free||H-138)-34);
-   const focal=H/(2*Math.tan(rad(camera.fov/2)));
+   const focal=camera.zoom*H/(2*Math.tan(rad(camera.fov/2)));
    const back=pos.clone().sub(target).normalize();
    const right=new T.Vector3().crossVectors(camera.up,back).normalize();
    const up=new T.Vector3().crossVectors(back,right);
    let distance=pos.distanceTo(target);
-   // Bound the near goal and far corners in the area left by the open panel.
-   for(const {id,ring} of data.edits.pitches){
-     if(key!=='S05'&&id!==key)continue;
-     for(const point of ring){
-       const offset=v3(point).sub(target);
-       const span=Math.max(Math.abs(offset.dot(right))/width,Math.abs(offset.dot(up))/height);
-       distance=Math.max(distance,offset.dot(back)+2*focal*span)
+   // Fit the actual corners in the area left by the open panel, including the high signs.
+   function include(point,z=0){
+     const offset=v3(point,z).sub(target);
+     const span=Math.max(Math.abs(offset.dot(right))/width,Math.abs(offset.dot(up))/height);
+     distance=Math.max(distance,offset.dot(back)+2*focal*span)
+   }
+   if(key==='S02'){
+     for(const [k,r] of data.grounds)if(k==='basketball')for(const p of r[0])include(p)
+   }else if(key==='A15'){
+     for(const x of [-24.8,10.3]){
+       include(dining(x,2),10.6);include(dining(x,5.8))
      }
+     include(dining(stair.u,stair.foot))
+   }else if(key==='L05'){
+     for(const p of stairRim)include(p);
+     include(dining(stair.u,2),8.1)
+   }else if(key.startsWith('S05')){
+     for(const {id,ring} of data.edits.pitches){
+       if(key==='S05'||id===key)for(const point of ring)include(point)
+     }
+   }else{
+     const shop=data.edits.shops.find(s=>s.id===key);
+     for(const point of shop.ring){include(point);include(point,key==='L06'?3.12:3.98)}
    }
    pos.copy(target).addScaledVector(back,distance)
  }
@@ -148,13 +177,13 @@ export async function makeCamera(ui){
     dirty();return
    }
    const view=bird(key);
-   if(key.startsWith('S05'))fitPitches(key,view);
+   if(key.startsWith('S05')||serviceViews.has(key))fitSelection(key,view);
    fly(view,instant)
  }
  function togglePlan(next=!plan){
    if(!next&&!engine)return;
    transition=null;plan=next;controls.enabled=!plan&&!active;
-   canvas.hidden=plan;flat.hidden=!plan;
+   canvas.hidden=plan;flat.hidden=!plan;cssShift();
    if(plan){
     mapCenter=selection?[...selection.label]:[-16,17];scale=planScale(selection?.id,selection?2.9:1);
     if(trip)fitRoute(trip,true);
@@ -173,7 +202,7 @@ export async function makeCamera(ui){
    fly({target:controls.target.clone(),pos:controls.target.clone().add(offset)},false,236)
  }
  function showPlace(place,focus=true){
-   selection=place;engine?.highlightPlace(place);if(place&&focus)shot(place.id);
+   selection=place;cssShift();engine?.highlightPlace(place);if(place&&focus)shot(place.id);
    dirty()
  }
  function fitRoute(rt,instant=false){
@@ -212,6 +241,7 @@ export async function makeCamera(ui){
     }
     for(const[k,r]of data.grounds){
       if(k==='green')polygon(r,'#8ab475bb');
+      else if(k==='basketball')polygon(r,selection?.id==='S02'?'#307fb7':'#519aca','#eef8ff',.9/s);
       else polygon(r,k==='swimming_pool'?'#60a9b5aa':k==='running'?'#bf725d66':k==='soccer'?'#6c9e7099':k==='padel'||k==='tennis'?'#4b9d9bbb':'#c3876599')
     }
     for(const {ring} of data.edits.courts)polygon([ring],selection?.id==='S06'?'#006c59':'#3978a7','#fff',1/s);
@@ -228,6 +258,19 @@ export async function makeCamera(ui){
     for(const b of data.buildings){
       if(b.id==='B12')continue;
       for(const ring of b.rings)polygon(ring,selection?.id===b.id?'#016e58':small?'#719188':'#e7dfd3',small?'#597869':'#7e847a',.8/s)
+    }
+    for(const {id,ring,center} of data.edits.shops){
+      const active=selection?.id===id;
+      polygon([ring],active?'#006c59':'#be642b','#f9fbef',.65/s);
+      if(!small&&s>2.4){
+        ctx.beginPath();ctx.arc(center[0],-center[1],(active?6:5)/s,0,2*Math.PI);
+        ctx.fillStyle=active?'#006c59':'#ae541d';ctx.fill();ctx.strokeStyle='#fcfff9';ctx.lineWidth=1.6/s;ctx.stroke()
+      }
+    }
+    polygon([stairRim],selection?.id==='L05'?'#006c59':'#9a7152','#6b5540',.72/s);
+    if(!small&&s>2.5)for(let i=1;i<7;i++){
+      const v=stair.foot*i/7;
+      polygon([[dining(stair.u-1.56,v),dining(stair.u+1.56,v)]],null,'#fff',.8/s)
     }
     if(trip){
       for(const seg of trip.segments){
@@ -258,7 +301,7 @@ export async function makeCamera(ui){
   tiny.beginPath();tiny.arc(0,0,4.3,0,Math.PI*2);tiny.fill();tiny.stroke();tiny.restore()
  }
  function aimWalk(){
-   const y=passage(position);
+   const y=walkHeight(position);
    camera.position.copy(v3(position,1.68+y));
    camera.rotation.order='YXZ';camera.rotation.y=-theta;camera.rotation.x=pitch+groundPitch;camera.rotation.z=0;camera.updateMatrixWorld()
  }
@@ -271,17 +314,18 @@ export async function makeCamera(ui){
      }
      const view=sampleRoute(trip,run),ahead=sampleRoute(trip,Math.min(run+3,trip.length));
      position=view.p;
-     const inclination=Math.atan2(passage(ahead.p)-passage(position),3);
+     const inclination=Math.atan2(walkHeight(ahead.p)-walkHeight(position),3);
      groundPitch+=(inclination*.88-groundPitch)*Math.min(1,dt*6);
-     const parcel=trip.b==='L01';
-     const arrival=parcel?standing.L01.target:trip.b.startsWith('S05')?places[trip.b].label:null;
+     const storefront=trip.b.startsWith('L')||trip.b==='A15';
+     const arrival=trip.altered&&trip.points.at(-1)!==places[trip.b].entry?null:storefront?standing[trip.b]?.target:trip.b.startsWith('S05')?places[trip.b].label:null;
      let desired=run>=trip.length-.25?view.angle:Math.atan2(ahead.p[0]-position[0],ahead.p[1]-position[1]);
      if(arrival&&trip.length-run<4.5){
        const direction=Math.atan2(arrival[0]-position[0],arrival[1]-position[1]);
        const t=1-(trip.length-run)/4.5;
        desired+=wrap(direction-desired)*t;
-       pitch=-.09+(parcel?.21:.13)*t;
-       if(run>=trip.length)theta=desired+yawOffset
+       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,A15:.29}[trip.b]??.04;
+       pitch=cx(-.09,finalPitch,t);
+       if(run>=trip.length){theta=desired+yawOffset;groundPitch=0}
      }
      theta+=wrap(desired+yawOffset-theta)*Math.min(1,dt*7.5);
      if(!autowalk.paused)yawOffset*=Math.pow(.13,dt);
@@ -296,7 +340,7 @@ export async function makeCamera(ui){
    const step=dt*(pressed.has('ShiftLeft')||pressed.has('ShiftRight')?7.2:3.65)/Math.max(1,Math.hypot(f,side));
    const dx=(Math.sin(theta)*f+Math.cos(theta)*side)*step,dy=(Math.cos(theta)*f-Math.sin(theta)*side)*step;
    const prospective=[position[0]+dx,position[1]+dy];
-   const legal=p=>canWalk(p)&&Math.abs(passage(position)-passage(p))<.55;
+   const legal=p=>canWalk(p)&&Math.abs(walkHeight(position)-walkHeight(p))<.55;
    if(legal(prospective))position=prospective;
    else if(legal([prospective[0],position[1]]))position[0]=prospective[0];
    else if(legal([position[0],prospective[1]]))position[1]=prospective[1];
@@ -375,6 +419,10 @@ export async function makeCamera(ui){
    if(plan){
      const q=planPoint(x,y);
      if(contains(q,data.edits.station.ring))return 'L01';
+     if(contains(q,stairRim))return 'L05';
+     const shop=data.edits.shops.find(b=>contains(q,b.ring)||d2(q,b.center)<Math.min(6.5,16/scale));
+     if(shop)return shop.id;
+     if(data.grounds.some(([k,poly])=>k==='basketball'&&contains(q,poly[0])))return 'S02';
      const pitch=data.edits.pitches.find(p=>contains(q,p.ring));
      if(pitch)return pitch.id;
      if(data.grounds.some(([k,poly])=>k==='padel'&&contains(q,poly[0])))return 'S06';
