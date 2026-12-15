@@ -1,4 +1,7 @@
 import * as T from 'three';
+import {buildCrossings} from './overpass.js';
+import {serviceFronts} from './neighbourhood.js';
+import {clearOfCrossing} from './crossings.js';
 import {underpass} from './passage.js';
 import {sports,basketball} from './sports.js';
 import {services} from './services.js';
@@ -475,6 +478,16 @@ export function architecture(scene,low){
    label('地下通道',f(0,.16),az,3.96,.58,3.1,'#f6f6f4','#27514a','sans',az>0?'T00':'T01');
  }
  underpass(plane,subway,streetlamps);
+ // Give groups of instanced details one pick volume, without extra draw calls.
+ const hitGeometry=new T.BoxGeometry(),hitMaterial=new T.MeshBasicMaterial();
+ function hitBox(id,p,a,w,h,d,y){
+   const volume=new T.Mesh(hitGeometry,hitMaterial);
+   volume.userData.key=id;volume.position.copy(v3(p,y));
+   volume.rotation.y=a;volume.scale.set(w,h,d);volume.updateMatrixWorld();pick.push(volume)
+ }
+ const localKit={plane,segment,label,posts,boxes,glowing:streetlamps,lobby,hitBox};
+ serviceFronts(localKit);
+ buildCrossings(localKit);
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
  for(const [u,v,kind]of data.network.edges){
@@ -483,7 +496,7 @@ export function architecture(scene,low){
     const az=Math.atan2(b[1]-y,b[0]-x),f=basis([x,y],az),len=d2([x,y],b);
     for(let d=9;d<len;d+=27){
       const p=f(d,3.33);
-      if(d2(p,center)<42||d2(p,main(0,43))<28||[...data.edits.shops,data.edits.station,data.edits.rear].some(s=>d2(p,s.center)<s.width*.6+3))continue;
+      if(!clearOfCrossing(p,1)||data.edits.services.some(s=>d2(p,s.center)<s.width*.62+1.4)||d2(p,center)<42||d2(p,main(0,43))<28||[...data.edits.shops,data.edits.station,data.edits.rear].some(s=>d2(p,s.center)<s.width*.6+3))continue;
       box(p,2.53,.122,5.06,.122,az,'#505955',posts);box(p,5.07,.31,.42,.31,az,'#fbebc2',streetlamps);lights.push(p)
     }
  }

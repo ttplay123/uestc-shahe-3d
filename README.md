@@ -1,6 +1,6 @@
 # 沙河漫游
 
-电子科技大学沙河校区的个人三维复原作品。主楼广场、图书馆、教学区、西操场与一环路另一侧的欣苑都可以步行探索。网页从主楼上空开始，能切换到南门前的行人视角，沿地下通道走到宿舍区。
+电子科技大学沙河校区的个人三维复原作品。主楼广场、图书馆、教学区、西操场与一环路另一侧的欣苑都可以步行探索。网页从主楼上空开始，能切换到南门前的行人视角，沿地下通道或过街天桥走到宿舍区。
 
 [![初冬银杏与主楼广场的三维鸟瞰图](preview/shahe.jpg)](https://ttplay123.github.io/uestc-shahe-3d/)
 
@@ -19,16 +19,26 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 70 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”。
-- 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段。
+- 76 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”。
+- 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。自由漫游链接保留位置、朝向、视角与步行或跑步档位。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
 
 ![从南门到欣苑的路线和欣苑学生公寓](preview/xinyuan.jpg)
 
+## 过街天桥与校门
+
+从体育馆旁的[西门](https://ttplay123.github.io/uestc-shahe-3d/#place=G03)出校，向左沿人行道走，到[天桥](https://ttplay123.github.io/uestc-shahe-3d/#place=T02)后上楼右转。过桥后左转下楼，右转进[桂苑临街门](https://ttplay123.github.io/uestc-shahe-3d/#place=G04)。[两门之间的步行路线](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=G04)约 119 米。天桥和原有地道分层通行。
+
+在[东门附近步行](https://ttplay123.github.io/uestc-shahe-3d/#place=G02&view=w,58.079,241.949,0.760,0.048,1,0)，朝校外走近岗亭会询问是否离开。选择“继续漫游”可留在原地，选择“确认离开”会回到初始日间主楼广场视角。沿路漫游到东门只显示抵达状态。
+
+![过街天桥、东门、风华旁的新疆菜小餐厅与文印中心](preview/crossings.jpg)
+
 ## 校园生活
 
 [阳光餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15)正面左侧是[瑞幸咖啡](https://ttplay123.github.io/uestc-shahe-3d/#place=L03)。店旁的楼梯通向二楼[学生活动中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L05)，可以[从正门沿楼梯上楼](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L05)。[侧门超市](https://ttplay123.github.io/uestc-shahe-3d/#place=L04)面朝[蓝色篮球场](https://ttplay123.github.io/uestc-shahe-3d/#place=S02)，风华餐厅东侧另有[校园超市](https://ttplay123.github.io/uestc-shahe-3d/#place=A17)。
+
+[风华餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A12)旁的[新疆菜小餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A14)门口有烧烤架。餐厅后方靠近东门的是[文印中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L10)，可搜索“打印”或“补办学生卡”。[西北美食屋](https://ttplay123.github.io/uestc-shahe-3d/#place=L09)在阳光餐厅的东侧单层凸出部分，搜索“西北美食坊”也能找到。
 
 从[阳光餐厅正门](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,34.5826,123.7322,-0.514296,0.063,1,1)或[北侧后门](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,-16.9099,214.8673,2.627297,0.052,1,1)出发，沿地面引导线直行可以穿过一楼。两端的玻璃门随人靠近开启。面向后门，右侧是[书亦烧仙草](https://ttplay123.github.io/uestc-shahe-3d/#place=L07)。[正门至后门路线](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)约 87 米，含门外步道。餐桌、档口、楼梯和通行线为示意，二楼路线止于活动中心门前。
 
@@ -47,10 +57,10 @@
 ## 复原依据
 
 - 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。85 条主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆等按公开影像单独制作入口与局部构件。
-- 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。相邻 A14 原始地图名称冲突，保留来源，暂不列为独立地点。
+- 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。A14 也标为风华餐厅，按校内使用者说明单独列出新疆菜小餐厅。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 路网含 439 个节点、472 条边。默认允许部分推定广场通路和阳光餐厅楼梯。餐厅及其周边地点之间可经一楼主通道，跨校区路线不借道室内。只走地图已记录道路时，起终点可能移动到附近的已记录节点。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 路网含 456 个节点、492 条边。默认允许部分推定广场通路和阳光餐厅楼梯。餐厅及其周边地点之间可经一楼主通道，跨校区路线不借道室内。只走地图已记录道路时，起终点可能移动到附近的已记录节点。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -75,6 +85,8 @@ npm run build
 | `src/drinks.js`、`src/dining.js`、`src/hall.js` | 饮品店、餐厅后门、室内布置与通行边界 |
 | `src/student.js`、`src/walking.js` | 人物动作、移动速度、镜头跟随与避障、落脚高度 |
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
+| `src/crossings.js`、`src/overpass.js` | 天桥高度、校门碰撞、楼梯和岗亭模型 |
+| `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋及文印中心 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |
 | `src/camera.js`、`src/movement.js` | 相机、平面图、小地图和漫游控制 |
 | `src/site.html`、`src/site.css`、`src/app.js`、`src/ui.js`、`src/panels.js` | 界面和交互 |

@@ -29,6 +29,9 @@ export const fronts={
  T00:[tunnel.from,angle+Math.PI/2,8.5],
  T01:[tunnel.to,angle-Math.PI/2,8.5]
 };
+for(const {id,center,az} of [...data.edits.gates,...data.edits.services]){
+  fronts[id]=[center,az,{A14:9.1,L09:11.6,L10:17.7,G02:13.2,G03:18.1,G04:13.6}[id]]
+}
 for(const {id,center,az} of data.edits.shops){
   fronts[id]=[center,az,{L02:11.7,L03:12.1,L04:14.8,L06:8.95,L07:11.25}[id]]
 }

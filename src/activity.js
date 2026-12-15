@@ -1,5 +1,6 @@
 import {data,basis} from './places.js';
 import {passage} from './passage.js';
+import {bridgeZ} from './crossings.js';
 
 export const stair=data.edits.activity;
 const {origin,az,u,width,foot,run,landing,rise,top}=stair;
@@ -25,5 +26,5 @@ export function stairHeight(v){
 export function walkHeight(p){
  const [x,v]=localStair(p);
  if(Math.abs(x)<width/2&&v>=0&&v<=foot)return stairHeight(v);
- return passage(p)
+ return bridgeZ(p)??passage(p)
 }

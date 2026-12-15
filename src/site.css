@@ -131,6 +131,10 @@ body[data-active] #modes,body[data-active] #quick,body[data-active] #tools,body[
 body[data-active=walk] #viewport canvas{cursor:move}body[data-active] #markers{pointer-events:none}body[data-active] .marker{pointer-events:none}
 #toast{position:absolute;top:calc(var(--top) + 8px);left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:10px 16px;text-align:center;color:#fff;background:#153d33f5;border-radius:6px;z-index:10;font-size:13px;box-shadow:var(--shadow)}
 dialog{background:white;border:0;color:var(--ink);width:490px;max-width:calc(100% - 25px);max-height:85dvh;border-radius:8px;padding:0;box-shadow:0 9px 45px #102e2640;overscroll-behavior:contain}
+dialog#exitCampus{width:398px}
+#exitCampus .reader{padding:16px 20px 20px}
+#exitCampus .dialoglinks button{display:flex;align-items:center;justify-content:center;gap:6px}
+
 dialog::backdrop{background:#10292670}
 .dialogtop{position:sticky;top:0;background:white;border-bottom:1px solid var(--line)}
 .reader{padding:14px 22px 22px;font-size:14px;line-height:1.8;color:#415850}
@@ -217,7 +221,7 @@ dialog::backdrop{background:#10292670}
 .dormList button:hover{background:#e2f1ec}.legend{color:#667971;display:flex;gap:12px;font-size:11px;margin-top:11px;align-items:center;flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:4px}
 .legend span:before{content:"";width:15px;border-top:3px solid #1278ec}
-.legend .under:before{border-top:3px dashed #ce8329}.legend .approx:before{border-top:3px dashed #0ca182}
+.legend .over:before{border-top-color:#087c88}.legend .under:before{border-top:3px dashed #ce8329}.legend .approx:before{border-top:3px dashed #0ca182}
 .station{white-space:nowrap}.speed{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent)}
 #walkBar{width:max-content}
 #walkBar .station{min-width:0;white-space:nowrap;overflow:hidden}
@@ -226,6 +230,7 @@ dialog::backdrop{background:#10292670}
 .walkToggle{height:38px;background:#f0f4f2;color:#234b41;border-radius:6px;font-size:13px;font-weight:600;gap:6px}
 #gait{width:71px}#perspective{width:99px}
 #walkBar .walkToggle[aria-pressed=true]{background:var(--accent);color:#fff}
+#crossRoute{flex:1 0 100%;gap:6px;color:var(--accent);background:#e1f1ea}
 .dormList [data-neighbour]{flex:1 0 auto;padding:0 6px}
 @media(max-width:720px){
  #walkBar{padding:6px;gap:4px}

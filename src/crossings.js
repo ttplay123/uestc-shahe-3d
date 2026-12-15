@@ -1,0 +1,113 @@
+import {data,basis,d2} from './places.js';
+import {tunnelLocal,tunnel} from './passage.js';
+
+const {nodes,edges}=data.network;
+export const bridge=data.edits.bridge;
+const {rise,width,east,west,mid}=bridge;
+const half=width/2;
+function span(a,b,kind){
+ const from=nodes[a],to=nodes[b],az=Math.atan2(to[1]-from[1],to[0]-from[0]);
+ return {a,b,from,to,kind,az,len:d2(from,to),c:Math.cos(az),s:Math.sin(az),at:basis(from,az)}
+}
+export const deck=span(east,west,'bridge');
+export const flights=edges.filter(e=>e[2]==='bridgeSteps').map(([a,b,k])=>{
+ const leg=a===east||a===west?span(a,b,k):span(b,a,k);
+ const long=leg.len>23,n=long?3:2,steps=36/n,gap=long?4.5:1.64;
+ const top=2.1,run=Math.min(steps*.42,(leg.len-top-gap*(n-1)-.68)/n);
+ return {...leg,top,n,steps,gap,run,end:top+n*run+(n-1)*gap}
+});
+const footNodes=flights.map(f=>f.b);
+export const sidewalks=edges.filter(([a,b,k])=>k==='footway'&&(footNodes.includes(a)||footNodes.includes(b)))
+ .map(([a,b,k])=>span(a,b,k));
+const sidewalkEnds=new Set(sidewalks.map(s=>footNodes.includes(s.a)?s.b:s.a));
+const entrances=new Set(['G03','G04'].map(id=>data.network.anchors[id]));
+const approaches=edges.filter(([a,b])=>entrances.has(a)&&sidewalkEnds.has(b)||entrances.has(b)&&sidewalkEnds.has(a))
+ .map(([a,b])=>span(a,b,'footway'));
+export const ramps=[deck,...flights,...sidewalks,...approaches];
+const inArea=([x,y])=>x< -181&&x> -266&&y< -101&&y> -204;
+export function local(leg,[x,y]){
+ const dx=x-leg.from[0],dy=y-leg.from[1];
+ return [dx*leg.c+dy*leg.s,dx*leg.s-dy*leg.c]
+}
+const clamp=t=>Math.max(0,Math.min(t,1));
+export function stepZ(leg,t,feet=false){
+ if(leg===deck)return rise;
+ if(leg.kind!=='bridgeSteps')return 0;
+ const {top,run,n,gap,steps}=leg;
+ let z=0;
+ for(let k=0;k<n;k++){
+   const u=clamp((t-top-k*(run+gap))/run);
+   z+=feet?Math.floor(u*steps+1e-7)/steps:u
+ }
+ return rise*(n-z)/n
+}
+export function onBridge(p,padding=0){
+ if(!inArea(p))return null;
+ for(const leg of ramps){
+   const [u,v]=local(leg,p),r=(leg.kind==='footway'?2.1:half)+padding;
+   if(Math.abs(v)>r)continue;
+   const d=Math.max(-u,u-leg.len,0);
+   if(d*d+v*v<=r*r)return {leg,u,v}
+ }
+ return null
+}
+// At two intersections the same map coordinate also exists inside the tunnel.
+// Only surface positions in the overlap need a layer bit in a saved view.
+export function surface(p){
+ if(inArea(p)&&Math.abs(tunnelLocal(p)[1])<tunnel.halfWidth+1&&onBridge(p))return [p[0],p[1],1];
+ return p
+}
+export function bridgeAt(p,padding=0){
+ if(!inArea(p)||p[2]!==1&&Math.abs(tunnelLocal(p)[1])<tunnel.halfWidth+.18)return null;
+ return onBridge(p,padding)
+}
+export function bridgeZ(p,feet=false){
+ const hit=bridgeAt(p);
+ return hit?stepZ(hit.leg,hit.u,feet):undefined
+}
+export const bridgeNode=id=>[east,mid,west].includes(id);
+export const gates=data.edits.gates.map(site=>({...site,at:basis(site.center,site.az),s:Math.sin(site.az),c:Math.cos(site.az)}));
+export function gateLocal(g,p){
+ const x=p[0]-g.center[0],y=p[1]-g.center[1];
+ return [x*g.c+y*g.s,x*g.s-y*g.c]
+}
+const print=data.edits.services.find(s=>s.id==='L10');
+export const planters=[-1,1].map(sign=>({
+  u:sign*(print.width/2-.22),v:print.depth/2+2.13,w:.94,d:2.88
+}));
+const printFrame={...print,c:Math.cos(print.az),s:Math.sin(print.az)};
+export function onPlanter(p,r){
+ const [x,y]=gateLocal(printFrame,p);
+ return planters.some(({u,v,w,d})=>Math.abs(x-u)<w/2+r&&Math.abs(y-v)<d/2+r)
+}
+export const lane=g=>g.id==='G03'?4.85:g.id==='G02'?3.08:2.76;
+export const boothU=g=>g.booth*(lane(g)+1.52);
+export function gateAt(p,r=0){
+ for(const g of gates){
+   if(Math.abs(p[0]-g.center[0])>14||Math.abs(p[1]-g.center[1])>14)continue;
+   const [u,v]=gateLocal(g,p),w=lane(g);
+   if(Math.abs(v)<1.72+r&&Math.abs(u-boothU(g))<1.52+r)return false;
+   if(Math.abs(v)<.59+r&&Math.abs(u+g.booth*(w+.49))<.49+r)return false;
+   if(Math.abs(v)<.18+r&&Math.abs(u)>w+.4&&Math.abs(u)<g.width/2+2.1+r)return false;
+   if(Math.abs(u)<w&&v>=(g.id==='G02'?-.15:-4.5)&&v<5.2)return true
+ }
+}
+const eastGate=gates[0];
+export function nearExit(p){
+ const [u,v]=gateLocal(eastGate,p);
+ return Math.abs(u)<lane(eastGate)&&v<=2.48&&v>=-.6
+}
+export function leaving(previous,p){
+ return nearExit(p)&&gateLocal(eastGate,previous)[1]>gateLocal(eastGate,p)[1]+.00001
+}
+export function nearGate(p){
+ return gates.find(g=>d2(p,g.center)<9.5)
+}
+export function clearOfCrossing(p,pad){
+ if(onBridge(p,pad))return false;
+ for(const g of gates){
+   const [u,v]=gateLocal(g,p);
+   if(Math.abs(u)<g.width/2+pad+1.4&&Math.abs(v)<5+pad)return false
+ }
+ return true
+}

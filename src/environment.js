@@ -182,7 +182,7 @@ export async function world(canvas,low){
  function pick(camera,x,y){
    ray.setFromCamera({x,y},camera);for(const hit of ray.intersectObjects(built.pick,false)){
      const key=hit.object.userData.key;if(key&&places[key])return key;
-     if(key==='A14'||key==='A49'||key==='A50')return null;
+     if(key==='A49'||key==='A50')return null;
    }
    const v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
    if(!v)return null;
@@ -222,14 +222,14 @@ export async function world(canvas,low){
    clear(pathway);if(!route)return;
    const strips=[];
    for(const s of route.segments){
-     const key=s.tunnel?'tunnel':s.infer?'gap':'normal';
+     const key=s.kind.startsWith('bridge')?'bridge':s.tunnel?'tunnel':s.infer?'gap':'normal';
      if(strips.at(-1)?.key!==key)strips.push({key,points:[s.from]});
      strips.at(-1).points.push(s.to)
    }
    for(const {key,points}of strips)for(const edge of [true,false]){
      const geom=new LineGeometry().setPositions(points.flatMap(([x,y])=>[x,.4+Math.max(0,walkHeight([x,y])),-y]));
-     const color=edge?'#ffffff':key==='tunnel'?'#c56d1b':key==='gap'?'#009677':'#076fe7';
-     const mat=new LineMaterial({color,linewidth:edge?7.7:4.7,dashed:!edge&&key!=='normal',transparent:true,depthTest:false,depthWrite:false,fog:false});
+     const color=edge?'#ffffff':key==='bridge'?'#087c88':key==='tunnel'?'#c56d1b':key==='gap'?'#009677':'#076fe7';
+     const mat=new LineMaterial({color,linewidth:edge?7.7:4.7,dashed:!edge&&key!=='normal'&&key!=='bridge',transparent:true,depthTest:false,depthWrite:false,fog:false});
      const line=new Line2(geom,mat);line.computeLineDistances();line.renderOrder=edge?4:5;pathway.add(line)
    }
  }

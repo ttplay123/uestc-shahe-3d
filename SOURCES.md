@@ -40,6 +40,18 @@
 - [学校可视化位置服务平台](https://gis.uestc.edu.cn/#/)在阳光餐厅面向篮球场一侧标有便利店。L04 按校内使用者描述展示为“校园超市”，店铺宽度和门位为估计。保留东侧另有公开地图记录的[校园超市 A17](https://www.openstreetmap.org/way/188063883)。
 - S02 保留地图上十片篮球场的边界和朝向。校方旧地图与旧全景可能体现其他年份的场地配色。本作品按校内使用者描述使用蓝色面层，按 28 米 × 15 米的比赛区绘制球场线，未实测面层色值或球架。
 
+## 餐厅与文印中心
+
+- [风华餐厅主体 A12](https://www.openstreetmap.org/way/187759175)东侧的[单层轮廓 A14](https://www.openstreetmap.org/way/665501072)在公开地图也标为“风华餐厅”。校内使用者补充了新疆菜小餐厅的用途、隶属关系和门前烧烤架。店名按用途展示，招牌和烤架为示意。
+- [西北美食坊](https://www.openstreetmap.org/node/6442973779)的点位落在[阳光餐厅 A15](https://www.openstreetmap.org/way/187759173)东翼。[学校地图](https://gis.uestc.edu.cn/#/)也使用“西北美食坊”。按校内使用者描述，单层东立面使用“西北美食屋”招牌，保留原名供搜索。导航点移到门前步道。
+- 学校地图的沙河校区图层在风华餐厅后部标注“文印中心”。校内使用者补充东门与风华餐厅之间的范围、打印和补办学生卡服务。后侧单层建筑和窗口为示意，没有独立实测轮廓，未计入 85 栋原始建筑目录。
+
+## 三处校门与天桥
+
+- [东门](https://www.openstreetmap.org/node/6228930797)为具名出入口，岗亭按校内使用者描述绘制。出校询问是作品交互。体育馆南侧的[西门](https://www.openstreetmap.org/node/6868728844)对应主路出口，门柱和岗亭参考[校方历史全景](https://720yun.com/t/48e26ma6qli?scene_id=606007)。[桂苑临街门](https://www.openstreetmap.org/node/6868807344)设在桂苑餐厅南侧的道路出口，名称描述位置。后两处的原始节点未标正式门名。
+- [桥面](https://www.openstreetmap.org/way/558240062)长约 33 米。[主区侧楼梯](https://www.openstreetmap.org/way/558240061)、[欣苑侧楼梯](https://www.openstreetmap.org/way/558240063)各分南北两段。[主区北](https://www.openstreetmap.org/way/1241967259)、[主区南](https://www.openstreetmap.org/way/1241967258)、[欣苑北](https://www.openstreetmap.org/way/733459021)、[欣苑南](https://www.openstreetmap.org/way/733459020)步道沿用公开中心线。
+- 天桥估高 5.8 米，宽约 3.6 米。坡度、平台、净空、栏杆、标牌与铺装为视觉估计。楼梯采用 `bridgeSteps`，桥面采用 `bridge`，同坐标处的地道单独通行。欣苑一侧地道开口按楼梯投影缩短，地下通道的路线和两端坐标未改。
+
 ## 外观与实景参考
 
 - [电子科技大学官网](https://www.uestc.edu.cn/) 和 [学校可视化位置服务平台](https://gis.uestc.edu.cn/#/) 提供了校区位置与公开场景的参考。作品在已匹配的地点提供可访问的 [720yun 外部全景](https://720yun.com/t/48e26ma6qli?scene_id=606000) 链接。该服务的内容由原站提供，访问情况取决于原站。

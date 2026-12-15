@@ -72,15 +72,23 @@ export function panels(app){
    }else if(p.id==='B00')facts.push('欣苑 1 至 6 栋 · 男生宿舍');
    const refs=p.refs.map((r,i)=>links(panoramaUrl(r),p.refs.length===1?'校园全景':shortRef(r,i),'Camera'));
    if(p.b)refs.push(links(osmLink(p.b),'地图来源','ExternalLink'));
-   if(['A54','L01','L03','L04','A17'].includes(p.id))refs.push(links('https://gis.uestc.edu.cn/#/','学校地图','Map'));
+   if(['A54','L01','L03','L04','A17','L09','L10'].includes(p.id))refs.push(links('https://gis.uestc.edu.cn/#/','学校地图','Map'));
    if(p.id==='L06')refs.push(links(data.edits.shops.find(s=>s.id==='L06').source,'顺丰网点查询','Package'));
-   const neighbours={A15:'正门',L03:'瑞幸咖啡',L05:'二楼学活',L04:'侧门超市',L08:'后门',L07:'书亦烧仙草'};
-   const cluster=neighbours[p.id]?neighbours:['B09','B05','L02'].includes(p.id)?{B09:'桂苑餐厅',L02:'小卖部',B05:'欣苑 5 栋'}:
+   const gate=data.edits.gates.find(g=>g.id===p.id);
+   if(gate||p.id==='L09')refs.push(links('https://www.openstreetmap.org/node/'+(gate?.osm||6442973779),'地图位置','ExternalLink'));
+   if(p.id==='T02')refs.push(links('https://www.openstreetmap.org/way/558240062','天桥位置','ExternalLink'));
+   const neighbours={A15:'正门',L09:'西北美食屋',L03:'瑞幸咖啡',L05:'二楼学活',L04:'侧门超市',L08:'后门',L07:'书亦烧仙草'};
+   const food={A12:'风华餐厅',A14:'新疆菜',L10:'文印中心',G02:'东门'};
+   const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'桂苑临街门',B09:'桂苑餐厅',B00:'欣苑'};
+   const cluster=neighbours[p.id]?neighbours:food[p.id]?food:
+     ['A38','G03','T02','G04'].includes(p.id)?crossing:
+     ['B09','B05','L02'].includes(p.id)?{B09:'桂苑餐厅',L02:'小卖部',B05:'欣苑 5 栋',G04:'临街门',T02:'过街天桥'}:
      ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站'}:
      ['A06','L01'].includes(p.id)?{A06:'学生宿舍 14 栋',L01:'菜鸟驿站'}:
-     p.id==='B00'?{L02:'欣苑小卖部',L06:'顺丰驿站'}:p.id==='A17'?{L04:'阳光侧门校园超市'}:null;
+     p.id==='B00'?{T02:'过街天桥',G04:'临街门',L02:'欣苑小卖部',L06:'顺丰驿站'}:p.id==='A17'?{L04:'阳光侧门校园超市'}:null;
    const shortcuts=cluster?'<div class="dormList" aria-label="附近地点">'+Object.entries(cluster).filter(([id])=>id!==p.id).map(([id,text])=>
-     '<button data-neighbour="'+id+'" title="'+esc(places[id].name)+'">'+text+'</button>').join('')+'</div>':'';
+     '<button data-neighbour="'+id+'" title="'+esc(places[id].name)+'">'+text+'</button>').join('')+
+     (crossing[p.id]?'<button id="crossRoute">'+icon('Route',14)+'过桥路线</button>':'')+'</div>':'';
    const pitch=data.edits.pitches.find(s=>s.id===p.id);
    if(pitch)refs.push(links('https://www.openstreetmap.org/way/'+pitch.osm,'场地轮廓','ExternalLink'));
    const pitchLinks=p.id.startsWith('S05')?'<div class="dormList pitchList" aria-label="从西向东">'+
@@ -96,13 +104,15 @@ export function panels(app){
    for(const b of all('[data-dorm]'))b.onclick=()=>app.select(b.dataset.dorm);
    for(const b of all('[data-field]'))b.onclick=()=>app.select(b.dataset.field);
    for(const b of all('[data-neighbour]'))b.onclick=()=>app.select(b.dataset.neighbour);
+   if($('#crossRoute'))$('#crossRoute').onclick=()=>['B00','B09','G04'].includes(p.id)?app.plan('G04','G03'):app.plan('G03','G04');
    $('#routeHere').onclick=()=>app.plan(p.id==='G00'?'A51':'G00',p.id);
    if($('#walkHere'))$('#walkHere').onclick=()=>app.walk(p.id)
  }
  function route({a,b,mapped},trip){
    const viable=trip?.segments.length>0,remark=[];
    if(viable){
-     if(trip.stairs>0)remark.push(trip.segments.some(s=>s.tunnel)?'经地下通道，有台阶':'含台阶');
+     if(trip.segments.some(s=>s.kind==='bridge'))remark.push('经过街天桥，有台阶');
+     else if(trip.stairs>0)remark.push(trip.segments.some(s=>s.tunnel)?'经地下通道，有台阶':'含台阶');
      if(trip.gap>0)remark.push('含约 '+Math.round(trip.gap)+' 米推定通路');
      if(trip.segments.some(s=>s.kind==='diningHall'))remark.push('经餐厅一楼，室内布局为示意');
      if(trip.altered)remark.push('起终点已就近匹配已记录道路');
@@ -113,7 +123,7 @@ export function panels(app){
     '<div class="actions">'+(app.can3D()?'<button id="previewRoute" class="primary">'+icon('Play',17)+'沿路漫游</button>':'')+
     '<button id="fit" class="secondary">'+icon('Scan',17)+'全程</button></div>'+
     '<div class="legend"><span>地图道路</span>'+(trip.gap?'<span class="approx">推定通路</span>':'')+
-    (trip.segments.some(s=>s.tunnel)?'<span class="under">地下通道</span>':'')+'</div>'+
+    (trip.segments.some(s=>s.tunnel)?'<span class="under">地下通道</span>':'')+(trip.segments.some(s=>s.kind==='bridge')?'<span class="over">过街天桥</span>':'')+'</div>'+
     routeSteps(trip)+'<p class="routeNote">终点位于附近步道。开放状况以现场为准。</p>':
     '<p class="empty">'+(a===b?'起点和终点相同':trip?'两个地点共用一处步道接入点':'未找到连接两地的步行道路')+'</p>';
    show('route',heading('步行路线')+'<div class="scroll"><div class="tripInputs">'+portal('起点','from','CircleDot',a)+

@@ -2,6 +2,7 @@ import {walkHeight,localStair,stair,stairHeight} from './activity.js';
 import {canWalk,contains} from './routes.js';
 import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal} from './passage.js';
+import {bridgeZ,surface} from './crossings.js';
 import {data,height} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
 
@@ -51,7 +52,7 @@ export function footLevel(p){
  const porch=entryAt(p);
  if(porch?.site.id==='A15'&&porch.v<5.31&&Math.abs(porch.u)<9.31)return .075;
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
- return entryLevel(porch)||walkHeight(p)
+ return bridgeZ(p,true)??(entryLevel(porch)||walkHeight(p))
 }
 export const groundLevel=p=>entryLevel(entryAt(p),true)||walkHeight(p);
 
@@ -64,26 +65,28 @@ export function advance(start,theta,forward,side,dt,running){
  const y=(Math.cos(theta)*forward-Math.sin(theta)*side)*stride/n;
  let p=start;
  for(let i=0;i<n;i++){
-   const legal=q=>canWalk(q)&&Math.abs(groundLevel(p)-groundLevel(q))<.24;
-   const q=[p[0]+x,p[1]+y];
+   const height=groundLevel(p);
+   const next=q=>height<-.1?q:surface(q);
+   const legal=q=>canWalk(q)&&Math.abs(height-groundLevel(q))<.24;
+   const q=next([p[0]+x,p[1]+y]);
    if(legal(q))p=q;
    else {
      // Infer the free half-plane at contact. Project along it, even for rotated walls.
      let nx=0,ny=0;
      for(let k=0;k<16;k++){
        const a=k*Math.PI/8,dx=Math.cos(a),dy=Math.sin(a);
-       if(!legal([q[0]+.24*dx,q[1]+.24*dy])){nx-=dx;ny-=dy}
+       if(!legal(next([q[0]+.24*dx,q[1]+.24*dy]))){nx-=dx;ny-=dy}
      }
      const norm=Math.hypot(nx,ny);
      if(norm<.01)break;
      nx/=norm;ny/=norm;
      const slide=x*ny-y*nx;
      if(Math.abs(slide)<.24*Math.hypot(x,y))break;
-     const step=[p[0]+slide*ny,p[1]-slide*nx];
+     const step=next([p[0]+slide*ny,p[1]-slide*nx]);
      if(legal(step))p=step;
      else {
        const gap=Math.abs(slide)*.20;
-       const away=[step[0]+gap*nx,step[1]+gap*ny];
+       const away=next([step[0]+gap*nx,step[1]+gap*ny]);
        if(!legal(away))break;
        p=away
      }
@@ -103,7 +106,7 @@ export function cameraCeiling(p){
  let cap=porch&&porch.v<=porch.site.d+.2&&Math.abs(porch.u)<porch.site.w/2+.2?porch.site.h-.6:Infinity;
  for(const roof of roofs)if(roof.limit<cap&&roof.bounds.some(r=>contains(p,r)))cap=roof.limit;
  const [u,w]=tunnelLocal(p);
- if(Math.abs(w)<tunnel.halfWidth&&u>tunnel.left-.3&&u<tunnel.len-tunnel.right+.3)return -1.86;
+ if(p[2]!==1&&Math.abs(w)<tunnel.halfWidth&&u>tunnel.left-.3&&u<tunnel.len-tunnel.right+.3)return -1.86;
  const [sx,sv]=localStair(p);
  if(Math.abs(sx)<stair.width/2&&sv>=0&&sv<3.25)return stair.rise+2.35;
  return cap
@@ -113,7 +116,10 @@ export function followCamera(position,theta,pitch,desired=reach){
  const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position),eye=level+1.29;
  let pt=position,dist=0,maxSlope=Infinity,prior=level;
  // A swept arm clips against the first obstacle. It cannot jump through a thin window frame.
- const test=d=>[position[0]-s*d,position[1]-c*d];
+ const test=d=>{
+   const q=[position[0]-s*d,position[1]-c*d];
+   return level<-.1?q:surface(q)
+ };
  const n=Math.ceil(desired/.15);
  for(let i=1;i<=n;i++){
    let d=desired*i/n,q=test(d);

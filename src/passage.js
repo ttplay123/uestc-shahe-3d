@@ -1,7 +1,7 @@
 const from=[-137.84,-149.36],to=[-256.12,-190.27];
 const dx=to[0]-from[0],dy=to[1]-from[1],len=Math.hypot(dx,dy);
 const az=Math.atan2(dy,dx),c=dx/len,s=dy/len;
-export const tunnel={from,to,len,az,halfWidth:2.36,height:4.75,left:27.25,right:27.75};
+export const tunnel={from,to,len,az,halfWidth:2.36,height:4.75,left:27.25,right:20.25};
 export function tunnelLocal(p){
  const x=p[0]-from[0],y=p[1]-from[1];
  return [x*c+y*s,x*s-y*c]
@@ -35,7 +35,7 @@ export function cutawayShader(){
 export function underpass(plane,glowing,lamps){
  const q=plane(from,az),width=4.79,low=-tunnel.height,end=len-tunnel.right;
  for(const side of [-1,1]){
-   q(len/2,side*2.49,-2.37,len,.1+4.77,.26,'#b9bebd',glowing);
+   q(len/2,side*2.49,-2.49,len,4.87,.26,'#b9bebd',glowing);
    for(const start of [0,end]){
      const span=start===0?tunnel.left:tunnel.right;
      q(start+span/2,side*2.49,.34,span+.1,.75,.28,'#96988e');

@@ -12,8 +12,8 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
   assert.equal(data.buildings.length,85);
   assert.equal(match('A12')[0].name,'风华餐厅');
   assert.equal(match('a15')[0].name,'阳光餐厅');
-  assert.equal(match('风华').length,1);
-  assert.equal(places.A14,undefined);
+  assert.deepEqual(match('风华').map(p=>p.id),['A12','A14']);
+  assert.equal(places.A14.b.osmName,'风华餐厅');
   const homes=['B10','B07','B06','B02','B05','B18'];
   assert.equal(new Set(homes.map(id=>data.network.anchors[id])).size,6);
   homes.forEach((key,i)=>{
@@ -32,7 +32,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,70);
+  assert.equal(list.length,76);
   for(const p of list){
     assert.ok(p.entry&&p.entry.every(Number.isFinite),p.id);
     assert.ok(p.label.every(Number.isFinite));

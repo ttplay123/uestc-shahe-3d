@@ -5,7 +5,7 @@ import {
  School, Building2, BedDouble, Utensils, Trees, Goal, DoorOpen, ChevronsUpDown, ArrowDownUp, Circle,
  Flag, Play, Pause, SkipBack, SkipForward, RotateCcw, MoveUp, CornerUpLeft, CornerUpRight, ArrowDownToLine,
  Milestone, Camera, Box, Target, GraduationCap, Trophy, Waves, Check, Move3d, StepForward, CircleDot,
- ShoppingBasket, Church, ArrowUpRight, Navigation, ArrowUpFromLine, Package, Volleyball, Coffee, CupSoda, Eye, PersonStanding, Gauge
+ ShoppingBasket, Church, ArrowUpRight, Navigation, ArrowUpFromLine, Package, Volleyball, Coffee, CupSoda, Eye, PersonStanding, Gauge, Printer
 } from 'lucide';
 import {list,places,popular,topOf,data} from './places.js';
 const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags,House,Plus,Minus,
@@ -13,7 +13,7 @@ const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags
  Github,Download,Copy,ImageDown,ArrowLeft,ExternalLink,LibraryBig,School,Building2,BedDouble,Utensils,
  Trees,Goal,DoorOpen,ChevronsUpDown,ArrowDownUp,Circle,Flag,Play,Pause,SkipBack,SkipForward,RotateCcw,
  MoveUp,CornerUpLeft,CornerUpRight,ArrowDownToLine,Milestone,Camera,Box,Target,GraduationCap,Trophy,Waves,
- Check,Move3d,StepForward,CircleDot,ShoppingBasket,Church,ArrowUpRight,Navigation,ArrowUpFromLine,Package,Volleyball,Coffee,CupSoda,Eye,PersonStanding,Gauge};
+ Check,Move3d,StepForward,CircleDot,ShoppingBasket,Church,ArrowUpRight,Navigation,ArrowUpFromLine,Package,Volleyball,Coffee,CupSoda,Eye,PersonStanding,Gauge,Printer};
 export const $=s=>document.querySelector(s);
 export const all=s=>[...document.querySelectorAll(s)];
 export const escapeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -31,7 +31,7 @@ export function mount(root=document){
 export function setIcon(btn,name,label){
  drawIcon(btn,name,19);btn.title=label;btn.ariaLabel=label
 }
-export const symbol=p=>p.id.startsWith('S05')?'Goal':({A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',L06:'Package',L02:'ShoppingBasket',L03:'Coffee',L07:'CupSoda',L08:'DoorOpen',L04:'ShoppingBasket',L05:'GraduationCap',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
+export const symbol=p=>p.id.startsWith('S05')?'Goal':({L10:'Printer',T02:'ArrowUpFromLine',A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',L06:'Package',L02:'ShoppingBasket',L03:'Coffee',L07:'CupSoda',L08:'DoorOpen',L04:'ShoppingBasket',L05:'GraduationCap',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
  ({教学:'School',宿舍:'BedDouble',校门:'DoorOpen',生活:'Utensils',运动:'Trophy',景观:'Trees'}[p.kind]||'MapPin'));
 let messageTimer;
 export function toast(text,ms=2600){
@@ -58,7 +58,7 @@ export function makeLabels(choose){
      b.dataset.number=field.westIndex
    }
    b.addEventListener('click',()=>choose(p.id));
-   root.append(b);labels.set(p.id,{b,h:p.b?topOf(p.b)+.65:p.id==='L05'?7.35:p.id.startsWith('L')?4.45:p.id==='S06'?4:2.5});
+   root.append(b);labels.set(p.id,{b,h:p.id==='T02'?7.46:p.id==='L10'?5.04:p.id.startsWith('G')?4.14:p.b?topOf(p.b)+.65:p.id==='L05'?7.35:p.id.startsWith('L')?4.45:p.id==='S06'?4:2.5});
  }
  mount(root);
  let shown=new Set();
@@ -95,7 +95,7 @@ export function makeLabels(choose){
        if(selected&&key==='S05'&&adjustments.length)continue;
        if(!route&&key.startsWith('S05')&&!selected&&(key!=='S05'||chosen?.startsWith('S05')))continue;
        const point=route?(from?trip.points[0]:trip.points.at(-1)):p.label;
-       const [tx,ty,z]=project(point,route?.5:h);
+       const [tx,ty,z]=project(point,route?(key==='T02'?6.15:.5):h);
        if(z>1||z< -1||!Number.isFinite(tx+ty)||tx<-1||ty<-1||tx>W+1||ty>H+1)continue;
        if(!plan&&!selected&&!route){
          if(active==='tour')continue;

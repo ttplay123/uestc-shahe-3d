@@ -117,6 +117,12 @@ function restoreHash(){
 function openDialog(el){
  travel.pauseIfMoving();presets.hidden=true;el.showModal()
 }
+function restartCampus(){
+ $('#exitCampus').close();
+ close();filters={a:'G00',b:'B00',mapped:false};
+ if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
+ tag(true);clock(0);title('main');rig.restart();layout()
+}
 function connect(){
  const go=i=>preset(shots[(Math.max(0,shots.indexOf(pose))+i+shots.length)%shots.length]);
  presets.innerHTML=shots.map(k=>'<button data-pose="'+k+'">'+icon(places[k]?symbol(places[k]):k==='main'?'Landmark':'Scan',17)+esc(titleFor(k))+'</button>').join('');
@@ -171,6 +177,7 @@ function connect(){
       if(e.key==='ArrowDown')e.target.nextElementSibling?.focus();else (e.target.previousElementSibling||query).focus()
     }
  });
+ $('#restartCampus').onclick=restartCampus;
  $('#more').onclick=()=>openDialog($('#about'));
  $('#dataDownload').onclick=()=>{
    const payload=new Blob([JSON.stringify(data)],{type:'application/json'});
@@ -193,7 +200,7 @@ function connect(){
  for(const dialog of all('dialog'))dialog.addEventListener('click',e=>{
     if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)dialog.close()}
  });
- window.addEventListener('hashchange',()=>{close();tag(true);clock(0);restoreHash()});
+ window.addEventListener('hashchange',()=>{$('#exitCampus').close();close();tag(true);clock(0);restoreHash()});
  window.addEventListener('resize',()=>{if(route&&lastPanel==='route')rig.fitRoute(route,true)})
 }
 
@@ -212,6 +219,7 @@ async function init(){
      }
    },
    stopTour:()=>travel?.stop(),arrived:()=>travel.arrived(),journeyProgress:(...args)=>travel.journeyProgress(...args),
+   exitCampus:()=>openDialog($('#exitCampus')),
    walkState:state=>travel?.walkState(state),
    resumeWalk:()=>travel.walk(current?.id||route?.a||(Object.hasOwn(places,pose)?pose:'Y00'))
  });

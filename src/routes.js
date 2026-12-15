@@ -1,4 +1,5 @@
 import dijkstra from 'dijkstrajs';
+import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface} from './crossings.js';
 import {data,places,d2,lerpXY} from './places.js';
 import {tunnelLocal,tunnel} from './passage.js';
 import {onRail,stair} from './activity.js';
@@ -10,7 +11,7 @@ const graph={},strict={},diningGraph={};
 const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;(g[j]||={})[i]=weight};
 const interpolated=t=>['plaza','garden','activitySteps','diningHall'].includes(t);
 for(const [u,v,k,id] of edges){
- const costs=Math.hypot(d2(nodes[u],nodes[v]),k==='activitySteps'?stair.rise:0);
+ const costs=Math.hypot(d2(nodes[u],nodes[v]),k==='activitySteps'?stair.rise:k==='bridgeSteps'?bridge.rise:0);
  add(diningGraph,u,v,costs);
  if(k!=='diningHall')add(graph,u,v,costs);
  if(!interpolated(k))add(strict,u,v,costs);
@@ -38,12 +39,12 @@ export function routeFrom(a,b,mapped=false){
  let length=0,stairs=0,gap=0;
  for(let j=1;j<vertex.length;j++){
    const {k,id}=links.get(vertex[j-1]+','+vertex[j]);
-   const len=Math.hypot(d2(points[j-1],points[j]),k==='activitySteps'?stair.rise:0);
+   const len=Math.hypot(d2(points[j-1],points[j]),k==='activitySteps'?stair.rise:k==='bridgeSteps'?bridge.rise:0);
    const tunnel=k==='tunnel'||k==='stairs',infer=interpolated(k);
    const yaw=Math.atan2(points[j][0]-points[j-1][0],points[j][1]-points[j-1][1]);
-   const ascending=k==='activitySteps'&&vertex[j-1]===stair.footNode;
+   const ascending=k==='bridgeSteps'?bridgeNode(vertex[j]):k==='activitySteps'&&vertex[j-1]===stair.footNode;
    segments.push({from:points[j-1],to:points[j],start:length,len,kind:k,id,yaw,tunnel,infer,ascending});
-   length+=len;if(k==='steps'||k==='stairs'||k==='activitySteps')stairs+=len;if(infer)gap+=len;
+   length+=len;if(k==='steps'||k==='stairs'||k==='activitySteps'||k==='bridgeSteps')stairs+=len;if(infer)gap+=len;
  }
  return{a,b,mapped,points,segments,length,stairs,gap,minutes:Math.max(1,Math.ceil((length/1.27+stairs*.62)/60)),altered:from!==anchors[a]||to!==anchors[b]};
 }
@@ -52,7 +53,8 @@ export function sampleRoute(route,dist){
  if(!segments.length)return{p:points[0],angle:0,segment:null};
  dist=Math.min(length,Math.max(0,dist));
  let seg=segments.find(g=>g.start+g.len>=dist)||segments.at(-1);
- return {p:lerpXY(seg.from,seg.to,(dist-seg.start)/seg.len),angle:seg.yaw,segment:seg};
+ const p=lerpXY(seg.from,seg.to,(dist-seg.start)/seg.len);
+ return {p:seg.tunnel?p:surface(p),angle:seg.yaw,segment:seg};
 }
 export function turns(route){
  let out=[],prev=null;
@@ -62,7 +64,9 @@ export function turns(route){
  for(const [i,s] of route.segments.entries()){
    const degree=prev?Math.atan2(Math.sin(s.yaw-prev.yaw),Math.cos(s.yaw-prev.yaw))*180/Math.PI:0;
    let text='';
-   if(s.kind==='activitySteps')text=s.ascending?'沿楼梯上二楼':'沿楼梯下一楼';
+   if(s.kind==='bridgeSteps')text=s.ascending?'沿台阶走上天桥':'沿台阶走下天桥';
+   else if(s.kind==='bridge'&&prev?.kind!=='bridge')text='沿天桥横过一环路';
+   else if(s.kind==='activitySteps')text=s.ascending?'沿楼梯上二楼':'沿楼梯下一楼';
    else if(s.kind==='diningHall')text='穿过阳光餐厅一楼，从'+(s.to===nodes[data.edits.hall.front]?'正门':'后门')+'离开';
    else if(s.tunnel&&!prev?.tunnel)text='经地下通道，沿台阶下行';
    else if(!s.tunnel&&prev?.tunnel)text='走出地下通道';
@@ -114,12 +118,18 @@ export function canWalk(p,camera=false){
    const u=Math.abs(dx*Math.cos(az)+dy*Math.sin(az)),v=Math.abs(dx*Math.sin(az)-dy*Math.cos(az));
    if((Math.abs(u-10)<.36&&v<=5.24)||(Math.abs(v-5)<.36&&u>.77&&u<=10.24))return false
  }
+ const gate=gateAt(p,r);
+ if(gate===false||onPlanter(p,r))return false;
+ if(data.edits.services.some(s=>contains(p,s.ring)||touches(p,s.ring,r+.24)))return false;
+ if(contains(p,data.edits.grill.ring)||touches(p,data.edits.grill.ring,r))return false;
+ const path=bridgeAt(p,-r);
+ if(!gate&&!path&&(p[2]===1||bridgeAt(p,.08)))return false;
  const [u,w]=tunnelLocal(p);
- if(u>0&&u<tunnel.len){
+ if(!path&&u>.12&&u<tunnel.len-.12){
    if(Math.abs(w)<tunnel.halfWidth-.17)return true;
    if(Math.abs(w)<tunnel.halfWidth+.18)return false
  }
- if(!data.campus.some(g=>contains(p,g[0]))&&!data.network.edges.some(([u,v,t])=>{
+ if(!path&&!gate&&d2(p,places.G00.entry)>.64&&!data.campus.some(g=>contains(p,g[0]))&&!data.network.edges.some(([u,v,t])=>{
    if(t!=='tunnel'&&t!=='stairs')return false;
    const a=nodes[u],b=nodes[v];return d2(a,p)+d2(p,b)<d2(a,b)+.28
  }))return false;
