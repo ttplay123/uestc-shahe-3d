@@ -75,7 +75,7 @@ export function movement(rig,app){
  }
  function journeyProgress(dist,total,segment){
    if(!wasJourney)return;
-   const label=segment?.kind==='detour'?'施工便道':segment?.kind==='guiHall'?'桂苑餐厅一楼':segment?.kind==='guiApproach'?'桂苑临街门':segment?.kind==='bridgeSteps'?(segment.ascending?'走上天桥':'走下天桥'):segment?.kind==='bridge'?'过街天桥':segment?.kind==='diningHall'?'餐厅一楼':segment?.kind==='activitySteps'?(segment.ascending?'上楼':'下楼'):segment?.kind==='stairs'?'台阶':segment?.tunnel?'地下通道':segment?.infer?'推定通路':'';
+   const label=segment?.construction?'施工便道':segment?.kind==='guiHall'?'桂苑餐厅一楼':segment?.kind==='guiApproach'?'桂苑临街门':segment?.kind==='bridgeSteps'?(segment.ascending?'走上天桥':'走下天桥'):segment?.kind==='bridge'?'过街天桥':segment?.kind==='diningHall'?'餐厅一楼':segment?.kind==='activitySteps'?(segment.ascending?'上楼':'下楼'):segment?.kind==='stairs'?'台阶':segment?.tunnel?'地下通道':segment?.infer?'推定通路':'';
    const left='剩余 '+Math.ceil(total-dist)+' 米';
    $('#distance').textContent=label&&!finished?label+(innerWidth<=720?'\n':' · ')+left:left;
    $('#walkBar .progressline i').style.width=(dist/total*100)+'%'

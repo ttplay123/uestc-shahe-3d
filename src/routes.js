@@ -7,7 +7,10 @@ import {inCovered} from './covered.js';
 import {onRail,stair} from './activity.js';
 import {hallSpace} from './hall.js';
 import {entryAt,entrySolid} from './porticos.js';
-import {detourStep,siteBlocked} from './worksite.js';
+import {detourStep,siteBlocked,siteLocation} from './worksite.js';
+import {treeBlocked} from './trees.js';
+import {windowBlocked} from './windows.js';
+import {libraryBlocked} from './library-layout.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
 const graph={},strict={},diningGraph={},courtyard={};
@@ -68,7 +71,8 @@ export function routeFrom(a,b,mapped=false,via=''){
    const tunnel=k==='tunnel'||k==='stairs',infer=interpolated(k);
    const yaw=Math.atan2(points[j][0]-points[j-1][0],points[j][1]-points[j-1][1]);
    const ascending=k==='bridgeSteps'?bridgeNode(vertex[j]):k==='activitySteps'&&vertex[j-1]===stair.footNode;
-   segments.push({from:points[j-1],to:points[j],start:length,len,kind:k,id,yaw,tunnel,infer,ascending});
+   const construction=siteLocation(lerpXY(points[j-1],points[j],.5)).includes('施工便道');
+   segments.push({from:points[j-1],to:points[j],start:length,len,kind:k,id,yaw,tunnel,infer,ascending,construction});
    length+=len;if(k==='steps'||k==='stairs'||k==='activitySteps'||k==='bridgeSteps')stairs+=len;if(infer)gap+=len;
  }
  return{a,b,mapped,via,points,segments,length,stairs,gap,minutes:Math.max(1,Math.ceil((length/1.27+stairs*.62)/60)),altered:from!==anchors[a]||to!==anchors[b]};
@@ -138,6 +142,7 @@ function touches([x,y],ring,r){
 export function canWalk(p,camera=false){
  const[x,y]=p;
  const eye=camera===true,r=eye?.16:.42;
+ if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r))return false;
  if(siteBlocked(p,r,contains,touches))return false;
  if(entrySolid(entryAt(p),r))return false;
  const room=hallSpace(p,eye);

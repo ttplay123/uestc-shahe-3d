@@ -140,7 +140,7 @@ test('The library door stops a sprint, permits sliding and never loses a third-p
  const halt=advance(standing.A58.pos,-a,1,0,5.6,true);
  const [u,v]=porticoLocal(site,halt);
  assert.ok(Math.abs(u)<.01&&v>=.86&&v<1.01);
- assert.equal(footLevel(halt),.45);
+ assert.ok(Math.abs(footLevel(halt)-.954)<.001);
  assert.ok(d2(advance(halt,-a,1,0,1.2,true),halt)<.13);
  const drift=advance(halt,-a,1,1,.63,true),[x,z]=porticoLocal(site,drift);
  assert.ok(x>2.4&&z>.85&&z<1.2);

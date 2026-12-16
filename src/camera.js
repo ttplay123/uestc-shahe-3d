@@ -26,8 +26,8 @@ const servicePoints=[...data.edits.services,...data.edits.shops,{...data.edits.s
 const fallbackImage=new Image();
 fallbackImage.src=groundImage;
 const spots={
- libraryWindow:[[...sitePoint(46.6,35.48),15.25],[...sitePoint(48,-25),8.25]],
- libraryLane:[[...sitePoint(13.88,42.7),15.45],[...sitePoint(9.4,6.1),1.72]],
+ libraryWindow:[[...sitePoint(51.52,42.41),15.25],[...sitePoint(46.5,-19),4.85]],
+ libraryLane:[[...sitePoint(11.76,38.38),12.66],[...sitePoint(11.64,11.13),.97]],
  C01:[[...sitePoint(50,87),58],[...sitePoint(42,-24),5]],
  T02:[[-192,-207,23],[-223.5,-161.98,3.9]],
  S05:[[-92,-106,61],[-117.44,-30.34,0]],
@@ -71,7 +71,10 @@ export function titleFor(key){
 }
 const point3=a=>v3(a,a[2]);
 function paintWorksite(ctx,polygon,s,small,active,trip){
- polygon([site.osmanthus.ring],'#d3c9b6');
+ polygon([siteRect([11.1,1.5,14.25,29.4])],'#bb8470');
+ polygon([siteRect([11.1,29.4,99,36.58])],'#c9c6bd');
+ polygon([siteRect([68.24,34,72.12,56.52])],'#d6d5ca');
+ for(const bed of site.osmanthus.beds)polygon([siteRect(bed)],'#899c6d');
  for(const {p:[x,y],r} of osmanthus){
    ctx.beginPath();ctx.arc(x,-y,r,0,Math.PI*2);ctx.fillStyle='#447355';ctx.fill();
    if(!small&&s>1.5){

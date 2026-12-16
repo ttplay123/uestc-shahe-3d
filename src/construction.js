@@ -1,5 +1,7 @@
 import * as T from 'three';
-import {site,sitePoint,siteOutline,siteLocal,carFence,barrierHeight,bypass,lanePost,junction} from './worksite.js';
+import {pavement} from './paving.js';
+import {prng} from './architecture.js';
+import {site,sitePoint,siteOutline,barrierHeight,lanePost} from './worksite.js';
 
 const {az,origin,pit:[west,north,east,south]}=site;
 const floor=-6.4;
@@ -15,7 +17,7 @@ export function pitShader(){
 }
 
 // Local X points out of the tunnel, local Z is the first right turn.
-export function buildSite(scene,{label,hitBox,low}){
+export function buildSite(scene,{label,hitBox,low,reflection}){
  const group=new T.Group();
  group.position.set(origin[0],0,-origin[1]);group.rotation.y=az;scene.add(group);
  const items=[],beacons=[],o=new T.Object3D(),unit=new T.Vector3(1,0,0),v=new T.Vector3();
@@ -34,7 +36,7 @@ export function buildSite(scene,{label,hitBox,low}){
  const lamp=(x,z,y,w=.62)=>{
    part(x,z,y,w,.22,.26,'#fff7db');beacons.push([x,z,y,w])
  };
- const kit={part,beam,panel,lamp,group,low,hitBox};
+ const kit={part,beam,panel,lamp,group,low,hitBox,reflection};
  const deck=shape(siteOutline);
  deck.holes.push(shape([[west,north],[east,north],[east,south],[west,south]]));
  const apron=new T.Mesh(new T.ShapeGeometry(deck),new T.MeshLambertMaterial({color:'#a2917e',side:T.DoubleSide}));
@@ -278,33 +280,38 @@ function tower({part,beam,panel,lamp,hitBox},x,z,top,dir,length){
 function fenceTexture(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
  const g=canvas.getContext('2d');
- g.fillStyle='#226551';g.fillRect(0,0,512,512);
- for(let i=0;i<512;i+=16){
+ g.fillStyle='#225843';g.fillRect(0,0,512,512);
+ const rand=prng(544);
+ for(let i=0;i<83000;i++){
+   g.fillStyle=i%2?'#63894764':'#182d1c70';g.fillRect(rand()*512,rand()*512,1,4)
+ }
+ for(let i=0;i<512;i+=32){
    g.fillStyle='#2b705b';g.fillRect(i,0,3,512);
    g.fillStyle='#184e40';g.fillRect(i+3,0,2,512)
  }
  const shade=g.createLinearGradient(0,0,0,512);
  shade.addColorStop(0,'#031f2930');shade.addColorStop(.26,'#62927c0a');shade.addColorStop(1,'#00101c59');
  g.fillStyle=shade;g.fillRect(0,0,512,512);
- g.fillStyle='#263435';g.fillRect(0,463,512,49);
+ g.fillStyle='#263435';g.fillRect(0,424,512,88);
  for(let i=-64;i<524;i+=64){
-   g.fillStyle='#edb94c';g.beginPath();g.moveTo(i+28,463);g.lineTo(i+60,463);
+   g.fillStyle='#edb94c';g.beginPath();g.moveTo(i+28,424);g.lineTo(i+60,424);
    g.lineTo(i+32,512);g.lineTo(i,512);g.fill()
  }
- for(const y of [12,438])for(let x=10;x<512;x+=64){
+ for(const y of [12,408])for(let x=10;x<512;x+=64){
    g.fillStyle='#a9b9a4';g.fillRect(x,y,3,3)
  }
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping;tex.anisotropy=4;
  return tex
 }
-function hoardings({part,panel,lamp,hitBox,group}){
+function hoardings({part,beam,panel,lamp,hitBox,group}){
  const material=new T.MeshLambertMaterial({map:fenceTexture(),side:T.DoubleSide,emissive:'#235e4c',emissiveIntensity:0});
  const verts=[],uv=[],tri=[];
  const H=barrierHeight;
- for(const path of [siteOutline,carFence])for(let i=1;i<path.length;i++){
+ const path=siteOutline;
+ for(let i=1;i<path.length;i++){
    const [x,z]=path[i-1],[u,v]=path[i],dx=u-x,dz=v-z,len=Math.hypot(dx,dz),t=Math.atan2(dz,dx);
    const px=(x+u)/2,pz=(z+v)/2;
-   const green=path===carFence||i>=3;
+   const green=i>=3;
    const span=Math.ceil(len/2.96);
    if(green){
      const start=verts.length/3;
@@ -331,19 +338,33 @@ function hoardings({part,panel,lamp,hitBox,group}){
  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(tri);geo.computeVertexNormals();
  const wall=new T.Mesh(geo,material);wall.castShadow=wall.receiveShadow=true;group.add(wall);
- // Inbound and outbound arrows face the approaching pedestrian.
- panel(14.15,-.11,1.79,3.23,.63,'施工区域  禁止入内','#fff7e1','#a63a24',Math.PI/2);
- panel(14.15,-.11,1.02,2.45,.53,'图书馆  →','#f6fffd','#145c7a',Math.PI/2);
- panel(11.29,4.91,1.6,2.28,.51,'地下通道  →','#f5fffe','#145c7a',-Math.PI/2);
- const t=Math.atan2(8.9-3.68,81.7-14.28);
- for(const [x,txt,ink,bg] of [
-    [17.8,'图书馆  →','#ffffff','#145c7a'],
-    [32.1,'施工重地  禁止进入','#fff8ef','#a73f25'],
-    [52,'工业软件孵化中心','#f5fbff','#205482'],
-    [66.8,'←  地下通道','#ffffff','#145c7a']
- ]){
-   panel(x,3.68+(x-14.28)*Math.tan(t)+.13,1.55,txt.length*.425,.58,txt,ink,bg,t)
+ // Back of the hoarding and the lamp seen from the tunnel mouth.
+ part(14.18,-.21,1.28,.09,2.54,4.72,'#b3b9b9');
+ for(let i=0;i<8;i++)part(14.11,-2.55+i*.66,1.27,.061,2.48,.035,'#8d9296');
+ for(const y of [.38,1.31,2.17])part(14.10,-.21,y,.07,.063,4.72,'#717a7c');
+ panel(14.04,-.2,1.64,1.14,.38,'施工区域','#fff','#2679b3',Math.PI/2);
+ panel(14.04,-.2,1.29,1.14,.34,'禁止入内','#fff','#2679b3',Math.PI/2);
+ lamp(13.94,-.2,2.19,.39);
+ // The right-hand corrugated screen hides the parking area. The hoarding
+ // behind the bamboo on the left belongs to the construction parcel.
+ const length=32.87;
+ const screen=new T.Mesh(new T.PlaneGeometry(length,H),new T.MeshPhongMaterial({
+   color:'#406557',specular:'#637768',shininess:32,side:T.DoubleSide
+ }));
+ screen.position.set(11.16,H/2,1.53+length/2);screen.rotation.y=Math.PI/2;
+ screen.receiveShadow=screen.castShadow=true;group.add(screen);
+ for(let i=0;i<94;i++){
+   const z=1.53+.35*(i+.5);
+   part(11.19,z,H/2,.038,H,.029,'#203e34');
+   part(11.21,z,.21,.072,.422,.35,'#222721');
+   beam([11.26,z-.085,.063],[11.26,z+.088,.376],.108,'#ebbc45')
  }
+ for(const y of [.424,H])part(11.215,17.96,y,.084,.075,length,'#979c8d');
+ for(const side of [-1,1]){
+   part(12.76+side*.79,34.4,1.31,1.57,2.59,.09,'#355644');
+   for(const y of [.06,2.57])part(12.76+side*.79,34.32,y,1.62,.07,.068,'#859487')
+ }
+ panel(12.71,34.31,1.54,1.08,.46,'施工区域','#fff','#28699a',Math.PI);
  return night=>{material.emissiveIntensity=night*.42}
 }
 
@@ -362,14 +383,14 @@ function parking({part,lamp,group}){
    for(const e of [-.51,0,.51])part(c+.13,t+e,1.95,.065,1.5,.06,'#c5c3b1');
    part(c,t+1.56,3.18,.56,.58,.88,'#dbd5c7')
  }
- for(const z of [2.42,5.86,9.43,12.98,16.53,19.85])part(3.85,z,.052,5.58,.022,.08,'#e4dbbd');
+ for(const z of [2.42,5.86,9.43,12.98,16.53,19.85,21.22,24.82])part(3.85,z,.052,5.58,.022,.08,'#e4dbbd');
  part(6.66,11.17,.051,.102,.023,17.38,'#eac450');
  const wheels=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,16),
     new T.MeshLambertMaterial(),site.cars.length*8);
  const wheel=new T.Object3D(),tint=new T.Color();
  let j=0;
  for(const [i,[x,z]] of site.cars.entries()){
-   const col=['#ece9dd','#1e3558','#e4e4da'][i],suv=i===2;
+   const col=['#ece9dd','#1e3558','#e4e4da'][i%3],suv=i===2;
    const glass='#263e4b',h=suv?1.58:1.39,rear=suv?-1.48:-1.08;
    part(x,z,.505,4.46,.54,1.85,col);
    part(x,z,.82,4.31,.18,1.82,col);
@@ -402,30 +423,69 @@ function parking({part,lamp,group}){
    part(10.81,z,1.48,.063,2.96,.066,steel);lamp(10.81,z,2.94,.46)
  }
 }
-function pavements({part,panel,beam}){
- // Pave over the old eastbound road only on the public side of the hoarding.
- const draw=(a,b,w,h,col,offset=0,extend=0)=>{
-   const [x,z]=a,[u,v]=b,t=Math.atan2(v-z,u-x);
-   part((x+u)/2-Math.sin(t)*offset,(z+v)/2+Math.cos(t)*offset,h-.017,Math.hypot(u-x,v-z)+extend,.034,w,col,t)
- };
- const local=bypass.map(siteLocal);
- for(let i=1;i<local.length;i++){
-   const a=local[i-1],b=local[i],w=i===1?3.46:i<=4?3.04:5.86;
-   const y=.041+i*.002;
-   draw(a,b,w,y,i>5?'#c2bbaa':'#747b7b',i===1?-.25:0,i===1?.8:1.48);
-   for(const side of [-1,1])draw(a,b,.075,y+.007,i>5?'#a6a190':'#e7cd82',side*(w*.5-.17)+(i===1?-.25:0),i===2||i===1||i===4||i===5?-2.91:-.36)
+function pavements({part,panel,beam,lamp,group,low,reflection}){
+ pavement(group,'asphalt',-.68,-2.64,14.21,1.65);
+ pavement(group,'terracotta',11.04,1.46,14.29,28.6,.049);
+ pavement(group,'concrete',9,28.59,14.3,35.96);
+ pavement(group,'concrete',14.28,29.4,100,36.61);
+ pavement(group,'concrete',13.58,35.91,54.2,43.16,.039);
+ pavement(group,'slabs',68.24,33.99,72.12,56.52,.059);
+ pavement(group,'concrete',96.35,27.7,105.69,36.4,.037);
+ for(const z of [29.97,34.38]){
+   const x=14.51;
+   part(x,z,1.12,.64,2.24,.66,'#939483');
+   for(let i=0;i<9;i++)part(x,z,.127+i*.252,.651,.244,.676,['#899283','#9ba28c','#7e8377'][i%3]);
+   part(x,z,2.29,.71,.114,.701,'#686e61')
  }
- for(const x of [77,79.6,83.6,86.2])part(x,33.4,.047,1.76,.034,.22,'#eae7d4');
- for(let i=0;i<24;i++)part(81.66,34+i*1.7,.057,5.78,.016,.04,'#aca796');
- // Continue beside the fence to the existing road. Keep the junction clear.
- const [turn,join]=junction.map(siteLocal);
- draw(turn,join,3.04,.048,'#747b7b',0,.5);
- draw([turn[0]-1.45,turn[1]],[join[0]-2.6,join[1]],.075,.057,'#e7cd82',-1.35);
- draw([turn[0]+2.77,turn[1]],[join[0]-2.6,join[1]],.075,.057,'#e7cd82',1.35);
+ for(const x of [14.52,17.11])part(x,38,1.01,.145,2.02,.205,'#394247');
+ for(let i=0;i<8;i++)for(const d of [-1,1])
+   beam([14.52+i*.31,38,.87+d*.73],[15.06+i*.31,38,.87-d*.73],.036,'#323435');
+ for(const h of [.15,1.6])part(15.87,38,h,2.66,.04,.047,'#313638');
+ for(let i=0;i<18;i++)part(11.32+i*.044,33.95,.05,.019,.017,1.09,'#535455');
  const [x,z]=lanePost;
- part(x,z,.13,.28,.19,.28,'#787c79');
- part(x,z,1.27,.105,2.54,.105,'#435058');
- beam([x,z,1.63],[x-.73,z,2.16],.055,'#526066');
- part(x-.96,z,2.35,2.32,.53,.12,'#adbfc3');
- panel(x-.96,z-.08,2.35,2.26,.47,'←  图书馆','#ffffff','#145c7a',Math.PI,'A58');
+ part(x,z,1.1,.063,2.2,.063,'#b05028');
+ const mirror=new T.Mesh(new T.CylinderGeometry(.47,.47,.1,28),new T.MeshLambertMaterial({color:'#d6512b'}));
+ mirror.rotation.x=Math.PI/2;mirror.position.set(x-.29,2.05,z-.4);group.add(mirror);
+ const silver=new T.Mesh(new T.SphereGeometry(.398,24,14),new T.MeshPhongMaterial({color:'#b5c9b7',specular:'#ffffff',shininess:30,envMap:reflection,combine:T.MixOperation,reflectivity:.73}));
+ silver.layers.set(1);
+ silver.position.set(x-.29,2.05,z-.46);silver.scale.z=.27;group.add(silver);
+ beam([x-.29,z-.4,2.05],[x,z-.06,2.06],.065,'#6c7777');
+ part(14.1,30.13,.57,.061,1.17,.065,'#434b4c');
+ panel(14.07,30.06,1.1,.46,.35,'P','#fff','#185485',Math.PI);
+ lamp(11.4,28.61,2.92,.37);
+ bamboo(group,part,beam,low)
+}
+
+function bamboo(group,part,beam,low){
+ const rng=prng(1359),o=new T.Object3D(),v=new T.Color(),n=low?5200:8700;
+ // Three curved, folded blades per spray; the ridge catches the sunlight.
+ const pos=[],idx=[];
+ for(let j=-1;j<=1;j++){
+   const k=pos.length/3;
+   pos.push(-.65,0,0,.28,.17+j*.5,.64,.25,.52+j*.5,0,.28,.17+j*.5,-.64,.96,-.83+j*.73,0);
+   idx.push(k,k+1,k+2,k,k+2,k+3,k+1,k+4,k+2,k+2,k+4,k+3)
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ const leaves=new T.InstancedMesh(g,new T.MeshLambertMaterial({side:T.DoubleSide}),n);
+ for(const axis of [0,1]){
+   const size=axis?28.1:11.06,count=Math.ceil(size/.2);
+   const at=(s,d=0)=>axis?[14.04+d*.42,1.54+s]:[s,1.6+d];
+   const [x,z]=at(size/2,.37);
+   part(x,z,.315,axis?.14:size,.61,axis?size:.81,'#7c8071');
+   part(x,z,.64,axis?.15:size,.09,axis?size:.87,'#afb0a3');
+   for(let i=0;i<count;i++){
+     const base=at(i*size/count,.16+.54*rng()),tip=at(i*size/count+rng()*.43,.06+.76*rng());
+     beam([...base,.6],[...tip,2.64+1.8*rng()],.034,'#64622c')
+   }
+ }
+ for(let i=0;i<n;i++){
+   const axis=i%7<5,d=rng()*.82-.31,s=.13+rng()*(axis?27.6:10.63);
+   o.position.set(axis?13.99+d:s,.8+Math.pow(rng(),.81)*(2.83+.67*Math.sin(s)+rng()),axis?1.54+s:1.6+d);
+   o.rotation.set((rng()-.5)*1.3,rng()*6.28,(rng()-.5)*1.9);
+   const k=(low?1.4:1)*(.7+rng()*.61);
+   o.scale.set(.308*k,.097*k,.053*k);o.updateMatrix();leaves.setMatrixAt(i,o.matrix);
+   leaves.setColorAt(i,v.set(['#40592c','#506329','#273f1f','#465129','#576b39'][i%5]).multiplyScalar(.62+o.position.y*.13))
+ }
+ leaves.castShadow=leaves.receiveShadow=true;group.add(leaves)
 }

@@ -19,7 +19,7 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 79 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”“工地”“文创店”。
+- 78 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”“工地”“文创店”。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。自由漫游链接保留位置、朝向、视角与步行或跑步档位。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
@@ -30,15 +30,19 @@
 
 从[欣苑口穿过地下通道](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=A58&via=tunnel)，也可以[直接从主区出口开始走](https://ttplay123.github.io/uestc-shahe-3d/#place=T00&view=w,-137.84,-149.36,1.239,0.022,1,0)。上完台阶，左侧和前方已封闭，右侧是停车场。
 
-1. ① 右转进两排绿色围挡之间的窄路，停车场仍在右手边。
-2. ② 左转，沿施工围挡直走。
-3. ③ 经过[桂花树旁的便道](https://ttplay123.github.io/uestc-shahe-3d/#place=T00&labels=0&view=w,-95.64656,-142.86104,1.7678,-0.063,0,0)，右转到图书馆正门前的小广场。也可[直行汇入校内道路](https://ttplay123.github.io/uestc-shahe-3d/#from=T00&to=A38)，前往体育馆方向。
+1. ① 右转进[红砖便道](https://ttplay123.github.io/uestc-shahe-3d/#place=T00&view=w,-121.5694,-157.4880,2.8086,0.01,1,0)，右侧绿围板后是停车场。
+2. ② 从石柱之间左转，[沿围挡走过桂花树和图书馆侧门](https://ttplay123.github.io/uestc-shahe-3d/#place=T00&view=w,-106.5493,-172.5243,1.2378,0.024,0,0)。
+3. ③ 在图书馆楼角右转，沿[石板路](https://ttplay123.github.io/uestc-shahe-3d/#place=A58&view=w,-57.6163,-166.0540,2.8086,0.028,0,0)走到图书馆正门前的小广场。也可[直行汇入校内道路](https://ttplay123.github.io/uestc-shahe-3d/#from=T00&to=A38)，前往体育馆方向。
+
+[正门白天](https://ttplay123.github.io/uestc-shahe-3d/#place=A58&view=w,-28.4742,-191.6333,4.3794,0.15,0,0) · [门前夜景](https://ttplay123.github.io/uestc-shahe-3d/#place=A58&light=2&view=w,-28.4742,-191.6333,4.3794,0.15,0,0) · [尺寸依据](SOURCES.md#尺寸依据与限制)
 
 [回放这段路线](https://ttplay123.github.io/uestc-shahe-3d/#from=T00&to=A58) · [四楼看工地](https://ttplay123.github.io/uestc-shahe-3d/#shot=libraryWindow&labels=0&light=2) · [停车场与便道](https://ttplay123.github.io/uestc-shahe-3d/#shot=libraryLane&labels=0) · [施工区鸟瞰](https://ttplay123.github.io/uestc-shahe-3d/#place=C01)
 
-[![从图书馆看施工区、停车场及便道的模型画面](preview/construction.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=C01)
+[![从隧道出口到图书馆正门的八个视角](preview/library-walk.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=A58&via=tunnel)
 
-此处复原的是 2026 年 12 月的施工场景。平面图用斜线标出禁入区，导航至施工区会停在围挡外。模型中的出口到小广场约 151 米，转弯顺序经现场核对，距离和围挡边界按照片估算。实际通行请以现场指引为准。
+[施工区、停车场及便道鸟瞰图](preview/construction.jpg)
+
+此处复原的是 2026 年 12 月的施工场景。平面图用斜线标出禁入区，导航至施工区会停在围挡外。模型中的出口到小广场约 145 米，转弯顺序经现场核对，距离和围挡边界按照片估算。实际通行请以现场指引为准。
 
 ## 过街天桥与校门
 
@@ -82,7 +86,7 @@
 
 ## 复原依据
 
-- 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。85 条主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆等按公开影像单独制作入口与局部构件。
+- 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。84 条现状主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆等按公开影像单独制作入口与局部构件。
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
@@ -116,7 +120,10 @@ npm run build
 | `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋、校园文创店及文印中心 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |
 | `src/construction.js`、`src/worksite.js` | 基坑、塔吊、停车场、施工围挡与便道通行边界 |
-| `src/osmanthus.js` | 图书馆旁桂花树、树池和铺装 |
+| `src/library.js`、`src/library-layout.js`、`src/plaza.js` | 图书馆幕墙、台阶、坡道、门前广场与设施边界 |
+| `src/osmanthus.js`、`src/paving.js` | 桂花带、砖路、石板与广场铺装 |
+| `src/trees.js`、`src/woodland.js`、`src/windows.js`、`src/glazing.js` | 树干和窗格位置、近景模型与远景简化 |
+| `src/solids.js` | 人物和镜头使用的空间索引 |
 | `src/camera.js`、`src/movement.js` | 相机、平面图、小地图和漫游控制 |
 | `src/site.html`、`src/site.css`、`src/app.js`、`src/ui.js`、`src/panels.js` | 界面和交互 |
 

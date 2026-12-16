@@ -10,17 +10,16 @@ import {plantOsmanthus} from './osmanthus.js';
 import {site,barrierHeight} from './worksite.js';
 import {walkHeight} from './activity.js';
 import {contains} from './routes.js';
-import {scenicTree} from './entrances.js';
-import candidates from './grove.json' with {type:'json'};
+import {trees} from './trees.js';
+import {woodland} from './woodland.js';
+import {libraryPoint} from './library-layout.js';
 import terrainURL from './art/terrain.webp';
-import crownsURL from './art/crowns.webp';
-import ginkgoURL from './art/ginkgo.webp';
 import dayURL from './art/day.webp';
 import duskURL from './art/dusk.webp';
 export const groundImage=terrainURL;
 const extent=1536;
 const golden=[],streetTrees=[];
-for(const tree of candidates.filter(scenicTree)){
+for(const tree of trees){
  const inside=data.campus.some(r=>contains(tree,r[0])&&!r.slice(1).some(h=>contains(tree,h)));
  (inside?golden:streetTrees).push(tree)
 }
@@ -35,41 +34,6 @@ const skyFragment=[
 'sky=mix(sky,dark,night);sky=mix(haze,sky,smoothstep(-.03,.157,d.y));gl_FragColor=vec4(sky,1.);',
 '#include <colorspace_fragment>',
 '}'].join('\n');
-function buildGrove(scene,atlas,trees,autumn=false){
- const rng=prng(419);
- const plane=new T.PlaneGeometry(1,1);
- const temp=new T.Object3D();
- const caps=[];
- for(let type=0;type<8;type++){
-   const matAtlas=atlas.clone();matAtlas.repeat.set(.248,.496);matAtlas.offset.set(type%4*.25+.001,type<4?.502:.002);matAtlas.needsUpdate=true;
-   const cap=type>=6;
-   const set=trees.filter(([, , , ,t])=>cap?6+t%2===type:t===type);
-   const count=cap?set.length:set.length*2;
-   const mat=new T.MeshLambertMaterial({map:matAtlas,side:T.DoubleSide,alphaTest:.45,color:autumn?(cap?'#f6e6c9':'#fffeed'):(cap?'#b1ba96':'#f8f7eb')});
-   if(autumn)mat.onBeforeCompile=shader=>{
-     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',
-       '#include <normal_fragment_maps>\n normal = normalize(normal * .74 + mat3(viewMatrix) * vec3(0.,.58,0.));')
-   };
-   mat.forceSinglePass=true;mat.shadowSide=T.DoubleSide;
-   const mesh=new T.InstancedMesh(plane,mat,count);
-   for(let i=0;i<set.length;i++){
-     const [x,y,r,h]=set[i],a=rng()*Math.PI;
-     if(!cap){
-       temp.position.set(x,h*.5,-y);temp.scale.set(r*(autumn?2.29:2.47),h,1);
-       for(let k=0;k<2;k++){
-        temp.rotation.set(0,a+k*Math.PI*.5,0);temp.updateMatrix();mesh.setMatrixAt(i*2+k,temp.matrix);
-        mesh.setColorAt(i*2+k,new T.Color().setScalar(autumn?.84+rng()*.27:.87+rng()*.34));
-       }
-     }else{
-       temp.position.set(x,h*(autumn?.665:.709),-y);temp.scale.set(r*(autumn?1.89:2.25),r*(autumn?1.98:2.36),1);
-       temp.rotation.set(-Math.PI/2+a*.08,0,a);temp.updateMatrix();mesh.setMatrixAt(i,temp.matrix);
-       mesh.setColorAt(i,new T.Color().setScalar(.9+rng()*.26));
-     }
-   }
-   mesh.receiveShadow=true;mesh.castShadow=!cap;scene.add(mesh);if(cap)caps.push(mesh)
- }
- return caps
-}
 function fallenLeaves(scene){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=432;
  const c=canvas.getContext('2d'),random=prng(121511);
@@ -143,11 +107,14 @@ export async function world(canvas,low){
  };
  const floor=new T.Mesh(new T.PlaneGeometry(extent,extent),groundMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const far=new T.Mesh(new T.PlaneGeometry(6400,6400),new T.MeshLambertMaterial({color:'#9ca995'}));far.position.y=-8;far.rotation.x=-Math.PI/2;scene.add(far);
- const built=architecture(scene,low);
+ const reflection=new T.WebGLCubeRenderTarget(low?96:256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+ const probe=new T.CubeCamera(.35,760,reflection);
+ probe.position.copy(v3(libraryPoint(0,6.5),8.6));
+ const libraryFocus=v3(libraryPoint(0,-5),0);
+ let capture=true,focused=false;
+ const built=architecture(scene,low,reflection.texture);
  plantOsmanthus(scene,low);
- const crowns=await load(crownsURL);crowns.anisotropy=low?2:4;
- const ginkgo=await load(ginkgoURL);ginkgo.anisotropy=low?2:4;
- const caps=[...buildGrove(scene,crowns,streetTrees),...buildGrove(scene,ginkgo,golden,true)];
+ const urban=woodland(scene,streetTrees,false,low),ginkgo=woodland(scene,golden,true,low);
  const litter=fallenLeaves(scene);
  // An emissive pool at the base of each symbolic street light.
  const poolGeom=new T.PlaneGeometry(13,13);
@@ -157,7 +124,7 @@ export async function world(canvas,low){
   fragmentShader:'varying vec2 v;uniform float power;void main(){float a=pow(max(0.,1.-length(v-.5)*2.),2.);gl_FragColor=vec4(1.,.64,.23,a*power*.51);}'
  }),built.lights.length);
  const d=new T.Object3D();d.rotation.x=-Math.PI/2;
- built.lights.forEach(([x,y],i)=>{d.position.set(x,.056,-y);d.updateMatrix();glows.setMatrixAt(i,d.matrix)});scene.add(glows);
+ built.lights.forEach(([x,y],i)=>{d.position.set(x,.083,-y);d.updateMatrix();glows.setMatrixAt(i,d.matrix)});scene.add(glows);
  const ray=new T.Raycaster();
  const sight=new T.Raycaster();
  let baseDensity=daylight[0].density;
@@ -167,20 +134,42 @@ export async function world(canvas,low){
    return !sight.intersectObjects(built.pick,false).some(hit=>hit.object.userData.key!==key)
  }
  function setTime(index){
+   capture=true;
    const s=daylight[index];hemi.color.set(s.sky);hemi.groundColor.set(s.earth);hemi.intensity=s.skyPower;
-   sun.position.fromArray(s.pos);sun.color.set(s.sun);sun.intensity=s.power;
+   sun.position.fromArray(s.pos);if(focused)sun.position.add(libraryFocus);
+   sun.color.set(s.sun);sun.intensity=s.power;
    scene.fog.color.set(s.haze);scene.background.set(s.haze);baseDensity=s.density;
    uni.amber.value=index===1?1:0;uni.night.value=index===2?1:0;built.apply(s.emissive);
    litGround.value=s.emissive;glows.visible=!!s.emissive;renderer.shadowMap.needsUpdate=true
  }
  setTime(0);
  function render(camera){
-   for(const cap of caps)cap.visible=camera.position.y>28;
+   camera.layers.enable(1);
+   urban(camera);ginkgo(camera);built.update?.(camera);
+   const close=camera.position.distanceToSquared(libraryFocus)<(focused?136:115)**2;
+   if(close!==focused){
+     focused=close;
+     const range=focused?149:455,cam=sun.shadow.camera;
+     Object.assign(cam,{left:-range,right:range,top:range,bottom:-range});
+     cam.updateProjectionMatrix();
+     sun.shadow.normalBias=focused?.046:.156;
+     sun.shadow.bias=focused?-.000027:-.00007;
+     if(focused){sun.position.add(libraryFocus);sun.target.position.copy(libraryFocus)}
+     else{sun.position.sub(libraryFocus);sun.target.position.set(0,0,-13)}
+     renderer.shadowMap.needsUpdate=true
+   }
    litter.visible=camera.position.y<95;
    scene.fog.density=baseDensity/Math.max(1,camera.position.y/240);
    const size=2*Math.tan(camera.fov*Math.PI/360)*Math.max(36,camera.position.y)/Math.max(1,canvas.clientHeight);
    for(const line of pathway.children)if(line.material.dashed){
      line.material.dashSize=size*8;line.material.gapSize=size*4;
+   }
+   if(capture&&camera.position.distanceToSquared(probe.position)<145**2){
+     capture=false;
+     const path=pathway.visible;pathway.visible=false;
+     sky.position.copy(probe.position);
+     probe.update(renderer,scene);
+     pathway.visible=path
    }
    sky.position.copy(camera.position);renderer.render(scene,camera)
  }

@@ -1,0 +1,60 @@
+import {data,basis,d2,height} from './places.js';
+import {partitionHeight,openWalls} from './hall.js';
+import {coveredSides} from './covered.js';
+import {spatialIndex} from './solids.js';
+
+export function styleFor(b){
+ if(b.kind==='roof')return'flat';
+ if(b.kind==='dormitory'||b.kind==='apartments')return'dorm';
+ if(b.id==='A51')return'main';
+ if(b.id==='A12'||b.id==='A15')return'cafe';
+ if(b.id==='A58')return'library';
+ if(b.id==='A38')return'gym';
+ if(b.id==='A41'||b.id==='A47'||b.id==='B09'||b.id==='A54')return'hall';
+ if(['A24','A27','A22'].includes(b.id))return'office';
+ return b.kind==='school'?'hall':'sand'
+}
+export const windowPitch=style=>style==='dorm'?3.28:style==='cafe'?4.12:3.85;
+export const omitted=['A61','A55','A23','A49','A50','A57'];
+export const windows=[];
+const solids=spatialIndex();
+export const windowBlocked=solids.blocked;
+
+function facade(b,poly,part){
+ const style=styleFor(b),pitch=windowPitch(style),main=style==='main',gym=style==='gym';
+ const big=style==='hall'||style==='cafe',dining=b.id==='A15'||b.id==='B09';
+ const n=part||b.levels||Math.min(...(b.partlevels.length?b.partlevels:[Math.round(height(b)/3.8)]))||1;
+ const storey=height(b,part)/n;
+ const w=pitch*(gym?191:big?182:main?83:style==='dorm'?139:136)/192;
+ const h=storey*(gym?31:big?115:main?108:93)/192;
+ const dy=storey*(1-(gym?108:big?34:38)/192)-h/2;
+ if(dining)poly=openWalls(poly);
+ for(const [index,ring] of poly.entries()){
+   let area=0;
+   for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];
+   const reverse=(index===0)===(area<0);
+   for(let j=1;j<ring.length;j++){
+     const a=ring[reverse?j:j-1],p=ring[reverse?j-1:j],len=d2(a,p);
+     if(len<w)continue;
+     const az=Math.atan2(p[1]-a[1],p[0]-a[0]),point=basis(a,az);
+     // Match the old UV projection on each wall, including interior courtyard rings.
+     const offset=a[0]*Math.cos(az)+a[1]*Math.sin(az);
+     const door=dining&&partitionHeight(a,p);
+     for(let s=(Math.ceil((offset+w/2)/pitch-.5)+.5)*pitch-offset;s<=len-w/2+.001;s+=pitch){
+       for(let i=door?1:0;i<n;i++){
+         const center=point(s,0),y=storey*i+dy;
+         windows.push({id:b.id,center,az,w,h,y,style,ground:i===0});
+         if(i===0)solids.box(point(s,.144),az,w+.14,.29)
+       }
+     }
+   }
+ }
+}
+for(const [index,part,polys] of data.solid){
+ const b=data.buildings[index];
+ if(omitted.includes(b.id)||b.kind==='roof'||b.id==='A58')continue;
+ for(const poly of polys){
+   if(b.id===data.edits.covered.building){for(const side of coveredSides(poly))facade(b,side,part)}
+   else facade(b,poly,part)
+ }
+}

@@ -7,6 +7,7 @@ import {data,height} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
 import {guiLevel,guiCeiling} from './gui.js';
 import {inCovered} from './covered.js';
+import {libraryLevel} from './library-layout.js';
 
 export const walkingSpeed=3.65,runningSpeed=7.6;
 
@@ -54,9 +55,9 @@ export function footLevel(p){
  const porch=entryAt(p);
  if(porch?.site.id==='A15'&&porch.v<5.31&&Math.abs(porch.u)<9.31)return .075;
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
- return bridgeZ(p,true)??(guiLevel(p)||entryLevel(porch)||walkHeight(p))
+ return bridgeZ(p,true)??(guiLevel(p)||libraryLevel(p)||entryLevel(porch)||walkHeight(p))
 }
-export const groundLevel=p=>guiLevel(p)||entryLevel(entryAt(p),true)||walkHeight(p);
+export const groundLevel=p=>guiLevel(p)||libraryLevel(p,true)||entryLevel(entryAt(p),true)||walkHeight(p);
 
 // Bound substeps even on slow devices, so a sprint cannot skip over a rail or a thin wall.
 export function advance(start,theta,forward,side,dt,running){
@@ -146,7 +147,8 @@ export function followCamera(position,theta,pitch,desired=reach){
  const tight=Math.max(0,Math.min(1,(3.18-dist)/2.77));
  const lift=tight*tight*(3-2*tight);
  const rise=Math.tan(Math.min(.9,Math.max(-.26,.285-pitch*.82)))*dist;
- const ideal=eye+rise+(prior-level)*.72;
+ // Keep the avatar in view when the trailing camera is over a lower stair.
+ const ideal=eye+rise+Math.max(-.275,(prior-level)*.72);
  const limit=dist>0?eye+maxSlope*dist:cameraCeiling(position);
  const y=Math.min(limit,Math.max(prior+1.05,ideal*(1-lift)+(level+3.07)*lift));
  const angle=Math.atan2(eye-y,dist+lift*.46);

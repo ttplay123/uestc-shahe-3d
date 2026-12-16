@@ -27,7 +27,10 @@ test('The confirmed side of the tunnel is closed. Both fence lines and the whole
  for(const p of [site.center,...siteRect(site.pit),...site.cranes.map(pair=>sitePoint(...pair))]){
    assert.ok(contains(p,site.ring));assert.ok(!canWalk(p))
  }
- for(const p of [standing.T00.pos,standing.C01.pos,places.C01.entry,places.A52.entry,...corners]){
+ assert.equal(places.A52,undefined);
+ assert.equal(site.history.building.id,'A52');
+ assert.ok(contains(site.history.building.xy,site.ring));
+ for(const p of [standing.T00.pos,standing.C01.pos,places.C01.entry,...corners]){
    assert.ok(canWalk(p));assert.ok(!contains(p,site.ring))
  }
  for(const p of data.buildings.flatMap(b=>b.rings.flat(2)))assert.ok(!contains(p,site.ring));
@@ -65,10 +68,12 @@ test('The three corners, short turns, and library approach work in both directio
    const start=trip.points.indexOf(forward?places.T00.entry:places.A58.entry);
    const end=trip.points.indexOf(forward?places.A58.entry:places.T00.entry);
    const order=trip.points.slice(start,end+1).filter(p=>bypass.includes(p));
+   assert.ok(trip.segments.filter(seg=>seg.construction).length>=3);
    assert.deepEqual(order,forward?bypass:[...bypass].reverse());
    const hints=turns(trip).filter(t=>corners.includes(trip.segments[t.idx].from));
    assert.deepEqual(hints.map(h=>h.text.slice(0,2)),forward?['右转','左转','右转']:['左转','右转','左转']);
-   assert.ok(hints[forward?0:1].len<9);
+   const alley=hints[forward?0:1].len;
+   assert.ok(alley>29&&alley<34,alley);
    let p=trip.points[0];
    for(const seg of trip.segments){
       p=advance(p,seg.yaw,1,0,d2(seg.from,seg.to)/runningSpeed,true);

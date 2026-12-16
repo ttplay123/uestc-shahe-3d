@@ -9,7 +9,8 @@ import {walkHeight,stair,dining} from '../src/activity.js';
 
 test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
   assert.equal(data.campus.length,2);
-  assert.equal(data.buildings.length,85);
+  assert.equal(data.buildings.length,84);
+  assert.equal(data.edits.construction.history.building.ref,'w544286898');
   assert.equal(match('A12')[0].name,'风华餐厅');
   assert.equal(match('a15')[0].name,'阳光餐厅');
   assert.deepEqual(match('风华').map(p=>p.id),['A12','A14']);
@@ -33,7 +34,8 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,79);
+  assert.equal(list.length,78);
+  assert.ok(!list.some(p=>p.id===data.edits.construction.history.building.id));
   for(const p of list){
     assert.ok(p.entry&&p.entry.every(Number.isFinite),p.id);
     assert.ok(p.label.every(Number.isFinite));

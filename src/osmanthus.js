@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
-import {site,siteLocal,grove} from './worksite.js';
+import {site,grove} from './worksite.js';
 
-// Dense, slightly glossy evergreen sprays. Texture is generated once for all five crowns.
+// Dense, slightly glossy evergreen sprays. Texture is generated once for all crowns.
 function sprayMap(rng){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
  const c=canvas.getContext('2d');
@@ -25,52 +25,27 @@ function sprayMap(rng){
  return t
 }
 
-function groundMap(x0,z0,w,d,rng){
- const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024;
- const c=canvas.getContext('2d');
- const m=canvas.width/w,n=canvas.height/d;
- c.scale(m,n);c.translate(-x0,-z0);
- c.fillStyle='#857e73';c.fillRect(x0,z0,w,d);
- for(let j=0;j<d/.45;j++)for(let i=-1;i<w/.9;i++){
-   const color=170+Math.floor(11*rng());
-   c.fillStyle='rgb('+color+','+(color-5)+','+(color-15)+')';
-   c.fillRect(x0+(i+.5*(j%2))*.9,z0+j*.45,.878,.43)
- }
- for(let i=0;i<28500;i++){
-   c.fillStyle=i%2?'#f6edda33':'#3e322c26';
-   c.fillRect(x0+w*rng(),z0+d*rng(),.015+rng()*.035,.021)
- }
- for(const [x,z,r] of grove.trees){
-   const shade=c.createRadialGradient(x,z,.8,x,z,r*1.35);
-   shade.addColorStop(0,'#28332487');shade.addColorStop(.5,'#28332642');shade.addColorStop(1,'#18282100');
-   c.fillStyle=shade;c.fillRect(x-r*1.4,z-r*1.4,r*2.8,r*2.8);
-   c.fillStyle='#68553e';c.fillRect(x-1.06,z-1.06,2.12,2.12);
-   for(let i=0;i<450;i++){
-     c.fillStyle=i%3?'#392f2579':'#b39a6c93';
-     c.fillRect(x-1+rng()*2,z-1+rng()*2,.05,.036)
-   }
-   for(let i=0;i<115;i++){
-     const a=rng()*6.283,k=rng()*r*1.17;
-     c.fillStyle=['#9d8253','#69583f','#77733e','#606735'][i%4];
-     c.beginPath();c.ellipse(x+Math.sin(a)*k,z+Math.cos(a)*k,.07,.024,a,0,6.283);c.fill()
-   }
- }
- const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
- return map
-}
-
 export function plantOsmanthus(scene,low){
  const parcel=new T.Group(),rng=prng(121515);
  parcel.position.set(site.origin[0],0,-site.origin[1]);parcel.rotation.y=site.az;
  scene.add(parcel);
- const ring=grove.ring.map(siteLocal);
- const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
- const x0=Math.min(...xs),z0=Math.min(...zs),w=Math.max(...xs)-x0,d=Math.max(...zs)-z0;
- const paving=new T.ShapeGeometry(new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))));
- const {uv,position}=paving.attributes;
- for(let i=0;i<position.count;i++)uv.setXY(i,(position.getX(i)-x0)/w,1-(-position.getY(i)-z0)/d);
- const floor=new T.Mesh(paving,new T.MeshLambertMaterial({map:groundMap(x0,z0,w,d,rng)}));
- floor.rotation.x=-Math.PI/2;floor.position.y=.029;floor.receiveShadow=true;parcel.add(floor);
+ const ctx=document.createElement('canvas').getContext('2d');
+ ctx.canvas.width=ctx.canvas.height=512;
+ ctx.fillStyle='#303d26';ctx.fillRect(0,0,512,512);
+ for(let i=0;i<21000;i++){
+   ctx.fillStyle=['#374429','#535929','#425332','#2f4a32','#5a6c39'][i%5];
+   ctx.save();ctx.translate(512*rng(),512*rng());ctx.rotate(rng()*6.28);
+   ctx.fillRect(0,0,2,7+12*rng());ctx.restore()
+ }
+ const leavesMap=new T.CanvasTexture(ctx.canvas);
+ leavesMap.wrapS=leavesMap.wrapT=T.RepeatWrapping;leavesMap.colorSpace=T.SRGBColorSpace;
+ for(const [x,z,u,v] of grove.beds){
+   const g=new T.PlaneGeometry(u-x,v-z),uv=g.attributes.uv;
+   for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*(u-x)/4,uv.getY(j)*(v-z)/4);
+   const bed=new T.Mesh(g,new T.MeshLambertMaterial({map:leavesMap}));
+   bed.rotation.x=-Math.PI/2;bed.position.set((x+u)/2,.115,(z+v)/2);
+   bed.receiveShadow=true;parcel.add(bed)
+ }
  const wood=[],leaves=[],curbs=[],o=new T.Object3D(),up=new T.Vector3(0,1,0);
  function branch(a,b,r,col){
    const v=b.clone().sub(a);
@@ -79,15 +54,17 @@ export function plantOsmanthus(scene,low){
    wood.push([o.matrix.clone(),new T.Color(col)])
  }
  const V=(...xyz)=>new T.Vector3(...xyz);
- for(const [x,z,r,h] of grove.trees){
-   for(const side of [-1,1])for(const along of [0,1]){
-     o.rotation.set(0,0,0);o.position.set(x+side*1.085*along,.066,z+side*1.085*(1-along));
-     o.scale.set(along?.18:2.35,.094,along?1.99:.18);o.updateMatrix();
-     curbs.push([o.matrix.clone(),new T.Color('#999388')])
+ for(const [x,z,u,v] of grove.beds){
+   for(const j of [0,1])for(const axis of [0,1]){
+     o.position.set(axis?(j?u:x):(x+u)/2,.086,axis?(v+z)/2:(j?v:z));
+     o.scale.set(axis?.145:u-x,.16,axis?v-z:.145);o.updateMatrix();
+     curbs.push([o.matrix.clone(),new T.Color('#989689')])
    }
-   const knee=V(x+.1*rng(),.61,z-.09*rng()),fork=V(x+.075,1.44+rng()*.34,z+.04);
-   branch(V(x,0,z),knee,.244,'#544633');
-   branch(knee,fork,.188,'#67543c');
+ }
+ for(const [x,z,r,h] of grove.trees){
+   const knee=V(x+.05*rng(),1.22,z-.06*rng()),fork=V(x+.075,1.65+rng()*.34,z+.04);
+   branch(V(x,0,z),knee,.244,'#e0dfd1');
+   branch(knee,fork,.175,'#615346');
    const rotation=rng()*6.283;
    for(let i=0;i<10;i++){
      const a=rotation+i*2.4,dx=Math.cos(a),dz=Math.sin(a);

@@ -83,7 +83,7 @@ export function entrySolid(entry,r){
 export function entryLevel(entry,smooth=false){
  if(!entry)return 0;
  const {site:{d,w,id},u,v}=entry;
- if(id==='A15'||id==='B09')return 0;
+ if(id==='A15'||id==='B09'||id==='A58')return 0;
  const x=Math.abs(u);
  if(id==='A51'){
    if(x>19.66||v>6.725)return 0;

@@ -10,7 +10,8 @@ test('The canopy courtyard replaces the lawn, with solid trunks and a continuous
  assert.ok(osmanthus.length>=3);
  for(const {p,r} of osmanthus){
    assert.ok(contains(p,grove.ring));
-   assert.ok(!data.grounds.some(([kind,g])=>kind==='green'&&contains(p,g[0])));
+   const [east,south]=siteLocal(p);
+   assert.ok(grove.beds.some(([a,b,u,v])=>east>a&&east<u&&south>b&&south<v));
    assert.ok(!canWalk(p)&&!canWalk(p,true));
    assert.match(siteLocation(p),/桂花/);
    const [x,z]=siteLocal(p);
@@ -25,16 +26,16 @@ test('The canopy courtyard replaces the lawn, with solid trunks and a continuous
    }
    for(const tree of osmanthus)if(tree.p!==p)assert.ok(d2(tree.p,p)>r+tree.r)
  }
- for(let x=39.5;x<78;x+=.2)assert.ok(canWalk(sitePoint(x,20.56)));
+ for(let x=14;x<78;x+=.2)assert.ok(canWalk(sitePoint(x,32.12)));
 });
 test('Corner three has a through road in both directions. Its old post, sign and collision are gone',()=>{
  const [corner,end]=junction;
  assert.equal(corner,corners[2]);
- assert.ok(d2(corner,end)>19&&d2(corner,end)<24);
- const oldPost=sitePoint(83.16,11.3);
+ assert.ok(d2(corner,end)>10&&d2(corner,end)<12);
+ const oldPost=sitePoint(83.16,32.12);
  assert.ok(canWalk(oldPost)&&canWalk(oldPost,true));
- for(const running of [false,true])for(const dir of [1,-1])for(const z of [9.95,10.5,11.3]){
-   const start=sitePoint(dir>0?80.8:102.9,z),goal=sitePoint(dir>0?102.9:80.8,z);
+ for(const running of [false,true])for(const dir of [1,-1])for(const z of [30.3,32.12,33.2]){
+   const start=sitePoint(dir>0?70.36:102.9,z),goal=sitePoint(dir>0?102.9:70.36,z);
    const p=advance(start,Math.PI/2-site.az,dir,0,d2(start,goal)/(running?runningSpeed:walkingSpeed),running);
    assert.ok(d2(p,goal)<.02,'clear along the fence at '+z)
  }
