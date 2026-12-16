@@ -21,7 +21,7 @@ const extent=1536;
 const golden=[],streetTrees=[];
 for(const tree of trees){
  const inside=data.campus.some(r=>contains(tree,r[0])&&!r.slice(1).some(h=>contains(tree,h)));
- (inside?golden:streetTrees).push(tree)
+ (inside&&!['plane','evergreen'].includes(tree[4])?golden:streetTrees).push(tree)
 }
 const skyVertex='varying vec3 vDir; void main(){vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const skyFragment=[

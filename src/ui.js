@@ -71,7 +71,7 @@ export function makeLabels(choose){
      if(plan)obstacles.push(...reservedPins);
      const cap=route?2:active?1:plan?(small?9:22):small?(zoom<.44?6:4):zoom<.6?11:zoom>2.7?3:7;
      const nearby=plan&&chosen==='C01'?['T00','A58']:[];
-     const candidates=route?[trip.a,trip.b]:[...new Set([chosen,...nearby,...ranked].filter(Boolean))];
+     const candidates=route?trip.via==='meal'?['A58','A15']:[trip.a,trip.b]:[...new Set([chosen,...nearby,...ranked].filter(Boolean))];
      yard.font='600 '+(small?11:12)+'px "Microsoft YaHei UI", "PingFang SC",system-ui,sans-serif';
      const adjustments=[];
      // Keep all four numbers together or fall back to the group label at distant zooms.
@@ -96,10 +96,11 @@ export function makeLabels(choose){
        const selected=key===chosen,from=route&&key===trip.a;
        if(selected&&key==='S05'&&adjustments.length)continue;
        if(!route&&key.startsWith('S05')&&!selected&&(key!=='S05'||chosen?.startsWith('S05')))continue;
-       const point=route?(from?trip.points[0]:trip.points.at(-1)):p.label;
+       const point=route?(trip.via==='meal'?p.entry:from?trip.points[0]:trip.points.at(-1)):p.label;
        const [tx,ty,z]=project(point,route?(key==='T02'?6.15:.5):h);
        if(z>1||z< -1||!Number.isFinite(tx+ty)||tx<-1||ty<-1||tx>W+1||ty>H+1)continue;
        if(!plan&&!selected&&!route){
+         if(small&&chosen==='L05'&&key==='A15')continue;
          if(active==='tour')continue;
          if(!popular.includes(key)&&zoom<1.2&&key!=='A27')continue;
          if(zoom>2.8&&z>.9978)continue;

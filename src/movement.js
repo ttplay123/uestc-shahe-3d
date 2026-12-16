@@ -49,11 +49,11 @@ export function movement(rig,app){
    if(finished){finished=false;$('#stationTitle').textContent='沿路漫游'}
    setIcon($('#pauseWalk'),paused?'Play':'Pause',paused?'继续':'暂停')
  }
- function walk(id,journey=false){
+ function walk(id,journey=false,leg=0){
    if(!rig.can3D)return;
    stop(false);
    app.clearForMotion(journey);
-   if(!rig.walk(id,journey)){app.resumeRoute();return}
+   if(!rig.walk(id,journey,leg)){app.resumeRoute();return}
    document.body.dataset.active=rig.active;
    wasJourney=journey;speed=6;playing=true;finished=false;
    pad.hidden=journey||!matchMedia('(any-pointer:coarse)').matches&&innerWidth>900;
@@ -73,12 +73,22 @@ export function movement(rig,app){
    }else $('#returnSpot').onclick=()=>walk(id);
    app.layout()
  }
- function journeyProgress(dist,total,segment){
+ function journeyProgress(dist,total,segment,room){
    if(!wasJourney)return;
-   const label=segment?.construction?'施工便道':segment?.kind==='guiHall'?'桂苑餐厅一楼':segment?.kind==='guiApproach'?'桂苑临街门':segment?.kind==='bridgeSteps'?(segment.ascending?'走上天桥':'走下天桥'):segment?.kind==='bridge'?'过街天桥':segment?.kind==='diningHall'?'餐厅一楼':segment?.kind==='activitySteps'?(segment.ascending?'上楼':'下楼'):segment?.kind==='stairs'?'台阶':segment?.tunnel?'地下通道':segment?.infer?'推定通路':'';
+   const label=room||segment?.hint||journeyLabel(segment);
    const left='剩余 '+Math.ceil(total-dist)+' 米';
    $('#distance').textContent=label&&!finished?label+(innerWidth<=720?'\n':' · ')+left:left;
    $('#walkBar .progressline i').style.width=(dist/total*100)+'%'
+ }
+ function journeyLabel(segment){
+   if(!segment)return '';
+   if(segment.construction)return '施工便道';
+   const {kind,ascending}=segment;
+   if(kind==='bridgeSteps')return ascending?'走上天桥':'走下天桥';
+   if(kind==='activitySteps')return ascending?'上楼 · 学生活动中心':'下楼 · 学生活动中心';
+   if(kind==='wanyouSteps')return ascending?'上楼 · 万友餐厅':'下楼 · 风华餐厅';
+   const labels={guiHall:'桂苑餐厅一楼',guiApproach:'桂苑临街门',bridge:'过街天桥',diningHall:'阳光餐厅一楼',stairs:'台阶',tunnel:'地下通道'};
+   return labels[kind]||(segment.infer?'推定通路':'')
  }
  function arrived(){
    playing=false;finished=true;

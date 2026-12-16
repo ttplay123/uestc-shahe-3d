@@ -7,8 +7,8 @@ export function basketball(scene,{createTexture,pick,grain}){
  canvas.width=1440;canvas.height=790;
  const ctx=canvas.getContext('2d');
  ctx.translate(720,395);ctx.scale(50,50);
- ctx.fillStyle='#307fb7';ctx.fillRect(-14.4,-7.9,28.8,15.8);
- ctx.fillStyle='#58a6d2';ctx.strokeStyle='#fbfcf6';ctx.lineWidth=.087;
+ ctx.fillStyle='#386897';ctx.fillRect(-14.4,-7.9,28.8,15.8);
+ ctx.fillStyle='#305a89';ctx.strokeStyle='#fbfcf6';ctx.lineWidth=.087;
  const curve=(x,y,r,a=0,b=2*Math.PI)=>{ctx.beginPath();ctx.arc(x,y,r,a,b);ctx.stroke()};
  const line=(a,b,c,d)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()};
  for(const sign of [1,-1]){

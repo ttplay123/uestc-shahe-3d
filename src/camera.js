@@ -4,11 +4,11 @@ import {data,places,topOf,center,main,basis,angle,d2,lerpXY} from './places.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
 import {v3} from './architecture.js';
 import {world,groundImage} from './environment.js';
-import {walkHeight,stairRim,dining,stair} from './activity.js';
+import {walkHeight,stairRim,frontPoint,dining,stair,wanPoint,wanHeight,wanSpace,wanyou} from './activity.js';
 import {standing,fronts} from './entrances.js';
 import {student} from './student.js';
 import {steering,stickAxes,followCamera,footLevel,groundLevel,reach} from './walking.js';
-import {inHall,indoorPortals} from './hall.js';
+import {hallZone,indoorPortals} from './hall.js';
 import {gui,inGui} from './gui.js';
 import {tunnelLocal,tunnel} from './passage.js';
 import {site,sitePoint,siteLocation,siteRect,bypass,corners,osmanthus} from './worksite.js';
@@ -61,7 +61,9 @@ for(const [id,d,h,u,targetH] of [
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,targetH]]
 }
 spots.T00=[[...sitePoint(11.3,.02),2.96],[...site.origin,1.79]];
-spots.A15=[[...dining(-4,40.6),8.25],[...dining(-6.7,2.8),4.96]];
+spots.L13=[[...wanPoint(8.3,24.3),6.1],[...wanPoint(0,5.6),3.59]];
+spots.A15=[[...frontPoint(-6.7,21.4),3.36],[...frontPoint(-6.7,2.8),4.68]];
+spots.L05=[[...frontPoint(stair.u-1.25,14.85),2.65],[...frontPoint(stair.u,.55),4.56]];
 export const shots=['main','G00','Y00','Y01','A58','libraryWindow','libraryLane','C01','A54','A47','A41','A12','A15','L03','L05','L04','L01','A14','L09','L10','G02','S01','S02','S05','S06','A38','G03','T02','G04','L11','B00','B09','L02','L06','wide'];
 export const libraryView=key=>key==='libraryWindow'||key==='libraryLane';
 export function titleFor(key){
@@ -120,9 +122,8 @@ function bird(key){
    vals=[[point[0],point[1],r*.55+k*.71],[p[0],p[1],k*.28]]
  }
  const target=point3(vals[1]),pos=point3(vals[0]);
- if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00'].includes(key)){
+ if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00','A15'].includes(key)){
    const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
-   if(key==='A15'){delta.multiplyScalar(1.73);delta.y+=16.2}
    if(['L02','L03','L04','L06'].includes(key))delta.multiplyScalar(key==='L06'?1.42:1.33);
    if(!newSites.some(s=>s.id===key)&&!['A54','L01','L02','L03','L04','L05','L06','L07','L08','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
    pos.copy(target).add(delta)
@@ -153,6 +154,15 @@ export async function makeCamera(ui){
    shiftX=side.x;shiftY=side.y;
    camera.zoom=!plan&&!active&&!trip&&libraryView(poseName)&&narrow()?clamp(1.64*W/H,.56,1):
      !plan&&!active&&shiftX&&serviceViews.has(selection?.id)?clamp((W-2*Math.abs(shiftX))/H,.36,1):1;
+   // Frame the front from the plaza side of the tree line on both aspect ratios.
+   if(!plan&&!active&&!trip&&selection?.id==='L05'){
+     const area=side.free||H-138;
+     camera.zoom=clamp(Math.min(1.95*(W-2*Math.abs(shiftX)-53),2.08*(area-34))/H*Math.tan(rad(camera.fov/2)),.21,1)
+   }
+   if(!plan&&!active&&!trip&&selection?.id==='A15'){
+     const span=W-2*Math.abs(shiftX)-(narrow()?43:173);
+     camera.zoom=clamp(span/H*Math.tan(rad(camera.fov/2))*.86,.21,1)
+   }
    if(shiftX||shiftY)camera.setViewOffset(W,H,-shiftX,-shiftY,W,H);
    else camera.clearViewOffset();
    camera.updateProjectionMatrix();dirty()
@@ -224,12 +234,12 @@ export async function makeCamera(ui){
      }
    }else if(key==='A15'){
      for(const x of [-24.8,10.3]){
-       include(dining(x,2),10.6);include(dining(x,5.8))
+       include(frontPoint(x,2),10.6);include(frontPoint(x,2))
      }
-     include(dining(stair.u,stair.foot))
+     include(dining(stair.u,stair.glass))
    }else if(key==='L05'){
-     for(const p of stairRim)include(p);
-     include(dining(stair.u,2),8.1)
+     for(const x of [-5,5])include(frontPoint(stair.u+x,1),10.5);
+     include(frontPoint(stair.u,1))
    }else if(key.startsWith('S05')){
      for(const {id,ring} of data.edits.pitches){
        if(key==='S05'||id===key)for(const point of ring)include(point)
@@ -257,7 +267,7 @@ export async function makeCamera(ui){
        }
      }else{
        for(const point of shop.ring){include(point);include(point,key==='L06'?3.12:4.25)}
-       if(shop.id.startsWith('G'))for(const side of [-1,1])include(basis(shop.center,shop.az)(side*(shop.width/2+1.26),1.7),3.6)
+       if(key.startsWith('G'))for(const side of [-1,1])include(basis(shop.center,shop.az)(side*(shop.width/2+1.26),1.7),3.6)
      }
    }
    pos.copy(target).addScaledVector(back,distance)
@@ -383,8 +393,9 @@ export async function makeCamera(ui){
     polygon([gui.court.ring],selection?.id==='B09'?'#006c59':'#bc6428','#fff',.85/s);
     polygon([data.edits.rear.ring],selection?.id==='L08'?'#006c59':'#bf642b','#fff',.8/s);
     polygon([stairRim],selection?.id==='L05'?'#006c59':'#9a7152','#6b5540',.72/s);
+    polygon([[wanPoint(-2,0),wanPoint(2,0),wanPoint(2.7,wanyou.foot),wanPoint(-2.7,wanyou.foot),wanPoint(-2,0)]],selection?.id==='L13'?'#006c59':'#dbac50','#825323',.72/s);
     if(!small&&s>2.5)for(let i=1;i<7;i++){
-      const v=stair.foot*i/7;
+      const v=stair.top+(stair.foot-stair.top)*i/7;
       polygon([[dining(stair.u-1.56,v),dining(stair.u+1.56,v)]],null,'#fff',.8/s)
     }
     if(trip){
@@ -435,7 +446,8 @@ export async function makeCamera(ui){
  function placeAt(p){
    const detour=siteLocation(p);
    if(detour)return detour;
-   if(inHall(p))return '阳光餐厅 · 一楼';
+   const room=hallZone(p);
+   if(room)return room;
    if(inGui(p))return '桂苑餐厅 · 一楼';
    if(d2(p,gui.street.center)<8.3)return places.L11.name;
    if(d2(p,gui.court.center)<10.8)return '桂苑餐厅院内门';
@@ -453,6 +465,7 @@ export async function makeCamera(ui){
    if(gate)return places[gate.id].name;
    if(path)return path.leg.kind==='footway'?'天桥旁人行道':'过街天桥';
    if(walkHeight(p)<-.1)return '地下通道';
+   if(wanHeight(p)>.02)return places.L13.name;
    if(walkHeight(p)>.1)return places.L05.name;
    for(const shop of servicePoints){
      if(d2(p,shop.center)<shop.width*.5+1.2)return places[shop.id].name
@@ -527,7 +540,7 @@ export async function makeCamera(ui){
      }
      theta+=wrap(desired+yawOffset-theta)*Math.min(1,dt*7.5);
      if(!autowalk.paused)yawOffset*=Math.pow(.13,dt);
-     ui.journeyProgress(run,trip.length,view.segment);
+     ui.journeyProgress(run,trip.length,view.segment,hallZone(view.p));
      aimWalk(previous,dt);return
    }
    const f=Number(pressed.has('KeyW')||pressed.has('ArrowUp'))-Number(pressed.has('KeyS')||pressed.has('ArrowDown'))-joy[1]+wheelMotion;
@@ -567,13 +580,14 @@ export async function makeCamera(ui){
      angle:plan?0:active==='walk'||active==='journey'?-theta:controls.getAzimuthalAngle(),busy:!!transition});
  }
  let before=null;
- function walk(id,journey=false){
+ function walk(id,journey=false,leg=0){
    if(!engine||journey&&!trip?.segments.length)return false;
    if(plan)togglePlan(false);
    transition=null;before={pos:camera.position.clone(),target:controls.target.clone()};
    controls.enabled=false;active=journey?'journey':'walk';engine.overlay(false);run=0;yawOffset=0;groundPitch=0;
    if(journey){
-     position=[...trip.points[0]];theta=trip.segments[0].yaw;pitch=-.09;
+     const start=trip.segments[leg]||trip.segments[0];
+     run=start.start;position=[...start.from];theta=start.yaw;pitch=-.09;
      autowalk={paused:false,speed:6}
    }else{
      const p=places[id]||places.Y00;
@@ -624,6 +638,7 @@ export async function makeCamera(ui){
      if(contains(q,site.ring))return site.id;
      if(contains(q,data.edits.station.ring))return 'L01';
      if(contains(q,stairRim))return 'L05';
+     if(wanSpace(q,0))return 'L13';
      if(contains(q,data.edits.rear.ring)||d2(q,data.edits.rear.center)<Math.min(3.75,13/scale))return 'L08';
      const bridgePoint=onBridge(q,Math.min(2.2,6/scale));
      if(bridgePoint&&bridgePoint.leg.kind!=='footway')return 'T02';

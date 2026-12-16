@@ -4,11 +4,12 @@ import {data,places,d2,lerpXY} from './places.js';
 import {tunnelSpace} from './passage.js';
 import {guiSpace} from './gui.js';
 import {inCovered} from './covered.js';
-import {onRail,stair} from './activity.js';
+import {stairSpace,stair,wanyou,wanSpace} from './activity.js';
 import {hallSpace} from './hall.js';
 import {entryAt,entrySolid} from './porticos.js';
 import {detourStep,siteBlocked,siteLocation} from './worksite.js';
 import {treeBlocked} from './trees.js';
+import {loopBlocked} from './loop-layout.js';
 import {windowBlocked} from './windows.js';
 import {libraryBlocked} from './library-layout.js';
 const {edges,nodes,anchors}=data.network;
@@ -22,10 +23,11 @@ export function canChooseVia(a,b){
  return !!places[a]&&!!places[b]&&zone(a)!==zone(b)&&![a,b].some(id=>id==='L11'||id==='T02')
 }
 const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;(g[j]||={})[i]=weight};
-const interpolated=t=>['plaza','garden','activitySteps','diningHall','guiApproach','guiEntrance','guiHall','detour'].includes(t);
+const interpolated=t=>['plaza','garden','activitySteps','wanyouSteps','diningHall','guiApproach','guiEntrance','guiHall','detour'].includes(t);
+const riseOf=k=>k==='activitySteps'?stair.rise:k==='wanyouSteps'?wanyou.rise:k==='bridgeSteps'?bridge.rise:0;
 for(const [u,v,k,id] of edges){
 
- const costs=Math.hypot(d2(nodes[u],nodes[v]),k==='activitySteps'?stair.rise:k==='bridgeSteps'?bridge.rise:0);
+ const costs=Math.hypot(d2(nodes[u],nodes[v]),riseOf(k));
  const through=k==='guiHall'||k==='guiEntrance',under=k==='stairs'||k==='tunnel',onDeck=k==='bridge';
  const byGate=(u===anchors.G04||v===anchors.G04)&&id===543815810&&nodes[u===anchors.G04?v:u][0]>nodes[anchors.G04][0];
  if(!through)add(diningGraph,u,v,costs);
@@ -53,7 +55,39 @@ export function nearestVertex(q,onlyMapped=false){
  return result;
 }
 const selectNode=(id,pref)=>pref&&!strict[anchors[id]]?nearestVertex(places[id].entry,true):anchors[id];
+// Ordered landmarks, not shortest-path routing. The return follows the east side
+// of the courts all the way to Fourth Teaching Building before turning west.
+const mealLegs=[
+ ['从图书馆正门穿过小广场','图书馆小广场',[anchors.A58,462,204,120]],
+ ['左转，沿绿围挡走','施工便道',[119,118,465,10,117,63]],
+ ['直行，经过五人制足球场','五人制足球场',[116,115,380,114]],
+ ['右转，沿篮球场白色围栏走','篮球场',[359,19]],
+ ['左转，走到阳光餐厅前路口','篮球场东侧',[20]],
+ ['右转，走到餐厅前广场','阳光餐厅前广场',[370]],
+ ['左转，走向瑞幸咖啡','瑞幸咖啡',[371]],
+ ['右转，经过学生活动中心入口','学生活动中心门前',[427,anchors.A15]],
+ ['左转，进阳光餐厅正门','阳光餐厅正门',[437]],
+ ['穿过两厅，从后门离开','阳光餐厅',[438,anchors.L08]],
+ ['左转，经过书亦和自助银行','阳光餐厅后门',[data.edits.hall.corner]],
+ ['左转，经过好邻居和篮球场','好邻居 · 篮球场',[23,22,426,21,20,19]],
+ ['继续直行到路尽头','科技实验大楼旁',[18,17]],
+ ['右转，经过第四教学楼','第四教学楼',[387,382,63]],
+ ['左转，沿绿围挡原路返回','施工便道',[117,10,465,118,119,120]],
+ ['右转，回到图书馆小广场','图书馆小广场',[204,462,anchors.A58]]
+];
+export function mealLoop(){
+ const vertices=mealLegs.flatMap(l=>l[2]);
+ const route=assemble('A58','A58',false,'meal',vertices);
+ let i=0;
+ route.directions=mealLegs.map(([text,hint,ids],j)=>{
+   const idx=i,at=route.segments[i].start;
+   for(let n=0;n<ids.length-(j?0:1);n++)route.segments[i++].hint=hint;
+   return {at,text,idx,len:(route.segments[i]?.start??route.length)-at}
+ });
+ return route
+}
 export function routeFrom(a,b,mapped=false,via=''){
+ if(via==='meal'&&a==='A58'&&b===a&&!mapped)return mealLoop();
  if(!places[a]||!places[b]||a===b)return null;
  const from=selectNode(a,mapped),to=selectNode(b,mapped);
  if(from===to)return{a,b,mapped,points:[nodes[from]],segments:[],length:0,minutes:0};
@@ -63,17 +97,21 @@ export function routeFrom(a,b,mapped=false,via=''){
  if(!canChooseVia(a,b)||!Object.hasOwn(arrivals,via)||mapped&&via==='gui')via='';
  const roads=via?(mapped?recorded:ways)[via]:mapped?strict:fromGui?courtyard:local(a)&&local(b)?diningGraph:graph;
  const vertex=dijkstra.find_path(roads,from,to).map(Number);
+ return assemble(a,b,mapped,via,vertex)
+}
+function assemble(a,b,mapped,via,vertex){
+ const from=vertex[0],to=vertex.at(-1);
  const points=vertex.map(i=>nodes[i]),segments=[];
  let length=0,stairs=0,gap=0;
  for(let j=1;j<vertex.length;j++){
    const {k,id}=links.get(vertex[j-1]+','+vertex[j]);
-   const len=Math.hypot(d2(points[j-1],points[j]),k==='activitySteps'?stair.rise:k==='bridgeSteps'?bridge.rise:0);
+   const len=Math.hypot(d2(points[j-1],points[j]),riseOf(k));
    const tunnel=k==='tunnel'||k==='stairs',infer=interpolated(k);
    const yaw=Math.atan2(points[j][0]-points[j-1][0],points[j][1]-points[j-1][1]);
-   const ascending=k==='bridgeSteps'?bridgeNode(vertex[j]):k==='activitySteps'&&vertex[j-1]===stair.footNode;
+   const ascending=k==='bridgeSteps'?bridgeNode(vertex[j]):k==='wanyouSteps'?vertex[j-1]===wanyou.footNode:k==='activitySteps'&&vertex[j-1]===stair.footNode;
    const construction=siteLocation(lerpXY(points[j-1],points[j],.5)).includes('施工便道');
    segments.push({from:points[j-1],to:points[j],start:length,len,kind:k,id,yaw,tunnel,infer,ascending,construction});
-   length+=len;if(k==='steps'||k==='stairs'||k==='activitySteps'||k==='bridgeSteps')stairs+=len;if(infer)gap+=len;
+   length+=len;if(k==='steps'||k==='stairs'||riseOf(k))stairs+=len;if(infer)gap+=len;
  }
  return{a,b,mapped,via,points,segments,length,stairs,gap,minutes:Math.max(1,Math.ceil((length/1.27+stairs*.62)/60)),altered:from!==anchors[a]||to!==anchors[b]};
 }
@@ -86,6 +124,7 @@ export function sampleRoute(route,dist){
  return {p:seg.tunnel?p:surface(p),angle:seg.yaw,segment:seg};
 }
 export function turns(route){
+ if(route.directions)return route.directions;
  let out=[],prev=null;
  if(!route.segments.length)return out;
  const compass=['北','东北','东','东南','南','西南','西','西北'];
@@ -99,6 +138,7 @@ export function turns(route){
    else if(s.kind==='bridgeSteps')text=s.ascending?'沿台阶走上天桥':'沿台阶走下天桥';
    else if(s.kind==='bridge'&&prev?.kind!=='bridge')text='沿天桥横过一环路';
    else if(s.kind==='activitySteps')text=s.ascending?'沿楼梯上二楼':'沿楼梯下一楼';
+   else if(s.kind==='wanyouSteps')text=s.ascending?'沿黄色外梯上万友餐厅平台':'沿风华外梯下楼';
    else if(s.kind==='guiHall')text='穿过桂苑餐厅，从'+(s.to===nodes[data.edits.gui.inner]?'院内门进入欣苑':'临街门走出');
    else if(s.kind==='guiApproach'&&prev?.kind!=='guiApproach')text=s.from===nodes[data.edits.gui.stair]?'前往桂苑餐厅临街门':'前往天桥北侧楼梯';
    else if(s.kind==='diningHall')text='穿过阳光餐厅一楼，从'+(s.to===nodes[data.edits.hall.front]?'正门':'后门')+'离开';
@@ -142,13 +182,17 @@ function touches([x,y],ring,r){
 export function canWalk(p,camera=false){
  const[x,y]=p;
  const eye=camera===true,r=eye?.16:.42;
- if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r))return false;
+ if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r))return false;
  if(siteBlocked(p,r,contains,touches))return false;
+ const yellow=wanSpace(p,r);
+ if(yellow!==undefined)return yellow;
+ const insideStair=stairSpace(p,r);
+ if(insideStair!==undefined)return insideStair;
  if(entrySolid(entryAt(p),r))return false;
  const room=hallSpace(p,eye);
  if(room!==undefined)return room;
  if(contains(p,data.edits.station.ring)||touches(p,data.edits.station.ring,r+.46))return false;
- if(onRail(p)||data.edits.shops.some(s=>contains(p,s.ring)||touches(p,s.ring,r+(s.id==='L03'||s.id==='L07'?.89:.38))))return false;
+ if(data.edits.shops.some(s=>contains(p,s.ring)||touches(p,s.ring,r+(s.id==='L03'||s.id==='L07'?.89:.38))))return false;
  for(const {center,az} of data.edits.courts){
    const dx=x-center[0],dy=y-center[1];
    if(Math.abs(dx)>13||Math.abs(dy)>13)continue;

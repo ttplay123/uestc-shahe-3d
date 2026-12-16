@@ -1,63 +1,74 @@
 import * as T from 'three';
 import {data,basis} from './places.js';
-import {dining,stair,stairHeight} from './activity.js';
+import {dining,stair,stairHeight,frontPoint} from './activity.js';
+import {doorFraction} from './hall.js';
 import {diningRoom} from './dining.js';
 import {drinks} from './drinks.js';
 
 export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoor}){
  const {origin,az,u,width:w,run,rise,top,steps,foot,landing}=stair;
  const q=plane(origin,az),f=dining;
- const wall='#e4b35d',frame='#f1e5cc',steel='#6c838a',glass='#274658';
+ const frame='#e8e4d7',steel='#899092';
  const selectable=(key,xy,a,y,width,h,d)=>{
    const mesh=new T.Mesh(new T.BoxGeometry(width,h,d),new T.MeshBasicMaterial({visible:false}));
    mesh.position.set(xy[0],y,-xy[1]);mesh.rotation.y=a;mesh.userData.key=key;pick.push(mesh);
    mesh.updateMatrixWorld()
  };
- // Stair tower, recessed landing and the two signs visible in the campus panorama.
- q(u,.02,5.28,4.59,10.56,.92,wall);
+ // Glass entrance and indoor stairs behind the pink stucco wall.
+ const {glass:g}=stair;
+ const vestibule=plane(stair.facade,az);
+ const stairBox=(v,z,width,h,d,ink)=>q(u,v,z,width,h,d,ink,indoor);
+ stairBox(1.26,4.32,w+.4,8.64,.35,'#ebe5d9');
+ stairBox((g+.98)/2,8.53,w+.1,.19,g-1.42,'#e7e2da');
+ stairBox((foot+g)/2,.016,w,.047,g-foot,'#c4bfb4');
  for(const side of [-1,1]){
-   q(u+side*2.15,1.55,5.23,.38,10.46,2.85,'#d5a35c');
-   q(u+side*1.87,1.14,5.04,.19,10.08,1.64,'#e7b666');
-   q(u+side*.65,.574,rise+1.14,1.265,2.24,.095,'#375363',lobby);
-   q(u+side*.115,.672,rise+.96,.042,.41,.08,frame)
+   q(u+side*w/2,(g+.98)/2,4.28,.24,8.56,g-1.42,'#efeae1',indoor);
+   q(u+side*1.65,g,1.55,.46,3.1,.24,'#bc9e8c');
+   q(u+side*1.39,g+.02,1.55,.076,3.1,.13,steel);
+   q(u+side*(w/2+.17),7.7,2.03,.15,4.06,13.3,'#dfd8cb',indoor);
  }
- q(u,1.34,10.55,4.62,.19,3.25,'#e9c28c');
- q(u,1.32,8.97,4.11,2.97,2.81,wall);
- q(u,2.76,8.91,2.31,2.78,.13,glass);
- for(const j of [-1,0,1])q(u+j*1.1,2.84,8.91,.06,2.78,.06,steel);
- for(const z of [7.59,8.47,9.35,10.24])q(u,2.85,z,2.33,.047,.04,frame);
- q(u,2.04,7.48,4.59,.17,2.12,frame);
- q(u,.51,rise+1.34,3.55,2.75,.1,'#d7caa7');
- for(const s of [-1,0,1])q(u+s*1.31,.648,rise+1.14,.048,2.27,.055,frame);
- q(u,.654,rise+2.24,2.66,.066,.06,frame);
- q(u,.57,rise+2.54,2.57,.49,.1,'#365451');
- label('学生活动中心',f(u,.633),az,1.99,.345,rise+2.53,'#fff5dc',null,'sans','L05');
- q(u,1.86,7.36,1.57,.097,.28,'#fff2cd',glowing);
- q(u,1.39,rise+.018,2.22,.029,.99,'#475f58');
+ for(const v of [2.2,5.5,9.9,12.8]){
+   const y=v>foot?3.11:8.38;
+   stairBox(v,y+.11,3.7,.16,.95,frame);
+   q(u,v,y,1.32,.075,.41,'#fff8d9',glowing)
+ }
+ stairBox(1.54,rise+1.18,2.45,2.36,.25,'#3e525a');
+ stairBox(1.73,rise+1.18,.064,2.36,.11,frame);
+ stairBox(1.6,rise+2.69,3.01,.55,.2,'#294959');
+ label('学生活动中心',f(u,1.71),az,2.84,.41,rise+2.7,'#ffffff',null,'sans','L05');
+ q(u,g,2.99,2.83,.46,.08,'#253437');
+ q(u,g+.08,2.765,2.74,.044,.15,steel);
+ q(u,g-.67,3.28,w,.21,1.65,frame);
+ const slides=[];
  for(const side of [-1,1]){
-   q(u+side*.678,.671,rise+.88,1.231,.117,.032,'#c3c5b7');
-   q(u+side*1.551,.635,rise+1.65,.382,.53,.076,'#39534b');
-   label('2F',f(u+side*1.551,.682),az,.337,.246,rise+1.65,'#fff4d6',null,'sans','L05');
-   q(u+side*1.732,1.66,rise+1.44,.117,1.09,1.073,'#416258');
-   for(let i=0;i<3;i++){
-     const v=1.339+i*.31;
-     q(u+side*1.663,v,rise+1.45,.026,.73,.266,['#efe3bd','#f2f1db','#d8e6e6'][i]);
-     for(let j=0;j<5;j++)q(u+side*1.645,v,rise+1.71-.074*j,.014,j===0?.047:.015,.189,j===0?'#ae5031':steel)
-   }
-   for(const v of [top,top+run+.7,foot-.3]){
-     q(u+side*(w/2-.06),v,stairHeight(v)+.83,.083,.111,.099,'#ffe9af',glowing)
-   }
+   const leaf=new T.Group();leaf.rotation.y=az;scene.add(leaf);
+   const add=(x,y,ww,hh,mat,z=0)=>{
+     const obj=new T.Mesh(new T.BoxGeometry(ww,hh,.042),mat);
+     obj.position.set(x,y,z);leaf.add(obj)
+   };
+   const trim=new T.MeshPhongMaterial({color:steel});
+   add(0,1.38,1.35,2.68,new T.MeshPhongMaterial({color:'#7a99a6',opacity:.33,transparent:true,depthWrite:false}));
+   for(const b of [-.66,.66])add(b,1.38,.044,2.71,trim);
+   for(const z of [.085,1.08,2.7])add(0,z,1.35,.064,trim);
+   add(-side*.53,1.23,.045,.53,trim,.08);
+   slides.push({leaf,side})
  }
- q(0,1.23,8.62,19.43,1.56,1.87,'#e6c16e');
- for(let i=0;i<6;i++){
-   const x=(i-2.5)*1.73;
-   q(x,2.198,8.62,1.64,1.42,.098,'#edc971');
-   label('学生活动中心'[i],f(x,2.263),az,1.16,1.25,8.62,'#972b22',null,'kai','L05')
+ // The pink finish is part of the wall. Only the transparent canopy projects.
+ vestibule(u,.29,6.3,4.64,5.99,.49,'#e4bdb6');
+ label('学生活动中心',frontPoint(u,.546),az,3.94,.632,6.31,'#793c38',null,'kai','L05');
+ vestibule(u,1.35,3.36,5.03,.074,2.29,'#93b0af',lobby);
+ vestibule(u,2.5,3.33,5.14,.086,.083,steel);
+ for(const i of [-1,0,1]){
+   vestibule(u+i*2.37,1.36,3.32,.076,.078,2.35,steel);
+   if(!i)continue;
+   const a=frontPoint(u+i*2.37,.56),b=frontPoint(u+i*2.37,2.48);
+   const top=new T.Vector3(a[0],4.84,-a[1]),tip=new T.Vector3(b[0],3.4,-b[1]);
+   const tie=new T.Mesh(new T.CylinderGeometry(.027,.027,top.distanceTo(tip),6),new T.MeshLambertMaterial({color:steel}));
+   tie.position.lerpVectors(top,tip,.5);
+   tie.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),top.sub(tip).normalize());scene.add(tie)
  }
- q(0,6.43,4.88,14.68,1.43,.35,'#faf4df');
- q(0,6.46,5.62,14.95,.084,.46,'#e5d6b8');
- label('阳光餐厅',f(0,6.633),az,7.44,1.29,4.88,'#a22622',null,'kai','A15');
- selectable('A15',f(0,2.4),az,2.23,17.52,4.41,.2);
+ selectable('A15',frontPoint(0,2.4),az,2.23,17.52,4.41,.2);
+ selectable('L05',frontPoint(u,.3),az,4.65,4.58,9.28,.5);
  // Straight two-flight stairs. The sloped rails follow the same rise and run as walking.
  q(u,top/2,rise/2,w,rise,top+.01,'#b1a895');
  q(u,top/2,rise-.048,w,.096,top+.016,'#d2c9bc');
@@ -81,7 +92,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
    }
  }
  for(const side of [-1,1]){
-   const x=u+side*(w/2-.06),points=[.6,top,top+run,top+run+landing,foot];
+   const x=u+side*(w/2-.23),points=[1.53,top,top+run,top+run+landing,foot];
    for(let i=1;i<points.length;i++){
      for(const z of [.51,1.01])bar(x,points[i-1],points[i],z);
      for(const t of [0,.25,.5,.75]){
@@ -100,7 +111,16 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
    }
  }
  for(const shop of data.edits.shops)shopFront(shop);
- return diningRoom(scene,{plane,label,selectable,glowing,indoor});
+ const room=diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lobby});
+ const entry=f(u,g);
+ return (p,eye)=>{
+   room(p,eye);
+   const open=Math.max(doorFraction(p,entry),doorFraction(eye,entry));
+   for(const {leaf,side} of slides){
+     const [x,y]=f(u+side*(.69+1.28*open),g+.12);
+     leaf.position.set(x,0,-y)
+   }
+ };
  function shopFront(shop){
    const {id,center,az:a,width,depth}=shop;
    const pos=basis(center,a),draw=plane(center,a),v=depth/2;
@@ -156,9 +176,9 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
    }
    if(id==='L03'||id==='L07')return drinks(shop,{pos,draw,selectable,label,glowing,posts,lobby});
    const kiosk=id==='L02';
-   const red=kiosk?'#006856':'#135a84';
-   const detail=kiosk?'#ffe3a4':'#f0c45d';
-   const title=kiosk?'欣苑小卖部':'校园超市';
+   const red=kiosk?'#006856':'#e9ebdf';
+   const detail=kiosk?'#ffe3a4':'#60a42c';
+   const title=kiosk?'欣苑小卖部':'CampusMart  好邻居';
    selectable(id,center,a,1.94,width,3.88,depth+.15);
    draw(0,-.045,1.89,width,3.78,depth,'#d1c7b0');
    draw(0,v,1.46,width-.18,2.85,.12,'#243e48');
@@ -166,7 +186,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
    draw(0,v+.28,3.24,width+.09,.97,.46,red);
    draw(0,v+.54,2.77,width+.23,.083,.29,detail);
    draw(0,v+.21,3.79,width+.34,.16,.85,frame);
-   label(title,pos(0,v+.538),a,kiosk?4.22:5.16,.84,3.24,'#ffffff',null,'sans',id);
+   label(title,pos(0,v+.538),a,kiosk?4.22:10.55,.84,3.24,kiosk?'#ffffff':'#15583d',null,'sans',id);
    const count=kiosk?5:9,period=(width-.22)/count;
    for(let i=0;i<count;i++){
      const shift=i-(count-1)/2,x=shift*period;
@@ -203,6 +223,10 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
      for(let j=-10;j<=10;j++)draw(j*.38,.2,4.1,.045,.06,depth+1.14,'#b4c4b9')
    }
    {
+     if(!kiosk){
+       draw(0,v+.75,2.68,width+.13,.14,.99,detail);
+       return
+     }
      draw(0,v+.76,2.68,width+.12,.123,1.18,frame);
      for(let i=0;i<19;i++){
        const x=(i-9)*width/19;

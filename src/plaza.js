@@ -1,3 +1,5 @@
+import {squareDisplays} from './square-type.js';
+import {cycles} from './loop-layout.js';
 import * as T from 'three';
 import {pavement} from './paving.js';
 import {prng} from './architecture.js';
@@ -46,16 +48,7 @@ export function buildPlaza(scene,kit){
    q(u,v,5,.437,.067,.437,'#6e7876');lights.push(f(u,v))
  }
  lights.push(f(-9,3),f(0,3),f(9,3));
- for(const [x,z] of decor){
-   q(x,z,.258,8.2,.417,1.32,'#ab4533');
-   q(x,z,.515,7.96,.104,1.225,'#e37f40');
-   // Interchangeable display silhouettes. No guessed lettering.
-   for(let i=0;i<11;i++){
-     const h=.75+.24*Math.sin(i*.449);
-     q(x+(i-5)*.65,z,.574+h*.5,.573,h,.476,x>0?'#9d2e26':'#264b80');
-     q(x+(i-5)*.65,z,.574+h,.6,.098,.49,x>0?'#ba4631':'#41649a')
-   }
- }
+ squareDisplays(scene,kit);
  for(const side of [-1,1]){
    q(23.84*side,38,.274,21.7,.46,2.41,'#3b522e');
    for(let i=0;i<65;i++)q((13.21+i*.33)*side,37.87,.51+rng()*.08,.35,.21,1.83,i%3?'#8e8a39':'#ac9e37');
@@ -124,7 +117,7 @@ function contact(scene){
    o.position.set(p[0],y,-p[1]);o.rotation.set(-Math.PI/2,rot,0,'YXZ');
    o.scale.set(w,d,1);o.updateMatrix();shadows.push(o.matrix.clone())
  }
- for(const {p,az} of bikes)add(p,2.43,.95,az);
+ for(const {p,az} of [...bikes,...cycles])add(p,2.43,.95,az);
  for(const [u,v] of news)add(f(u,v),2.5,6.4);
  for(const [u,v] of lamps)add(f(u,v),1.15,1.2);
  for(const [u,v] of decor)add(f(u,v),10,2.9);
@@ -145,7 +138,7 @@ function contact(scene){
 
 function bicycleModels({plane,finishBatch,posts,low}){
  const tyres=[],bars=[],o=new T.Object3D(),black='#26292a';
- for(const {p,az,type} of bikes){
+ for(const {p,az,type} of [...bikes,...cycles]){
    const q=plane(p,az),paint=['#e9b429','#2389c5','#e2b128','#323d43','#39a2c2'][type];
    function rod(x,y,u,v,d,col){
      o.rotation.set(0,az,Math.atan2(v-y,u-x));

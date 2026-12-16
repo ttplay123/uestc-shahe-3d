@@ -2,7 +2,7 @@ import {places} from './places.js';
 
 export function drinks(shop,{pos,draw:q,selectable,label,glowing,posts,lobby}){
  const {id,center,az,width:w,depth:d}=shop,coffee=id==='L03',v=d/2;
- const color=coffee?'#12399c':'#b62c22',edge=coffee?'#678bc7':'#d6a859',milk='#fff7e9';
+ const color=coffee?'#28504a':'#403736',edge=coffee?'#538071':'#d6b981',milk='#fff7e9';
  const pale=coffee?'#e6edf3':'#ecd1a7',black='#26383f',steel='#b9c2bc',wood='#ae7854';
  const name=(text,x,z,width,h,y,ink='#fff')=>label(text,pos(x,z),az,width,h,y,ink,null,'sans',id);
  selectable(id,center,az,1.96,w,3.92,d+.81);
@@ -19,13 +19,15 @@ export function drinks(shop,{pos,draw:q,selectable,label,glowing,posts,lobby}){
    q(side*(w/2-.105),v+.203,1.36,.219,2.56,.42,pale);
    q(side*(w/2-.232),v+.336,1.36,.059,2.56,.088,color)
  }
- name(places[id].name,coffee?.17:0,v+.503,coffee?3.78:5.52,1.027,3.254);
+ if(!coffee)name(places[id].name,0,v+.503,6.32,1.034,3.254);
  if(coffee){
-   name('luckin coffee',-2.946,v+.504,2.55,.4,3.29);
-   q(-1.671,v+.5,3.25,.028,.57,.03,milk);
-   name('COFFEE',3.198,v+.503,1.84,.39,3.29)
+   label('luckin coffee',pos(-.81,v+.509),az,6.69,.94,3.29,'#fff',null,'latin',id);
+   q(2.6,v+.5,3.25,.028,.64,.03,milk);
+   name('瑞幸',3.47,v+.506,1.32,.47,3.48);
+   name('咖啡',3.47,v+.506,1.32,.47,3.065)
  }else{
-   for(const s of [-1,1])for(let i=0;i<3;i++)q(s*(3.061+.15*i),v+.516,3.22,.054,.39+i*.13,.046,edge)
+   for(const y of [2.76,3.8])q(0,v+.463,y,w+.19,.055,.061,milk,glowing);
+   q(-3.49,v+.53,3.25,.58,.64,.1,'#b92a24',glowing)
  }
  const x=-w/2+1.289;
  for(const s of [-1,1]){

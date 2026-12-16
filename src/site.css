@@ -102,6 +102,9 @@ button.primary,.dialoglinks .primary,button.primary:hover{background:var(--accen
 .steps{list-style:none;margin-top:13px;padding-left:3px}
 .steps li{display:flex;align-items:center;gap:10px;min-height:37px;line-height:1.5;font-size:13px;border-bottom:1px solid #e8eee9}
 .steps li svg{color:#11715f}.steps li span{margin-left:auto;flex:none;color:var(--gray)}
+.steps [data-leg]{display:flex;align-items:center;gap:7px;width:100%;text-align:left;line-height:1.5;font:inherit;min-height:42px;padding:5px 2px;background:none;color:inherit}
+.steps [data-leg]:is(:hover,:focus-visible){background:#e4f2eb;color:#075d50}
+.steps [data-leg] svg{flex:none}
 #credit{position:absolute;bottom:max(3px,env(safe-area-inset-bottom));right:12px;display:flex;gap:7px;align-items:center;font-size:10px;z-index:3;color:#f8f8f3;text-shadow:0 1px 3px #0a1b19,0 0 2px #233d3a}
 #credit a{color:inherit}
 #markers{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -235,7 +238,7 @@ dialog::backdrop{background:#10292670}
 .arrival button[aria-pressed=true]{color:white;background:var(--accent)}
 .arrival button:disabled{opacity:.52}
 @media(max-width:365px){.arrival button{font-size:12px;gap:2px}.arrival button i{display:none}}
-#libraryRoute,#crossRoute{flex:1 0 100%;gap:6px;color:var(--accent);background:#e1f1ea}
+#libraryRoute,#crossRoute,#mealRoute{flex:1 0 100%;gap:6px;color:var(--accent);background:#e1f1ea}
 #libraryRoute:has(+ #libraryWindow),#libraryWindow{flex:1 0 44%;gap:5px;color:var(--accent);background:#e1f1ea}
 .dormList:has(#libraryWindow) [data-neighbour]{flex:1 0 26%}
 .dormList [data-neighbour]{flex:1 0 auto;padding:0 6px}

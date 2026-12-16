@@ -1,4 +1,4 @@
-import {walkHeight,localStair,stair,stairHeight} from './activity.js';
+import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
 import {canWalk,contains} from './routes.js';
 import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal} from './passage.js';
@@ -60,6 +60,8 @@ export function steering(){
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
 export function footLevel(p){
+ const exterior=wanHeight(p,true);
+ if(exterior)return exterior;
  const [x,v]=localStair(p);
  if(Math.abs(x)<stair.width/2&&v>=0&&v<=stair.foot){
    const step=stair.run/stair.steps;
@@ -120,6 +122,8 @@ const roofs=data.buildings.filter(b=>b.kind==='roof'&&b.id!=='A55').map(b=>({
 }));
 export function cameraCeiling(p){
  if(inCovered(p))return 2.91;
+ const [sx,sv]=localStair(p);
+ if(Math.abs(sx)<stair.width/2&&sv>=0&&sv<stair.glass+.45)return sv>stair.foot+.74?2.69:stair.rise+2.65;
  const [x,v]=hallLocal(p);
  if(Math.abs(x)<3.91&&v>-.74&&v<=3.15)return 2.39;
  if(Math.abs(x-hall.frontX)<2.75&&-v>=hall.length-.68&&-v<=hall.exit+1)return 2.39;
@@ -129,8 +133,6 @@ export function cameraCeiling(p){
  for(const roof of roofs)if(roof.limit<cap&&roof.bounds.some(r=>contains(p,r)))cap=roof.limit;
  const [u,w]=tunnelLocal(p);
  if(p[2]!==1&&Math.abs(w)<tunnel.halfWidth&&u>tunnel.left-.3&&u<tunnel.len-tunnel.right+.3)return -1.86;
- const [sx,sv]=localStair(p);
- if(Math.abs(sx)<stair.width/2&&sv>=0&&sv<3.25)return stair.rise+2.35;
  return Math.min(cap,guiCeiling(p))
 }
 export const reach=4.32;

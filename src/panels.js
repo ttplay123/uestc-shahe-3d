@@ -19,8 +19,11 @@ function options(selected){
 }
 const portal=(name,key,ico,id)=>'<label>'+icon(ico,17)+'<select id="'+key+'" aria-label="'+name+'">'+options(id)+'</select></label>';
 const lineIcon=t=>t.startsWith('右转')?'CornerUpRight':t.startsWith('左转')?'CornerUpLeft':t.includes('下行')?'ArrowDownToLine':t.startsWith('走出')?'ArrowUpFromLine':'MoveUp';
-export function routeSteps(trip){
- return '<ol class="steps">'+turns(trip).map(s=>'<li>'+icon(lineIcon(s.text),16)+esc(s.text)+'<span>'+Math.round(s.len)+' 米</span></li>').join('')+
+export function routeSteps(trip,jump=false){
+ return '<ol class="steps">'+turns(trip).map(s=>{
+   const row=icon(lineIcon(s.text),16)+esc(s.text)+'<span>'+Math.round(s.len)+' 米</span>';
+   return '<li>'+(jump?'<button data-leg="'+s.idx+'" title="从这里漫游" aria-label="从此处漫游，'+esc(s.text)+'">'+row+icon('Play',13)+'</button>':row)+'</li>'
+ }).join('')+
    '<li>'+icon('Flag',16)+'到达'+esc(places[trip.b].name)+'附近</li></ol>'
 }
 export function panels(app){
@@ -81,18 +84,19 @@ export function panels(app){
    if(construction)refs.push(links(data.edits.construction.source,'施工公示','ExternalLink'),links(data.edits.construction.location,'项目位置','Map'));
    const library={T01:'欣苑口',T00:'主区口',C01:'施工区',A58:'图书馆'};
    const neighbours={A15:'正门',L09:'西北美食屋',L03:'瑞幸咖啡',L05:'二楼学活',L04:'侧门超市',L08:'后门',L07:'书亦烧仙草'};
-   const food={A12:'风华餐厅',A14:'新疆菜',L12:'校园文创店',L10:'文印中心',G02:'东门'};
+   const food={A12:'风华餐厅',L13:'万友餐厅',A14:'新疆菜',L12:'校园文创店',L10:'文印中心',G02:'东门'};
    const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
    const cluster=library[p.id]?library:neighbours[p.id]?neighbours:food[p.id]?food:
      ['A38','G03','T02','G04','L11'].includes(p.id)?crossing:
      ['B09','B05','L02'].includes(p.id)?{B09:'桂苑餐厅',L02:'小卖部',B05:'欣苑 5 栋',G04:'欣苑大门',L11:'桂苑临街门',T02:'过街天桥'}:
      ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站'}:
      ['A06','L01'].includes(p.id)?{A06:'学生宿舍 14 栋',L01:'菜鸟驿站'}:
-     p.id==='B00'?{T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑餐厅',L02:'欣苑小卖部',L06:'顺丰驿站'}:p.id==='A17'?{L04:'阳光侧门校园超市'}:null;
+     p.id==='B00'?{T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑餐厅',L02:'欣苑小卖部',L06:'顺丰驿站'}:p.id==='A17'?{L04:'好邻居校园超市'}:null;
    const shortcuts=cluster?'<div class="dormList" aria-label="附近地点">'+Object.entries(cluster).filter(([id])=>id!==p.id).map(([id,text])=>
      '<button data-neighbour="'+id+'" title="'+esc(places[id].name)+'">'+text+'</button>').join('')+
      (library[p.id]?'<button id="libraryRoute">'+icon('Route',14)+'地道到图书馆</button>':'')+
      (app.can3D()&&library[p.id]?'<button id="libraryWindow">'+icon('Camera',14)+(p.id==='A58'||construction?'四楼窗边':'停车场与便道')+'</button>':'')+
+     (['A15','A58','L08'].includes(p.id)?'<button id="mealRoute">'+icon('Route',15)+'图书馆往返阳光餐厅</button>':'')+
      (crossing[p.id]?'<button id="crossRoute">'+icon('Route',14)+(p.id==='L11'||p.id==='B09'?'穿过桂苑餐厅':p.id==='B00'?'欣苑进出路线':'过桥路线')+'</button>':'')+'</div>':'';
    const pitch=data.edits.pitches.find(s=>s.id===p.id);
    if(pitch)refs.push(links('https://www.openstreetmap.org/way/'+pitch.osm,'场地轮廓','ExternalLink'));
@@ -110,6 +114,7 @@ export function panels(app){
    for(const b of all('[data-field]'))b.onclick=()=>app.select(b.dataset.field);
    for(const b of all('[data-neighbour]'))b.onclick=()=>app.select(b.dataset.neighbour);
    if($('#libraryRoute'))$('#libraryRoute').onclick=()=>app.plan(p.id==='T01'?'T01':'T00','A58',false,true,'tunnel');
+   if($('#mealRoute'))$('#mealRoute').onclick=()=>app.plan('A58','A58',false,true,'meal');
    if($('#libraryWindow'))$('#libraryWindow').onclick=()=>app.preset(p.id==='A58'||construction?'libraryWindow':'libraryLane');
    if($('#crossRoute'))$('#crossRoute').onclick=()=>{
      if(p.id==='L11'||p.id==='B09')return app.plan(p.id,p.id==='L11'?'B09':'L11',false);
@@ -132,7 +137,7 @@ export function panels(app){
      if(trip.segments.some(s=>s.kind==='detour'))remark.push('图书馆旁施工，请沿围挡外通行');
      if(b==='C01')remark.push('终点在围挡外，工地禁止进入');
      if(trip.segments.some(s=>s.kind==='guiHall'))remark.push('穿过桂苑餐厅一楼，室内布局为示意');
-     if(trip.segments.some(s=>s.kind==='diningHall'))remark.push('经餐厅一楼，室内布局为示意');
+     if(trip.segments.some(s=>s.kind==='diningHall'))remark.push('经阳光餐厅两厅，尺寸按实景估算');
      if(trip.altered)remark.push('起终点已就近匹配已记录道路');
      if(data.edits.pitches.some(p=>p.id===b))remark.push('终点在场地南侧路边，距场边约 19 米');
    }
@@ -142,8 +147,17 @@ export function panels(app){
     '<button id="fit" class="secondary">'+icon('Scan',17)+'全程</button></div>'+
     '<div class="legend"><span>地图道路</span>'+(trip.gap?'<span class="approx">推定通路</span>':'')+
     (trip.segments.some(s=>s.tunnel)?'<span class="under">地下通道</span>':'')+(trip.segments.some(s=>s.kind==='bridge')?'<span class="over">过街天桥</span>':'')+'</div>'+
-    routeSteps(trip)+'<p class="routeNote">终点位于附近步道。开放状况以现场为准。</p>':
+    routeSteps(trip,trip.via==='meal'&&app.can3D())+'<p class="routeNote">终点位于附近步道。开放状况以现场为准。</p>':
     '<p class="empty">'+(a===b?'起点和终点相同':trip?'两个地点共用一处步道接入点':'未找到连接两地的步行道路')+'</p>';
+   if(trip?.via==='meal'){
+     show('route',heading('图书馆往返阳光餐厅')+'<div class="scroll">'+stats+
+       '<div class="actions"><button id="directRoute" class="secondary">'+icon('Route',16)+'仅看去程</button></div></div>');
+     $('#directRoute').onclick=()=>app.plan('A58','A15',false);
+     for(const btn of all('[data-leg]'))btn.onclick=()=>app.walk(a,true,Number(btn.dataset.leg));
+     if($('#previewRoute'))$('#previewRoute').onclick=()=>app.walk(a,true);
+     $('#fit').onclick=()=>app.fit();
+     return
+   }
    show('route',heading('步行路线')+'<div class="scroll"><div class="tripInputs">'+portal('起点','from','CircleDot',a)+
      portal('终点','to','Flag',b)+iconButton('swap','交换起终点','ArrowDownUp','icon swap')+'</div>'+
      choices+'<label class="routeSettings"><input id="mapped" type="checkbox" '+(mapped?'checked':'')+'>仅走地图已记录道路</label>'+stats+'</div>');

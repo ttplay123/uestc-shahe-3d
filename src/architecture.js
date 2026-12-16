@@ -6,6 +6,9 @@ import {cover,coveredSides} from './covered.js';
 import {clearOfCrossing} from './crossings.js';
 import {underpass,portals,portal} from './passage.js';
 import {buildSite} from './construction.js';
+import {loopStreet} from './loop-street.js';
+import {mealFronts} from './meal-fronts.js';
+import {inLoop} from './loop-layout.js';
 import {styleFor,omitted,windowPitch} from './windows.js';
 import {glazing} from './glazing.js';
 import {buildLibrary} from './library.js';
@@ -156,15 +159,19 @@ export function architecture(scene,low,reflection){
    box([(p[0]+q[0])/2,(p[1]+q[1])/2],y,d2(p,q),h,width,theta,c,store)
  }
  function label(text,xy,az,w,h,y,ink,bg,kind='sans',id){
-   const c=drawing(1024,Math.max(96,Math.round(1024*h/w)));
+   const px=w<=2.7?256:w<=5.9?512:1024;
+   const c=drawing(px,Math.max(64,Math.round(px*h/w)));
    const wh=c.canvas.height;
-   if(bg){c.fillStyle=bg;c.fillRect(0,0,1024,wh)}
+   if(bg){c.fillStyle=bg;c.fillRect(0,0,px,wh)}
    c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;
-   c.font='bold '+Math.min(wh*.83,850/text.length)+'px '+(kind==='kai'?'"STKaiti","KaiTi","Kaiti SC","Songti SC",serif':'"Microsoft YaHei","PingFang SC",sans-serif');
-   const letters=Array.from(text),spacing=905/letters.length;
-   letters.forEach((ch,i)=>c.fillText(ch,512+(i-(letters.length-1)/2)*spacing,wh*.53,spacing*.96));
+   c.font='bold '+Math.min(wh*.89,px*.87/text.length)+'px '+(kind==='kai'?'"STKaiti","KaiTi","Kaiti SC","Songti SC",serif':'"Microsoft YaHei","PingFang SC",sans-serif');
+   const letters=Array.from(text),spacing=px*.91/letters.length;
+   if(kind==='latin'){
+     c.font='bold '+wh*.91+'px Arial, sans-serif';
+     c.fillText(text,px/2,wh*.53,px*.95)
+   }else letters.forEach((ch,i)=>c.fillText(ch,px/2+(i-(letters.length-1)/2)*spacing,wh*.53,spacing*.96));
    const m=new T.MeshLambertMaterial({map:texture(c,false),transparent:true,alphaTest:.24,side:T.DoubleSide,emissive:ink,emissiveIntensity:0});
-   if(id==='C01'||id==='A58'&&bg==='#145c7a'){
+   if(id==='C01'||id==='A58'&&bg==='#145c7a'||['L03','L07','L08','L05','L04'].includes(id)){
      m.emissive.set(0xffffff);m.emissiveMap=m.map
    }
    const obj=new T.Mesh(new T.PlaneGeometry(w,h),m);obj.position.copy(v3(xy,y));obj.rotation.y=az;
@@ -418,9 +425,9 @@ export function architecture(scene,low,reflection){
    for(const sign of [-1,1]){
      const x=(sport==='basketball'?14:length*.447)*sign;
      if(sport==='basketball'){
-       court(x+sign*.84,0,1.79,.19,3.6,.32,'#1e6259');
-       court(x+sign*.84,0,.72,.58,1.45,.81,'#19665e');
-       court(x,0,3.53,2,.16,.19,'#287362');
+       court(x+sign*.84,0,1.79,.19,3.6,.32,'#163e68');
+       court(x+sign*.84,0,.72,.58,1.45,.81,'#173762');
+       court(x,0,3.53,2,.16,.19,'#184774');
        court(x-sign*.98,0,3.57,.079,1.08,1.8,'#e5e8df');
        court(x-sign*1.04,0,3.36,.07,.46,.62,'#bd573f');
        court(x-sign*1.09,0,3.36,.07,.36,.52,'#e7e8df');
@@ -526,6 +533,9 @@ export function architecture(scene,low,reflection){
  const siteTime=buildSite(scene,{...localKit,low,reflection});
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
+ const diningKit={...localKit,low,lights,finishBatch,reflection};
+ loopStreet(scene,diningKit);
+ mealFronts(scene,diningKit);
  const libraryTime=buildLibrary(scene,{...localKit,low,lights,litPanes,finishBatch,reflection});
  for(const [u,v,kind]of data.network.edges){
     if(kind!=='service')continue;
@@ -534,7 +544,7 @@ export function architecture(scene,low,reflection){
     for(let d=9;d<len;d+=27){
       const p=f(d,3.33);
       const [u,v]=localLibrary(p);
-      if(!clearOfSite(p,1.5)||Math.abs(u)<34&&v>3&&v<59)continue;
+      if(inLoop(p)||!clearOfSite(p,1.5)||Math.abs(u)<34&&v>3&&v<59)continue;
       if(!clearOfCrossing(p,1)||data.edits.services.some(s=>d2(p,s.center)<s.width*.62+1.4)||d2(p,center)<42||d2(p,main(0,43))<28||[...data.edits.shops,data.edits.station,data.edits.rear].some(s=>d2(p,s.center)<s.width*.6+3))continue;
       box(p,2.53,.122,5.06,.122,az,'#505955',posts);box(p,5.07,.31,.42,.31,az,'#fbebc2',streetlamps);lights.push(p)
     }
@@ -560,16 +570,29 @@ export function architecture(scene,low,reflection){
      float x=dot(p,axis), z=dot(p,vec2(axis.y,-axis.x));
      float tone=.71+.23*roomNormal.y+.10*roomNormal.x+.13*roomNormal.z;
      tone+=.08*smoothstep(0.,2.5,roomPos.y);
-     if(roomPos.y<.1){
+     if(roomPos.y>3.98&&roomPos.y<4.04&&roomNormal.y<-.75){
+       vec2 lattice=vec2(x,z)*6.25;
+       vec2 width=max(fwidth(lattice),vec2(.001));
+       vec2 rim=abs(fract(lattice+.5)-.5)/width;
+       float bars=1.-smoothstep(.0,.66,min(rim.x,rim.y));
+       tone=mix(.19+.82*bars,.46,smoothstep(.2,1.,max(width.x,width.y)));
+     }else if(roomPos.y<.1){
        vec2 tile=vec2(x,z)*1.07;
        vec2 edge=abs(fract(tile+.5)-.5)/max(fwidth(tile),vec2(.001));
        float seam=1.-smoothstep(.0,.84,min(edge.x,edge.y));
        float shade=1.-.23*seam;
        float aisle=abs(x+z*.1815);
-       float row=abs(mod(z-1.95,3.4)-1.7);
-       float seat=abs(mod(aisle-2.07,3.74)-1.87);
+       float row=abs(mod(z-2.13,3.49)-1.745);
+       float seat=abs(mod(x+1.63,3.26)-1.63);
        float border=min(x+22.1,9.45-x);
-       shade*=1.-.20*(1.-smoothstep(.64,1.47,max(row,seat)))*smoothstep(2.2,3.3,aisle)*smoothstep(2.6,3.7,border);
+       shade*=1.-.34*(1.-smoothstep(.52,1.48,max(row,seat)))*smoothstep(2.2,3.3,aisle)*smoothstep(2.6,3.7,border);
+       shade*=.88+.15*cos(1.49*x)*cos(1.78*z);
+       shade+=.032*fract(sin(dot(floor(vec2(x,z)*146.),vec2(12.98,78.23)))*4317.);
+       vec3 gaze=normalize(roomPos-cameraPosition);
+       vec2 reflec=vec2(x,z)-vec2(dot(gaze.xz,axis),dot(gaze.xz,vec2(axis.y,-axis.x)))*3.76/min(gaze.y,-.05);
+       vec2 lampEdge=abs(fract((reflec-vec2(-6.33,2.56))/vec2(4.2,3.54)+.5)-.5);
+       float glint=(1.-smoothstep(.1,.31,lampEdge.x))*(1.-smoothstep(.024,.12,lampEdge.y));
+       shade+=.46*glint*(1.-smoothstep(9.,26.,distance(cameraPosition,roomPos)));
        shade*=.69+.31*smoothstep(.19,2.38,border);
        tone*=shade;
      }

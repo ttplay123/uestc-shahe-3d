@@ -311,7 +311,7 @@ function hoardings({part,beam,panel,lamp,hitBox,group}){
  for(let i=1;i<path.length;i++){
    const [x,z]=path[i-1],[u,v]=path[i],dx=u-x,dz=v-z,len=Math.hypot(dx,dz),t=Math.atan2(dz,dx);
    const px=(x+u)/2,pz=(z+v)/2;
-   const green=i>=3;
+   const green=i>=2;
    const span=Math.ceil(len/2.96);
    if(green){
      const start=verts.length/3;

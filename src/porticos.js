@@ -1,6 +1,6 @@
 import {basis,angle,d2,indexById,places,data,center} from './places.js';
 import {tunnel,portals} from './passage.js';
-import {dining,stair} from './activity.js';
+import {dining,stair,wanyou} from './activity.js';
 export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
 export function residenceEdge(id){
  const site=indexById[id],e=places[id].entry,r=site.rings[0][0],segs=[];
@@ -25,6 +25,7 @@ export const fronts={
  B09:[data.edits.gui.court.center,data.edits.gui.court.az,17.5],
  L11:[data.edits.gui.street.center,data.edits.gui.street.az,7.2],
  A12:[[108,171],angle,24.7],
+ L13:[wanyou.origin,wanyou.az,21.4],
  A15:[[23.4,144.3],angle,23],
  A58:[[-59.65,-202.46],angle+Math.PI/2,33],
  T00:[tunnel.from,portals[0][1],8.5],
@@ -36,7 +37,7 @@ for(const {id,center,az} of [...data.edits.gates,...data.edits.services]){
 for(const {id,center,az} of data.edits.shops){
   fronts[id]=[center,az,{L02:11.7,L03:12.1,L04:14.8,L06:8.95,L07:11.25}[id]]
 }
-fronts.L05=[dining(stair.u,0),angle,stair.foot+4.1];
+fronts.L05=[dining(stair.u,stair.glass),stair.az,11.8];
 for(const id of residences){
   const edge=residenceEdge(id);
   if(edge)fronts[id]=[edge.cen,edge.az,id==='B05'?10.5:12.6]
@@ -77,6 +78,7 @@ export function entrySolid(entry,r){
  if(id==='A51')return x<18.25+r&&v<1.69+r||
    Math.abs(v-4.13)<.615+r&&mainPosts.some(column=>Math.abs(u-column)<.615+r);
  if(Math.abs(x-post)<.265+r&&Math.abs(v-row)<.265+r)return true;
+ if(id==='A15'&&Math.abs(x-4.25)<.295+r&&Math.abs(v-.31)<.295+r)return true;
  if(id==='A15'||id==='B09')return false; // both dining halls have passable doors
  return x<w*.47+r&&v<.44+r
 }

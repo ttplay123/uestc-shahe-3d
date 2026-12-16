@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {places,list,data,d2,match,itinerary,panoramaUrl,topOf,basis} from '../src/places.js';
 import {routeFrom,canWalk,sampleRoute,turns,contains} from '../src/routes.js';
-import {standing,scenicTree} from '../src/entrances.js';
-import grove from '../src/grove.json' with {type:'json'};
+import {standing} from '../src/entrances.js';
+import {trees} from '../src/trees.js';
 import {passage,tunnel,tunnelWorld,tunnelLocal} from '../src/passage.js';
 import {walkHeight,stair,dining} from '../src/activity.js';
 
@@ -13,7 +13,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
   assert.equal(data.edits.construction.history.building.ref,'w544286898');
   assert.equal(match('A12')[0].name,'风华餐厅');
   assert.equal(match('a15')[0].name,'阳光餐厅');
-  assert.deepEqual(match('风华').map(p=>p.id),['A12','A14']);
+  assert.deepEqual(match('风华').map(p=>p.id),['A12','A14','L13']);
   assert.equal(data.buildings.find(b=>b.id==='A14').osmName,'风华餐厅');
   assert.equal(data.edits.services.find(s=>s.id==='A14').facade,'A13');
   const homes=['B10','B07','B06','B02','B05','B18'];
@@ -34,7 +34,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,78);
+  assert.equal(list.length,79);
   assert.ok(!list.some(p=>p.id===data.edits.construction.history.building.id));
   for(const p of list){
     assert.ok(p.entry&&p.entry.every(Number.isFinite),p.id);
@@ -91,7 +91,7 @@ test('Campus names and map access points match local references',()=>{
   assert.ok(routeFrom('A06','L01').length<30);
   assert.ok(!canWalk(places.L01.xy));
   for(const pt of [places.L01.entry,standing.L01.pos,standing.A54.pos])assert.ok(canWalk(pt));
-  const inside=grove.filter(scenicTree).filter(p=>data.campus.some(g=>contains(p,g[0])));
+  const inside=trees.filter(p=>data.campus.some(g=>contains(p,g[0])));
   assert.ok(inside.length>1200);
   assert.ok(!inside.some(p=>contains(p,data.edits.station.ring)))
 });

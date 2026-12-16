@@ -54,7 +54,7 @@ function select(id){
  }
  const p=places[id];if(!p)return;
  travel.stop(false);query.blur();presets.hidden=true;
- if(route&&lastPanel==='route'){
+ if(route&&lastPanel==='route'&&route.via!=='meal'){
    plan(filters.a,id,filters.mapped);return
  }
  current=p;route=null;rig.route(null);panel.detail(p);title(id);rig.showPlace(p)
@@ -97,7 +97,8 @@ function noGL(){
 }
 function makeLink(){
  const hash=new URLSearchParams();
- if(route){hash.set('from',route.a);hash.set('to',route.b);if(route.mapped)hash.set('mapped','1');if(route.via)hash.set('via',route.via)}
+ if(route?.via==='meal')hash.set('tour','meal');
+ else if(route){hash.set('from',route.a);hash.set('to',route.b);if(route.mapped)hash.set('mapped','1');if(route.via)hash.set('via',route.via)}
  else if(current)hash.set('place',current.id);
  else if(Object.hasOwn(places,pose)||shots.includes(pose))hash.set('shot',pose);
  if(rig.time)hash.set('light',rig.time);
@@ -109,7 +110,8 @@ function makeLink(){
 function restoreHash(){
  const h=new URLSearchParams(location.hash.slice(1));
  const a=h.get('from'),b=h.get('to'),p=h.get('place'),s=h.get('shot');
- if(Object.hasOwn(places,a)&&Object.hasOwn(places,b))plan(a,b,h.get('mapped')==='1',true,h.get('via')||'');
+ if(h.get('tour')==='meal')plan('A58','A58',false,true,'meal');
+ else if(Object.hasOwn(places,a)&&Object.hasOwn(places,b))plan(a,b,h.get('mapped')==='1',true,h.get('via')||'');
  else if(Object.hasOwn(places,p))select(p);
  else if(shots.includes(s)||Object.hasOwn(places,s))preset(s);
  if(h.has('light'))clock(Number(h.get('light')));
