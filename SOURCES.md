@@ -36,7 +36,7 @@
 - [Esri World Imagery 点位元数据](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=104.0961%2C30.67655&geometryType=esriGeometryPoint&sr=4326&mapExtent=104.095%2C30.675%2C104.097%2C30.678&imageDisplay=1080%2C1440%2C96&tolerance=2&returnGeometry=false&layers=all&f=pjson)所示 Vantor 影像日期为 2026 年 1 月 10 日，分辨率 0.34 米，标注精度 8.47 米。仅用作地块状态和相对方位的交叉核对。旧图的 [A52 轮廓](https://www.openstreetmap.org/way/544286898)落在已清理的地块内，12 月双向实拍也能从转角直接看到图书馆，故现状模型与地址簿移除 A52。旧数据保存在 `edits.construction.history`，影像未打包。
 - 以 [A58](https://www.openstreetmap.org/way/852040273) 与 [主楼](https://www.openstreetmap.org/way/558240049) 的轮廓为平面参照。2026 年 12 月现场日间去程、夜间返程和四楼照片用于判断遮挡、材料与通行方向。原始照片留在本地，仓库只包括程序生成的模型与渲染预览。
 - 主区口上台阶后直行受阻，① 右转，去程左侧有竹篱，右侧深绿屏障后为停车场。② 从石柱间左转，沿围挡与桂花带走，右侧为图书馆的常闭侧门。③ 贴近楼角右转走石板路到广场，或直行汇入[校内道路](https://www.openstreetmap.org/way/665501073)。平面约束参照 [701271495](https://www.openstreetmap.org/way/701271495) 和 [701271510](https://www.openstreetmap.org/way/701271510)。`plaza` 段连接既有道路，选用仅走已记录道路时排除该段。`edits.construction.closed` 保留原封闭边和地块，`edits.walkEnds` 保存退至窗台和围挡外侧前的旧终点。
-- 两侧各两组双栏阅报架、通向正门平台的坡道、主楼端部拱窗、常绿树支撑杆和单车停放区按照片布置。可更换的拍照装饰只表达位置与配色，文字待核对。门后的设施只复原外侧可见部分。窗后桌面和帘片只供立面表现。
+- 两侧各两组双栏阅报架、通向正门平台的坡道、主楼端部拱窗、常绿树支撑杆和单车停放区按照片布置。可更换的拍照装饰只表达位置与配色，文字待核对。正门中间为玻璃分格，流通服务台属于室内，未在外立面展示。窗后桌面和帘片只供立面表现。
 
 ### 尺寸依据与限制
 

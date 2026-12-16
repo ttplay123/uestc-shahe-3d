@@ -7,7 +7,7 @@ import {world,groundImage} from './environment.js';
 import {walkHeight,stairRim,dining,stair} from './activity.js';
 import {standing,fronts} from './entrances.js';
 import {student} from './student.js';
-import {steering,followCamera,footLevel,groundLevel,reach} from './walking.js';
+import {steering,stickAxes,followCamera,footLevel,groundLevel,reach} from './walking.js';
 import {inHall,indoorPortals} from './hall.js';
 import {gui,inGui} from './gui.js';
 import {tunnelLocal,tunnel} from './passage.js';
@@ -536,7 +536,7 @@ export async function makeCamera(ui){
    if(turn)manualTurn(turn*dt*1.63);
    wheelMotion*=Math.pow(.001,dt);
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
-   const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0);
+   const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0,joy[0]!==0||joy[1]!==0);
    position=control.point;theta=control.yaw;
    if(d2(position,places.G02.entry)>6.2)exitReady=true;
    if(exitReady&&leaving(previous,position)){
@@ -681,18 +681,29 @@ export async function makeCamera(ui){
   },{passive:false})
  }
  const pad=ui.pad,nub=pad.querySelector('span');
+ let padPointer=null,padX=0,padY=0,padRadius=0;
  function stick(e){
-   const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-   const r0=r.width*.30,len=Math.hypot(x,y),d=Math.max(len,r0);
-   joy=len<r0*.13?[0,0]:[x/d,y/d];
-   if(Math.abs(joy[0])<.075*Math.abs(joy[1]))joy[0]=0;
-   if(Math.abs(joy[1])<.075*Math.abs(joy[0]))joy[1]=0;
-   nub.style.transform='translate('+joy[0]*r0+'px,'+joy[1]*r0+'px)';dirty()
+   const next=stickAxes(e.clientX-padX,e.clientY-padY,padRadius);
+   if((joy[0]||joy[1])&&!next[0]&&!next[1])steeringInput.reset();
+   joy=next;
+   nub.style.transform='translate('+joy[0]*padRadius+'px,'+joy[1]*padRadius+'px)';dirty()
  }
- let padPointer=null;
- pad.addEventListener('pointerdown',e=>{if(padPointer!=null)return;padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);stick(e)});
+ pad.addEventListener('pointerdown',e=>{
+   if(padPointer!=null)return;
+   const r=pad.getBoundingClientRect();
+   padRadius=r.width*.30;padX=r.left+r.width/2;padY=r.top+r.height/2;
+   // A thumb landing anywhere on the central knob starts at rest.
+   if(Math.hypot(e.clientX-padX,e.clientY-padY)<=padRadius*.55){
+     padX=e.clientX;padY=e.clientY
+   }
+   padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);stick(e)
+ });
  pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))stick(e)});
- pad.addEventListener('lostpointercapture',()=>{padPointer=null;joy=[0,0];steeringInput.release();nub.style.transform='';dirty()});
+ function releaseStick(e){
+   if(padPointer!==e.pointerId)return;
+   padPointer=null;joy=[0,0];steeringInput.reset();nub.style.transform='';dirty()
+ }
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(event,releaseStick);
  window.addEventListener('keydown',e=>{
   if(!['walk','journey'].includes(active)||document.querySelector('dialog[open]')||e.target.matches('select,input,textarea')||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.code==='KeyV'||e.code==='KeyR'&&active==='walk'){

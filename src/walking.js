@@ -11,6 +11,21 @@ import {libraryLevel} from './library-layout.js';
 
 export const walkingSpeed=3.65,runningSpeed=7.6;
 
+// A 105px pad has only ~32px of thumb travel. Suppress small lateral errors
+// without a discontinuity when the user deliberately rolls into a diagonal.
+export function stickAxes(x,y,radius){
+ const length=Math.hypot(x,y);
+ if(length<=radius*.17)return [0,0];
+ const speed=Math.min(1,(length/radius-.17)/.83);
+ const ax=Math.abs(x),ay=Math.abs(y);
+ const slope=Math.min(ax,ay)/Math.max(ax,ay);
+ const t=Math.min(1,Math.max(0,(slope-.25)/.38));
+ const cross=t*t*(3-2*t);
+ if(ax<ay)x*=cross;else y*=cross;
+ const scale=speed/Math.hypot(x,y);
+ return [x*scale||0,y*scale||0]
+}
+
 // A held direction uses the bearing at the start of that gesture, not the rotating lens.
 export function steering(){
  let base=null,goal=null;
@@ -19,14 +34,17 @@ export function steering(){
    if(base!==null)base+=delta;
    goal=null
  }
- function drive(p,theta,forward,side,dt,running,manual=false){
+ function drive(p,theta,forward,side,dt,running,manual=false,stick=false){
    const magnitude=Math.hypot(forward,side);
    let next=p;
    if(magnitude>.0001){
      base??=theta;
      next=advance(p,base,forward,side,dt,running);
      const dx=next[0]-p[0],dy=next[1]-p[1];
-     if(Math.hypot(dx,dy)>.0001)goal=Math.atan2(dx,dy)
+     // Contact can alternate between sliding and a free step. Keep the
+     // joystick's requested bearing independent of those collision corrections.
+     if(Math.hypot(dx,dy)>.0001)goal=stick?base+Math.atan2(side,forward):Math.atan2(dx,dy);
+     else if(stick)goal=null
    }else base=null;
    if(manual)goal=null;
    if(goal!==null){
