@@ -1,7 +1,6 @@
 import * as T from 'three';
 import {data,basis} from './places.js';
-import {dining,stair,stairHeight,frontPoint} from './activity.js';
-import {doorFraction} from './hall.js';
+import {dining,stair,stairHeight,frontPoint,glassSlide,entranceHalf} from './activity.js';
 import {diningRoom} from './dining.js';
 import {drinks} from './drinks.js';
 
@@ -16,16 +15,20 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  };
  // Glass entrance and indoor stairs behind the pink stucco wall.
  const {glass:g}=stair;
- const vestibule=plane(stair.facade,az);
+ const jamb='#252d31',plaster='#efe8d4';
+ const panelOffset=g-stair.inset-.44;
+ const vestibule=plane(frontPoint(0,panelOffset),az);
  const stairBox=(v,z,width,h,d,ink)=>q(u,v,z,width,h,d,ink,indoor);
  stairBox(1.26,4.32,w+.4,8.64,.35,'#ebe5d9');
  stairBox((g+.98)/2,8.53,w+.1,.19,g-1.42,'#e7e2da');
  stairBox((foot+g)/2,.016,w,.047,g-foot,'#c4bfb4');
  for(const side of [-1,1]){
    q(u+side*w/2,(g+.98)/2,4.28,.24,8.56,g-1.42,'#efeae1',indoor);
-   q(u+side*1.65,g,1.55,.46,3.1,.24,'#bc9e8c');
-   q(u+side*1.39,g+.02,1.55,.076,3.1,.13,steel);
-   q(u+side*(w/2+.17),7.7,2.03,.15,4.06,13.3,'#dfd8cb',indoor);
+   const gap=side<0?2.84:2.32;
+   q(u+side*(gap+entranceHalf)/2,g-.106,1.655,gap-entranceHalf,3.31,.435,plaster);
+   q(u+side*(gap+entranceHalf)/2,g+.122,.209,gap-entranceHalf,.318,.054,'#534f48');
+   q(u+side*(entranceHalf+.042),g+.047,1.428,.099,2.796,.175,jamb);
+   q(u+side*(w/2+.17),(g+1.05)/2,2.03,.15,4.06,g-1.05,'#dfd8cb',indoor);
  }
  for(const v of [2.2,5.5,9.9,12.8]){
    const y=v>foot?3.11:8.38;
@@ -36,8 +39,10 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  stairBox(1.73,rise+1.18,.064,2.36,.11,frame);
  stairBox(1.6,rise+2.69,3.01,.55,.2,'#294959');
  label('学生活动中心',f(u,1.71),az,2.84,.41,rise+2.7,'#ffffff',null,'sans','L05');
- q(u,g,2.99,2.83,.46,.08,'#253437');
- q(u,g+.08,2.765,2.74,.044,.15,steel);
+ q(u,g-.106,3.004,2*entranceHalf,.628,.435,plaster);
+ q(u,g+.089,2.743,2*entranceHalf+.188,.132,.122,jamb);
+ q(u,g+.104,.073,2*entranceHalf+.16,.039,.23,'#66645d');
+ q(u,g-.72,3.008,1.55,.039,.32,'#fff4de',glowing);
  q(u,g-.67,3.28,w,.21,1.65,frame);
  const slides=[];
  for(const side of [-1,1]){
@@ -47,10 +52,14 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
      obj.position.set(x,y,z);leaf.add(obj)
    };
    const trim=new T.MeshPhongMaterial({color:steel});
-   add(0,1.38,1.35,2.68,new T.MeshPhongMaterial({color:'#7a99a6',opacity:.33,transparent:true,depthWrite:false}));
-   for(const b of [-.66,.66])add(b,1.38,.044,2.71,trim);
-   for(const z of [.085,1.08,2.7])add(0,z,1.35,.064,trim);
-   add(-side*.53,1.23,.045,.53,trim,.08);
+   const rail=new T.MeshPhongMaterial({color:jamb});
+   add(0,1.38,entranceHalf,2.63,new T.MeshPhongMaterial({color:'#203447',opacity:.74,transparent:true,depthWrite:false,shininess:104}));
+   for(const s of [-1,1])add(s*(entranceHalf/2-.025),1.38,.054,2.63,rail);
+   for(const z of [.103,2.675])add(0,z,entranceHalf,.085,rail);
+   add(0,1.013,entranceHalf,.048,new T.MeshLambertMaterial({color:'#aec3bd'}),.025);
+   const x=-side*(entranceHalf/2-.14);
+   add(x,1.293,.04,.578,trim,.089);
+   for(const y of [1.03,1.55])add(x,y,.053,.045,trim,.055);
    slides.push({leaf,side})
  }
  // The pink finish is part of the wall. Only the transparent canopy projects.
@@ -64,7 +73,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
    [-2.3,5.62,-1.09,4.38],[-1.09,4.38,.94,5.58],[-1.09,4.38,-.8,3.33],
    [-1.09,4.38,-2.3,3.46],[.94,5.58,.65,3.33],[.65,3.33,2.3,4.74]
  ]){
-   const A=frontPoint(u+x0,.546),B=frontPoint(u+x1,.546);
+   const A=frontPoint(u+x0,panelOffset+.546),B=frontPoint(u+x1,panelOffset+.546);
    tracery.push(A[0],y0,-A[1],B[0],y1,-B[1])
  }
  const grooves=new T.BufferGeometry();
@@ -72,22 +81,22 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  scene.add(new T.LineSegments(grooves,new T.LineBasicMaterial({color:'#382e2d'})));
  Array.from('学生活动中心').forEach((ch,i)=>{
    const h=8.64-i*.906;
-   label(ch,frontPoint(u+.038,.565),az,.884,.88,h-.043,'#4f4035',null,'kai','L05');
-   label(ch,frontPoint(u,.594),az,.875,.87,h,'#f6d696',null,'kai','L05')
+   label(ch,frontPoint(u+.038,panelOffset+.565),az,.884,.88,h-.043,'#4f4035',null,'kai','L05');
+   label(ch,frontPoint(u,panelOffset+.594),az,.875,.87,h,'#f6d696',null,'kai','L05')
  });
  vestibule(u,1.35,3.36,5.03,.074,2.29,'#93b0af',lobby);
  vestibule(u,2.5,3.33,5.14,.086,.083,steel);
  for(const i of [-1,0,1]){
    vestibule(u+i*2.37,1.36,3.32,.076,.078,2.35,steel);
    if(!i)continue;
-   const a=frontPoint(u+i*2.37,.56),b=frontPoint(u+i*2.37,2.48);
+   const a=frontPoint(u+i*2.37,panelOffset+.56),b=frontPoint(u+i*2.37,panelOffset+2.48);
    const top=new T.Vector3(a[0],4.84,-a[1]),tip=new T.Vector3(b[0],3.4,-b[1]);
    const tie=new T.Mesh(new T.CylinderGeometry(.027,.027,top.distanceTo(tip),6),new T.MeshLambertMaterial({color:steel}));
    tie.position.lerpVectors(top,tip,.5);
    tie.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),top.sub(tip).normalize());scene.add(tie)
  }
  selectable('A15',frontPoint(0,2.4),az,2.23,17.52,4.41,.2);
- selectable('L05',frontPoint(u,.3),az,4.65,4.58,9.28,.5);
+ selectable('L05',frontPoint(u,panelOffset+.3),az,4.65,4.58,9.28,.5);
  // Straight two-flight stairs. The sloped rails follow the same rise and run as walking.
  q(u,top/2,rise/2,w,rise,top+.01,'#b1a895');
  q(u,top/2,rise-.048,w,.096,top+.016,'#d2c9bc');
@@ -131,12 +140,11 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  }
  for(const shop of data.edits.shops)if(shop.id!=='L07'&&shop.id!=='L04')shopFront(shop);
  const room=diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lobby});
- const entry=f(u,g);
  return (p,eye)=>{
    room(p,eye);
-   const open=Math.max(doorFraction(p,entry),doorFraction(eye,entry));
+   const open=Math.max(glassSlide(p),glassSlide(eye));
    for(const {leaf,side} of slides){
-     const [x,y]=f(u+side*(.69+1.28*open),g+.12);
+     const [x,y]=f(u+side*entranceHalf*(.5+open),g);
      leaf.position.set(x,0,-y)
    }
  };

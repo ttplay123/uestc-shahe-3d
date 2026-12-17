@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {places,match,data,d2,lerpXY} from '../src/places.js';
+import {places,match,data,d2,lerpXY,basis} from '../src/places.js';
 import {canWalk,mealLoop,routeFrom,sampleRoute,turns} from '../src/routes.js';
 import {advance,walkingSpeed,runningSpeed,followCamera,footLevel} from '../src/walking.js';
-import {stair,frontPoint,localStair,dining,wanPoint,wanyou,walkHeight} from '../src/activity.js';
+import {stair,frontPoint,localStair,dining,wanPoint,wanyou,walkHeight,glassSlide} from '../src/activity.js';
 import {along,hallZone,atRear,hallLocal,counters,pillars,tables,screens,dividers} from '../src/hall.js';
 import {at as street,rails,cycles,garageAt,hoops,mirrors,bins,bus,boards,shops,lamps} from '../src/loop-layout.js';
 
@@ -67,6 +67,32 @@ test('Furniture, columns, divider walls and glass panes leave only the actual op
  for(const x of [-4.25,4.25])assert.ok(!canWalk(frontPoint(x,2.41)));
  for(const t of [0,5.44,32.3,36.5,40.7,63])assert.ok(canWalk(along(t)));
  assert.ok(!canWalk(atRear(3,-36.5))&&!canWalk(atRear(3,-2)))
+});
+
+test('Activity Centre glass aligns with Luckin, with a level threshold before the enclosed stairs',()=>{
+ const {u,glass,foot,inset,az}=stair,coffee=data.edits.shops.find(s=>s.id==='L03');
+ const door=basis(coffee.center,coffee.az)(-coffee.width/2+1.289,coffee.glass);
+ const at=(x,v)=>dining(u+x,v);
+ assert.ok(Math.abs(localStair(door)[1]-glass)<1e-6);
+ assert.ok(d2(places.L05.xy,at(0,glass))<.001);
+ assert.ok(foot<inset&&inset<glass&&glass-foot>1);
+ for(let v=glass+4;v>=foot;v-=.08){
+   assert.ok(canWalk(at(0,v)));
+   assert.equal(walkHeight(at(0,v)),0)
+ }
+ for(const sign of [-1,1]){
+   assert.ok(!canWalk(at(sign*1.2,glass)));
+   assert.equal(glassSlide(at(sign*2.5,glass)),0)
+ }
+ assert.equal(glassSlide(at(0,glass+3.8)),0);
+ assert.equal(glassSlide(at(0,glass)),1);
+ assert.equal(glassSlide(at(0,foot)),0);
+ for(const fast of [false,true]){
+   const speed=fast?runningSpeed:walkingSpeed;
+   const p=advance(at(0,glass+4),-az,1,0,(glass+5-foot)/speed,fast);
+   assert.ok(d2(p,at(0,foot-1))<.002&&footLevel(p)>0);
+   assert.ok(d2(advance(p,-az,-1,0,(glass+5-foot)/speed,fast),at(0,glass+4))<.002)
+ }
 });
 
 test('Indoor activity stairs and the outside Wanyou stairs are separate, with closed upper doors',()=>{

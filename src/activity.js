@@ -26,6 +26,14 @@ export function wanHeight(p,steps=false){
  return wanyou.rise*(steps?Math.ceil(t*wanyou.steps)/wanyou.steps:t)
 }
 const c=Math.cos(az),s=Math.sin(az);
+export const entranceHalf=1.09;
+// A visitor looking along the street or standing upstairs leaves the doors shut.
+export function glassSlide(p){
+ if(!p)return 0;
+ const [x,v]=localStair(p);
+ const t=Math.max(0,Math.min(1,(2.88-Math.abs(v-stair.glass))/1.83,(1.97-Math.abs(x))/.79));
+ return t*t*(3-2*t)
+}
 export const stairRim=[dining(u-width/2,0),dining(u+width/2,0),dining(u+width/2,stair.glass),dining(u-width/2,stair.glass),dining(u-width/2,0)];
 export function localStair([x,y]){
  const dx=x-origin[0],dy=y-origin[1];
@@ -35,7 +43,7 @@ export function stairSpace(p,r){
  const [x,v]=localStair(p),a=Math.abs(x);
  if(v<-.15-r||v>stair.glass+.2+r||a>width/2+.25+r)return;
  if(a>width/2-.16-r||v<=foot+r&&a>width/2-.28-r||v<1.49+r)return false;
- return v<stair.inset-.72-r||a<1.42-r
+ return v<stair.glass-.32-r||a<entranceHalf-r
 }
 // The camera follows a continuous slope across the treads and levels out on the landings.
 export function stairHeight(v){

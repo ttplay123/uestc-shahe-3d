@@ -31,7 +31,7 @@ export function drinks(shop,{pos,draw:q,selectable,label,glowing,posts,lobby}){
  }
  const x=-w/2+1.289;
  for(const s of [-1,1]){
-   q(x+s*.468,v+.105,1.347,.91,2.362,.14,'#395b67',lobby);
+   q(x+s*.468,shop.glass,1.347,.91,2.362,.14,'#395b67',lobby);
    q(x+s*.938,v+.232,1.37,.075,2.46,.17,steel);
    q(x+s*.126,v+.274,1.226,.039,.52,.059,milk)
  }
