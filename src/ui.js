@@ -1,5 +1,5 @@
 import {
- createElement, Landmark, Search, X, Sun, Sunset, Moon, Share2, Info, Navigation2, Scan, Tags,
+ createElement, Landmark, Search, X, Sun, Sunset, Moon, Share2, Info, Navigation2, Scan, Tags, Scissors, Banknote, Smartphone,
  House, Plus, Minus, Maximize, Minimize, MapPin, Route, Footprints, Compass, Map as MapIcon, ChevronLeft,
  ChevronRight, ChevronUp, Undo2, Github, Download, Copy, ImageDown, ArrowLeft, ExternalLink, LibraryBig,
  School, Building2, BedDouble, Utensils, Trees, Goal, DoorOpen, ChevronsUpDown, ArrowDownUp, Circle,
@@ -8,7 +8,7 @@ import {
  ShoppingBasket, ShoppingBag, Church, ArrowUpRight, Navigation, ArrowUpFromLine, Package, Volleyball, Coffee, CupSoda, Eye, PersonStanding, Gauge, Printer, Construction
 } from 'lucide';
 import {list,places,popular,topOf,data} from './places.js';
-const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags,House,Plus,Minus,
+const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags,Scissors,Banknote,Smartphone,House,Plus,Minus,
  Maximize,Minimize,MapPin,Route,Footprints,Compass,Map:MapIcon,ChevronLeft,ChevronRight,ChevronUp,Undo2,
  Github,Download,Copy,ImageDown,ArrowLeft,ExternalLink,LibraryBig,School,Building2,BedDouble,Utensils,
  Trees,Goal,DoorOpen,ChevronsUpDown,ArrowDownUp,Circle,Flag,Play,Pause,SkipBack,SkipForward,RotateCcw,
@@ -31,7 +31,7 @@ export function mount(root=document){
 export function setIcon(btn,name,label){
  drawIcon(btn,name,19);btn.title=label;btn.ariaLabel=label
 }
-export const symbol=p=>p.id.startsWith('S05')?'Goal':({C01:'Construction',L12:'ShoppingBag',L11:'DoorOpen',L10:'Printer',T02:'ArrowUpFromLine',A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',L06:'Package',L02:'ShoppingBasket',L03:'Coffee',L07:'CupSoda',L08:'DoorOpen',L14:'DoorOpen',L04:'ShoppingBasket',L05:'GraduationCap',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
+export const symbol=p=>p.id.startsWith('S05')?'Goal':({C01:'Construction',L12:'ShoppingBag',L11:'DoorOpen',L10:'Printer',T02:'ArrowUpFromLine',A51:'Landmark',A58:'LibraryBig',A17:'ShoppingBasket',L01:'Package',L06:'Package',L02:'ShoppingBasket',L03:'Coffee',L07:'CupSoda',L08:'DoorOpen',L14:'DoorOpen',L04:'ShoppingBasket',L05:'GraduationCap',L16:'Banknote',L17:'Smartphone',L18:'ShoppingBasket',L19:'Scissors',S06:'Volleyball',S03:'Waves',S01:'Goal',T00:'ArrowDownToLine',T01:'ArrowDownToLine'}[p.id]||
  ({教学:'School',宿舍:'BedDouble',校门:'DoorOpen',生活:'Utensils',运动:'Trophy',景观:'Trees'}[p.kind]||'MapPin'));
 let messageTimer;
 export function toast(text,ms=2600){

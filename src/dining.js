@@ -199,7 +199,7 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
  }
  const map=new T.CanvasTexture(sky);map.colorSpace=T.SRGBColorSpace;
  const tile=new T.Mesh(new T.PlaneGeometry(10.9,4.48),new T.MeshBasicMaterial({map}));
- const tx=X(862),tz=-depth(704),at=f(tx,tz);
+ const tx=X(862),tz=-depth(696),at=f(tx,tz);
  tile.position.set(at[0],3.66,-at[1]);tile.rotation.order='YXZ';tile.rotation.set(Math.PI/2,az,0);
  scene.add(tile);
  room(tx,tz,3.77,11.44,.21,4.94,ivory);

@@ -6,6 +6,7 @@ import {v3} from './architecture.js';
 import {world,groundImage} from './environment.js';
 import {walkHeight,stairRim,frontPoint,dining,stair,wanPoint,wanHeight,wanSpace,wanyou} from './activity.js';
 import {standing,fronts} from './entrances.js';
+import {shops} from './loop-layout.js';
 import {student} from './student.js';
 import {steering,stickAxes,followCamera,footLevel,groundLevel,reach} from './walking.js';
 import {approachingDoor} from './closed-doors.js';
@@ -21,9 +22,9 @@ const clamp=T.MathUtils.clamp;
 const cx=(a,b,t)=>a+(b-a)*t;
 const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const newSites=[...data.edits.services,...gates,gui.street];
+const newSites=[...data.edits.services,...gates,gui.street,...shops];
 const serviceViews=new Set([...newSites.map(s=>s.id),'T02','A15','S02','L05','L01','L08','L14',...data.edits.shops.map(s=>s.id)]);
-const servicePoints=[...data.edits.services,...data.edits.shops,{...data.edits.station,id:'L01'}];
+const servicePoints=[...data.edits.services,...data.edits.shops,...shops,{...data.edits.station,id:'L01'}];
 const fallbackImage=new Image();
 fallbackImage.src=groundImage;
 const spots={
@@ -47,7 +48,15 @@ const spots={
 for(const {id,center:point,az} of data.edits.pitches){
   spots[id]=[[...basis(point,az)(-33,3),35],[...point,1]]
 }
-for(const [id,d,h,u,z] of [['L14',14,3.15,-1.1,1.95],['L01',17.5,6.35,5.05,1.82],['L07',16.8,4.9,-3.4,2.08],['L08',16.6,4.5,3.82,2.03],['L02',13,5.87,-6.08,2.12],['L03',15.9,4.5,-.4,2.43],['L04',19.4,5.28,2.05,2.44],['L05',23.3,6.89,1.64,3.18],['L06',10.5,4.23,2.8,1.76]]){
+for(const {id,p,az,side} of shops){
+ const at=basis(p,az);
+ spots[id]=[[...at(id==='L16'?-3.2:side?-2.65:1.3,side?8.2:9.6),2.73],[...at(0,.84),2.08]]
+}
+for(const id of ['A06','A11']){
+ const [p,a]=fronts[id];
+ spots[id]=[[...basis(p,a)(0,14.5),3.27],[...p,2.6]]
+}
+for(const [id,d,h,u,z] of [['L14',14,3.15,-1.1,1.95],['L01',17.5,6.35,5.05,1.82],['L07',16.8,4.9,-3.4,2.08],['L08',16.6,4.5,3.82,2.03],['L02',13,5.87,-6.08,2.12],['L03',15.9,4.5,-.4,2.43],['L04',11.3,2.92,-4.1,2.27],['L05',23.3,6.89,1.64,3.18],['L06',10.5,4.23,2.8,1.76]]){
   const [pt,a]=fronts[id];
   spots[id]=[[...basis(pt,a)(u,d),h],[...basis(pt,a)(0,id==='L05'?4.4:0),z]]
 }
@@ -544,7 +553,7 @@ export async function makeCamera(ui){
      groundPitch+=(inclination*.88-groundPitch)*Math.min(1,dt*6);
      const exiting=(trip.b==='L08'||trip.b==='A15'||trip.b==='L14')&&trip.segments.some(s=>s.kind==='diningHall')||
        trip.b==='L11'&&trip.segments.some(s=>s.kind==='guiHall');
-     const storefront=!exiting&&(trip.b.startsWith('L')||trip.b==='A15'||trip.b==='A14');
+     const storefront=!exiting&&(trip.b.startsWith('L')||trip.b==='A15'||trip.b==='A14'||data.edits.residenceFronts[trip.b]);
      const arrival=trip.altered&&trip.points.at(-1)!==places[trip.b].entry?null:storefront||trip.b==='C01'||trip.b==='A58'?standing[trip.b]?.target:trip.b.startsWith('S05')?places[trip.b].label:null;
      let desired=run>=trip.length-.25?view.angle:Math.atan2(ahead.p[0]-position[0],ahead.p[1]-position[1]);
      if(arrival&&trip.length-run<4.5){
@@ -662,7 +671,9 @@ export async function makeCamera(ui){
      if(contains(q,data.edits.rear.ring)||d2(q,data.edits.rear.center)<Math.min(3.75,13/scale))return 'L08';
      const bridgePoint=onBridge(q,Math.min(2.2,6/scale));
      if(bridgePoint&&bridgePoint.leg.kind!=='footway')return 'T02';
-     const shop=[...data.edits.shops,...newSites].find(b=>contains(q,b.ring)||d2(q,b.center)<Math.min(6.5,16/scale));
+     const sites=[...data.edits.shops,...newSites];
+     const shop=sites.find(b=>contains(q,b.ring))||sites
+       .filter(b=>d2(q,b.center)<Math.min(6.5,16/scale)).sort((a,b)=>d2(q,a.center)-d2(q,b.center))[0];
      if(shop)return shop.id;
      if(data.grounds.some(([k,poly])=>k==='basketball'&&contains(q,poly[0])))return 'S02';
      const pitch=data.edits.pitches.find(p=>contains(q,p.ring));

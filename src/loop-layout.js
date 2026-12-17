@@ -16,18 +16,16 @@ for(const [a,b] of edges){
  traces.box([(p[0]+q[0])/2,(p[1]+q[1])/2],Math.atan2(q[1]-p[1],q[0]-p[0]),d2(p,q)+1.5,1.18)
 }
 export const rails=[],cycles=[],lamps=[],avenue=[],boards=[],bins=[],hoops=[],bollards=[],mirrors=[];
-export const shops=[
- {name:'炸鸡',x:14.47,z:1.37,width:3.29,side:0,ink:'#f6e4c8',panel:'#8c3026',shutter:true},
- {name:'ATM 自助银行服务',x:16.38,z:-1.8,width:4.32,side:1,ink:'#f8fcff',panel:'#246698'},
- {name:'中国电信  5G',x:16.39,z:-7.22,width:6.47,side:1,ink:'#fff',panel:'#114890'},
- {name:'',x:16.4,z:-12.16,width:3.3,side:1,ink:'#fff',panel:'#d48760'},
- {name:'',x:16.4,z:-15,width:2.35,side:1,ink:'#372c29',panel:'#ebe3d6',shutter:true}
-];
-for(const b of shops){
- b.p=at(b.x,b.z);b.az=az+Math.PI*.5*b.side;
- fixtures.box(b.p,b.az,b.width,1.79)
-}
+export const shops=data.edits.sunshineShops.map(b=>{
+ const p=data.landmarks[b.id][1],angle=az+Math.PI*.5*b.side,point=basis(p,angle),w=b.width/2;
+ const ring=[point(-w,-.895),point(w,-.895),point(w,.895),point(-w,.895),point(-w,-.895)];
+ return {...b,name:data.landmarks[b.id][0],p,center:p,az:angle,ring}
+});
+for(const b of shops)fixtures.box(b.p,b.az,b.width,1.79);
 const box=(x,z,w,d)=>fixtures.box(at(x,z),az,w,d);
+box(-14.82,.35,16.7,.82);
+box(16.11,-17.53,1.19,3.15);
+box(17.04,-18.052,.815,2.038);
 function rail(x,z,u,v,kind='court'){
  const a=at(x,z),b=at(u,v),length=d2(a,b),center=at((x+u)/2,(z+v)/2),angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
  rails.push({a,b,center,angle,length,kind,x,z,u,v});
@@ -58,6 +56,7 @@ for(const u of [-4.48,3.19]){
 // Midday shade and winter leaf loss differ along the two approaches.
 const plant=(x,z,r,h,type)=>{
  const p=at(x,z);
+ if(type==='plane'&&x>27&&x<28&&z< -20&&z> -35)return; // keep the market frontage visible
  if(!traces.blocked(p,.53)&&!fixtures.blocked(p,.54))avenue.push([...p,r,h,type])
 };
 function row(x,z,u,v,n,type,r=3.42,h=11.47){
@@ -78,7 +77,7 @@ row(27.12,-218,27.1,-150.3,10,'evergreen');
 row(34.97,-150,117.3,-150,10,'evergreen',2.68,9.88);
 row(37.7,-234.25,124,-234.24,13,'evergreen',4.6,13.4);
 row(65,-221.13,121,-220.67,8,'evergreen',3.83,12.6);
-for(const x of [4.34,9.81,15.76,21.1,26.4])plant(x,5.83,2.17,6.39,'evergreen');
+for(const x of [-31.6,-21.8,-15.1,-8.8,26.4])plant(x,5.96,1.91,8.51,'evergreen');
 for(let i=0;i<4;i++)for(let j=0;j<3;j++)plant(109+i*5.74,-302.7-j*6.54,3.39,14.54,'plane');
 for(const x of [-111,-100,-90,-79,-57,-42,-27,-5,5.38,15.91,24.34])plant(x,-94.5,4.6,13.16,'plane');
 function furnishing(x,z,kind,r=.22){

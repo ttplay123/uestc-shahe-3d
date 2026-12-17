@@ -1,4 +1,4 @@
-import {basis} from './places.js';
+import {basis,data} from './places.js';
 import {canWalk} from './routes.js';
 import {estimatedDoors} from './closed-doors.js';
 import {fronts} from './porticos.js';
@@ -39,6 +39,12 @@ standing.L05.pitch=.26;
 standing.L08={pos:along(-10.45),target:along(0),pitch:.052};
 standing.A15={pos:along(hall.exit+21),target:along(hall.exit),pitch:.063};
 standing.L07.pitch=.064;
+for(const {id,door} of [...data.edits.sunshineShops,...data.edits.shops]){
+ if(door===undefined)continue;
+ const [center,az]=fronts[id],at=basis(center,az);
+ const pos=at(door,id==='L04'?10.7:id==='L07'?9.35:8.27);
+ if(canWalk(pos))standing[id]={pos,target:at(door,0),pitch:.064}
+}
 standing.L02.pos=basis(...fronts.L02.slice(0,2))(-3.89,10.88);
 standing.T00={pos:bypass[0],target:bypass[1],pitch:.022};
 standing.C01={pos:bypass[3],target:site.center,pitch:.18};

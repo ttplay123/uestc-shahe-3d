@@ -129,7 +129,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
      selectable('L05',f(u,v),az,h*.5,w,h,run/4)
    }
  }
- for(const shop of data.edits.shops)shopFront(shop);
+ for(const shop of data.edits.shops)if(shop.id!=='L07'&&shop.id!=='L04')shopFront(shop);
  const room=diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lobby});
  const entry=f(u,g);
  return (p,eye)=>{
@@ -143,7 +143,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  function shopFront(shop){
    const {id,center,az:a,width,depth}=shop;
    const pos=basis(center,a),draw=plane(center,a),v=depth/2;
-   const length={L02:6.16,L03:4.26,L04:7.2,L06:1.94,L07:4.33}[id];
+   const length={L02:6.16,L03:4.26,L06:1.94}[id];
    const span=width+(id==='L02'?.48:1.06);
    draw(0,v+length/2,.012,span,.024,length,'#bcb6ab');
    const nx=Math.round(span/1.13),ny=Math.ceil(length/.86);
@@ -193,11 +193,8 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
      draw(0,v+.17,.155,width+.36,.25,1.05,'#b5b3a7');
      return
    }
-   if(id==='L03'||id==='L07')return drinks(shop,{pos,draw,selectable,label,glowing,posts,lobby});
-   const kiosk=id==='L02';
-   const red=kiosk?'#006856':'#e9ebdf';
-   const detail=kiosk?'#ffe3a4':'#60a42c';
-   const title=kiosk?'欣苑小卖部':'CampusMart  好邻居';
+   if(id==='L03')return drinks(shop,{pos,draw,selectable,label,glowing,posts,lobby});
+   const red='#006856',detail='#ffe3a4';
    selectable(id,center,a,1.94,width,3.88,depth+.15);
    draw(0,-.045,1.89,width,3.78,depth,'#d1c7b0');
    draw(0,v,1.46,width-.18,2.85,.12,'#243e48');
@@ -205,8 +202,8 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
    draw(0,v+.28,3.24,width+.09,.97,.46,red);
    draw(0,v+.54,2.77,width+.23,.083,.29,detail);
    draw(0,v+.21,3.79,width+.34,.16,.85,frame);
-   label(title,pos(0,v+.538),a,kiosk?4.22:10.55,.84,3.24,kiosk?'#ffffff':'#15583d',null,'sans',id);
-   const count=kiosk?5:9,period=(width-.22)/count;
+   label('欣苑小卖部',pos(0,v+.538),a,4.22,.84,3.24,'#ffffff',null,'sans',id);
+   const count=5,period=(width-.22)/count;
    for(let i=0;i<count;i++){
      const shift=i-(count-1)/2,x=shift*period;
      draw(x,v+.122,1.425,period-.085,2.46,.067,shift===0?'#183640':'#486771',shift===0?lobby:boxes);
@@ -236,21 +233,13 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
      draw(side*(width/2-.26),v+.55,3.22,.085,.55,.056,detail);
      draw(side*(width/2-.105),v+.38,1.41,.218,2.68,.27,frame)
    }
-   if(kiosk){
-     draw(0,.32,3.91,width+.65,.19,depth+1.36,'#405e5a');
-     draw(0,.24,4.03,width+.4,.094,depth+1.1,'#6e8785');
-     for(let j=-10;j<=10;j++)draw(j*.38,.2,4.1,.045,.06,depth+1.14,'#b4c4b9')
-   }
-   {
-     if(!kiosk){
-       draw(0,v+.75,2.68,width+.13,.14,.99,detail);
-       return
-     }
-     draw(0,v+.76,2.68,width+.12,.123,1.18,frame);
-     for(let i=0;i<19;i++){
-       const x=(i-9)*width/19;
-       draw(x,v+1.36,2.57,width/19,.226,.082,i%2?red:'#f9f3dc')
-     }
+   draw(0,.32,3.91,width+.65,.19,depth+1.36,'#405e5a');
+   draw(0,.24,4.03,width+.4,.094,depth+1.1,'#6e8785');
+   for(let j=-10;j<=10;j++)draw(j*.38,.2,4.1,.045,.06,depth+1.14,'#b4c4b9');
+   draw(0,v+.76,2.68,width+.12,.123,1.18,frame);
+   for(let i=0;i<19;i++){
+     const x=(i-9)*width/19;
+     draw(x,v+1.36,2.57,width/19,.226,.082,i%2?red:'#f9f3dc')
    }
  }
 }

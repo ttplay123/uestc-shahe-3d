@@ -28,7 +28,8 @@ test('The coffee bar, Shuyi and the rear entrance have independent addresses and
  }
  assert.equal(match('新华文体办公').length,0);
  const visit=routeFrom('L07','L08');
- assert.ok(visit.length>6&&visit.length<14);
+ assert.ok(visit.length>21&&visit.length<24);
+ assert.ok(Math.abs(visit.length-d2(places.L08.entry,places.L07.entry))<.01);
  for(let i=0;i<=visit.length;i+=.1)assert.ok(canWalk(sampleRoute(visit,i).p));
  assert.ok(hallLocal(places.L07.xy)[0]>0);
  assert.ok(!grove.filter(scenicTree).some(p=>contains(p,rear.ring)))

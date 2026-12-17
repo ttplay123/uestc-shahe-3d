@@ -1,9 +1,18 @@
-import {basis,angle,d2,indexById,places,data,center} from './places.js';
+import {basis,angle,d2,indexById,places,data,center,lerpXY} from './places.js';
 import {tunnel,portals} from './passage.js';
 import {dining,stair,wanyou} from './activity.js';
 export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
 export function residenceEdge(id){
  const site=indexById[id],e=places[id].entry,r=site.rings[0][0],segs=[];
+ const front=data.edits.residenceFronts[id];
+ if(front){
+   // Project the surveyed approach onto the long facade facing the dining hall.
+   const p=r[front.edge],q=r[front.edge+1],l=d2(p,q);
+   const t=((e[0]-p[0])*(q[0]-p[0])+(e[1]-p[1])*(q[1]-p[1]))/(l*l);
+   const cen=lerpXY(p,q,t),az=Math.atan2(q[1]-p[1],q[0]-p[0]);
+   const outside=(e[0]-cen[0])*Math.sin(az)-(e[1]-cen[1])*Math.cos(az);
+   return {cen,az:outside>0?az:az+Math.PI,l}
+ }
  for(let i=1;i<r.length;i++){
    const p=r[i-1],q=r[i],l=d2(p,q);
    if(l<8)continue;
@@ -37,6 +46,9 @@ for(const {id,center,az} of [...data.edits.gates,...data.edits.services]){
 }
 for(const {id,center,az} of data.edits.shops){
   fronts[id]=[center,az,{L02:11.7,L03:12.1,L04:14.8,L06:8.95,L07:11.25}[id]]
+}
+for(const {id,side} of data.edits.sunshineShops){
+  fronts[id]=[places[id].xy,data.edits.streetFrame.az+side*Math.PI/2,side?8.5:9.6]
 }
 fronts.L05=[dining(stair.u,stair.glass),stair.az,11.8];
 for(const id of residences){

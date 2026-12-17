@@ -77,7 +77,8 @@ panel(141,555,685,555);
 panel(685,555,685,716,'green');
 panel(799,546,799,591);
 panel(785,591,799,591);
-panel(785,591,785,716);
+// The wall ends at window 16. Its return must not meet the bakery's short arm.
+panel(785,591,785,654);
 panel(90,716,685,716);
 panel(90,716,90,739);
 panel(90,1017,90,1038);
@@ -116,7 +117,7 @@ export const bevel={
 fixtures.box(basis(bevel.center,bevel.angle)(0,-.62),bevel.angle,bevel.width,1.24);
 
 for(const [xs,ys] of [
- [[301,470],[320,433]],[[179,326],[823,936]],[[850,910],[685]],
+ [[301,470],[320,433]],[[179,326],[823,936]],[[850,910],[668]],
  [[706,853],[1005]],[[541],[904,1005]],[[682,869],[1122]]
 ]){
  for(const u of xs)for(const y of ys){
@@ -142,9 +143,13 @@ seats([516],[377],wood);
 seats([585,651],[433],wood);
 seats([143,216,290,363],[762,824],'#c3b6db');
 seats([143,216,290,363],[935,994],'#b1ccdf');
-seats([582,647],[894,953],mint);
 seats([830,886],[733],mint,2);
-seats([716,777,838],[1046,1100],mint);
+// Continue the mint seating through the open bays, leaving the column line
+// and both east-west aisles clear of chairs.
+seats([582,647],[894,953,1005],mint);
+seats([710,769,828],[894,953],mint);
+seats([777],[1005],mint);
+seats([716,777,838],[1054,1103,1152],mint);
 seats([578,641,704,767,830],[1245],mint);
 
 function onFloor(x,t) {

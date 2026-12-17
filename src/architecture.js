@@ -172,7 +172,7 @@ export function architecture(scene,low,reflection){
      c.fillText(text,px/2,wh*.53,px*.95)
    }else letters.forEach((ch,i)=>c.fillText(ch,px/2+(i-(letters.length-1)/2)*spacing,wh*.53,spacing*.96));
    const m=new T.MeshLambertMaterial({map:texture(c,false),transparent:true,alphaTest:.24,side:T.DoubleSide,emissive:ink,emissiveIntensity:0});
-   if(id==='C01'||id==='A58'&&bg==='#145c7a'||['L03','L07','L08','L05','L04'].includes(id)){
+   if(id==='C01'||id==='A58'&&bg==='#145c7a'||['L03','L07','L08','L05','L04','L15','L16','L17','L18','L19'].includes(id)){
      m.emissive.set(0xffffff);m.emissiveMap=m.map
    }
    const obj=new T.Mesh(new T.PlaneGeometry(w,h),m);obj.position.copy(v3(xy,y));obj.rotation.y=az;
@@ -340,9 +340,11 @@ export function architecture(scene,low,reflection){
     for(const k of [-.14,.14])q(k,.38,1.55,.049,.59,.115,'#e0dfd6');
     q(0,depth/2,.225,w,.45,depth+.36,'#b4ada2');
     for(let i=0;i<3;i++)q(0,depth+.18+i*.31,.08+(2-i)*.16,w+i*.46,.16,.46,'#b4ada2');
-    if(id==='A54'){
-      q(0,depth+.08,h-.07,w+.08,.84,.18,'#cebfaa');
-      label(sign,f(0,depth+.185),az,5.75,.76,h-.045,'#692e22',null,'sans',id)
+    if(id==='A54'||id==='A11'||id==='A06'){
+      const dorm=id!=='A54';
+      q(0,depth+.08,h-.07,w+.08,.84,.18,dorm?'#f2eee3':'#cebfaa');
+      label(sign,f(0,depth+.185),az,dorm?3.86:5.75,dorm?.54:.76,h-.045,'#692e22',null,'sans',id);
+      if(dorm)q(0,depth-.27,h-.493,2.25,.051,.23,'#fff6db',streetlamps)
     }else if(sign)label(sign,f(0,.39),az,Math.max(3.38,w*.71),Math.min(1.22,w*.15),h-.85,'#fff2d8','#824935','sans',id)
  }
  // A12 and A15 share the pale ochre dining hall palette, with different entrance proportions.

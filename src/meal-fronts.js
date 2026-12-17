@@ -1,10 +1,9 @@
 import * as T from 'three';
 import {wanyou as w,wanPoint,wanSide} from './activity.js';
-import {shops} from './loop-layout.js';
-import {basis} from './places.js';
+import {sunshineStreet} from './sunshine-street.js';
 
 export function mealFronts(scene,kit){
- const {plane,posts,label,hitBox,boxes,glowing,lobby}=kit;
+ const {plane,label,hitBox,lobby}=kit;
  const stair=plane(w.origin,w.az),cream='#e5bb6c',limestone='#e7dbba';
  const steel='#abb4b6',glass='#374d56';
  stair(0,w.top/2,w.rise/2,w.width,w.rise,w.top,cream);
@@ -50,27 +49,5 @@ export function mealFronts(scene,kit){
  label('万友餐厅',wanPoint(0,.52),w.az,2.61,.529,w.rise+2.98,'#f4d496',null,'kai','L13');
  stair(0,.41,w.rise+3.42,4.52,.19,1.31,limestone);
  hitBox('L13',wanPoint(0,w.foot/2),w.az,w.width+.39,w.rise+.98,w.foot,w.rise/2+.49);
- for(const shop of shops){
-   const {width,az,p,ink,name,panel,shutter}=shop,q=plane(p,az),point=basis(p,az);
-   q(0,-.42,1.99,width,3.97,1.84,'#e6ded0');
-   q(0,.56,1.46,width-.14,2.92,.35,shutter?'#9f9788':glass,lobby);
-   q(0,.62,3.41,width,1.05,.61,panel);
-   q(0,.54,4.04,width+.04,.24,.88,'#d6d1c3');
-   q(0,.78,2.91,width-.16,.069,.11,'#fff1d7',glowing);
-   for(const s of [-1,1])q(s*(width/2-.077),.59,1.42,.15,2.85,.31,limestone);
-   if(shutter){
-     for(let i=0;i<21;i++)q(0,.75,.26+i*.123,width-.34,.025,.034,'#807e71')
-   }else{
-     for(let i=-1;i<=1;i++)q(i*width*.26,.77,1.44,.057,2.68,.068,steel);
-     q(0,.78,2.41,width-.21,.061,.072,steel);
-     q(0,.803,1.15,width-.24,.084,.059,panel);
-     for(const side of [-1,1])q(.131*side,.84,1.2,.04,.42,.07,steel);
-     if(name.includes('ATM')){
-       q(-1.54,.8,1.47,.72,1.89,.28,'#dedfd7');
-       q(-1.54,.97,1.62,.53,.45,.07,'#296493',glowing)
-     }
-   }
-   if(name)label(name,point(0,.947),az,width-.13,.65,3.41,ink,null,'sans','A15');
-   for(let i=0;i<3;i++)q(0,.88-i*.31,.055+i*.082,width,.107,.56,'#aea89a')
- }
+ sunshineStreet(scene,kit);
 }

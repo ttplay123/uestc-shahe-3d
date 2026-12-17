@@ -19,7 +19,7 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 80 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅右侧门”“一教”“顺丰”“五人制”“工地”“文创店”。
+- 85 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅右侧门”“一教”“顺丰”“五人制”“工地”“文创店”“ATM”“理发店”。
 - 自由漫游时向未开放的门走近，会显示地点名和「室内场景暂未开放」。沿墙经过和沿路漫游不会触发提示。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
@@ -65,11 +65,11 @@
 
 ## 图书馆往返阳光餐厅
 
-[打开往返路线](https://ttplay123.github.io/uestc-shahe-3d/#tour=meal)后，点“沿路漫游”走完全程，也可以点任意一行从该路口开始。沿实景顺序走一圈在模型里约 1.13 公里，步行用时估计 15 分钟。
+[打开往返路线](https://ttplay123.github.io/uestc-shahe-3d/#tour=meal)后，点“沿路漫游”走完全程，也可以点任意一行从该路口开始。沿实景顺序走一圈在模型里约 1.12 公里，步行用时估计 15 分钟。
 
 1. 从图书馆穿过小广场，左转沿绿围挡直行，经过五人制球场，到车库入口附近右转。
 2. 沿篮球场白色围栏走到路口左转，经瑞幸旁的广场进入阳光正门。直走到横排窗口前右转，到 L 形打餐台旁左转，穿过美食休闲广场和后厅。
-3. 出后门左转，经书亦和自助银行，到路口左转。沿好邻居和球场之间的路直行到底，右转经过第四教学楼，左转沿围挡回到图书馆。
+3. 出后门左转，经过书亦、炸鸡店和自助银行，到路口左转。沿中国电信、校园小卖部、理发店和好邻居一侧继续直行，经过篮球场，右转经过第四教学楼，左转沿围挡回到图书馆。
 
 [![图书馆、球场、阳光餐厅和风华餐厅实景路线模型](preview/meal-loop.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#tour=meal)
 
@@ -77,13 +77,23 @@
 
 [正门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,30.98259,122.47997,-0.33475,0.063,1,1) · [右侧门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=L14&view=w,49.50862,142.55396,-0.3315,0.13,1,1) · [后门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,9.01339,223.88437,2.80685,0.052,1,1)
 
-从[正门进入前厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,23.06599,145.23951,-0.33475,0.008,0,0)，左侧是誉淳豆语，继续向里可见[靠窗座位](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,15.63206,166.61142,-1.73362,0.008,0,0)。右侧是餐具回收台和大就餐区。[熊猫糕升的 L 形糕点柜](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,25.66389,171.29213,0.46746,-0.027,0,0)就在通道右侧，长边与对面横排窗口齐平，内侧留有[两组双人桌](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,36.27556,184.91048,-1.63634,-0.1,0,0)。
+从[正门进入前厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,23.06599,145.23951,-0.33475,0.008,0,0)，左侧是誉淳豆语，继续向里可见[靠窗座位](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,15.63206,166.61142,-1.73362,0.008,0,0)。右侧是餐具回收台和[大就餐区](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,37.16711,177.47736,-2.65305,-0.038,0,0)。[熊猫糕升的 L 形糕点柜](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,31.15024,175.51683,0.17382,-0.012,0,0)就在通道右侧，长边与对面横排窗口齐平，内侧留有[两组双人桌](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,36.27556,184.91048,-1.63634,-0.1,0,0)。
+
+[从美食休闲广场横穿到 16、13 号窗口](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,23.18032,183.59837,1.23605,0.1,0,0)，从蓝色吊顶下经过糕点柜背侧。也可以[从窗口往回走](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,34.71981,187.61222,-1.90554,0.04,0,0)。
 
 穿过[美食休闲广场](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,25.73027,173.23448,-0.21101,0.004,0,0)，左手是[红柱后厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,17.79289,198.86543,-1.72022,0.008,0,0)和另一处餐具回收台。穿过软帘，进入[后门通道](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,13.24365,207.67438,0.43612,-0.051,0,0)。右手先是女洗手间，再是男洗手间，直走即可出门。站在室外面向后门，右侧是[书亦烧仙草](https://ttplay123.github.io/uestc-shahe-3d/#place=L07)。
 
 [正门到后门](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)与[右侧门到后门](https://ttplay123.github.io/uestc-shahe-3d/#from=L14&to=L08)两条路线在模型中均约 99 米，含门外步道。门位、柱距、桌椅数量及档口尺寸按照片与手绘图估算。
 
-[![阳光餐厅前厅、靠窗座位、熊猫糕升糕点柜、两厅通道、后厅和后门](preview/yangguang.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)
+[![阳光餐厅前厅、大就餐区、熊猫糕升、横向通路、后厅和后门](preview/yangguang.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)
+
+## 阳光餐厅周边
+
+[从后门沿街走到好邻居](https://ttplay123.github.io/uestc-shahe-3d/#from=L08&to=L04)，依次经过书亦、[炸鸡店](https://ttplay123.github.io/uestc-shahe-3d/#place=L15)和 [ATM](https://ttplay123.github.io/uestc-shahe-3d/#place=L16)。转角之后是[中国电信](https://ttplay123.github.io/uestc-shahe-3d/#place=L17)、[校园小卖部](https://ttplay123.github.io/uestc-shahe-3d/#place=L18)、[理发店](https://ttplay123.github.io/uestc-shahe-3d/#place=L19)和好邻居。[沿前厅外窗往前走](https://ttplay123.github.io/uestc-shahe-3d/#from=L04&to=L03)，拐过楼角就到瑞幸咖啡。
+
+后门对面是[学生宿舍 13 栋](https://ttplay123.github.io/uestc-shahe-3d/#from=L08&to=A11)，过斑马线即可到门前。往里走可到[学生宿舍 14 栋](https://ttplay123.github.io/uestc-shahe-3d/#from=L08&to=A06)，两栋宿舍的入口都朝向餐厅。
+
+[![后门街铺、转角、中国电信、好邻居和两栋宿舍的入口](preview/sunshine-street.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#from=L08&to=L04)
 
 ## 校园生活
 
@@ -112,7 +122,7 @@
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 路网含 480 个节点、514 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 路网含 489 个节点、526 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试

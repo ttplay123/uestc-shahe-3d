@@ -38,6 +38,31 @@ test('The bakery flanks the gallery and aligns with the opposite counter row',()
  }
 });
 
+test('The passage under the blue ceiling connects the gallery to windows 16 and 13 in both directions',()=>{
+ for(const y of [687,696,705])for(const [u,v] of [[741,923],[923,741]]){
+   const a=p(u,y),b=p(v,y),yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
+   for(let i=0;i<=100;i++){
+     const point=lerpXY(a,b,i/100);
+     assert.ok(canWalk(point)&&canWalk(point,true),y+' at '+i)
+   }
+   for(const speed of [walkingSpeed,runningSpeed]){
+     const end=advance(a,yaw,1,0,d2(a,b)/speed,speed===runningSpeed);
+     assert.ok(d2(end,b)<.003)
+   }
+ }
+ assert.ok(!canWalk(p(785,625))&&!canWalk(p(792,733)));
+});
+
+test('Mint tables occupy the open front bays and leave the cross aisles accessible',()=>{
+ for(const u of [710,769,828])for(const y of [894,953]){
+   const pos=p(u,y);
+   assert.ok(tables.some(([x,v,c,n])=>c==='#9dccc0'&&n===4&&d2(atRear(x,v),pos)<.01));
+   const [x,z]=hallLocal(pos);
+   assert.ok(!canWalk(atRear(x+1.34,z))&&canWalk(atRear(x,z+1.38)))
+ }
+ for(const y of [835,1204])for(let u=490;u<=900;u+=2)assert.ok(canWalk(p(u,y)));
+});
+
 test('The rear vestibule contains both door recesses on the right beyond the curtain',()=>{
  const [outer,inner]=washrooms;
  assert.ok(washWall<0&&outer.name==='男洗手间'&&inner.name==='女洗手间');

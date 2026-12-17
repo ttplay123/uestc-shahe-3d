@@ -27,7 +27,8 @@ test('The meal walk crosses the square, connects both dining rooms and returns a
  }
  const i=loop.points.indexOf(nodes[anchors.L08]),j=loop.points.indexOf(nodes[anchors.A15]);
  assert.ok(i>j&&j>0);
- assert.equal(loop.points[i+1],nodes[data.edits.hall.corner]);
+ const row=[anchors.L07,anchors.L15,anchors.L16,hall.shopCorner,anchors.L17,anchors.L18,anchors.L19,anchors.L04,hall.frontCorner];
+ assert.deepEqual(loop.points.slice(i+1,i+1+row.length),row.map(j=>nodes[j]));
  assert.ok(Math.abs(hallLocal(loop.points[i+1])[1]-3.6)<.03);
  assert.ok(directions.some(d=>d.text.includes('第四教学楼')&&d.at>loop.length*.6));
  const rooms=new Set();

@@ -70,8 +70,8 @@ const mealLegs=[
  ['直行，经过右手边的回收台','阳光餐厅前厅',[data.edits.hall.frontCross,data.edits.hall.turnA]],
  ['右转，走到熊猫糕升的糕点柜旁','前厅打餐窗口',[data.edits.hall.turnB]],
  ['左转，穿过美食休闲广场和后厅','阳光餐厅后门',[438,anchors.L08]],
- ['左转，经过书亦和自助银行','阳光餐厅后门',[data.edits.hall.corner]],
- ['左转，经过好邻居和篮球场','好邻居 · 篮球场',[23,22,426,21,20,19]],
+ ['左转，经过书亦、炸鸡店和自助银行','阳光餐厅后门',[anchors.L07,anchors.L15,anchors.L16,data.edits.hall.shopCorner]],
+ ['左转，沿电信、小卖部、理发店和好邻居走向篮球场','好邻居 · 篮球场',[anchors.L17,anchors.L18,anchors.L19,anchors.L04,data.edits.hall.frontCorner,20,19]],
  ['继续直行到路尽头','科技实验大楼旁',[18,17]],
  ['右转，经过第四教学楼','第四教学楼',[387,382,63]],
  ['左转，沿绿围挡原路返回','施工便道',[117,10,465,118,119,120]],
@@ -94,7 +94,7 @@ export function routeFrom(a,b,mapped=false,via=''){
  const from=selectNode(a,mapped),to=selectNode(b,mapped);
  if(from===to)return{a,b,mapped,points:[nodes[from]],segments:[],length:0,minutes:0};
  // Only visits within the dining complex may use the illustrative indoor shortcut.
- const local=id=>['A15','L03','L04','L05','L07','L08','L14'].includes(id);
+ const local=id=>['A15','L03','L04','L05','L07','L08','L14'].includes(id)||data.edits.sunshineShops.some(s=>s.id===id);
  const fromGui=(a==='L11'&&places[b].zone==='欣苑片区')||(b==='L11'&&places[a].zone==='欣苑片区');
  if(!canChooseVia(a,b)||!Object.hasOwn(arrivals,via)||mapped&&via==='gui')via='';
  const roads=via?(mapped?recorded:ways)[via]:mapped?strict:fromGui?courtyard:local(a)&&local(b)?diningGraph:graph;

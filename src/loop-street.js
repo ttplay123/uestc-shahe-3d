@@ -115,6 +115,9 @@ export function loopStreet(scene,kit){
  for(const z of [-219,-187,-161,-118,-64,-22])drain(29.85,z,1);
  arrow(35.17,-125.67,0);arrow(31.21,-112,2);arrow(31.2,-59.65,2);
  stripeAcross(rearOffset,10.07,7.14,1);
+ // The crosswalk and the paved apron lead to the steps of dormitory 13.
+ path(rearOffset-4.9,13.88,rearOffset+4.9,21.86);
+ path(5.2,51.54,12.97,55.72);
  // Entry terraces of the two dining halls. No continuous slab across their separating road.
  plaza(-61.91,-100.2,25.79,-69.1);
  plaza(-137.49,-100.1,-69.69,-72.16);
