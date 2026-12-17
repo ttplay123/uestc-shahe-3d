@@ -127,6 +127,7 @@ export function cameraCeiling(p){
  const [x,v]=hallLocal(p);
  if(Math.abs(x)<3.91&&v>-.74&&v<=3.15)return 2.39;
  if(Math.abs(x-hall.frontX)<2.75&&-v>=hall.length-.68&&-v<=hall.exit+1)return 2.39;
+ if(Math.abs(x-hall.sideX)<2.5&&Math.abs(-v-hall.length)<1.5)return 2.39;
  if(x>hall.left&&x<hall.right&&v<0&&-v<hall.length)return 2.81;
  const porch=entryAt(p);
  let cap=porch&&porch.v<=porch.site.d+.2&&Math.abs(porch.u)<porch.site.w/2+.2?porch.site.h-.6:Infinity;

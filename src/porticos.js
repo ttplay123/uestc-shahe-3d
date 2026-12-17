@@ -18,6 +18,7 @@ export const fronts={
  A54:[[305.9,-153.23],Math.PI+.335,15.5],
  L01:[data.edits.station.center,data.edits.station.az,10.4],
  L08:[data.edits.rear.center,data.edits.rear.az,9.65],
+ L14:[data.landmarks.L14[1],angle,10.8],
  A38:[[-193.9,-67.3],.741,27],
  A41:[[302.1,-52.1],-1.17,24],
  A47:[[289.7,-138.7],.335,18.5],

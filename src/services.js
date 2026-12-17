@@ -54,8 +54,27 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
    slides.push({leaf,side})
  }
  // The pink finish is part of the wall. Only the transparent canopy projects.
- vestibule(u,.29,6.3,4.64,5.99,.49,'#e4bdb6');
- label('学生活动中心',frontPoint(u,.546),az,3.94,.632,6.31,'#793c38',null,'kai','L05');
+ vestibule(u,.29,6.3,4.64,5.99,.49,'#dfc2be');
+ const tracery=[];
+ for(const [x0,y0,x1,y1] of [
+   [-2.3,8.96,-.22,8.59],[-.22,8.59,.75,9.27],[-.22,8.59,-1.25,7.31],
+   [-1.25,7.31,-2.3,7.65],[-1.25,7.31,-.89,6.54],[-.89,6.54,.96,7.71],
+   [.96,7.71,2.3,6.88],[.96,7.71,1.58,9.27],[-.89,6.54,-2.3,5.62],
+   [-.89,6.54,.94,5.58],[.94,5.58,2.3,6.88],[.94,5.58,2.3,4.74],
+   [-2.3,5.62,-1.09,4.38],[-1.09,4.38,.94,5.58],[-1.09,4.38,-.8,3.33],
+   [-1.09,4.38,-2.3,3.46],[.94,5.58,.65,3.33],[.65,3.33,2.3,4.74]
+ ]){
+   const A=frontPoint(u+x0,.546),B=frontPoint(u+x1,.546);
+   tracery.push(A[0],y0,-A[1],B[0],y1,-B[1])
+ }
+ const grooves=new T.BufferGeometry();
+ grooves.setAttribute('position',new T.Float32BufferAttribute(tracery,3));
+ scene.add(new T.LineSegments(grooves,new T.LineBasicMaterial({color:'#382e2d'})));
+ Array.from('学生活动中心').forEach((ch,i)=>{
+   const h=8.64-i*.906;
+   label(ch,frontPoint(u+.038,.565),az,.884,.88,h-.043,'#4f4035',null,'kai','L05');
+   label(ch,frontPoint(u,.594),az,.875,.87,h,'#f6d696',null,'kai','L05')
+ });
  vestibule(u,1.35,3.36,5.03,.074,2.29,'#93b0af',lobby);
  vestibule(u,2.5,3.33,5.14,.086,.083,steel);
  for(const i of [-1,0,1]){

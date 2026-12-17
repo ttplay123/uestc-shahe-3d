@@ -1,13 +1,14 @@
-import {atRear as at,along,hall,hallLocal,rear} from './hall.js';
+import {along,hall,hallLocal} from './hall.js';
 import {spatialIndex} from './solids.js';
 import {basis,data,d2} from './places.js';
 
 // One grid for both walks. +x runs toward the track, +z toward the dorms.
-export {at};
-export const az=rear.az;
+export const {center:streetOrigin,az}=data.edits.streetFrame;
+export const at=basis(streetOrigin,az);
+export const rearOffset=-hallLocal(streetOrigin)[0];
 const fixtures=spatialIndex(),traces=spatialIndex();
 // The free-walk spawn looks down the aisle from across the plaza.
-traces.box(along(hall.exit+11),az+Math.atan2(hall.frontX,hall.exit),3.4,23);
+traces.box(along(hall.exit+11),az,3.4,23);
 export const loopBlocked=fixtures.blocked;
 const {nodes,edges}=data.network;
 for(const [a,b] of edges){
@@ -121,13 +122,13 @@ export const corridor=[100.91,-212.73],courtLights=[128.65,85.44,42.62];
 box(corridor[0],corridor[1]-.67,36.39,1.64);
 for(const x of courtLights)fixtures.disc(at(x,-135.35),.092);
 export function inLoop(p){
- const [x,z]=hallLocal(p);
+ const [u,z]=hallLocal(p),x=u+rearOffset;
  return x>119&&x<141&&z>-324.8&&z< -136||
    x>19&&x<134&&z>-152&&z< -133||
    x>19&&x<42&&z>-238&&z<10||
    x>30&&x<133&&z>-237&&z< -214||
    x>-139&&x<29&&z>-104.9&&z< -66||
-   x>-5&&x<27&&z>0&&z<10||
+   x>rearOffset-6&&x<27&&z>0&&z<10||
    x>39&&x<120&&z>-136.25&&z< -29.8||
    x>136.4&&x<218.6&&z>-211.6&&z< -165.65||
    x>101&&x<133&&z>-324&&z< -295

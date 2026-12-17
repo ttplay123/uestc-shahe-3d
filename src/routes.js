@@ -67,7 +67,9 @@ const mealLegs=[
  ['左转，走向瑞幸咖啡','瑞幸咖啡',[371]],
  ['右转，经过学生活动中心入口','学生活动中心门前',[427,anchors.A15]],
  ['左转，进阳光餐厅正门','阳光餐厅正门',[437]],
- ['穿过两厅，从后门离开','阳光餐厅',[438,anchors.L08]],
+ ['直行，经过右手边的回收台','阳光餐厅前厅',[data.edits.hall.frontCross,data.edits.hall.turnA]],
+ ['右转，走到打餐台旁','前厅打餐窗口',[data.edits.hall.turnB]],
+ ['左转，穿过美食休闲广场和后厅','阳光餐厅后门',[438,anchors.L08]],
  ['左转，经过书亦和自助银行','阳光餐厅后门',[data.edits.hall.corner]],
  ['左转，经过好邻居和篮球场','好邻居 · 篮球场',[23,22,426,21,20,19]],
  ['继续直行到路尽头','科技实验大楼旁',[18,17]],
@@ -92,7 +94,7 @@ export function routeFrom(a,b,mapped=false,via=''){
  const from=selectNode(a,mapped),to=selectNode(b,mapped);
  if(from===to)return{a,b,mapped,points:[nodes[from]],segments:[],length:0,minutes:0};
  // Only visits within the dining complex may use the illustrative indoor shortcut.
- const local=id=>['A15','L03','L04','L05','L07','L08'].includes(id);
+ const local=id=>['A15','L03','L04','L05','L07','L08','L14'].includes(id);
  const fromGui=(a==='L11'&&places[b].zone==='欣苑片区')||(b==='L11'&&places[a].zone==='欣苑片区');
  if(!canChooseVia(a,b)||!Object.hasOwn(arrivals,via)||mapped&&via==='gui')via='';
  const roads=via?(mapped?recorded:ways)[via]:mapped?strict:fromGui?courtyard:local(a)&&local(b)?diningGraph:graph;
@@ -141,7 +143,20 @@ export function turns(route){
    else if(s.kind==='wanyouSteps')text=s.ascending?'沿黄色外梯上万友餐厅平台':'沿风华外梯下楼';
    else if(s.kind==='guiHall')text='穿过桂苑餐厅，从'+(s.to===nodes[data.edits.gui.inner]?'院内门进入欣苑':'临街门走出');
    else if(s.kind==='guiApproach'&&prev?.kind!=='guiApproach')text=s.from===nodes[data.edits.gui.stair]?'前往桂苑餐厅临街门':'前往天桥北侧楼梯';
-   else if(s.kind==='diningHall')text='穿过阳光餐厅一楼，从'+(s.to===nodes[data.edits.hall.front]?'正门':'后门')+'离开';
+   else if(s.kind==='diningHall'){
+     const {front,rear,sideDoor,turnA,turnB,sideTurn}=data.edits.hall;
+     const end=s.to===nodes[rear]?'后门':s.to===nodes[front]?'正门':s.to===nodes[sideDoor]?'右侧门':'';
+     let next='沿前厅过道走';
+     if(end)next=(end==='后门'?'穿过美食休闲广场，':'')+'从'+end+'离开';
+     else if(s.from===nodes[rear])next='穿过后厅和美食休闲广场';
+     else if(s.from===nodes[sideDoor])next='沿右侧打餐窗口直行';
+     else if(s.to===nodes[turnB])next='走到 L 形打餐台旁';
+     else if(s.to===nodes[turnA])next='走到前厅横排窗口';
+     else if(s.to===nodes[sideTurn])next='走到 13 号窗口旁';
+     else if(s.from===nodes[sideTurn])next='沿打餐窗口走向右侧门';
+     if(Math.abs(degree)>37)text=(degree>0?'右转，':'左转，')+next;
+     else if(prev?.kind!=='diningHall'||end)text=next
+   }
    else if(s.tunnel&&!prev?.tunnel)text='经地下通道，沿台阶下行';
    else if(!s.tunnel&&prev?.tunnel)text='走出地下通道';
    else if(!prev)text='向'+compass[(Math.round(s.yaw*4/Math.PI)+8)%8]+'出发';

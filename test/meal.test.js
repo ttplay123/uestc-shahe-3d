@@ -5,7 +5,7 @@ import {canWalk,mealLoop,routeFrom,sampleRoute,turns} from '../src/routes.js';
 import {advance,walkingSpeed,runningSpeed,followCamera,footLevel} from '../src/walking.js';
 import {stair,frontPoint,localStair,dining,wanPoint,wanyou,walkHeight} from '../src/activity.js';
 import {along,hallZone,atRear,hallLocal,counters,pillars,tables,screens,dividers} from '../src/hall.js';
-import {rails,cycles,garageAt,hoops,mirrors,bins,bus,boards,shops,lamps} from '../src/loop-layout.js';
+import {at as street,rails,cycles,garageAt,hoops,mirrors,bins,bus,boards,shops,lamps} from '../src/loop-layout.js';
 
 test('The meal walk crosses the square, connects both dining rooms and returns along Fourth Teaching Building',()=>{
  const loop=mealLoop(),directions=turns(loop),{anchors,nodes}=data.network;
@@ -14,7 +14,10 @@ test('The meal walk crosses the square, connects both dining rooms and returns a
  assert.ok(loop.length>1000&&loop.length<1200);
  assert.equal(loop.points[0],loop.points.at(-1));
  assert.equal(loop.points[0],nodes[anchors.A58]);
- assert.equal(directions.length,16);
+ assert.equal(directions.length,18);
+ const hall=data.edits.hall;
+ assert.deepEqual(loop.points.slice(loop.points.indexOf(nodes[hall.front]),loop.points.indexOf(nodes[hall.rear])+1),
+   [hall.front,hall.frontCross,hall.turnA,hall.turnB,hall.rear].map(id=>nodes[id]));
  assert.ok(Math.abs(directions.reduce((s,d)=>s+d.len,0)-loop.length)<.001);
  assert.ok(loop.segments.every(s=>s.hint&&s.len>0));
  const turn=i=>{const a=loop.segments[i].yaw-loop.segments[i-1].yaw;return Math.atan2(Math.sin(a),Math.cos(a))};
@@ -92,10 +95,10 @@ test('Indoor activity stairs and the outside Wanyou stairs are separate, with cl
 
 test('Court rails, garage, bus, bikes, street fixtures and stalls have solid footprints',()=>{
  const objects=[...rails,...cycles,...bins,...boards,...shops,...lamps].map(o=>o.p||o.center);
- for(const p of [...objects,...mirrors,...hoops,garageAt(0,-2),atRear(...bus)]){
+ for(const p of [...objects,...mirrors,...hoops,garageAt(0,-2),street(...bus)]){
    assert.equal(canWalk(p),false,JSON.stringify(hallLocal(p)))
  }
- for(const x of [78,79.5])assert.ok(canWalk(atRear(x,-136.23)));
- assert.ok(canWalk(atRear(38.85,-104.6)));
- assert.ok(!canWalk(atRear(38.85,-108)))
+ for(const x of [78,79.5])assert.ok(canWalk(street(x,-136.23)));
+ assert.ok(canWalk(street(38.85,-104.6)));
+ assert.ok(!canWalk(street(38.85,-108)))
 });

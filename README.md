@@ -19,7 +19,7 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 79 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅”“一教”“顺丰”“五人制”“工地”“文创店”。
+- 80 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅右侧门”“一教”“顺丰”“五人制”“工地”“文创店”。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。自由漫游链接保留位置、朝向、视角与步行或跑步档位。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
@@ -64,27 +64,38 @@
 
 ## 图书馆往返阳光餐厅
 
-[打开往返路线](https://ttplay123.github.io/uestc-shahe-3d/#tour=meal)后，点“沿路漫游”走完全程，也可以点任意一行从该路口开始。沿实景顺序走一圈在模型里约 1.09 公里，步行用时估计 15 分钟。
+[打开往返路线](https://ttplay123.github.io/uestc-shahe-3d/#tour=meal)后，点“沿路漫游”走完全程，也可以点任意一行从该路口开始。沿实景顺序走一圈在模型里约 1.13 公里，步行用时估计 15 分钟。
 
 1. 从图书馆穿过小广场，左转沿绿围挡直行，经过五人制球场，到车库入口附近右转。
-2. 沿篮球场白色围栏走到路口左转，经瑞幸旁的广场进入阳光正门。穿过前厅、美食休闲广场和后厅。
+2. 沿篮球场白色围栏走到路口左转，经瑞幸旁的广场进入阳光正门。直走到横排窗口前右转，到 L 形打餐台旁左转，穿过美食休闲广场和后厅。
 3. 出后门左转，经书亦和自助银行，到路口左转。沿好邻居和球场之间的路直行到底，右转经过第四教学楼，左转沿围挡回到图书馆。
 
 [![图书馆、球场、阳光餐厅和风华餐厅实景路线模型](preview/meal-loop.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#tour=meal)
+
+## 阳光餐厅一楼
+
+[正门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,30.98259,122.47997,-0.33475,0.063,1,1) · [右侧门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=L14&view=w,49.50862,142.55396,-0.3315,0.13,1,1) · [后门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,9.01339,223.88437,2.80685,0.052,1,1)
+
+从[正门进入前厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,23.06599,145.23951,-0.33475,0.008,0,0)，左侧是誉淳豆语，继续向里可见[靠窗座位](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,15.63206,166.61142,-1.73362,0.008,0,0)。右侧是餐具回收台和大就餐区。[L 形打餐台](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,22.24117,163.15252,0.85457,0.008,0,0)的两个取餐面朝向就餐区，内侧靠过道有两组双人桌。
+
+穿过[美食休闲广场](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,26.05311,173.67768,-0.33475,0.008,0,0)，左手是[红柱后厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,17.79289,198.86543,-1.72022,0.008,0,0)和另一处餐具回收台。沿通道直走，穿过软帘就到后门。站在室外面向后门，右侧是[书亦烧仙草](https://ttplay123.github.io/uestc-shahe-3d/#place=L07)。
+
+[正门到后门](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)与[右侧门到后门](https://ttplay123.github.io/uestc-shahe-3d/#from=L14&to=L08)两条路线在模型中均约 99 米，含门外步道。门位、柱距、桌椅数量及档口尺寸按照片与手绘图估算。
+
+[![阳光餐厅前厅、靠窗座位、L 形打餐台、两厅通道、后厅和后门](preview/yangguang.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)
 
 ## 校园生活
 
 [校园文创店](https://ttplay123.github.io/uestc-shahe-3d/#place=L12)在风华餐厅新疆菜小餐厅旁。可从[两店之间的步行路线](https://ttplay123.github.io/uestc-shahe-3d/#from=A14&to=L12)前往门前，或[查看夜间招牌](https://ttplay123.github.io/uestc-shahe-3d/#place=L12&light=2)。
 
-[阳光餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15)正面左侧是[瑞幸咖啡](https://ttplay123.github.io/uestc-shahe-3d/#place=L03)。瑞幸右侧的粉色墙面上横写着「学生活动中心」。从玻璃门进入，室内楼梯通向二楼[学生活动中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L05)，可以[从正门沿楼梯上楼](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L05)。[好邻居校园超市](https://ttplay123.github.io/uestc-shahe-3d/#place=L04)面朝[蓝色篮球场](https://ttplay123.github.io/uestc-shahe-3d/#place=S02)，风华餐厅东侧另有[校园超市](https://ttplay123.github.io/uestc-shahe-3d/#place=A17)。
+[阳光餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15)正面左侧是[瑞幸咖啡](https://ttplay123.github.io/uestc-shahe-3d/#place=L03)。瑞幸右侧的粉色墙面上有斜线装饰和金色的「学生活动中心」。从玻璃门进入，室内楼梯通向二楼[学生活动中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L05)，可以[从正门沿楼梯上楼](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L05)。[好邻居校园超市](https://ttplay123.github.io/uestc-shahe-3d/#place=L04)面朝[蓝色篮球场](https://ttplay123.github.io/uestc-shahe-3d/#place=S02)，风华餐厅东侧另有[校园超市](https://ttplay123.github.io/uestc-shahe-3d/#place=A17)。
 
 [风华餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A12)旁的[新疆菜小餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A14)门口有烧烤架。沿[风华的黄色室外楼梯](https://ttplay123.github.io/uestc-shahe-3d/#from=A12&to=L13)可走到二楼[万友餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=L13)门前，餐厅通常不对外开放。餐厅后方靠近东门的是[文印中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L10)，可搜索“打印”或“补办学生卡”。[西北美食屋](https://ttplay123.github.io/uestc-shahe-3d/#place=L09)在阳光餐厅的东侧单层凸出部分，搜索“西北美食坊”也能找到。
 
-从[阳光餐厅正门](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,34.5826,123.7322,-0.514296,0.063,1,1)或[北侧后门](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,-16.9099,214.8673,2.627297,0.052,1,1)出发，沿主通道直行可以穿过一楼。正门玻璃门和后厅出口的软帘会随人物和镜头靠近让开。面向后门，右侧是[书亦烧仙草](https://ttplay123.github.io/uestc-shahe-3d/#place=L07)。[正门至后门路线](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)约 87 米，含门外步道。桌椅、柱网、档口和楼梯尺寸按照片估算，二楼路线止于活动中心门前。
 
 欣苑 5 栋与桂苑餐厅之间有[小卖部](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。[欣苑顺丰驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L06)在 6 栋东端，可查看[从地下通道欣苑口到顺丰的路线](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=L06)。主区学生宿舍 14 栋西北角、步道靠楼一侧为[菜鸟驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L01)。
 
-[![第三人称漫游、瑞幸咖啡、书亦烧仙草和菜鸟驿站](preview/walking.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,-16.9099,214.8673,2.627297,0.052,1,1)
+[![第三人称漫游、瑞幸咖啡、书亦烧仙草和菜鸟驿站](preview/walking.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,9.01339,223.88437,2.80685,0.052,1,1)
 
 ![阳光餐厅、篮球场、欣苑小卖部和欣苑顺丰驿站的模型预览](preview/services.jpg)
 
@@ -100,7 +111,7 @@
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 路网含 472 个节点、504 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 路网含 480 个节点、514 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试

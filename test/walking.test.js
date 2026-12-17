@@ -48,7 +48,7 @@ test('Cainiao is on the residence side of the road, faces the footpath and clear
  const r=routeFrom('A06','L01');
  for(let i=0;i<r.length;i+=.12)assert.ok(canWalk(sampleRoute(r,i).p))
 });
-test('Both doors and the shared section walls open only under the ceiling. Furniture remains solid',()=>{
+test('All three doors and the shared section walls open only under the ceiling. Furniture remains solid',()=>{
  let holes=0,joins=0;
  for(const [idx,,polys] of data.solid){
    if(data.buildings[idx].id!=='A15')continue;
@@ -61,7 +61,7 @@ test('Both doors and the shared section walls open only under the ceiling. Furni
      }
    }
  }
- assert.equal(holes,2);
+ assert.equal(holes,3);
  assert.equal(joins,12);
  for(let v=-11.5;v<10;v+=.08)assert.ok(canWalk(atRear(0,v)));
  for(const u of [-3,-2,-1.5,1.5,2,3])assert.ok(!canWalk(atRear(u,0)));
@@ -106,34 +106,41 @@ test('Follow mode respects the stair, tunnel roof and the door canopy',()=>{
  assert.ok(tunnelCam.y>walkHeight(tunnelCam.pt)+.9)
 });
 
-test('Walking straight from either dining entrance reaches the opposite side, both by hand and by route',()=>{
- for(const [from,to] of [['A15','L08'],['L08','A15']]){
-   const {pos,target}=standing[from],dir=Math.atan2(target[0]-pos[0],target[1]-pos[1]);
+test('Walk and sprint through the two right-angle turns from either main entrance',()=>{
+ for(const [from,to] of [['A15','L08'],['L08','A15'],['L14','L08'],['L08','L14']]){
    const r=routeFrom(from,to),outdoor=routeFrom(from,to,true);
-   assert.ok(r.length<90&&r.length>86&&r.gap>72);
-   assert.equal(r.segments.filter(s=>s.kind==='diningHall').length,1);
-   assert.ok(outdoor.length>r.length&&!outdoor.segments.some(s=>s.kind==='diningHall'));
+   assert.ok(r.segments.filter(s=>s.kind==='diningHall').length>=4);
+   assert.ok(!outdoor.segments.some(s=>s.kind==='diningHall'));
+   const {turnA,turnB}=data.edits.hall;
+   if(from==='A15'||to==='A15'){
+     const ids=from==='A15'?[turnA,turnB]:[turnB,turnA];
+     const yaw=i=>r.segments[i].yaw;
+     for(const [j,id] of ids.entries()){
+       const i=r.points.indexOf(data.network.nodes[id]);
+       assert.ok(Math.abs(Math.sin(yaw(i)-yaw(i-1))-(j?-1:1))<.001)
+     }
+     assert.ok(r.length>97&&r.length<101);
+   }
    for(let n=0;n<r.length;n+=.15)assert.ok(canWalk(sampleRoute(r,n).p),from+' '+n);
    for(const fast of [false,true]){
-     let p=pos;
-     const dt=.084;
-     for(let i=0;i<400;i++){
-       p=advance(p,dir,1,0,dt,fast);
-       if(i%6===0){
-         const cam=followCamera(p,dir,0);
-         assert.ok(cam.dist>3.9,from+' '+i);
-         assert.ok(cam.y<=cameraCeiling(cam.pt)+.0001)
-       }
-       const v=hallLocal(p)[1];
-       if(from==='A15'?v>3:v< -hall.exit-4)break
+     let p=r.points[0];
+     for(const s of r.segments){
+       p=advance(p,s.yaw,1,0,s.len/(fast?runningSpeed:walkingSpeed),fast);
+       assert.ok(d2(p,s.to)<.002,from+' to '+to+' at '+s.start);
+       const cam=followCamera(p,s.yaw,0);
+       assert.ok(canWalk(cam.pt,true)&&cam.y<=cameraCeiling(cam.pt)+.001)
      }
-     assert.ok(from==='A15'?hallLocal(p)[1]>3:hallLocal(p)[1]<-hall.exit-4)
    }
  }
  for(let v=-4;v<hall.exit+4;v+=.22){
    for(const dx of [-.79,0,.79])assert.ok(canWalk(along(v,dx)),v+' '+dx)
  }
  assert.ok(!routeFrom('G00','A06').segments.some(s=>s.kind==='diningHall'))
+});
+test('The transverse food counter stops a sprint. The left bay is glazed, not a shortcut',()=>{
+ const start=along(hall.exit+2),end=advance(start,Math.PI-rear.az,1,0,9,true);
+ assert.ok(canWalk(end)&&-hallLocal(end)[1]>37.5&&-hallLocal(end)[1]<39);
+ for(const t of [36,40,46,50])assert.equal(canWalk(atRear(hall.right-.08,-t)),false)
 });
 test('The library door stops a sprint, permits sliding and never loses a third-person camera',()=>{
  const site=porticos.find(s=>s.id==='A58'),a=site.az;

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {at,az,rails,bins,boards,mirrors,lamps,bollards,garageAt,garage,bus,avenue,corridor,courtLights} from './loop-layout.js';
 import {pavement} from './paving.js';
-import {rear} from './hall.js';
+import {streetOrigin,rearOffset} from './loop-layout.js';
 import {basis} from './places.js';
 
 const white='#f5f4ed',stripe='#edebdf',iron='#535b5e',stone='#aaaead',yellow='#ebb73b',charcoal='#353e41';
@@ -9,8 +9,8 @@ const white='#f5f4ed',stripe='#edebdf',iron='#535b5e',stone='#aaaead',yellow='#e
 export function loopStreet(scene,kit){
  const {plane,posts,lights,glowing,label,low,reflection,finishBatch,boxes,lobby}=kit;
  const ground=new T.Group();
- ground.rotation.y=az;ground.position.set(rear.center[0],0,-rear.center[1]);scene.add(ground);
- const q=plane(rear.center,az);
+ ground.rotation.y=az;ground.position.set(streetOrigin[0],0,-streetOrigin[1]);scene.add(ground);
+ const q=plane(streetOrigin,az);
  const road=(x,z,u,v,y=.041)=>pavement(ground,'asphalt',x,z,u,v,y);
  const path=(x,z,u,v,y=.057)=>pavement(ground,'slabs',x,z,u,v,y);
  const plaza=(x,z,u,v,y=.047)=>pavement(ground,'plaza',x,z,u,v,y);
@@ -114,13 +114,13 @@ export function loopStreet(scene,kit){
  path(24.45,-100.28,29.11,5.99);
  for(const z of [-219,-187,-161,-118,-64,-22])drain(29.85,z,1);
  arrow(35.17,-125.67,0);arrow(31.21,-112,2);arrow(31.2,-59.65,2);
- stripeAcross(.9,10.07,7.14,1);
+ stripeAcross(rearOffset,10.07,7.14,1);
  // Entry terraces of the two dining halls. No continuous slab across their separating road.
  plaza(-61.91,-100.2,25.79,-69.1);
  plaza(-137.49,-100.1,-69.69,-72.16);
  plaza(15.62,-34.1,25.68,5.89);
  plaza(12.26,-68.99,25.7,-34.08);
- plaza(-18,.11,15.65,6.22);
+ plaza(-51,.11,15.65,6.22);
  for(const z of [-81.19,-81.51,-92.8]){
    rule(-59.93,z,25.62,z,.115,'#717672',.052);
    rule(-134,z,-72.2,z,.117,'#717672',.052)

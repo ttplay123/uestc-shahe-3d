@@ -16,7 +16,7 @@ import {localLibrary} from './library-layout.js';
 import {clearOfSite} from './worksite.js';
 import {sports,basketball} from './sports.js';
 import {services} from './services.js';
-import {partitionHeight,openWalls} from './hall.js';
+import {partitionHeight,openWalls,tables,pillars,counters,dividers} from './hall.js';
 import {residences,residenceEdge,fronts,porticos,mainPosts} from './porticos.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {basis, data, d2, angle, main, center, height, places, topOf, indexById} from './places.js';
@@ -556,6 +556,20 @@ export function architecture(scene,low,reflection){
  const unit=new T.BoxGeometry(),details=finishBatch(boxes,unit,new T.MeshLambertMaterial());
  finishBatch(subway,unit,new T.MeshBasicMaterial(),false);
  const interior=new T.MeshBasicMaterial();
+ // Bake the footprints once in rear-door coordinates, including the inside of the L.
+ const shadeMap=drawing(512,640);
+ shadeMap.fillStyle='white';shadeMap.fillRect(0,0,512,640);
+ const contact=(x,t,w,d)=>{
+   for(const [pad,strength] of [[.54,.026],[.35,.05],[.19,.085],[.075,.14],[0,.19]]){
+     shadeMap.fillStyle='rgba(0,0,0,'+strength+')';
+     shadeMap.fillRect((x+22-w/2-pad)*8,(t+3-d/2-pad)*8,(w+pad*2)*8,(d+pad*2)*8)
+   }
+ };
+ for(const [x,v,,count] of tables)contact(x,-v,count===2?.95:1.66,1.69);
+ for(const [x,v] of pillars)contact(x,-v,.79,.79);
+ for(const {x,t,w,d} of [...counters,...dividers])contact(x,t,w,d);
+ const contacts=new T.CanvasTexture(shadeMap.canvas);
+ contacts.flipY=false;
  // Ceiling fill and contact shadows stay lit at night without per-fixture point lights.
  interior.onBeforeCompile=shader=>{
    const vars='varying vec3 roomPos; varying vec3 roomNormal;\n';
@@ -563,7 +577,8 @@ export function architecture(scene,low,reflection){
      #include <begin_vertex>
      roomPos = (instanceMatrix * vec4(position,1.)).xyz;
      roomNormal = normalize(mat3(instanceMatrix)*normal);`);
-   shader.fragmentShader=vars+shader.fragmentShader.replace('#include <color_fragment>',`
+   shader.uniforms.floorContact={value:contacts};
+   shader.fragmentShader='uniform sampler2D floorContact;\n'+vars+shader.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      vec2 p=roomPos.xz-vec2(${data.edits.rear.center[0]},${-data.edits.rear.center[1]});
      vec2 axis=vec2(${Math.cos(data.edits.rear.az)},${-Math.sin(data.edits.rear.az)});
@@ -581,19 +596,15 @@ export function architecture(scene,low,reflection){
        vec2 edge=abs(fract(tile+.5)-.5)/max(fwidth(tile),vec2(.001));
        float seam=1.-smoothstep(.0,.84,min(edge.x,edge.y));
        float shade=1.-.23*seam;
-       float aisle=abs(x+z*.1815);
-       float row=abs(mod(z-2.13,3.49)-1.745);
-       float seat=abs(mod(x+1.63,3.26)-1.63);
-       float border=min(x+22.1,9.45-x);
-       shade*=1.-.34*(1.-smoothstep(.52,1.48,max(row,seat)))*smoothstep(2.2,3.3,aisle)*smoothstep(2.6,3.7,border);
-       shade*=.88+.15*cos(1.49*x)*cos(1.78*z);
+       shade*=texture2D(floorContact,(vec2(x,z)+vec2(22.,3.))/vec2(64.,80.)).r;
+       shade*=.94+.085*cos(1.496*x)*cos(1.775*z);
        shade+=.032*fract(sin(dot(floor(vec2(x,z)*146.),vec2(12.98,78.23)))*4317.);
        vec3 gaze=normalize(roomPos-cameraPosition);
        vec2 reflec=vec2(x,z)-vec2(dot(gaze.xz,axis),dot(gaze.xz,vec2(axis.y,-axis.x)))*3.76/min(gaze.y,-.05);
-       vec2 lampEdge=abs(fract((reflec-vec2(-6.33,2.56))/vec2(4.2,3.54)+.5)-.5);
+       vec2 lampEdge=abs(fract(reflec/vec2(4.2,3.54)+.5)-.5);
        float glint=(1.-smoothstep(.1,.31,lampEdge.x))*(1.-smoothstep(.024,.12,lampEdge.y));
        shade+=.46*glint*(1.-smoothstep(9.,26.,distance(cameraPosition,roomPos)));
-       shade*=.69+.31*smoothstep(.19,2.38,border);
+       shade*=.83+.17*smoothstep(.1,1.65,min(x+19.42,37.47-x));
        tone*=shade;
      }
      tone*=.965+.035*cos(1.91*x)*cos(2.18*(z-1.61));
