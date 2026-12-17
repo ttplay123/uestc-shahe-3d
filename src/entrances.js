@@ -1,4 +1,4 @@
-import {basis,data} from './places.js';
+import {basis,data,xin} from './places.js';
 import {canWalk} from './routes.js';
 import {estimatedDoors} from './closed-doors.js';
 import {fronts} from './porticos.js';
@@ -45,7 +45,8 @@ for(const {id,door} of [...data.edits.sunshineShops,...data.edits.shops]){
  const pos=at(door,id==='L04'?10.7:id==='L07'?9.35:8.27);
  if(canWalk(pos))standing[id]={pos,target:at(door,0),pitch:.064}
 }
-standing.L02.pos=basis(...fronts.L02.slice(0,2))(-3.89,10.88);
+for(const id of ['L02','B05','B06','B12','B13','B18'])standing[id].pitch=id==='B05'?.21:.11;
+standing.L06={pos:xin.parcel.at(-2.41,5.38),target:xin.parcel.at(-.52,.62),pitch:.15};
 standing.T00={pos:bypass[0],target:bypass[1],pitch:.022};
 standing.C01={pos:bypass[3],target:site.center,pitch:.18};
 export {scenicTree} from './trees.js';

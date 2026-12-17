@@ -138,7 +138,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
      selectable('L05',f(u,v),az,h*.5,w,h,run/4)
    }
  }
- for(const shop of data.edits.shops)if(shop.id!=='L07'&&shop.id!=='L04')shopFront(shop);
+ for(const shop of data.edits.shops)if(shop.id==='L03'||shop.id==='L06')shopFront(shop);
  const room=diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lobby});
  return (p,eye)=>{
    room(p,eye);
@@ -151,8 +151,8 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  function shopFront(shop){
    const {id,center,az:a,width,depth}=shop;
    const pos=basis(center,a),draw=plane(center,a),v=depth/2;
-   const length={L02:6.16,L03:4.26,L06:1.94}[id];
-   const span=width+(id==='L02'?.48:1.06);
+   const length=id==='L03'?4.26:1.94;
+   const span=width+1.06;
    draw(0,v+length/2,.012,span,.024,length,'#bcb6ab');
    const nx=Math.round(span/1.13),ny=Math.ceil(length/.86);
    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
@@ -202,52 +202,5 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
      return
    }
    if(id==='L03')return drinks(shop,{pos,draw,selectable,label,glowing,posts,lobby});
-   const red='#006856',detail='#ffe3a4';
-   selectable(id,center,a,1.94,width,3.88,depth+.15);
-   draw(0,-.045,1.89,width,3.78,depth,'#d1c7b0');
-   draw(0,v,1.46,width-.18,2.85,.12,'#243e48');
-   draw(0,v+.23,.095,width+.32,.19,1.16,'#ada89f');
-   draw(0,v+.28,3.24,width+.09,.97,.46,red);
-   draw(0,v+.54,2.77,width+.23,.083,.29,detail);
-   draw(0,v+.21,3.79,width+.34,.16,.85,frame);
-   label('欣苑小卖部',pos(0,v+.538),a,4.22,.84,3.24,'#ffffff',null,'sans',id);
-   const count=5,period=(width-.22)/count;
-   for(let i=0;i<count;i++){
-     const shift=i-(count-1)/2,x=shift*period;
-     draw(x,v+.122,1.425,period-.085,2.46,.067,shift===0?'#183640':'#486771',shift===0?lobby:boxes);
-     draw(x-period/2,v+.21,1.416,.065,2.56,.07,frame);
-     if(!shift){
-       draw(x,v+.25,1.42,.052,2.43,.047,steel);
-       for(const side of [-1,1])draw(x+side*.121,v+.292,1.19,.033,.48,.054,'#e9e2ce');
-       continue
-     }
-     draw(x,v+.294,2.41,period-.14,.064,.092,'#fff3ce',glowing);
-     draw(x,v+.259,.38,period-.065,.33,.26,red);
-     for(let row=0;row<3;row++){
-       const y=.64+.48*row;
-       draw(x,v+.268,y,period-.11,.053,.234,'#cfc7b5');
-       for(let j=0;j<5;j++){
-         const height=.18+.038*((i*3+j*7+row)%6);
-         const cx=x+(j-2)*period*.163;
-         const color=['#c5965e','#71a990','#cf6842','#e5d5a2','#749fbe','#dbb44f','#ad5c4f'][(i*2+row*3+j)%7];
-         draw(cx,v+.262,y+height/2+.03,period*.135,height,.14,color);
-         draw(cx,v+.336,y+height*.6,period*.092,.053,.016,'#f7eedd')
-       }
-     }
-     draw(x,v+.362,2.18,period-.065,.088,.08,steel)
-   }
-   draw((width-.22)/2,v+.22,1.44,.076,2.58,.087,frame);
-   for(const side of [-1,1]){
-     draw(side*(width/2-.26),v+.55,3.22,.085,.55,.056,detail);
-     draw(side*(width/2-.105),v+.38,1.41,.218,2.68,.27,frame)
-   }
-   draw(0,.32,3.91,width+.65,.19,depth+1.36,'#405e5a');
-   draw(0,.24,4.03,width+.4,.094,depth+1.1,'#6e8785');
-   for(let j=-10;j<=10;j++)draw(j*.38,.2,4.1,.045,.06,depth+1.14,'#b4c4b9');
-   draw(0,v+.76,2.68,width+.12,.123,1.18,frame);
-   for(let i=0;i<19;i++){
-     const x=(i-9)*width/19;
-     draw(x,v+1.36,2.57,width/19,.226,.082,i%2?red:'#f9f3dc')
-   }
  }
 }

@@ -1,13 +1,24 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
 
-const facings={asphalt:[4,'#585957'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
+const facings={asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
 function pavingMap(type){
  const [size,bg]=facings[type],rand=prng(5395+type.length);
  const c=document.createElement('canvas').getContext('2d');
  c.canvas.width=c.canvas.height=type==='concrete'?1024:768;
  const k=c.canvas.width/size;c.scale(k,k);c.fillStyle=bg;c.fillRect(0,0,size,size);
- if(type==='terracotta'){
+ if(type==='brick'){
+   for(let i=0;i<16;i++)for(let j=0;j<16;j++){
+     c.save();c.translate(i*.2+.1,j*.2+.1);if((i+j)%2)c.rotate(Math.PI/2);
+     for(const offset of [-.05,.05]){
+       const v=rand();
+       c.fillStyle=v<.09?'#776862':v<.28?'#976d60':v<.54?'#986557':v<.76?'#956052':'#aa7761';
+       c.fillRect(-.096,offset-.047,.192,.094);
+       c.fillStyle='#ffefd030';c.fillRect(-.096,offset-.047,.192,.005)
+     }
+     c.restore()
+   }
+ }else if(type==='terracotta'){
    for(let i=0;i<8;i++)for(let j=0;j<8;j++){
      c.save();c.translate(i*.3,j*.3);
      c.fillStyle=j===0?'#d3a347':['#a66853','#ac7061','#b57960','#a2715c'][(rand()*4)|0];
@@ -68,11 +79,15 @@ function pavingMap(type){
  return new T.MeshLambertMaterial({map})
 }
 const materials=new Map();
-export function pavement(group,type,x0,z0,x1,z1,level=.042){
+export function pavementMaterial(type){
  if(!materials.has(type))materials.set(type,pavingMap(type));
+ return materials.get(type)
+}
+export function pavement(group,type,x0,z0,x1,z1,level=.042){
+ const mat=pavementMaterial(type);
  const w=x1-x0,h=z1-z0,g=new T.PlaneGeometry(w,h),uv=g.attributes.uv,size=facings[type][0];
  for(let j=0;j<4;j++)uv.setXY(j,uv.getX(j)*w/size,uv.getY(j)*h/size);
- const m=new T.Mesh(g,materials.get(type));
+ const m=new T.Mesh(g,mat);
  m.rotation.x=-Math.PI/2;m.position.set(x0+w/2,level,z0+h/2);m.receiveShadow=true;
  group.add(m)
 }

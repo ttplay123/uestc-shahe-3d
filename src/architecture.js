@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {buildCrossings} from './overpass.js';
+import {buildXinyuan} from './xin-scene.js';
+import {inXinRoad} from './xin-layout.js';
 import {serviceFronts} from './neighbourhood.js';
 import {guiRoom} from './gui-room.js';
 import {cover,coveredSides} from './covered.js';
@@ -20,7 +22,7 @@ import {partitionHeight,openWalls,tables,pillars,counters,dividers} from './hall
 import {residences,residenceEdge,fronts,porticos,mainPosts} from './porticos.js';
 import {estimatedDoors} from './closed-doors.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {basis, data, d2, angle, main, center, height, places, topOf, indexById} from './places.js';
+import {basis, data, d2, angle, main, center, height, places, topOf, indexById,xin} from './places.js';
 export const v3=(xy,y=0)=>new T.Vector3(xy[0],y,-xy[1]);
 export function prng(seed){
  return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
@@ -480,6 +482,7 @@ export function architecture(scene,low,reflection){
  }
  // Residence balconies and projecting entrances, aligned to the long facade in each footprint.
  for(const id of residences){
+   if(xin.dorms[id])continue;
    const site=indexById[id],edge=residenceEdge(id);
    if(!edge)continue;
    const {cen,az,l}=edge;
@@ -494,6 +497,7 @@ export function architecture(scene,low,reflection){
  }
  // Walking passage endpoints.
  for(const [o,az] of portals){
+   if(o===portals[1][0])continue;
    const q=plane(o,az),f=basis(o,az);
    q(0,-4,3.45,5.1,.35,portal.roof,'#879793');
    for(let s of[-1,1]){
@@ -530,9 +534,6 @@ export function architecture(scene,low,reflection){
      }
      continue
    }
-   q(0,.06,3.1,4.16,.61,.16,'#27514a');
-   label('地下通道',f(0,.16),az,3.96,.58,3.1,'#f6f6f4',null,'sans',key);
-   label(mainSide?'沙河主区  出口':'欣苑公寓  出口',f(0,-.04),az+Math.PI,3.77,.51,3.1,'#f6f6f4',null,'sans',key);
  }
  underpass(plane,subway,streetlamps);
  // Give groups of instanced details one pick volume, without extra draw calls.
@@ -552,6 +553,7 @@ export function architecture(scene,low,reflection){
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
  const diningKit={...localKit,low,lights,finishBatch,reflection};
+ buildXinyuan(scene,{...diningKit,subway});
  loopStreet(scene,diningKit);
  mealFronts(scene,diningKit);
  const libraryTime=buildLibrary(scene,{...localKit,low,lights,litPanes,finishBatch,reflection});
@@ -562,7 +564,7 @@ export function architecture(scene,low,reflection){
     for(let d=9;d<len;d+=27){
       const p=f(d,3.33);
       const [u,v]=localLibrary(p);
-      if(inLoop(p)||!clearOfSite(p,1.5)||Math.abs(u)<34&&v>3&&v<59)continue;
+      if(inXinRoad(p,.45)||inLoop(p)||!clearOfSite(p,1.5)||Math.abs(u)<34&&v>3&&v<59)continue;
       if(!clearOfCrossing(p,1)||data.edits.services.some(s=>d2(p,s.center)<s.width*.62+1.4)||d2(p,center)<42||d2(p,main(0,43))<28||[...data.edits.shops,data.edits.station,data.edits.rear].some(s=>d2(p,s.center)<s.width*.6+3))continue;
       box(p,2.53,.122,5.06,.122,az,'#505955',posts);box(p,5.07,.31,.42,.31,az,'#fbebc2',streetlamps);lights.push(p)
     }

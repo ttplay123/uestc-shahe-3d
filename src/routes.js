@@ -1,6 +1,6 @@
 import dijkstra from 'dijkstrajs';
 import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface} from './crossings.js';
-import {data,places,d2,lerpXY} from './places.js';
+import {data,places,d2,lerpXY,xin} from './places.js';
 import {tunnelSpace} from './passage.js';
 import {guiSpace} from './gui.js';
 import {inCovered} from './covered.js';
@@ -12,6 +12,7 @@ import {treeBlocked} from './trees.js';
 import {loopBlocked} from './loop-layout.js';
 import {windowBlocked} from './windows.js';
 import {libraryBlocked} from './library-layout.js';
+import {xinBlocked} from './xin-layout.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
 const graph={},strict={},diningGraph={},courtyard={};
@@ -22,14 +23,14 @@ export function canChooseVia(a,b){
  const zone=id=>places[id]?.zone==='欣苑片区';
  return !!places[a]&&!!places[b]&&zone(a)!==zone(b)&&![a,b].some(id=>id==='L11'||id==='T02')
 }
-const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;(g[j]||={})[i]=weight};
-const interpolated=t=>['plaza','garden','activitySteps','wanyouSteps','diningHall','guiApproach','guiEntrance','guiHall','detour'].includes(t);
+const interpolated=t=>['plaza','garden','activitySteps','wanyouSteps','diningHall','guiApproach','guiEntrance','guiHall','detour','xinPath'].includes(t);
 const riseOf=k=>k==='activitySteps'?stair.rise:k==='wanyouSteps'?wanyou.rise:k==='bridgeSteps'?bridge.rise:0;
 for(const [u,v,k,id] of edges){
 
  const costs=Math.hypot(d2(nodes[u],nodes[v]),riseOf(k));
  const through=k==='guiHall'||k==='guiEntrance',under=k==='stairs'||k==='tunnel',onDeck=k==='bridge';
- const byGate=(u===anchors.G04||v===anchors.G04)&&id===543815810&&nodes[u===anchors.G04?v:u][0]>nodes[anchors.G04][0];
+ const byGate=k==='gateIn'||k==='gateOut';
+ const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;if(!byGate)(g[j]||={})[i]=weight};
  if(!through)add(diningGraph,u,v,costs);
  if(k!=='diningHall'){
    add(courtyard,u,v,costs);
@@ -136,6 +137,25 @@ export function turns(route){
    const turn=detourStep(s,prev);
    let text='';
    if(turn)text=turn;
+   else if(s.kind==='gateIn'&&prev?.kind!==s.kind)text='从外卖柜旁的蓝棚进入欣苑';
+   else if(s.kind==='gateOut'&&prev?.kind!==s.kind)text='走右侧蓝棚出苑';
+   else if(s.kind==='xinPath'&&s.from===nodes[anchors.T01])text='出隧道向前，走到欣6平台前';
+   else if(s.from===nodes[anchors.T01]&&s.to===nodes[76])text='出隧道往左后方走，前往欣苑大门';
+   else if(s.from===nodes[anchors.B06]&&s.to===nodes[132])text='出欣3左转，走到红砖院道尽头';
+   else if(s.from===nodes[anchors.G04]&&s.to===nodes[76])text='进大门直行，沿欣6门前的路走';
+   else if(s.to===nodes[anchors.L06]&&s.from===nodes[anchors.B18])text='顺丰在右转前的左手边，靠围墙';
+   else if(s.from===nodes[81]&&s.to===nodes[xin.bend]&&route.segments[i+1]?.to===nodes[xin.lead])text='往欣6平台走，准备左转';
+   else if(s.from===nodes[xin.bend]&&s.to===nodes[xin.lead])text='在欣6平台前左转，直走到隧道口';
+   else if(s.from===nodes[83]&&s.to===nodes[84])text='朝橙色超市招牌走，沿弯道向左';
+   else if(s.from===nodes[89]&&s.to===nodes[78])text='右转，沿欣5超市一侧直行';
+   else if(s.from===nodes[89]&&s.to===nodes[88])text='左转，沿教改楼前的路走';
+   else if(s.from===nodes[83]&&s.to===nodes[xin.facultyJunction])text='沿路直行，左侧是桂苑，右侧是继续教育学院';
+   else if(s.to===nodes[anchors.B12]&&s.kind==='xinPath')text='走向教改楼的宿舍入口';
+   else if(s.to===nodes[anchors.B13]&&s.kind==='xinPath')text='到达继续教育学院雨棚前';
+   else if(s.kind==='xinPath'&&s.to===places.L02.entry)text='上台阶，沿蓝色雨棚走到超市门口';
+   else if(s.from===nodes[132]&&s.to===nodes[anchors.B06]&&prev?.from===nodes[362])text='左转进红砖院道，前往欣3';
+   else if(s.from===nodes[132]&&s.to===nodes[362]&&prev?.from===nodes[anchors.B06])text='在丁字路口右转，经过欣5';
+   else if(s.from===nodes[xin.bend]&&s.to===nodes[81])text='右转，左侧是继续教育学院，右侧是桂苑餐厅';
    else if(s.kind==='coveredPassage')text='穿过翰海楼旁的通道';
    else if(s.kind==='bridgeSteps')text=s.ascending?'沿台阶走上天桥':'沿台阶走下天桥';
    else if(s.kind==='bridge'&&prev?.kind!=='bridge')text='沿天桥横过一环路';
@@ -178,7 +198,7 @@ export function contains(pt,ring){
 }
 const walls=[];
 for(const b of data.buildings){
- if(b.kind==='roof'||['A49','A50','B12'].includes(b.id))continue;
+ if(b.kind==='roof'||['A49','A50'].includes(b.id))continue;
  for(const poly of b.rings){
    const xs=poly[0].map(p=>p[0]),ys=poly[0].map(p=>p[1]);
    walls.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),poly])
@@ -197,7 +217,7 @@ function touches([x,y],ring,r){
 export function canWalk(p,camera=false){
  const[x,y]=p;
  const eye=camera===true,r=eye?.16:.42;
- if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r))return false;
+ if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
  if(siteBlocked(p,r,contains,touches))return false;
  const yellow=wanSpace(p,r);
  if(yellow!==undefined)return yellow;

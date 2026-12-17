@@ -7,6 +7,7 @@ import {sitePoint,site} from './worksite.js';
 import {dining,stair,wanPoint,wanyou} from './activity.js';
 import {washrooms,washWidth,stepDepth} from './hall.js';
 import {shops} from './loop-layout.js';
+import {xinDoors} from './xin-layout.js';
 
 // Work in door coordinates. The normal points towards the approaching visitor.
 export const closedDoors=[];
@@ -28,7 +29,9 @@ entrance('A58',sitePoint(sideDoor.x+.448,sideDoor.z),site.az+Math.PI/2,4.1,'å›¾ä
 entrance('L05',dining(stair.u,1.49),stair.az,2.45,places.L05.name,stair.rise);
 entrance('L13',wanPoint(0,.43),wanyou.az,2.97,places.L13.name,wanyou.rise);
 for(const r of washrooms)entrance(r.name,basis(r.center,r.az)(0,stepDepth),r.az,washWidth,r.name);
+for(const {id,face,width,base} of xinDoors)entrance(id,face.at(0,.42),face.az,width,places[id].name,base);
 for(const {id,center,az,width,depth,door} of data.edits.shops){
+ if(id==='L02')continue;
  const drinks=id==='L03'||id==='L07';
  const u=door??(drinks?-width/2+1.289:id==='L06'?-2.32:0);
  entrance(id,basis(center,az)(u,depth/2+(drinks?.89:.38)),az,drinks?1.87:id==='L06'?1.02:1.65)

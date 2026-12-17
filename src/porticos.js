@@ -1,4 +1,4 @@
-import {basis,angle,d2,indexById,places,data,center,lerpXY} from './places.js';
+import {basis,angle,d2,indexById,places,data,center,lerpXY,xin} from './places.js';
 import {tunnel,portals} from './passage.js';
 import {dining,stair,wanyou} from './activity.js';
 export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
@@ -55,6 +55,9 @@ for(const id of residences){
   const edge=residenceEdge(id);
   if(edge)fronts[id]=[edge.cen,edge.az,id==='B05'?10.5:12.6]
 }
+for(const [id,face] of Object.entries({...xin.dorms,L02:xin.store})){
+  fronts[id]=[face.center,face.az,{B05:18.4,B06:10.9,B12:8.8,B13:9.2,B18:8.1,L02:10.7}[id]]
+}
 
 // Entry frames are shared by facade geometry, the pedestrian and the chase camera.
 export const porticos=[
@@ -65,9 +68,9 @@ export const porticos=[
  ['A47',.72,12.9,4.34,3.95,'#dbd3c3','第二教学楼'],
  ['A54',.72,15.8,4.62,3.6,'#e0cdb1','第一教学楼'],
  ['A22',.72,15.5,4.6,3.4,'#e1dcd3','信息与软件工程学院'],
- ['B09',.72,13.6,4.1,3.85,'#d9cbbc','桂苑餐厅'],
+ ['B09',.28,8.53,4.1,2.12,'#3c4d4e','桂苑餐厅'],
  ['A38',.72,28.8,6.1,5,'#d4d7d2','体育馆'],
- ...residences.filter(id=>fronts[id]).map(id=>[id,.69,5.1,3.46,2.7,'#c5baa6',places[id].name])
+ ...residences.filter(id=>fronts[id]&&!xin.dorms[id]).map(id=>[id,.69,5.1,3.46,2.7,'#c5baa6',places[id].name])
 ].map(([id,offset,w,h,d,shade,sign])=>{
  const [pt,az]=fronts[id],origin=basis(pt,az)(0,offset);
  return {id,origin,az,w,h,d,shade,sign,c:Math.cos(az),s:Math.sin(az),post:w*.4,row:d*.84}

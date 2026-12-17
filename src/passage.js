@@ -16,17 +16,19 @@ export function tunnelSpace(p,r){
  if(d>portal.setback-.14-r&&d<edge+.07+r&&v>portal.rail-.065-r&&v<portal.wall+portal.cap+r)return false;
  if(d>0&&v<tunnel.halfWidth)return d<=portal.setback-.14-r||v<tunnel.halfWidth-r-.06;
 }
-const run=4.95,steps=11;
-function stairDrop(d,span){
- const gap=(span-3*run)*.5;
- const phase=Math.min(2,Math.floor(d/(run+gap)));
- return (phase+Math.min(1,(d-phase*(run+gap))/run))*tunnel.height/3
+export const tunnelFlights=[
+ {run:4.95,steps:11,count:3,gap:(tunnel.left-portal.setback-14.85)/2},
+ {run:(tunnel.right-portal.setback-2.59)/2,steps:16,count:2,gap:2.59}
+];
+function stairDrop(d,{count,run,gap}){
+ const phase=Math.min(count-1,Math.floor(d/(run+gap)));
+ return (phase+Math.min(1,(d-phase*(run+gap))/run))*tunnel.height/count
 }
 export function levelAt(u){
  if(u<=0||u>=len)return 0;
  if(u<portal.setback||len-u<portal.setback)return 0;
- if(u<tunnel.left)return -stairDrop(u-portal.setback,tunnel.left-portal.setback);
- if(u>len-tunnel.right)return -stairDrop(len-u-portal.setback,tunnel.right-portal.setback);
+ if(u<tunnel.left)return -stairDrop(u-portal.setback,tunnelFlights[0]);
+ if(u>len-tunnel.right)return -stairDrop(len-u-portal.setback,tunnelFlights[1]);
  return -tunnel.height
 }
 export function passage(p){
@@ -53,48 +55,54 @@ export function underpass(plane,glowing,lamps){
    }
  }
  for(let dir=0;dir<2;dir++){
-   const span=(dir?tunnel.right:tunnel.left)-portal.setback,gap=(span-3*run)*.5;
+   const {run,count,gap,steps}=tunnelFlights[dir];
    const u=d=>dir?len-portal.setback-d:d+portal.setback;
-   for(let k=0;k<3;k++){
+   for(let k=0;k<count;k++){
      const a=k*(run+gap),b=a+run,mark=levelAt(u(b));
      for(let j=0;j<steps;j++){
        const cursor=u(a+(j+.5)*run/steps),y=levelAt(cursor);
-       q(cursor,0,y-.10,run/steps+.014,.201,width,'#9d9d97',glowing);
+       q(cursor,0,y-.10,run/steps+.014,.201,width,dir?'#838382':'#9d9d97',glowing);
        q(cursor,0,y+.003,run/steps*.10,.009,width-.12,'#6d726e',glowing);
-       for(const v of [-2.12,2.12])q(cursor,v,y+.005,run/steps,.009,.11,'#e6b35b',glowing)
+       for(const v of [-2.12,2.12])q(cursor,v,y+.005,run/steps,.009,dir?.31:.11,dir?'#2a3336':'#e6b35b',glowing)
      }
-     if(k<2){
+     if(k<count-1){
        const x=u(b+gap*.5);
        q(x,0,mark-.1,gap+.04,.2,width,'#aaafa8',glowing);
-       q(x,0,mark+.002,gap,.01,.26,'#d7ad66',glowing)
+       if(!dir)q(x,0,mark+.002,gap,.01,.26,'#d7ad66',glowing)
      }
-     for(const side of [-1,1]){
+     if(!dir)for(const side of [-1,1]){
        const v=portal.rail*side;
        for(let i=0;i<7;i++){
          const d=a+(i+.5)*run/7;
          q(u(d),v,levelAt(u(d))+.91,run/7+.02,.11,.085,'#576b6f');
        }
        for(const d of [a,a+run*.5,b])q(u(d),v,levelAt(u(d))+.46,.064,.94,.075,'#667678');
-       if(k<2)q(u(b+gap*.5),v,mark+.91,gap+.12,.09,.08,'#71817e')
+       if(k<count-1)q(u(b+gap*.5),v,mark+.91,gap+.12,.09,.08,'#71817e')
      }
    }
  }
  const mid=(tunnel.left+end)/2,length=end-tunnel.left;
- q(mid,0,low-.1,length+.08,.2,width,'#a8adae',glowing);
- q(mid,0,low+.005,length,.012,.31,'#e6b357',glowing);
- q(mid,0,-1.25,length,.28,width+.2,'#c9cdce',glowing);
- for(const v of [-2.34,2.34]){
-   q(mid,v,low+.21,length,.42,.1,'#455e5e',glowing);
-   q(mid,v,low+1.32,length,.13,.086,'#447d7d',glowing);
-   q(mid,v,low+1.52,length,.06,.086,'#89b5a4',glowing)
+ q(mid,0,low-.1,length+.08,.2,width,'#aaa18c',glowing);
+ q(mid,0,-1.25,length,.28,width+.2,'#aeaca3',glowing);
+ for(const s of [-1,1]){
+   q(mid,s*2.04,low+.004,length,.012,.243,'#393d39',glowing);
+   q(mid,s*2.26,low+.096,length,.195,.219,'#a49c84',glowing);
+   q(mid,s*2.333,low+1.036,length,1.917,.084,'#c0b49a',glowing);
+   q(mid,s*2.302,low+1.906,length,.082,.102,'#323333',glowing);
+   q(mid,s*2.331,low+2.282,length,.66,.12,'#aaaead',glowing);
+   q(mid,s*2.159,low+2.679,length,.156,.433,'#636867',glowing);
+   q(mid,s*2.012,low+2.92,length,.333,.116,'#989f9e',glowing);
+   q(mid,s*2.148,low+3.1,length,.134,.422,'#737976',glowing)
  }
- for(let x=tunnel.left;x<end;x+=1.2){
-   q(x,0,low+.008,.022,.01,width,'#828886',glowing);
-   for(const v of [-2.35,2.35])q(x,v,low+1.69,.018,3.38,.044,'#889491',glowing)
+ for(let x=tunnel.left;x<end;x+=1.1){
+   for(const s of [-1,1]){
+     q(x,s*2.279,low+2.275,.026,.688,.039,'#444948',glowing);
+     q(x,s*1.952,low+2.943,.023,.391,.038,'#4a4f4e',glowing)
+   }
  }
- for(let x=tunnel.left+1.3;x<end;x+=4.6){
-   q(x,0,-1.48,1.95,.12,.47,'#eef6ec',lamps);
-   q(x,0,-1.415,.22,.11,width,'#9eaaaa',glowing);
-   for(const v of [-1.6,1.6])q(x,v,-1.48,.16,.075,.61,'#9eaaaa',glowing)
+ for(let x=tunnel.left+.92;x<end;x+=4.25){
+   q(x,0,-1.486,.193,.08,2.694,'#effbff',lamps);
+   q(x,0,-1.415,.26,.075,2.879,'#8b8f8f',glowing);
+   q(x,0,low+.004,.352,.012,3.765,'#c9c3ac',glowing)
  }
 }

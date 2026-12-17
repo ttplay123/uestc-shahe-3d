@@ -1,4 +1,4 @@
-import {data,basis,d2,height} from './places.js';
+import {data,basis,d2,height,xin} from './places.js';
 import {partitionHeight,openWalls} from './hall.js';
 import {coveredSides} from './covered.js';
 import {spatialIndex} from './solids.js';
@@ -43,6 +43,13 @@ function facade(b,poly,part){
      for(let s=(Math.ceil((offset+w/2)/pitch-.5)+.5)*pitch-offset;s<=len-w/2+.001;s+=pitch){
        for(let i=door?1:0;i<n;i++){
          const center=point(s,0),y=storey*i+dy;
+         if(xin.dorms[b.id]&&i===0){
+           const faces=b.id==='B05'?[...xin.court,xin.tea,xin.store,xin.sign]:b.id==='B18'?[xin.six,xin.platform]:[xin.dorms[b.id]];
+           if(faces.some(f=>{
+             const [u,v]=f.local(center);
+             return Math.abs(v)<.25&&Math.abs(u)<(f===xin.sign?7:f===xin.store||f===xin.tea||f===xin.college||f===xin.home||f===xin.platform?60:b.id==='B05'?14:5)
+           }))continue
+         }
          windows.push({id:b.id,center,az,w,h,y,style,ground:i===0});
          if(i===0)solids.box(point(s,.144),az,w+.14,.29)
        }

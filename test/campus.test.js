@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {places,list,data,d2,match,itinerary,panoramaUrl,topOf,basis} from '../src/places.js';
+import {places,list,data,d2,match,itinerary,panoramaUrl,topOf,basis,xin} from '../src/places.js';
 import {routeFrom,canWalk,sampleRoute,turns,contains} from '../src/routes.js';
 import {standing} from '../src/entrances.js';
 import {trees} from '../src/trees.js';
@@ -34,7 +34,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,85);
+  assert.equal(list.length,86);
   assert.equal(match('阳光餐厅右侧门')[0].id,'L14');
   assert.ok(!list.some(p=>p.id===data.edits.construction.history.building.id));
   for(const p of list){
@@ -104,7 +104,8 @@ test('Xinyuan, both sides of Sunshine Hall and the original market have distinct
   assert.equal(match('阳光餐厅小卖部')[0].id,'L03');
   assert.equal(match('阳光餐厅二楼')[0].id,'L05');
   assert.equal(match('篮球场超市')[0].id,'L04');
-  assert.deepEqual(match('校园超市').map(p=>p.id),['A17','L04']);
+  assert.deepEqual(match('校园超市').map(p=>p.id),['A17','L02','L04']);
+  assert.ok(contains(places.L02.xy,places.B05.b.rings[0][0]));
   assert.equal(places.L02.zone,'欣苑片区');
   for(const key of ['L02','L03','L04','L05','A15']){
     assert.ok(canWalk(places[key].entry),key);
@@ -119,14 +120,15 @@ test('Xinyuan, both sides of Sunshine Hall and the original market have distinct
   assert.ok(places.L02.xy[1]<places.B05.xy[1]&&places.L02.xy[1]>places.B09.xy[1]);
   assert.ok(routeFrom('L02','L05',false,'tunnel').segments.some(seg=>seg.tunnel));
 });
-test('SF is a separate container at the east end of Xinyuan 6, with a path on the south road',()=>{
+test('SF is on the left before the right turn from the gate, across the road from Xinyuan 6',()=>{
   for(const alias of ['SF欣苑集装箱店','顺丰','顺丰驿站','欣苑顺丰','欣苑6栋顺丰'])assert.equal(match(alias)[0].id,'L06');
   assert.equal(match('菜鸟驿站')[0].id,'L01');
   const site=places.L06;
   assert.equal(site.zone,'欣苑片区');
-  assert.ok(site.xy[0]>Math.max(...places.B18.b.rings[0][0].map(p=>p[0])));
-  assert.ok(d2(site.xy,places.B18.b.rings[0][0][3])<7);
-  assert.ok(site.entry[1]<site.xy[1]&&d2(site.entry,site.xy)<8);
+  const [u,v]=xin.six.local(site.xy),[turn]=xin.six.local(data.network.nodes[300]);
+  assert.ok(u<0&&u>turn&&u-turn<10);
+  assert.ok(v>xin.six.local(site.entry)[1]+4&&d2(site.entry,site.xy)<6);
+  assert.ok(routeFrom('G04','L06').points.includes(places.B18.entry));
   assert.ok(canWalk(standing.L06.pos)&&canWalk(site.entry));
   assert.equal(routeFrom('T01','L06',true).gap,0);
   assert.ok(routeFrom('L01','L06',false,'tunnel').segments.some(s=>s.tunnel));
@@ -181,7 +183,7 @@ test('The walking graph preserves the main campus to Xinyuan crossing',()=>{
   const path=routeFrom('G00','B10');
   const metres=path.segments.filter(s=>s.tunnel).reduce((sum,s)=>sum+s.len,0);
   assert.ok(Math.abs(metres-tunnel.len)<1,'underpass length');
-  assert.ok(path.length>700&&path.length<725);
+  assert.ok(path.length>695&&path.length<704);
   assert.ok(path.stairs>46);
   assert.ok(turns(path).some(t=>t.text.includes('地下通道')));
   for(const s of path.segments.filter(s=>s.tunnel)){

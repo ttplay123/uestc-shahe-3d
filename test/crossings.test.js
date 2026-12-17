@@ -59,7 +59,7 @@ test('The tracked gate-to-gate trip can be walked or run without crossing rails 
      assert.ok(d2(p,places[b].entry)<.01)
    }
  }
- assert.ok(routeFrom('G03','G04').length>117&&routeFrom('G03','G04').length<121);
+ assert.ok(routeFrom('G03','G04').length>127&&routeFrom('G03','G04').length<130);
  assert.ok(routeFrom('G00','B10').segments.some(s=>s.tunnel))
 });
 
@@ -111,7 +111,7 @@ test('The Xinyuan corner is walkable diagonally from the gate to the first tread
  const up=advance(start,yaw,1,0,d2(start,target)/runningSpeed,true);
  assert.ok(groundLevel(up)>.64&&canWalk(up));
  assert.ok(!canWalk(at(-.8,bridge.width/2-.04)));
- assert.ok(!canWalk(gate.at(boothU(gate),0)));
+ assert.ok(!canWalk(gate.at(-5.66,-1.8)));
  const aboveWall=at(.86,3.4);
  assert.ok(canWalk(aboveWall)&&!canWalk(aboveWall.slice(0,2)));
  const covered=at(.55,.45),below=covered.slice(0,2);
@@ -138,8 +138,16 @@ test('Overlapping map coordinates have independent bridge and underpass heights'
 
 test('Gate booths and columns stop people. Only an outward movement at the east exit requests restart',()=>{
  for(const g of gates){
-   assert.ok(!canWalk(g.at(boothU(g),0)));
-   assert.ok(canWalk(g.at(0,0)));
+   if(g.id==='G04'){
+     assert.ok(!canWalk(g.at(0,0)));
+     for(const s of [-1,1]){
+       assert.ok(canWalk(g.at(s*4.34,0)));
+       assert.ok(!canWalk(g.at(s*3.02,1.8)));
+     }
+   }else{
+     assert.ok(!canWalk(g.at(boothU(g),0)));
+     assert.ok(canWalk(g.at(0,0)))
+   }
    assert.equal(leaving(g.at(0,3),g.at(0,2)),g.id==='G02');
    assert.ok(!leaving(g.at(0,2),g.at(0,3)));
    assert.ok(!leaving(g.at(0,2),g.at(0,2)));

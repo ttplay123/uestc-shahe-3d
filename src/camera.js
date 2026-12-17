@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import {data,places,topOf,center,main,basis,angle,d2,lerpXY} from './places.js';
+import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
+import {xinDoors,lookout,roadLines,lockers,stoops} from './xin-layout.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
 import {v3} from './architecture.js';
 import {world,groundImage} from './environment.js';
@@ -71,6 +72,15 @@ for(const [id,d,h,u,targetH] of [
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,targetH]]
 }
 spots.T00=[[...sitePoint(11.3,.02),2.96],[...site.origin,1.79]];
+for(const [id,u,d,h,z] of [
+ ['B05',.83,22.19,4.63,2.66],['B06',-1.05,13.09,3.04,2.72],
+ ['B12',1.1,9.15,3.01,2.43],['B13',3.43,11.75,2.91,2.68],
+ ['B18',-2.25,9.73,3.23,2.62],['L02',1.15,12.42,2.39,2.29],
+ ['L06',-2.03,8.43,2.78,1.65],['B09',1.62,12.38,2.55,3.18],
+ ['G04',.92,14.27,2.54,1.79],['T01',.68,9.54,2.76,1.78]
+]){
+ const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,z]]
+}
 spots.L13=[[...wanPoint(8.3,24.3),6.1],[...wanPoint(0,5.6),3.59]];
 spots.A15=[[...frontPoint(-6.7,21.4),3.36],[...frontPoint(-6.7,2.8),4.68]];
 spots.L05=[[...frontPoint(stair.u-1.25,14.85),2.65],[...frontPoint(stair.u,.55),4.56]];
@@ -121,6 +131,14 @@ function paintWorksite(ctx,polygon,s,small,active,trip){
 function bird(key){
  let vals=spots[key];
  const portrait=narrow();
+ if(portrait){
+   const close={B05:[0,12.6,2.72,2.84],B13:[.63,16.56,2.52,2.92],B06:[0,13.41,2.12,2.65],L06:[.68,8.14,2.1,1.71]};
+   if(close[key]){
+     const [u,v,y,z]=close[key],[center,az]=fronts[key];
+     const at=basis(center,az);
+     return {pos:v3(at(u,v),y),target:v3(at(0,0),z)}
+   }
+ }
  if(portrait&&key==='libraryWindow')vals=[vals[0],[...sitePoint(50.94,-25),7.7]];
  if(key==='main'&&portrait)vals=[[198,-387,115],[100,-134,8]];
  if(key==='wide')vals=portrait?[[275,-1010,1050],[-5,12,0]]:[[245,-614,554],[-20,21,0]];
@@ -134,7 +152,7 @@ function bird(key){
  const target=point3(vals[1]),pos=point3(vals[0]);
  if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00','A15'].includes(key)){
    const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
-   if(['L02','L03','L04','L06'].includes(key))delta.multiplyScalar(key==='L06'?1.42:1.33);
+   if(['L03','L04'].includes(key))delta.multiplyScalar(1.33);
    if(!newSites.some(s=>s.id===key)&&!['A54','L01','L02','L03','L04','L05','L06','L07','L08','L14','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
    pos.copy(target).add(delta)
  }
@@ -263,7 +281,16 @@ export async function makeCamera(ui){
        const [center,az]=fronts.L08,point=basis(center,az);
        for(const x of [-3.85,3.85]){include(point(x,3));include(point(x,3),3.9)}
      }
-     if(key==='A14'){
+     if(key==='L06'&&narrow()){
+       // The opposing dorm starts 11 m away. Keep the camera in this lane.
+       for(const u of [-1.49,1.49])include(xin.parcel.at(u,1.22),2.72)
+     }else if(key==='L02'||key==='L06'){
+       const face=key==='L02'?xin.store:xin.parcel;
+       for(const s of [-1,1]){
+         const p=key==='L02'?face.at(s*1.86,5.71):face.at(s*3.055,1.32);
+         include(p);include(p,key==='L02'?3.87:3.1)
+       }
+     }else if(key==='A14'){
        // The opposite wall is close. Fit the whole short frontage from the alley.
        const at=basis(shop.center,shop.az);
        for(const u of [-3.14,3.14]){
@@ -381,8 +408,13 @@ export async function makeCamera(ui){
       ctx.beginPath();ctx.moveTo(p[0],-p[1]);ctx.lineTo(q[0],-q[1]);ctx.strokeStyle=t==='stairs'||t==='tunnel'?'#827664':'#fffff8';
       ctx.lineWidth=Math.max(t==='service'?4.5:2,.7/s);ctx.stroke()
     }
+    if(s>.4){
+      for(const [ids,w] of roadLines)for(let i=1;i<ids.length;i++){
+        polygon([[data.network.nodes[ids[i-1]],data.network.nodes[ids[i]]]],null,'#dbd9ce',w)
+      }
+      polygon([[xin.home.at(-30,7.92),xin.home.at(34,7.92)]],null,'#d1a894',8.61)
+    }
     for(const b of data.buildings){
-      if(b.id==='B12')continue;
       for(const ring of b.rings)polygon(ring,selection?.id===b.id?'#016e58':small?'#719188':'#e7dfd3',small?'#597869':'#7e847a',.8/s)
     }
     paintWorksite(ctx,polygon,s,small,selection?.id===site.id,trip);
@@ -401,6 +433,16 @@ export async function makeCamera(ui){
       if(!small&&s>2.4){
         ctx.beginPath();ctx.arc(center[0],-center[1],(active?6:5)/s,0,2*Math.PI);
         ctx.fillStyle=active?'#006c59':id.startsWith('G')?'#245b52':'#ae541d';ctx.fill();ctx.strokeStyle='#fcfff9';ctx.lineWidth=1.6/s;ctx.stroke()
+      }
+    }
+    if(s>1.5){
+      for(const {face,w,foot} of stoops){
+        const {at}=face;
+        polygon([[at(-w/2,0),at(w/2,0),at(w/2,foot),at(-w/2,foot)]],face===xin.store?'#699bb9':'#cfc6b7','#faf9ef',.69/s)
+      }
+      for(const [f,w] of lockers)polygon([[f.at(-w/2,0),f.at(w/2,0)]],null,'#d4a23e',1.12);
+      for(const {face:{at},width:w} of xinDoors){
+        polygon([[at(-w*.57,.37),at(w*.57,.37),at(0,2.62)]],'#0f635d','#fff',.82/s)
       }
     }
     polygon([[gui.court.center,gui.street.center]],null,'#fff9ef',2.25+.62/s);
@@ -495,6 +537,12 @@ export async function makeCamera(ui){
    if(walkHeight(p)<-.1)return '地下通道';
    if(wanHeight(p)>.02)return places.L13.name;
    if(walkHeight(p)>.1)return places.L05.name;
+   if(p[0]<-220){
+     if(d2(p,lookout.center)<9.5)return '观景台';
+     if(d2(p,xin.platform.center)<6.63)return '欣6平台';
+     if(d2(p,xin.store.center)<8.37)return places.L02.name;
+     for(const {face,id} of xinDoors)if(d2(p,face.center)<5.86)return places[id].name
+   }
    for(const shop of servicePoints){
      if(d2(p,shop.center)<shop.width*.5+1.2)return places[shop.id].name
    }
@@ -551,11 +599,11 @@ export async function makeCamera(ui){
      }
      const view=sampleRoute(trip,run),ahead=sampleRoute(trip,Math.min(run+3,trip.length));
      position=view.p;
-     const inclination=Math.atan2(walkHeight(ahead.p)-walkHeight(position),3);
+     const inclination=Math.atan2(groundLevel(ahead.p)-groundLevel(position),3);
      groundPitch+=(inclination*.88-groundPitch)*Math.min(1,dt*6);
      const exiting=(trip.b==='L08'||trip.b==='A15'||trip.b==='L14')&&trip.segments.some(s=>s.kind==='diningHall')||
        trip.b==='L11'&&trip.segments.some(s=>s.kind==='guiHall');
-     const storefront=!exiting&&(trip.b.startsWith('L')||trip.b==='A15'||trip.b==='A14'||data.edits.residenceFronts[trip.b]);
+     const storefront=!exiting&&(trip.b.startsWith('L')||trip.b==='A15'||trip.b==='A14'||xin.dorms[trip.b]||data.edits.residenceFronts[trip.b]);
      const arrival=trip.altered&&trip.points.at(-1)!==places[trip.b].entry?null:storefront||trip.b==='C01'||trip.b==='A58'?standing[trip.b]?.target:trip.b.startsWith('S05')?places[trip.b].label:null;
      let desired=run>=trip.length-.25?view.angle:Math.atan2(ahead.p[0]-position[0],ahead.p[1]-position[1]);
      if(arrival&&trip.length-run<4.5){

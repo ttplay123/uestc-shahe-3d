@@ -107,6 +107,7 @@ export function buildCrossings({plane,segment,label,posts,boxes,glowing,lobby,hi
    label(side<0?'往欣苑':'往西门',at(end-.06,k),az+Math.PI/2,.89,.23,2.25,'#ffe5ad',null,'sans','T02')
  }
  for(const gate of gates){
+   if(gate.id==='G04')continue;
    const {center,az,at,id,booth:s}=gate;
    const west=id==='G03',east=id==='G02',u=boothU(gate),opening=lane(gate);
    const f=plane(center,az),h=west?4.82:3.74,post=-s*(opening+.49);

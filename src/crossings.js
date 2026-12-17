@@ -1,4 +1,4 @@
-import {data,basis,d2} from './places.js';
+import {data,basis,d2,xin} from './places.js';
 import {tunnelLocal,tunnel} from './passage.js';
 
 const {nodes,edges}=data.network;
@@ -110,8 +110,19 @@ export function onPlanter(p,r){
 }
 export const lane=g=>g.id==='G03'?4.85:g.id==='G02'?3.08:2.76;
 export const boothU=g=>g.booth*(lane(g)+1.52);
+export function xinStreet(p,r=0){
+ const [u,v]=xin.gate.local(p);
+ if(u< -5.89-r||u>40-r||v< -10.85+r||v>8)return;
+ if(u>5.89-r&&v> -4.71-r)return;
+ // Both pedestrian shelters are passable. The central barriers are for vehicles.
+ if(Math.abs(v)<.18+r&&Math.abs(u)<2.92+r)return false;
+ return true
+}
 export function gateAt(p,r=0){
+ const street=xinStreet(p,r);
+ if(street!==undefined)return street;
  for(const g of gates){
+   if(g.id==='G04')continue;
    if(Math.abs(p[0]-g.center[0])>14||Math.abs(p[1]-g.center[1])>14)continue;
    const [u,v]=gateLocal(g,p),w=lane(g);
    if(Math.abs(v)<1.72+r&&Math.abs(u-boothU(g))<1.52+r)return false;

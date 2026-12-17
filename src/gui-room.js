@@ -94,7 +94,7 @@ export function guiRoom(scene,{plane,label,hitBox,glowing,inside}){
  const unit=new T.BoxGeometry();
  for(const door of guiDoors){
    const {id,center,az,at}=door,street=id==='L11',u0=opening/2;
-   const f=plane(center,az),z=street?2.48:3.97,w=street?8.78:13.63;
+   const f=plane(center,az),z=street?2.48:1.11,w=street?8.78:8.23;
    const inner=(...a)=>f(...a,inside);
    const halfWall=Math.abs(doorLocal(door,alongGui(cut(door,half),half))[0]);
    if(street){
@@ -106,12 +106,14 @@ export function guiRoom(scene,{plane,label,hitBox,glowing,inside}){
    f(0,1.84,.06,w,.038,4.18,'#c9c3b5');
    f(0,1.23,.085,3.86,.02,1.33,green);
    for(let j=-5;j<=5;j++)f(0,1.23+j*.112,.098,3.76,.01,.022,'#517872');
-   f(0,z,3.534,w+.04,.931,.21,green);
+   f(0,z,3.534,w+.04,.931,.21,street?green:'#1e3651');
    f(0,z+.116,3.062,w+.07,.062,.062,brass);
    f(0,z+.116,3.992,w+.08,.066,.062,brass);
-   label('桂苑餐厅',at(-.87,z+.126),az,4.12,.832,3.516,'#fff1c8',null,'kai',id);
-   f(1.37,z+.127,3.53,.05,.53,.033,brass);
-   label(street?'临街门':'院内门',at(2.39,z+.128),az,1.82,.5,3.533,'#fff3d2',null,'sans',id);
+   label('桂苑餐厅',at(street?-.87:0,z+.126),az,4.12,.832,3.516,'#fff7e7',null,'kai',id);
+   if(street){
+     f(1.37,z+.127,3.53,.05,.53,.033,brass);
+     label('临街门',at(2.39,z+.128),az,1.82,.5,3.533,'#fff3d2',null,'sans',id)
+   }
    hitBox(id,at(0,z*.54),az,w,3.93,z+.39,1.98);
    inner(0,-.14,3.425,halfWall*2,1.26,.27,cream);
    inner(0,-.324,3.19,3.92,.72,.128,green);

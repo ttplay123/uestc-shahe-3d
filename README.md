@@ -19,13 +19,21 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 85 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅右侧门”“一教”“顺丰”“五人制”“工地”“文创店”“ATM”“理发店”。
+- 86 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“校园超市三分店”“继续教育学院”“教改楼”“A12”“阳光餐厅右侧门”“顺丰”“五人制”“工地”“文创店”。
 - 自由漫游时向未开放的门走近，会显示地点名和「室内场景暂未开放」。沿墙经过和沿路漫游不会触发提示。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。自由漫游链接保留位置、朝向、视角与步行或跑步档位。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
 
-![从南门到欣苑的路线和欣苑学生公寓](preview/xinyuan.jpg)
+![欣苑红砖院道、欣5内院、超市和大门](preview/xinyuan.jpg)
+
+### 在欣苑走一圈
+
+[从欣3走到隧道口](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=T01)。出门左拐沿红砖院道走，到丁字路口右转。欣5内院三面各有一组宿舍门，靠欣3的一翼是茶室玻璃窗，靠桂苑的一翼是[校园超市三分店](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。丁字路口另一侧的台阶通往观景台。
+
+[从隧道往欣3走](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=B06)。右拐前看到的是欣6平台。右拐后，左手是[继续教育学院](https://ttplay123.github.io/uestc-shahe-3d/#place=B13)，右手是桂苑餐厅。前方能看到超市橙色侧招，转弯后可以从蓝棚下走到玻璃门。
+
+[从大门去顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=G04&to=L06)。欣6的宿舍入口在这条路上，走到尽头右转前，左手靠墙就是顺丰。面向苑外，左侧蓝棚进苑，右侧蓝棚出苑。出门左转可以上天桥，右转是沿街小店。
 
 ## 图书馆旁施工便道
 
@@ -51,7 +59,7 @@
 
 | 路线 | 走法 |
 | --- | --- |
-| [公寓大门](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=gate) | 过天桥走南段楼梯，从有岗亭的[欣苑学生公寓大门](https://ttplay123.github.io/uestc-shahe-3d/#place=G04)入院 |
+| [公寓大门](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=gate) | 过天桥走南段楼梯，从[欣苑学生公寓大门](https://ttplay123.github.io/uestc-shahe-3d/#place=G04)外卖柜旁的蓝棚进苑 |
 | [穿桂苑](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=gui) | 过天桥走北段楼梯，从[桂苑餐厅临街门](https://ttplay123.github.io/uestc-shahe-3d/#place=L11)穿过一楼，到[院内门](https://ttplay123.github.io/uestc-shahe-3d/#place=B09) |
 | [地下通道](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=tunnel) | 从[主区口](https://ttplay123.github.io/uestc-shahe-3d/#place=T00)下行，穿过一环路后从[欣苑口](https://ttplay123.github.io/uestc-shahe-3d/#place=T01)上行 |
 
@@ -104,7 +112,7 @@
 [风华餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A12)旁的[新疆菜小餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A14)门口有烧烤架。沿[风华的黄色室外楼梯](https://ttplay123.github.io/uestc-shahe-3d/#from=A12&to=L13)可走到二楼[万友餐厅](https://ttplay123.github.io/uestc-shahe-3d/#place=L13)门前，餐厅通常不对外开放。餐厅后方靠近东门的是[文印中心](https://ttplay123.github.io/uestc-shahe-3d/#place=L10)，可搜索“打印”或“补办学生卡”。[西北美食屋](https://ttplay123.github.io/uestc-shahe-3d/#place=L09)在阳光餐厅的东侧单层凸出部分，搜索“西北美食坊”也能找到。
 
 
-欣苑 5 栋与桂苑餐厅之间有[小卖部](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。[欣苑顺丰驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L06)在 6 栋东端，可查看[从地下通道欣苑口到顺丰的路线](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=L06)。主区学生宿舍 14 栋西北角、步道靠楼一侧为[菜鸟驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L01)。
+[校园超市三分店](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)位于欣5底层。[欣苑顺丰驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L06)在欣6对面，可查看[从地下通道欣苑口到顺丰的路线](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=L06)。主区学生宿舍 14 栋西北角、步道靠楼一侧为[菜鸟驿站](https://ttplay123.github.io/uestc-shahe-3d/#place=L01)。
 
 [![瑞幸和学活玻璃门、室内楼梯、阳光餐厅后门和前厅、书亦烧仙草与菜鸟驿站](preview/walking.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=L05&view=w,13.60389,123.75307,-0.3315,0.185,0,0)
 
