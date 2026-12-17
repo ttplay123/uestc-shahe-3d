@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {gates,lane,boothU,bridge,deck,flights,ramps,stepZ} from './crossings.js';
+import {gates,lane,boothU,bridge,deck,flights,ramps,stepZ,xinApron,apronStrips} from './crossings.js';
 import {basis} from './places.js';
 
 export function buildCrossings({plane,segment,label,posts,boxes,glowing,lobby,hitBox}){
@@ -26,6 +26,14 @@ export function buildCrossings({plane,segment,label,posts,boxes,glowing,lobby,hi
      if(i%5===0)q(t,k,z+.61,.078,1.1,.082,frame);
      else q(t,k,z+.632,.031,.665,.035,'#829499')
    }
+ }
+ const apron=plane(xinApron.origin,xinApron.az);
+ for(const [a,b,c,d] of apronStrips){
+   apron((a+b)/2,(c+d)/2,.013,b-a,.056,d-c,'#c4bbb0');
+   for(let x=Math.ceil(a/1.2)*1.2;x<b;x+=1.2){
+     apron(x,(c+d)/2,.042,.018,.003,d-c,'#a19a91')
+   }
+   for(let y=c+.9;y<d;y+=.9)apron((a+b)/2,y,.042,b-a,.003,.018,'#a19a91')
  }
  for(const leg of ramps){
    if(leg.kind!=='footway')continue;

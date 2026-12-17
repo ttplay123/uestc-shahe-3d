@@ -24,6 +24,30 @@ const entrances=new Set(['G03','G04'].map(id=>data.network.anchors[id]));
 const approaches=edges.filter(([a,b])=>entrances.has(a)&&sidewalkEnds.has(b)||entrances.has(b)&&sidewalkEnds.has(a))
  .map(([a,b])=>span(a,b,'footway'));
 export const ramps=[deck,...flights,...sidewalks,...approaches];
+// The gap between the two mapped footways is level ground outside Xinyuan.
+// Stop the gate-side strip short of the open stairwell into the underpass.
+const xinSteps=flights.find(f=>f.b===bridge.guiFoot);
+const xinWalk=sidewalks.find(f=>f.a===xinSteps.b||f.b===xinSteps.b);
+export const xinApron={
+ origin:xinSteps.at(xinSteps.end,0),az:xinSteps.az,
+ length:9.65,road:-1.87,wall:5.34,notch:2.12,booth:7.51
+};
+const {length,road,wall,notch,booth}=xinApron;
+export const apronStrips=[[0,length,road,wall],[notch,length,wall,booth]];
+function onApron(p,pad){
+ const [u,v]=local(xinSteps,p),d=u-xinSteps.end;
+ return d>=-pad&&d<=length+pad&&v>=road-pad&&v<=booth+pad&&
+   (v<=wall+pad||d>=notch-pad)
+}
+// At the stair mouth the rail and the flat approach meet at an angle.
+// Preserve the component of a diagonal step parallel to the first tread.
+export function xinStepSlide(p,q){
+ if(!inArea(p))return;
+ const [u,v]=local(xinSteps,p),out=u-xinSteps.end;
+ if(out<0||out>.56||v<half-.48||v>wall)return;
+ const [a,b]=local(xinSteps,q);
+ if(a<u&&b<v-.001)return xinSteps.at(u,b)
+}
 const inArea=([x,y])=>x< -181&&x> -266&&y< -101&&y> -204;
 export function local(leg,[x,y]){
  const dx=x-leg.from[0],dy=y-leg.from[1];
@@ -48,6 +72,10 @@ export function onBridge(p,padding=0){
    if(Math.abs(v)>r)continue;
    const d=Math.max(-u,u-leg.len,0);
    if(d*d+v*v<=r*r)return {leg,u,v}
+ }
+ if(onApron(p,padding)){
+   const [u,v]=local(xinWalk,p);
+   return {leg:xinWalk,u,v}
  }
  return null
 }

@@ -2,7 +2,7 @@ import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
 import {canWalk,contains} from './routes.js';
 import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal} from './passage.js';
-import {bridgeZ,surface} from './crossings.js';
+import {bridgeZ,surface,xinStepSlide} from './crossings.js';
 import {data,height} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
 import {guiLevel,guiCeiling} from './gui.js';
@@ -94,6 +94,11 @@ export function advance(start,theta,forward,side,dt,running){
    const q=next([p[0]+x,p[1]+y]);
    if(legal(q))p=q;
    else {
+     const across=height===0&&xinStepSlide(p,q);
+     if(across){
+       const alongTread=next(across);
+       if(legal(alongTread)){p=alongTread;continue}
+     }
      // Infer the free half-plane at contact. Project along it, even for rotated walls.
      let nx=0,ny=0;
      for(let k=0;k<16;k++){

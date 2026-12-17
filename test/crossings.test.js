@@ -87,6 +87,39 @@ test('All four stairways have landings, solid sides and level third-person views
  }
 });
 
+test('The Xinyuan corner is walkable diagonally from the gate to the first tread and back',()=>{
+ const gate=gates.find(g=>g.id==='G04'),stair=flights.find(l=>l.b===bridge.guiFoot);
+ const at=(out,side)=>surface(stair.at(stair.end+out,side));
+ for(let out=.55;out<8.85;out+=.28)for(let side=0;side<4.9;side+=.25){
+   const p=at(out,side);
+   assert.ok(canWalk(p)&&canWalk(p,true));
+   assert.equal(groundLevel(p),0)
+ }
+ for(const start of [gate.at(0,-3),gate.at(-1.6,-4.5),gate.at(-.7,-5.5),gate.at(0,-7)]){
+   for(const speed of [walkingSpeed,runningSpeed])for(const sign of [-1,0,1]){
+     const end=at(-.18,sign*.9);
+     const yaw=Math.atan2(end[0]-start[0],end[1]-start[1]),time=d2(start,end)/speed;
+     const up=advance(start,yaw,1,0,time,speed===runningSpeed);
+     assert.ok(d2(end,up)<.01&&groundLevel(up)>0);
+     const down=advance(up,yaw,-1,0,time,speed===runningSpeed);
+     assert.ok(d2(start,down)<.01&&groundLevel(down)===0)
+   }
+ }
+ // Aiming higher than the first tread should slide past the rail tip.
+ const start=gate.at(0,-3),target=at(-3,0);
+ const yaw=Math.atan2(target[0]-start[0],target[1]-start[1]);
+ const up=advance(start,yaw,1,0,d2(start,target)/runningSpeed,true);
+ assert.ok(groundLevel(up)>.64&&canWalk(up));
+ assert.ok(!canWalk(at(-.8,bridge.width/2-.04)));
+ assert.ok(!canWalk(gate.at(boothU(gate),0)));
+ const aboveWall=at(.86,3.4);
+ assert.ok(canWalk(aboveWall)&&!canWalk(aboveWall.slice(0,2)));
+ const covered=at(.55,.45),below=covered.slice(0,2);
+ assert.equal(covered[2],1);
+ assert.equal(groundLevel(covered),0);
+ assert.ok(groundLevel(below)<-4&&canWalk(below));
+});
+
 test('Overlapping map coordinates have independent bridge and underpass heights',()=>{
  let overlaps=0;
  for(let t=0;t<tunnel.len;t+=.16){

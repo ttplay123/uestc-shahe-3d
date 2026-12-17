@@ -15,7 +15,7 @@ import {gui,inGui} from './gui.js';
 import {tunnelLocal,tunnel} from './passage.js';
 import {site,sitePoint,siteLocation,siteRect,bypass,corners,osmanthus} from './worksite.js';
 import {entryAt} from './porticos.js';
-import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates} from './crossings.js';
+import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates,xinApron,apronStrips} from './crossings.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
 const rad=(a)=>a*Math.PI/180;
 const clamp=T.MathUtils.clamp;
@@ -374,6 +374,8 @@ export async function makeCamera(ui){
       const picked=selection?.id===p.id||selection?.id==='S05';
       polygon([p.ring],picked?'#17634e55':'#50904333',picked?'#006c59':'#fafbea',(picked?2:1)/s)
     }
+    const apron=basis(xinApron.origin,xinApron.az);
+    for(const [a,b,c,d] of apronStrips)polygon([[apron(a,c),apron(b,c),apron(b,d),apron(a,d)]],'#f1e9da',null);
     for(const [a,b,t] of data.network.edges){
       const p=data.network.nodes[a],q=data.network.nodes[b];
       ctx.beginPath();ctx.moveTo(p[0],-p[1]);ctx.lineTo(q[0],-q[1]);ctx.strokeStyle=t==='stairs'||t==='tunnel'?'#827664':'#fffff8';
