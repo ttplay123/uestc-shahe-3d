@@ -8,6 +8,25 @@ export function movement(rig,app){
  const bar='<div class="progressline"><i></i></div>';
  const toggle=(id,key)=>'<button id="'+id+'" class="walkToggle" aria-keyshortcuts="'+key+'"></button>';
  let startName='',lastState='';
+ const notice=$('#entryNotice');
+ let currentDoor=null,noticeTimer=0;
+ function clearNotice(){
+   clearTimeout(noticeTimer);noticeTimer=0;currentDoor=null;
+   notice.hidden=true
+ }
+ function doorNotice(door,idle){
+   if(!door){
+     if(!currentDoor)return;
+     if(!idle)clearNotice();
+     else if(!noticeTimer)noticeTimer=setTimeout(clearNotice,1750);
+     return
+   }
+   if(noticeTimer){clearTimeout(noticeTimer);noticeTimer=0}
+   if(currentDoor===door)return;
+   currentDoor=door;
+   notice.querySelector('strong').textContent=door.name;
+   notice.hidden=false
+ }
  function walkState({third,running,nearby}){
    const flags=[third,running,nearby].join();
    if(walkBar.hidden||flags===lastState)return;
@@ -34,6 +53,7 @@ export function movement(rig,app){
    },{passive:false})
  }
  function stop(restore=true){
+   clearNotice();
    if(!rig.active)return;
    clearTimeout(timer);playing=false;
    const showRoute=wasJourney&&restore;
@@ -138,5 +158,5 @@ export function movement(rig,app){
    if(rig.active==='journey')resume()
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseIfMoving()});
- return {walk,walkState,journeyProgress,arrived,tour,stop,pauseIfMoving}
+ return {walk,walkState,doorNotice,journeyProgress,arrived,tour,stop,pauseIfMoving}
 }

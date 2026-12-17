@@ -1,5 +1,6 @@
 import {basis} from './places.js';
 import {canWalk} from './routes.js';
+import {estimatedDoors} from './closed-doors.js';
 import {fronts} from './porticos.js';
 import {along,hall} from './hall.js';
 import {gui,alongGui} from './gui.js';
@@ -15,6 +16,14 @@ for(const [id,[poi,az,distance]] of Object.entries(fronts)){
      if(canWalk(pos)){standing[id]={pos,target:poi,pitch:id.startsWith('T')?-.08:id.startsWith('B')?.17:.13};break}
    }
    if(standing[id])break
+ }
+}
+for(const {id,center,az} of estimatedDoors){
+ const at=basis(center,az);
+ for(const v of [8.5,6.4,4.8,3.5]){
+   if(Array.from({length:24},(_,i)=>at(0,.82+(v-.82)*i/23)).every(p=>canWalk(p))){
+     standing[id]={pos:at(0,v),target:center,pitch:.035};break
+   }
  }
 }
 const westApproach=flights.find(leg=>leg.b===bridge.mainFoot);

@@ -1,20 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {data,d2,places,lerpXY} from '../src/places.js';
-import {atRear,hall,hallLocal,tables,planPoint as p,counters,dividers,link,diningWindows,indoorPortals} from '../src/hall.js';
+import {data,d2,places,lerpXY,match} from '../src/places.js';
+import {atRear,hall,hallLocal,tables,planPoint as p,counters,dividers,link,diningWindows,indoorPortals,washrooms,washWall,rack} from '../src/hall.js';
 import {canWalk,routeFrom,turns} from '../src/routes.js';
 import {advance,walkingSpeed,runningSpeed,followCamera} from '../src/walking.js';
 import {standing} from '../src/entrances.js';
 
-test('The fourth survey has outward counter faces, paired seats and clear adjacent aisles',()=>{
+test('The bakery flanks the gallery and aligns with the opposite counter row',()=>{
  const island=counters.filter(c=>c.kind==='island');
  assert.deepEqual(island.map(c=>c.face),['left','down']);
+ assert.deepEqual(counters.filter(c=>c.name==='熊猫糕升'),island);
+ assert.equal(match('熊猫糕升')[0].id,'A15');
+ const long=island[1],row=counters.find(c=>c.name==='山林自选区');
+ assert.ok(long.len>island[0].len&&Math.abs(long.t+long.d/2-row.t-row.d/2)<.001);
+ assert.ok(!canWalk(atRear(rack.x,-rack.t)));
  assert.equal(tables.filter(t=>t[3]===2).length,2);
- for(const u of [797,856])assert.equal(canWalk(p(u,896)),false);
+ for(const u of [797,856])assert.equal(canWalk(p(u,896)),true);
+ for(const u of [830,886]){
+   const [x,v]=hallLocal(p(u,733));
+   assert.ok(!canWalk(p(u,733))&&!canWalk(atRear(x+1.19,v)));
+   assert.ok(canWalk(atRear(x,v+1.19)));
+ }
  for(const v of [830,845])for(let u=490;u<925;u+=3)assert.ok(canWalk(p(u,v)),u+' '+v);
- for(const u of [741,789,850])assert.ok(!canWalk(p(u,953)));
- assert.ok(!canWalk(p(925,770))&&!canWalk(p(925,770),true));
- assert.ok(canWalk(p(925,807)));
+ for(const u of [741,789,850])assert.ok(canWalk(p(u,953)));
+ for(const u of [792,825,891])assert.ok(!canWalk(p(u,773))&&!canWalk(p(u,773),true));
+ for(let y=688;y<829;y+=3)assert.ok(canWalk(p(741,y)));
+ assert.ok(!canWalk(p(925,673))&&!canWalk(p(925,673),true));
+ assert.ok(canWalk(p(925,770)));
  for(const u of [186,256,350,477,612])assert.ok(!canWalk(p(u,509)));
  assert.equal(dividers.filter(d=>d.kind==='returns').length,2);
  assert.equal(counters.find(c=>c.name==='誉淳豆语').face,'right');
@@ -26,6 +38,17 @@ test('The fourth survey has outward counter faces, paired seats and clear adjace
  }
 });
 
+test('The rear vestibule contains both door recesses on the right beyond the curtain',()=>{
+ const [outer,inner]=washrooms;
+ assert.ok(washWall<0&&outer.name==='男洗手间'&&inner.name==='女洗手间');
+ assert.ok(outer.t<inner.t&&inner.t<link.curtain-.9&&link.curtain<link.vestibule);
+ for(const room of washrooms){
+   assert.ok(!canWalk(room.center)&&!canWalk(room.center,true));
+   assert.ok(canWalk(atRear(washWall+1.16,-room.t)))
+ }
+ for(let t=0;t<link.vestibule;t+=.12)for(const x of [-.89,0,.89])assert.ok(canWalk(atRear(x,-t)));
+});
+
 test('Both directions between the right and rear doors follow the aisle by window 13',()=>{
  const {sideDoor,sideCross,sideTurn,turnB,rear}=data.edits.hall;
  const path=[sideDoor,sideCross,sideTurn,turnB,rear].map(i=>data.network.nodes[i]);
@@ -34,7 +57,7 @@ test('Both directions between the right and rear doors follow the aisle by windo
    assert.deepEqual(route.points.slice(1,-1),reverse?[...path].reverse():path);
    const directions=turns(route).map(d=>d.text).filter(s=>/^[左右]转/.test(s));
    assert.equal(directions.length,2);
-   assert.match(directions[0],reverse?/左转.*13 号窗口/:/左转.*L 形打餐台/);
+   assert.match(directions[0],reverse?/左转.*13 号窗口/:/左转.*熊猫糕升.*L 形糕点柜/);
    assert.match(directions[1],reverse?/右转.*右侧门/:/右转.*美食休闲广场/);
  }
 });

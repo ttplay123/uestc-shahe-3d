@@ -8,6 +8,7 @@ import {walkHeight,stairRim,frontPoint,dining,stair,wanPoint,wanHeight,wanSpace,
 import {standing,fronts} from './entrances.js';
 import {student} from './student.js';
 import {steering,stickAxes,followCamera,footLevel,groundLevel,reach} from './walking.js';
+import {approachingDoor} from './closed-doors.js';
 import {hallZone,indoorPortals} from './hall.js';
 import {gui,inGui} from './gui.js';
 import {tunnelLocal,tunnel} from './passage.js';
@@ -567,6 +568,8 @@ export async function makeCamera(ui){
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
    const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0,joy[0]!==0||joy[1]!==0);
    position=control.point;theta=control.yaw;
+   const closed=control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position));
+   ui.doorNotice(closed,control.heading===null);
    if(d2(position,places.G02.entry)>6.2)exitReady=true;
    if(exitReady&&leaving(previous,position)){
      exitReady=false;releaseInputs();ui.exitCampus()

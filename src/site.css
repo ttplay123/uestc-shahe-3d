@@ -227,6 +227,15 @@ dialog::backdrop{background:#10292670}
 .legend .over:before{border-top-color:#087c88}.legend .under:before{border-top:3px dashed #ce8329}.legend .approx:before{border-top:3px dashed #0ca182}
 .station{white-space:nowrap}.speed{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent)}
 #walkBar{width:max-content}
+#entryNotice{position:absolute;pointer-events:none;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 76px);display:flex;gap:11px;align-items:center;width:max-content;max-width:calc(100% - 32px);border-radius:7px;background:#123a34f2;color:#fff;padding:11px 16px;box-shadow:var(--shadow);font-size:14px;line-height:1.45;text-align:center}
+#entryNotice strong{font-weight:650;color:#fff6db}
+#entryNotice span{border-left:1px solid #ffffff54;padding-left:11px;white-space:nowrap}
+body:not([data-active=walk]) #entryNotice,#entryNotice[hidden]{display:none}
+@media(max-width:900px),(any-pointer:coarse){
+ #entryNotice{bottom:auto;top:calc(var(--top) + 116px);font-size:13px;gap:8px;padding:9px 13px}
+ #entryNotice span{padding-left:8px}
+}
+@media(max-height:480px) and (orientation:landscape){#entryNotice{top:calc(var(--top) + 54px);max-width:calc(100% - 260px)}}
 #walkBar .station{min-width:0;white-space:nowrap;overflow:hidden}
 #walkBar .station small{overflow:hidden;text-overflow:ellipsis}
 #walkBar button{flex:none}

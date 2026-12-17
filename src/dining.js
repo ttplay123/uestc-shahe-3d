@@ -1,10 +1,13 @@
 import * as T from 'three';
 import {basis,d2} from './places.js';
 import {stair} from './activity.js';
+import {bakery,exitPassage,galleryPanel} from './dining-details.js';
 import {atRear as f,rear,hall,tables,pillars,counters,doorFraction,entranceDoors,dividers,screens,link,diningWindows,floors,X,T as depth,bevel} from './hall.js';
 
 export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lobby}){
  const {length:l,frontX,exit,sideX}=hall;
+ bakery(scene,{plane,label,indoor,glowing});
+ exitPassage({plane,label,indoor,glowing});
  const {center,az}=rear,q=plane(center,az),front=plane(stair.facade,stair.az);
  const black='#303636',silver='#c3c8c5',ivory='#f3ede1',base='#b7b1a4';
  const room=(x,v,y,a,h,d,col)=>q(x,v,y,a,h,d,col,indoor);
@@ -166,16 +169,16 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
  room(cx,-mid,3.56,linkWidth,.25,len,'#b4bccc');
  for(let j=0;j<5;j++){
    const t=link.north+(j+.5)*len/5;
-   room(cx,-t,3.406,linkWidth-.06,.063,len/5-.04,'#e8e3d8');
+   room(cx,-t,3.406,linkWidth-.06,.063,len/5-.04,j<3?'#e8e3d8':'#d8e3ef');
    q(cx,-t,3.364,1.04,.04,.38,'#fffee6',glowing)
  }
  room(X(685)-.16,-mid,1.84,.083,1.71,len-.76,'#087051');
  sign('光盘行动  杜绝浪费',X(685)-.209,-mid,6.55,.55,1.88,'#fff4d5',az-Math.PI/2);
- for(const t of [link.north,link.south]){
-   const dir=t===link.south?-1:1;
-   room(cx,-t,3.41,linkWidth+.13,1.26,.405,ivory);
-   room(cx,-t+.223*dir,3.133,linkWidth,.87,.13,'#cd2229');
-   sign('美食休闲广场',cx,-t+.298*dir,4.45,.71,3.14,'#ffdb79',dir<0?az+Math.PI:az)
+ for(const t of [link.north,link.south])room(cx,-t,3.41,linkWidth+.13,1.26,.405,ivory);
+ galleryPanel(scene,{plane,indoor,glowing},cx,linkWidth);
+ for(const dir of [-1,1]){
+   room(cx,-link.north+.223*dir,3.133,linkWidth,.87,.13,'#cd2229');
+   sign('美食休闲广场',cx,-link.north+.298*dir,4.45,.71,3.14,'#ffdb79',dir<0?az+Math.PI:az)
  }
  // Sky lightbox over the aisle at windows 16 and 13.
  const sky=document.createElement('canvas');sky.width=768;sky.height=384;
@@ -196,7 +199,7 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
  }
  const map=new T.CanvasTexture(sky);map.colorSpace=T.SRGBColorSpace;
  const tile=new T.Mesh(new T.PlaneGeometry(10.9,4.48),new T.MeshBasicMaterial({map}));
- const tx=X(824),tz=-depth(820),at=f(tx,tz);
+ const tx=X(862),tz=-depth(704),at=f(tx,tz);
  tile.position.set(at[0],3.66,-at[1]);tile.rotation.order='YXZ';tile.rotation.set(Math.PI/2,az,0);
  scene.add(tile);
  room(tx,tz,3.77,11.44,.21,4.94,ivory);
@@ -206,7 +209,7 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
  }
  // Dark tile bands continue through the thresholds.
  for(const x of [X(452),X(535)])room(x,-(l+link.turn)/2,.081,.091,.006,l-link.turn,'#514e4b');
- for(const x of [X(698),X(786)])room(x,-link.turn/2,.081,.09,.006,link.turn-.2,'#514e4b');
+ for(const x of [X(702),X(769)])room(x,-link.turn/2,.081,.09,.006,link.turn-.2,'#514e4b');
  for(const y of [810,860])room((frontX+sideX)/2,-depth(y),.081,frontX-sideX,.006,.094,'#514e4b');
  for(const t of [link.north,link.south])room(cx,-t,.082,linkWidth,.007,.11,black);
  for(const [x,v] of pillars){
@@ -227,38 +230,41 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
  }
  // Individual seats are linked to each table with a black steel underframe.
  for(const [x,v,seat,count] of tables){
+   const draw=plane(f(x,v),az+Math.PI/2);
+   const piece=(u,z,y,w,h,d,color)=>draw(u,z,y,w,h,d,color,indoor);
    const small=count===2,span=small?1.02:1.83,leg=small?.338:.647;
-   room(x,v,.804,span,.038,.84,'#f5f6ed');
-   room(x,v,.768,span-.006,.034,.837,black);
-   room(x,v,.103,leg*2+.13,.074,.14,black);
+   piece(0,0,.804,span,.038,.84,'#f5f6ed');
+   piece(0,0,.768,span-.006,.034,.837,black);
+   piece(0,0,.103,leg*2+.13,.074,.14,black);
    for(const s of [-1,1]){
-     for(const z of [-.245,.245])room(x+s*leg,v+z,.441,.066,.68,.063,black);
-     room(x+s*leg,v,.715,.071,.06,.68,black);
-     room(x+s*leg,v,.113,.073,.078,1.67,black);
+     for(const z of [-.245,.245])piece(s*leg,z,.441,.066,.68,.063,black);
+     piece(s*leg,0,.715,.071,.06,.68,black);
+     piece(s*leg,0,.113,.073,.078,1.67,black);
      if(small&&s<0)continue;
      for(const edge of [-1,1]){
-       const a=x+(small?0:s*.48),b=v+edge*.723;
-       room(a,b,.483,.656,.06,.389,seat);
-       room(a,b+edge*.202,.752,.636,.34,.053,seat);
-       room(a,b+edge*.205,.903,.61,.032,.064,seat);
-       room(a,b,.301,.071,.405,.072,black);
-       room(a+s*.083,b,.134,.19,.066,.155,black);
-       room(a+s*.17,b-edge*.33,.134,.069,.066,.64,black);
-       for(const dx of [-.226,.226])room(a+dx,b+edge*.201,.584,.041,.33,.037,silver)
+       const a=small?0:s*.48,b=edge*.723;
+       piece(a,b,.483,.656,.06,.389,seat);
+       piece(a,b+edge*.202,.752,.636,.34,.053,seat);
+       piece(a,b+edge*.205,.903,.61,.032,.064,seat);
+       piece(a,b,.301,.071,.405,.072,black);
+       piece(a+s*.083,b,.134,.19,.066,.155,black);
+       piece(a+s*.17,b-edge*.33,.134,.069,.066,.64,black);
+       for(const dx of [-.226,.226])piece(a+dx,b+edge*.201,.584,.041,.33,.037,silver)
      }
    }
  }
 
  for(const {x,t,len,depth:d,name,color,kind,angle:a} of counters){
+   if(kind==='island')continue;
    const point=basis(f(x,-t),a),bar=plane(point(0,d/2),a);
    const slab=(u,v,y,w,h,b,col)=>bar(u,v,y,w,h,b,col,indoor);
-   const island=kind==='island',milk=kind==='drink',whiteTile=kind==='16'||kind==='13';
-   const bays=Math.max(1,Math.round(len/(island?1.77:3.27))),pitch=len/bays;
-   slab(0,-d/2,.562,len,.977,d,whiteTile?'#f2f3ed':island?'#b4bdbd':milk?'#ab473c':'#c8bb9e');
+   const milk=kind==='drink',whiteTile=kind==='16'||kind==='13';
+   const bays=Math.max(1,Math.round(len/3.27)),pitch=len/bays;
+   slab(0,-d/2,.562,len,.977,d,whiteTile?'#f2f3ed':milk?'#ab473c':'#c8bb9e');
    slab(0,.004,.16,len,.17,.06,'#5a5650');
    slab(0,-d/2+.04,1.07,len,.117,d+.07,'#e2ddd1');
    slab(0,.098,1.064,len,.059,.078,silver);
-   if(!island){
+   {
      slab(0,.17-d,2.025,len,4.05,.21,'#737975');
      for(const s of [-1,1])slab(s*(len/2-.067),-d/2,2.01,.13,4.02,d,ivory);
      for(const y of [1.85,2.59])slab(0,.5-d,y,len-.1,.077,.64,silver);
@@ -284,11 +290,11 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
        slab(c,-.746,1.214,pitch*.2,.097,.664,'#dfe2df');
        slab(c,-.746,1.269,pitch*.181,.026,.594,['#935c38','#728445','#cc7b3e','#d4b172'][(j+k)%4])
      }
-     const high=island?1.73:2.8;
+     const high=2.8;
      slab(u+pitch/2-.065,-.451,(high+1.11)/2,.077,high-1.1,.104,silver);
      slab(u,-.47,high,pitch,.069,.65,'#a3adae');
      bar(u,-.277,high-.066,pitch-.092,.044,.073,'#ffefcc',glowing);
-     if(!island){
+     {
        slab(u,-1.1,2.154,pitch-.1,.092,.8,'#b7c1bd');
        slab(u-pitch*.33,-.1,1.295,.451,.333,.231,black);
        slab(u-pitch*.33,.025,1.327,.38,.23,.042,'#5486a2')

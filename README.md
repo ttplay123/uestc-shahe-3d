@@ -20,6 +20,7 @@
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
 - 80 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“A12”“阳光餐厅右侧门”“一教”“顺丰”“五人制”“工地”“文创店”。
+- 自由漫游时向未开放的门走近，会显示地点名和「室内场景暂未开放」。沿墙经过和沿路漫游不会触发提示。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。自由漫游链接保留位置、朝向、视角与步行或跑步档位。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
@@ -76,13 +77,13 @@
 
 [正门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,30.98259,122.47997,-0.33475,0.063,1,1) · [右侧门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=L14&view=w,49.50862,142.55396,-0.3315,0.13,1,1) · [后门进入](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,9.01339,223.88437,2.80685,0.052,1,1)
 
-从[正门进入前厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,23.06599,145.23951,-0.33475,0.008,0,0)，左侧是誉淳豆语，继续向里可见[靠窗座位](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,15.63206,166.61142,-1.73362,0.008,0,0)。右侧是餐具回收台和大就餐区。[L 形打餐台](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,22.24117,163.15252,0.85457,0.008,0,0)的两个取餐面朝向就餐区，内侧靠过道有两组双人桌。
+从[正门进入前厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,23.06599,145.23951,-0.33475,0.008,0,0)，左侧是誉淳豆语，继续向里可见[靠窗座位](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,15.63206,166.61142,-1.73362,0.008,0,0)。右侧是餐具回收台和大就餐区。[熊猫糕升的 L 形糕点柜](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,25.66389,171.29213,0.46746,-0.027,0,0)就在通道右侧，长边与对面横排窗口齐平，内侧留有[两组双人桌](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,36.27556,184.91048,-1.63634,-0.1,0,0)。
 
-穿过[美食休闲广场](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,26.05311,173.67768,-0.33475,0.008,0,0)，左手是[红柱后厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,17.79289,198.86543,-1.72022,0.008,0,0)和另一处餐具回收台。沿通道直走，穿过软帘就到后门。站在室外面向后门，右侧是[书亦烧仙草](https://ttplay123.github.io/uestc-shahe-3d/#place=L07)。
+穿过[美食休闲广场](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,25.73027,173.23448,-0.21101,0.004,0,0)，左手是[红柱后厅](https://ttplay123.github.io/uestc-shahe-3d/#place=A15&view=w,17.79289,198.86543,-1.72022,0.008,0,0)和另一处餐具回收台。穿过软帘，进入[后门通道](https://ttplay123.github.io/uestc-shahe-3d/#place=L08&view=w,13.24365,207.67438,0.43612,-0.051,0,0)。右手先是女洗手间，再是男洗手间，直走即可出门。站在室外面向后门，右侧是[书亦烧仙草](https://ttplay123.github.io/uestc-shahe-3d/#place=L07)。
 
 [正门到后门](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)与[右侧门到后门](https://ttplay123.github.io/uestc-shahe-3d/#from=L14&to=L08)两条路线在模型中均约 99 米，含门外步道。门位、柱距、桌椅数量及档口尺寸按照片与手绘图估算。
 
-[![阳光餐厅前厅、靠窗座位、L 形打餐台、两厅通道、后厅和后门](preview/yangguang.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)
+[![阳光餐厅前厅、靠窗座位、熊猫糕升糕点柜、两厅通道、后厅和后门](preview/yangguang.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#from=A15&to=L08)
 
 ## 校园生活
 
@@ -135,7 +136,8 @@ npm run build
 | `src/loop-layout.js`、`src/loop-street.js` | 往返路段的铺装、围栏、树列、场边设施与碰撞边界 |
 | `src/meal-fronts.js`、`src/square-type.js` | 风华室外楼梯、侧街店铺与广场立体字 |
 | `src/services.js`、`src/activity.js` | 阳光餐厅入口、学生活动中心楼梯、商店和欣苑集装箱驿站 |
-| `src/drinks.js`、`src/dining.js`、`src/hall.js` | 饮品店、餐厅后门、室内布置与通行边界 |
+| `src/drinks.js`、`src/dining.js`、`src/dining-details.js`、`src/hall.js` | 饮品店、餐厅后门、室内布置与通行边界 |
+| `src/closed-doors.js` | 未开放入口的位置、接近方向及触发范围 |
 | `src/student.js`、`src/walking.js` | 人物动作、移动速度、镜头跟随与避障、落脚高度 |
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
 | `src/gui.js`、`src/gui-room.js` | 桂苑双向出入口、家具碰撞、自动门与餐厅室内 |

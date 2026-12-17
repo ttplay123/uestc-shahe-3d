@@ -225,6 +225,7 @@ async function init(){
    stopTour:()=>travel?.stop(),arrived:()=>travel.arrived(),journeyProgress:(...args)=>travel.journeyProgress(...args),
    exitCampus:()=>openDialog($('#exitCampus')),
    walkState:state=>travel?.walkState(state),
+   doorNotice:(door,idle)=>travel?.doorNotice(door,idle),
    resumeWalk:()=>travel.walk(walkStart())
  });
  travel=movement(rig,{title,layout,clearForMotion,resumeRoute:()=>plan(filters.a,filters.b,filters.mapped,false,filters.via)});

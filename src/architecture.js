@@ -18,6 +18,7 @@ import {sports,basketball} from './sports.js';
 import {services} from './services.js';
 import {partitionHeight,openWalls,tables,pillars,counters,dividers} from './hall.js';
 import {residences,residenceEdge,fronts,porticos,mainPosts} from './porticos.js';
+import {estimatedDoors} from './closed-doors.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {basis, data, d2, angle, main, center, height, places, topOf, indexById} from './places.js';
 export const v3=(xy,y=0)=>new T.Vector3(xy[0],y,-xy[1]);
@@ -346,6 +347,21 @@ export function architecture(scene,low,reflection){
  }
  // A12 and A15 share the pale ochre dining hall palette, with different entrance proportions.
  for(const site of porticos)if(site.id!=='A58')canopy(site);
+ for(const {center,az,width:w,frame} of estimatedDoors){
+   const door=plane(center,az);
+   door(0,.235,1.58,frame,3.16,.156,'#c8c2b1');
+   door(0,.33,1.44,w+.13,2.82,.046,'#304445');
+   for(const s of [-1,1]){
+     door(s*w/4,.362,1.26,w/2-.066,2.36,.023,'#395563',lobby);
+     door(s*.119,.405,1.19,.033,.445,.05,'#e5ddd0');
+     door(s*w/4,.378,.847,w/2-.064,.066,.014,'#bdced0');
+     door(s*w/4,.374,2.643,w/2-.066,.306,.029,'#678288',lobby)
+   }
+   door(0,.502,2.986,frame+.12,.107,1.09,'#747873');
+   door(0,.843,2.912,1.28,.032,.142,'#fff1df',streetlamps);
+   door(0,.802,.051,w+.28,.078,1.01,'#a59f92');
+   door(0,.758,.094,w-.117,.017,.665,'#455153')
+ }
  for(const id of ['A12','A15']){
    const [p]=fronts[id];
    const f=basis(p),q=plane(p,angle);
@@ -565,7 +581,7 @@ export function architecture(scene,low,reflection){
      shadeMap.fillRect((x+22-w/2-pad)*8,(t+3-d/2-pad)*8,(w+pad*2)*8,(d+pad*2)*8)
    }
  };
- for(const [x,v,,count] of tables)contact(x,-v,count===2?.95:1.66,1.69);
+ for(const [x,v,,count] of tables)contact(x,-v,1.69,count===2?.95:1.66);
  for(const [x,v] of pillars)contact(x,-v,.79,.79);
  for(const {x,t,w,d} of [...counters,...dividers])contact(x,t,w,d);
  const contacts=new T.CanvasTexture(shadeMap.canvas);

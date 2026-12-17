@@ -68,7 +68,7 @@ const mealLegs=[
  ['右转，经过学生活动中心入口','学生活动中心门前',[427,anchors.A15]],
  ['左转，进阳光餐厅正门','阳光餐厅正门',[437]],
  ['直行，经过右手边的回收台','阳光餐厅前厅',[data.edits.hall.frontCross,data.edits.hall.turnA]],
- ['右转，走到打餐台旁','前厅打餐窗口',[data.edits.hall.turnB]],
+ ['右转，走到熊猫糕升的糕点柜旁','前厅打餐窗口',[data.edits.hall.turnB]],
  ['左转，穿过美食休闲广场和后厅','阳光餐厅后门',[438,anchors.L08]],
  ['左转，经过书亦和自助银行','阳光餐厅后门',[data.edits.hall.corner]],
  ['左转，经过好邻居和篮球场','好邻居 · 篮球场',[23,22,426,21,20,19]],
@@ -150,7 +150,7 @@ export function turns(route){
      if(end)next=(end==='后门'?'穿过美食休闲广场，':'')+'从'+end+'离开';
      else if(s.from===nodes[rear])next='穿过后厅和美食休闲广场';
      else if(s.from===nodes[sideDoor])next='沿右侧打餐窗口直行';
-     else if(s.to===nodes[turnB])next='走到 L 形打餐台旁';
+     else if(s.to===nodes[turnB])next='走到熊猫糕升的 L 形糕点柜旁';
      else if(s.to===nodes[turnA])next='走到前厅横排窗口';
      else if(s.to===nodes[sideTurn])next='走到 13 号窗口旁';
      else if(s.from===nodes[sideTurn])next='沿打餐窗口走向右侧门';

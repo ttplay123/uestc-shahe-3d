@@ -53,7 +53,7 @@ export function steering(){
      theta+=Math.sign(diff)*step;
      if(Math.abs(diff)-step<.002){theta+=diff-Math.sign(diff)*step;goal=null}
    }
-   return {point:next,yaw:theta,settling:goal!==null}
+   return {point:next,yaw:theta,settling:goal!==null,heading:base===null?null:base+Math.atan2(side,forward)}
  }
  return {reset,turn,drive,release(){base=null}}
 }

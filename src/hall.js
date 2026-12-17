@@ -28,7 +28,14 @@ export const X=u=>u<=490?frontX+(490-u)*(hall.right-frontX)/400:
  u<=741?(741-u)*frontX/251:(u-741)*hall.left/267;
 export const T=y=>(y-180)*length/1102;
 export const planPoint=(u,y)=>atRear(X(u),-T(y));
-export const link={north:T(555),south:T(716),vestibule:T(249),curtain:T(216),turn:T(835)};
+export const link={north:T(555),south:T(716),vestibule:T(293),curtain:T(285),turn:T(835)};
+// The side facing the serving windows is on the right when leaving by the rear exit.
+export const washWall=X(774),washWidth=1.24,stepDepth=.56;
+export const washrooms=[
+ {name:'男洗手间',t:1.74,color:'#295979'},
+ {name:'女洗手间',t:4.91,color:'#963f5c'}
+].map(r=>({...r,center:atRear(washWall,-r.t),az:az+Math.PI/2}));
+export const rack={x:X(685)-.46,t:T(731),w:.75,d:1.56};
 export const aisle=t=>t>link.turn?frontX:0;
 export const along=(t,x=0)=>atRear(aisle(t)+x,-t);
 export const indoorPortals={A15:dining(0,2.1),L08:rear.center,L14:rightDoor.center};
@@ -48,9 +55,10 @@ function solid(item){
  return item
 }
 const floor=(...a)=>floors.push(rect(...a));
-floor(696,180,774,249);
-floor(141,249,799,555);
-floor(685,555,799,716);
+floor(696,180,774,293);
+floor(141,293,799,555);
+floor(685,555,799,591);
+floor(685,591,1008,716);
 floor(90,716,1008,1038);
 floor(324,1038,1008,1282);
 function panel(u,y,b,z,kind='wall'){
@@ -58,20 +66,24 @@ function panel(u,y,b,z,kind='wall'){
  item.w=Math.max(item.w,.22);item.d=Math.max(item.d,.22);
  dividers.push(solid({...item,kind}))
 }
-panel(696,180,696,249,'exit');
-panel(774,180,774,249,'exit');
-panel(141,249,696,249);
-panel(774,249,799,249);
-panel(141,249,141,555);
+panel(696,180,696,293,'exit');
+// The two recesses are rendered separately. The step and door frames stay solid.
+solid({x:washWall+stepDepth/2,t:link.vestibule/2,w:stepDepth,d:link.vestibule});
+solid(rack);
+panel(141,293,696,293);
+panel(774,293,799,293);
+panel(141,293,141,555);
 panel(141,555,685,555);
 panel(685,555,685,716,'green');
-panel(799,546,799,716);
+panel(799,546,799,591);
+panel(785,591,799,591);
+panel(785,591,785,716);
 panel(90,716,685,716);
 panel(90,716,90,739);
 panel(90,1017,90,1038);
 panel(90,1038,324,1038);
 panel(324,1038,324,1282);
-panel(593,251,680,353,'returns');
+panel(593,295,680,377,'returns');
 panel(590,1054,642,1158,'returns');
 // Face is expressed in plan directions, always towards the customer.
 function bar(u,y,b,z,face,name,color,kind='window'){
@@ -83,19 +95,20 @@ function bar(u,y,b,z,face,name,color,kind='window'){
 bar(141,492,304,555,'up','自选餐','#789d53');
 bar(304,492,482,555,'up','酱香拌面','#ad4837');
 bar(482,492,685,555,'up','米线','#e9dfbf');
-bar(799,223,856,377,'left','荤素拼餐','#aa4336');
-bar(799,377,856,546,'left','盖饭','#ede3be');
+bar(799,293,856,415,'left','荤素拼餐','#aa4336');
+bar(799,415,856,546,'left','盖饭','#ede3be');
 bar(410,716,546,781,'down','山林自选区','#188957');
-bar(546,716,685,781,'down','熊猫糕升','#ed7625');
-bar(799,683,946,751,'down','山林拌菜','#f4eddd','16');
-bar(946,716,1008,914,'left','炒饭','#f1e7cf','13');
+bar(546,716,685,781,'down','自选餐','#188957');
+bar(799,591,946,654,'down','山林拌菜','#f4eddd','16');
+bar(946,627,1008,914,'left','炒饭','#f1e7cf','13');
 bar(946,914,1008,1087,'left','阳光早餐','#457484');
 bar(946,1087,1008,1279,'left','特色面食','#b64433');
 bar(324,1038,418,1129,'right','小吃','#a3432b');
 bar(324,1129,418,1279,'right','誉淳豆语','#ae2732','drink');
-bar(719,874,762,975,'left','自选餐','#d9c291','island');
-bar(762,931,888,975,'down','自选餐','#d9c291','island');
-const bevelStart=planPoint(904,751),bevelEnd=planPoint(946,790);
+// Both runs face diners. The long glass case and the left row share the same front line.
+bar(785,716,799,781,'left','熊猫糕升','#d9c291','island');
+bar(799,764,905,781,'down','熊猫糕升','#d9c291','island');
+const bevelStart=planPoint(904,654),bevelEnd=planPoint(946,696);
 export const bevel={
  center:lerpXY(bevelStart,bevelEnd,.5),width:d2(bevelStart,bevelEnd),
  angle:Math.atan2(bevelEnd[1]-bevelStart[1],bevelEnd[0]-bevelStart[0])
@@ -103,7 +116,7 @@ export const bevel={
 fixtures.box(basis(bevel.center,bevel.angle)(0,-.62),bevel.angle,bevel.width,1.24);
 
 for(const [xs,ys] of [
- [[301,470],[290,420]],[[179,326],[823,936]],[[850,910],[777]],
+ [[301,470],[320,433]],[[179,326],[823,936]],[[850,910],[685]],
  [[706,853],[1005]],[[541],[904,1005]],[[682,869],[1122]]
 ]){
  for(const u of xs)for(const y of ys){
@@ -111,7 +124,7 @@ for(const [xs,ys] of [
    pillars.push([x,-t]);fixtures.box(atRear(x,-t),az,.79,.79)
  }
 }
-for(const y of [323,388]){
+for(const y of [348.5,405]){
  const {x,t,w}=rect(155,y,279,y);
  screens.push([x,t,w]);fixtures.box(atRear(x,-t),az,w,.22)
 }
@@ -119,18 +132,18 @@ function seats(xs,ys,colour,places=4){
  for(const u of xs)for(const y of ys){
    const x=X(u),v=-T(y),w=places===2?1.02:1.83;
    tables.push([x,v,colour,places]);
-   seating.box(atRear(x,v),az,w+.03,1.94)
+   seating.box(atRear(x,v),az+Math.PI/2,w+.03,1.94)
  }
 }
 const mint='#9dccc0',wood='#cfa978';
-seats([186,256],[290,355,420],mint);
-seats([348,419,516],[290,420],wood);
-seats([516],[355],wood);
-seats([585,651],[420],wood);
+seats([186,256],[320,377,433],mint);
+seats([348,419,516],[320,433],wood);
+seats([516],[377],wood);
+seats([585,651],[433],wood);
 seats([143,216,290,363],[762,824],'#c3b6db');
 seats([143,216,290,363],[935,994],'#b1ccdf');
 seats([582,647],[894,953],mint);
-seats([797,856],[896],mint,2);
+seats([830,886],[733],mint,2);
 seats([716,777,838],[1046,1100],mint);
 seats([578,641,704,767,830],[1245],mint);
 
@@ -147,7 +160,7 @@ export function hallZone(p){
  const t=-hallLocal(p)[1];
  if(t<link.vestibule)return '阳光餐厅 · 后门通道';
  if(t<link.north)return '阳光餐厅 · 后厅';
- if(t<=link.south)return '美食休闲广场';
+ if(t<=link.south&&hallLocal(p)[0]>=X(785))return '美食休闲广场';
  return '阳光餐厅 · 前厅'
 }
 export function hallSpace(p,camera=false){

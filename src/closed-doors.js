@@ -1,0 +1,90 @@
+import {basis,angle,main,data,places,d2} from './places.js';
+import {canWalk} from './routes.js';
+import {windows} from './windows.js';
+import {porticos} from './porticos.js';
+import {sideDoor} from './library-layout.js';
+import {sitePoint,site} from './worksite.js';
+import {dining,stair,wanPoint,wanyou} from './activity.js';
+import {washrooms,washWidth,stepDepth} from './hall.js';
+import {shops} from './loop-layout.js';
+
+// Work in door coordinates. The normal points towards the approaching visitor.
+export const closedDoors=[];
+function entrance(id,pt,az,width,name=places[id]?.name,level=0){
+ closedDoors.push({id,name,pt,az,width,level,c:Math.cos(az),s:Math.sin(az)})
+}
+for(const {id,origin,az,w} of porticos){
+ if(id==='A15'||id==='B09')continue;
+ const at=basis(origin,az);
+ if(id==='A58'){
+   entrance(id,at(0,.44),az,15.8);
+   continue
+ }
+ const panes=Math.max(4,Math.round(w/2.7)*2);
+ entrance(id,at(0,.44),az,1.8*w/panes)
+}
+for(let i=-2;i<=2;i++)entrance('A51',main(i*6.9,1.69),angle,3.8);
+entrance('A58',sitePoint(sideDoor.x+.448,sideDoor.z),site.az+Math.PI/2,4.1,'图书馆侧门');
+entrance('L05',dining(stair.u,1.49),stair.az,2.45,places.L05.name,stair.rise);
+entrance('L13',wanPoint(0,.43),wanyou.az,2.97,places.L13.name,wanyou.rise);
+for(const r of washrooms)entrance(r.name,basis(r.center,r.az)(0,stepDepth),r.az,washWidth,r.name);
+for(const {id,center,az,width,depth} of data.edits.shops){
+ const drinks=id==='L03'||id==='L07';
+ const u=drinks?-width/2+1.289:id==='L06'?-2.32:0;
+ entrance(id,basis(center,az)(u,depth/2+(drinks?.89:.38)),az,drinks?1.87:id==='L06'?1.02:1.65)
+}
+for(const {id,center,az,depth} of data.edits.services){
+ const v=id==='L10'?depth/2+.24:id==='L12'?.42:.92;
+ entrance(id,basis(center,az)(0,v),az,id==='L12'?2.32:2.72)
+}
+const kiosk=data.edits.station;
+entrance('L01',basis(kiosk.center,kiosk.az)(0,kiosk.depth/2+.46),kiosk.az,2.25);
+for(const {name,p,az,width,shutter} of shops){
+ entrance(name||'商铺',basis(p,az)(0,.895),az,shutter?width-.34:Math.min(2.26,width*.52),name||'商铺')
+}
+
+// Named buildings without a surveyed portal get one illustrative entrance.
+// Align it to a ground-floor bay reachable from the public path, never a passage.
+export const estimatedDoors=[];
+const candidates=new Map();
+const dedicated=new Set(closedDoors.map(d=>d.id));
+for(const b of data.buildings){
+ if(!places[b.id]||dedicated.has(b.id)||['A15','B09','A08','A10'].includes(b.id))continue;
+ if(b.kind==='roof'||b.kind==='grandstand')continue;
+ candidates.set(b.id,[])
+}
+for(const bay of windows)if(bay.ground)candidates.get(bay.id)?.push(bay);
+for(const [id,bays] of candidates){
+ const target=places[id].entry;
+ bays.sort((a,b)=>d2(a.center,target)-d2(b.center,target));
+ for(const {center,az,w} of bays){
+   const at=basis(center,az);
+   if(canWalk(at(0,-.5))||![0,1,-1].every(x=>[.81,1.4,2.6,3.5].every(v=>canWalk(at(x,v)))))continue;
+   if(closedDoors.some(d=>d2(center,d.pt)<3.2))continue;
+   const width=Math.min(2.46,w-.24);
+   entrance(id,at(0,.29),az,width);
+   estimatedDoors.push({id,center,az,width,frame:w+.17});
+   break
+ }
+}
+
+// Test the requested direction before sliding changes it. A stopped walker still
+// has intent, while a camera pan, a pass along the facade and a route replay do not.
+export function approachingDoor([x,y],heading,level=0){
+ if(!Number.isFinite(heading))return;
+ const dx=Math.sin(heading),dy=Math.cos(heading);
+ let nearest,dist=Infinity;
+ for(const door of closedDoors){
+   const {pt,width,c,s}=door,rx=x-pt[0],ry=y-pt[1];
+   if(Math.abs(rx)>width/2+2||Math.abs(ry)>width/2+2||Math.abs(door.level-level)>1.3)continue;
+   const v=rx*s-ry*c,approach=dy*c-dx*s;
+   if(v<-.08||v>1.94||approach<.51)continue;
+   const u=rx*c+ry*s;
+   if(Math.abs(u)>width/2+.51)continue;
+   const aimed=u+Math.max(0,v-.41)*(dx*c+dy*s)/approach;
+   if(Math.abs(aimed)>width/2+.16)continue;
+   const range=v*v+u*u;
+   if(range<dist){nearest=door;dist=range}
+ }
+ return nearest
+}
