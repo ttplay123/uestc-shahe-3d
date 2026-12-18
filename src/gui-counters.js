@@ -1,5 +1,5 @@
 import {xin} from './places.js';
-import {gui,alongGui,buffet,buffetPier,buffetRuns,endStalls,bakery as pastry} from './gui.js';
+import {gui,alongGui,buffet,buffetPier,buffetRuns,endStalls,bakery as pastry,returnDesk,trayCart} from './gui.js';
 
 const ink='#26333b',stone='#d1d3c9',white='#eceeed',steel='#9aa7aa',red='#9a3435',yellow='#e5ab40';
 const pair=[-1,1];
@@ -194,15 +194,42 @@ export function serving(kit){
  left(0,-.055,1.78,16.89,3.66,.168,'#ebe9df');
  left(3.49,.062,1.75,8.44,1.76,.09,'#ebe9da');
  for(let j=-2;j<=2;j++)left(3.44+j*1.45,.125,1.79,1.23,1.36,.069,j%2?'#a8bdce':'#d9d4be');
- const reclaim=face(-19.18,4.64),a=surface(reclaim);
- a(-1.777,0,1.785,1.81,3.571,1.783,'#e0e3dd');
- a(0,0,.441,2.62,.871,1.47,'#eacf8f');
- a(0,.055,.934,2.69,.129,1.641,steel);
- a(0,-.42,2.11,2.82,2.842,.371,'#d3dde0');
- sign(reclaim,0,-.21,y+2.773,2.71,.898,'return',true);
- sign(reclaim,0,.748,y+.558,2.57,.607,'return',true);
- for(let i=0;i<6;i++)a(.635,.282,1.025+.044*i,.61,.035,.365,white);
- a(1.02,.261,1.324,.479,.718,.082,'#e4af57');
+ // The pale wall is behind the complete landscape panel, not in front of
+ // its first character. The steel worktop carries its own wheat-field wrap.
+ const reclaim=face(returnDesk.x,returnDesk.t),a=surface(reclaim);
+ const span=returnDesk.span;
+ a(0,-.632,1.682,span,3.242,.27,'#d3dde0');
+ for(const x of [-.35,.53])a(x,-.646,3.684,.125,.86,.118,'#596366');
+ a(0,-.477,3.282,span,.023,.056,steel);
+ sign(reclaim,0,-.476,y+2.593,span-.012,1.354,'return',true);
+ sign(reclaim,0,-.476,y+1.332,span-.012,1.168,'returnBase',true);
+ a(.536,-.451,1.524,.025,.274,.04,ink);
+ a(.037,.077,.095,2.44,.19,.975,ink);
+ a(.037,.1,.507,2.554,.764,1.113,'#e8e8dc');
+ a(.037,.108,.909,2.637,.071,1.209,steel);
+ a(.037,.707,.918,2.62,.026,.034,'#e0e8e9');
+ a(.037,.108,.949,2.61,.014,1.176,'#787e80');
+ sign(reclaim,.037,.663,y+.485,2.544,.671,'returnFront',true);
+ const cart=face(trayCart.x,trayCart.t),shelf=surface(cart);
+ const w=trayCart.span-.172;
+ shelf(0,-.587,1.768,w+.18,3.56,.154,'#e0e3dd');
+ shelf(0,-.502,1.953,.346,.13,.018,'#973b38');
+ shelf(0,-.489,1.953,.332,.078,.016,'#ede4d4');
+ shelf(0,-.068,.482,w,.896,.862,'#787e82');
+ shelf(0,-.077,.934,w+.026,.057,.898,steel);
+ for(let i=0;i<7;i++){
+   const z=.973+i*.028;
+   shelf(.016,-.016,z,.574,.023,.421,i%2?'#616c70':'#a2acb2');
+   shelf(.016,.19,z+.004,.553,.009,.028,'#c3cacc')
+ }
+ // A round waste bin next to the tray stack, entirely inside the cart footprint.
+ for(let i=0;i<12;i++){
+   const phi=i*Math.PI/6;
+   const side=surface(xin.frame(cart.at(.026,.666),cart.az+phi));
+   side(0,.268,.328,.148,.649,.029,'#184a90');
+   side(0,.278,.649,.156,.108,.04,'#232831');
+   side(0,.147,.605,.157,.026,.293,'#161c24')
+ }
  const m=face(-2.68,15.41),m1=surface(m);
  for(const i of pair)for(const j of pair)m1(i*.28,j*.23,.354,.038,.703,.038,steel);
  m1(0,0,.725,.688,.051,.553,steel);

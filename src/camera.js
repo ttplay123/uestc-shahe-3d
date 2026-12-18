@@ -216,17 +216,27 @@ export async function makeCamera(ui){
    controls.update();dirty()
  }
  function resize(){
-   W=canvas.parentElement.clientWidth;H=canvas.parentElement.clientHeight;
-   if(W<=0||H<=0)return;
-   ratio=Math.min(devicePixelRatio||1,isLow?1.45:1.7,Math.sqrt((isLow?1650000:4200000)/(W*H)));
+   const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight;
+   if(w<=0||h<=0)return;
+   const dpr=Math.min(devicePixelRatio||1,isLow?1.45:1.7,Math.sqrt((isLow?1650000:4200000)/(w*h)));
+   // Three's setPixelRatio also calls setSize. Allocate the multisampled
+   // buffers once, and only if the viewport or its pixel density changed.
+   if(engine&&!interrupted&&(W!==w||H!==h||ratio!==dpr))engine.renderer.setDrawingBufferSize(w,h,dpr);
+   W=w;H=h;ratio=dpr;
    camera.aspect=W/H;camera.fov=narrow()?63:51;
-   if(engine){engine.renderer.setPixelRatio(ratio);engine.renderer.setSize(W,H,false)}
-   flat.width=Math.round(W*ratio);flat.height=Math.round(H*ratio);
    base=Math.min((W-55)/870,(H-132)/732);
    if(plan&&scale<base*.7)scale=base;
    cssShift();
    if(!active&&(selection?.id===site.id||selection?.id.startsWith('S05')||serviceViews.has(selection?.id)))shot(selection.id,true);
    dirty()
+ }
+ function prepareMap(){
+   // Most visits only use WebGL and the small locator. Leave the full-size
+   // map unallocated until it is visible, including during context recovery.
+   const w=Math.round(W*ratio),h=Math.round(H*ratio);
+   if(flat.width!==w)flat.width=w;
+   if(flat.height!==h)flat.height=h;
+   flatctx.setTransform(w/W,0,0,h/H,0,0)
  }
  function fly(config,instant=false,time=transTime){
    if(!engine)return;
@@ -720,7 +730,7 @@ export async function makeCamera(ui){
      const moving=active==='walk'||active==='journey';
      const point=moving?position:[controls.target.x,-controls.target.z];
      if(W&&H){
-       flatctx.setTransform(flat.width/W,0,0,flat.height/H,0,0);
+       prepareMap();
        paintMap(flatctx,W,H,point,moving?Math.min(14,Math.min(W,H)/65):Math.max(.5,base*1.4));
        flatctx.beginPath();flatctx.arc(W/2+shiftX,H/2+shiftY,6,0,Math.PI*2);
        flatctx.fillStyle='#1476af';flatctx.fill();flatctx.strokeStyle='white';flatctx.lineWidth=2.4;flatctx.stroke()
@@ -740,7 +750,7 @@ export async function makeCamera(ui){
      if((autowalk&&!autowalk.paused)||pressed.size||joy.some(n=>n!==0)||wheelMotion)dirty()
    }
    if(plan){
-     flatctx.setTransform(flat.width/W,0,0,flat.height/H,0,0);paintMap(flatctx,W,H,mapCenter,scale)
+     prepareMap();paintMap(flatctx,W,H,mapCenter,scale)
    }else if(engine)engine.render(camera);
    tinyMap();
    ui.renderTicks({W,H,project,plan,reservedPins,visible:(pt,h,id)=>plan||engine.visible(camera,pt,h,id),zoom:plan?scale/base:235/(camera.position.distanceTo(controls.target)||1),selection,trip,active,showPins,
@@ -787,8 +797,8 @@ export async function makeCamera(ui){
  function pause(f){if(autowalk){autowalk.paused=f;if(!f&&run>=trip.length){run=0;theta=trip.segments[0].yaw;pitch=-.09;yawOffset=0}dirty()}}
  function speed(f){if(autowalk){autowalk.speed=f;dirty()}}
  function photo(){
-   if(engine&&!plan)engine.render(camera);
-   const el=plan?flat:canvas,buf=document.createElement('canvas'),c=buf.getContext('2d');
+   if(engine&&!plan&&!interrupted)engine.render(camera);
+   const el=plan||interrupted?flat:canvas,buf=document.createElement('canvas'),c=buf.getContext('2d');
    buf.width=el.width;buf.height=el.height;c.drawImage(el,0,0);
    const px=Math.max(13,Math.round(Math.min(buf.width,buf.height)/42));
    c.font=px+'px "Microsoft YaHei", sans-serif';c.fillStyle='rgba(14,42,34,.82)';
@@ -947,7 +957,7 @@ export async function makeCamera(ui){
    canvas.addEventListener('webglcontextrestored',()=>{
      interrupted=false;releaseInputs();ui.recovering(false);flat.hidden=!plan;
      last=performance.now();engine.setTime(clockMode);
-     engine.renderer.setPixelRatio(ratio);engine.renderer.setSize(W,H,false);dirty()
+     engine.renderer.setDrawingBufferSize(W,H,ratio);dirty()
    });
    if(engine.renderer.getContext().isContextLost())lost()
  }

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {data,places,d2,lerpXY,xin,match} from '../src/places.js';
 import {canWalk,routeFrom,sampleRoute,turns,contains} from '../src/routes.js';
 import {advance,groundLevel,footLevel,runningSpeed,walkingSpeed,followCamera,cameraCeiling,stickAxes,steering} from '../src/walking.js';
-import {gui,guiLocal,alongGui as at,nearGuiFlight,guiFlights,guiZone,guiNotice,alleyCabinet,buffet,buffetPier,buffetEdge,buffetRuns,endStalls,bakery,inAlley,inGui,fixtures,guiSeats} from '../src/gui.js';
+import {gui,guiLocal,alongGui as at,nearGuiFlight,guiFlights,guiZone,guiNotice,alleyCabinet,buffet,buffetPier,buffetEdge,buffetRuns,endStalls,bakery,returnDesk,trayCart,inAlley,inGui,fixtures,guiSeats} from '../src/gui.js';
+import {serving} from '../src/gui-counters.js';
 import {tunnelLocal} from '../src/passage.js';
 import {surface,bridgeZ,guiSteps,local,bridge} from '../src/crossings.js';
 import {closedDoors,approachingDoor} from '../src/closed-doors.js';
@@ -75,6 +76,41 @@ test('Seated view towards the return desk, space to queue at the bakery, and two
  }
  walkBoth([at(4.06),at(4.06,-9.65),at(7.45,-9.65),at(7.45,-17.32),at(3.57,-17.32)]);
  for(const t of [7.06,7.45,7.85])walkBoth([at(t),at(t,gui.sideX-2.08)])
+});
+
+test('The pastry-side tables can see every letter on the return sign, with room to reach the cart',()=>{
+ const boxes=[],panels={};
+ serving({
+   draw:f=>(u,v,y,w,h,d)=>boxes.push({f,u,v,y,w,h,d}),
+   sign:(f,u,v,y,w,h,k)=>{panels[k]={f,u,v,y,w,h}},rod(){}
+ });
+ const desk=returnDesk,cart=trayCart;
+ near(cart.t-cart.span/2,bakery.wall);
+ near(cart.t+cart.span/2,desk.t-desk.span/2);
+ assert.ok(desk.t+desk.span/2<gui.sideT-1.39);
+ for(const k of ['return','returnBase','returnFront'])assert.ok(panels[k]&&diningArt[k]);
+ const s=panels.return;
+ // Check the five glyphs against actual model boxes. The old partition
+ // overlapped the first one even when the aisle itself was unobstructed.
+ for(const eye of [at(5.41,-9.645),at(7.475,-13.36)])for(const i of [-2,-1,0,1,2]){
+   const target=s.f.at(s.u+i*s.w*.202,s.v);
+   for(const b of boxes){
+     if(b.y+b.h/2<gui.level+1.58||b.y-b.h/2>s.y+.25)continue;
+     const [a,c]=b.f.local(eye),[e,g]=b.f.local(target);
+     let lo=0,hi=1;
+     for(const [start,end,mid,size] of [[a,e,b.u,b.w],[c,g,b.v,b.d],[gui.level+1.58,s.y+.25,b.y,b.h]]){
+       if(Math.abs(end-start)<1e-7){
+         if(Math.abs(start-mid)>size/2)lo=2;
+         continue
+       }
+       const p=(mid-size/2-start)/(end-start),q=(mid+size/2-start)/(end-start);
+       lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q))
+     }
+     assert.ok(lo>hi,'return sign character '+(i+3)+' is behind a partition')
+   }
+ }
+ solid(at(cart.t,cart.x+.66));
+ walkBoth([at(2.88,-17.32),at(7.45,-17.32),at(7.45,gui.sideX-2.09)])
 });
 
 test('Sloping buffet meets the last window. The full service aisle can be walked in both directions',()=>{

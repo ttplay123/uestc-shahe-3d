@@ -187,6 +187,9 @@ export function architecture(scene,low,reflection,signs){
    if(!list.length)return;
    const mesh=new T.InstancedMesh(geometry,mat,list.length);
    for(let i=0;i<list.length;i++){mesh.setMatrixAt(i,list[i][0]);mesh.setColorAt(i,list[i][1])}
+   // InstancedMesh now owns typed copies. Do not retain thousands of
+   // temporary Matrix4 and Color objects in the scene's closures.
+   list.length=0;
    mesh.castShadow=cast;mesh.receiveShadow=true;scene.add(mesh);return mesh
  }
  const rng=prng(2010);
@@ -275,6 +278,7 @@ export function architecture(scene,low,reflection,signs){
    const lids=new T.Mesh(mergeGeometries(cityRoofs,false),new T.MeshLambertMaterial({map:caps,vertexColors:true,color:'#c1bfb8'}));
    ring.receiveShadow=lids.receiveShadow=true;lids.castShadow=true;
    scene.add(ring,lids);cityParts.concat(cityRoofs).forEach(g=>g.dispose());
+   cityParts.length=cityRoofs.length=0;
  }
  // Signature buildings are placed in local façade coordinates (u across, v outward).
  const m=plane(center,angle),cream='#efe9dc',light='#f7f3ec',stone='#c3b699',bronze='#8c7762',glass='#375463',dark='#384445';

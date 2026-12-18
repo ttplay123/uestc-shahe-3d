@@ -36,6 +36,11 @@ export const buffetPier={x:19.8,t:buffet.back+.15,w:.94,d:1.41};
 export const buffetEdge=x=>buffet.t+(buffet.back-buffet.t)*Math.max(0,x-buffet.bend)/(buffet.end-buffet.bend);
 export const buffetRuns=[],guiSeats=[],guiPillars=[],fixtures=[];
 export const bakery={x:-6.31,t:2.64,width:6.31,depth:1.48,wall:2.11};
+// The poster ends just before the side-door jamb. A tray cart fills the
+// space between its left edge and the wall behind the pastry counter.
+export const returnDesk={x:-19.18,t:4.64,span:2.78,depth:1.86};
+const cartEnd=returnDesk.t-returnDesk.span/2;
+export const trayCart={x:-19.05,t:(bakery.wall+cartEnd)/2,span:cartEnd-bakery.wall,depth:1.98};
 export const endStalls=[['sichuan',3.86],['noodle',2.76],['roast',3.35],['rice',2.16],['set',2.61]];
 const solids=spatialIndex(4);
 function solid(x,t,w,d){solids.box(alongGui(t,x),hall.az,d,w)}
@@ -63,7 +68,7 @@ for(const [x,t] of [[-11.93,15.41],[-3.33,15.41],[-3.33,8.95],[2.55,11.74],[9.75
  guiPillars.push([t,x]);solid(x,t,.68,.68)
 }
 fitting('microwave',-2.68,15.41,.61,.64);
-fitting('return',-19.18,4.64,1.86,2.27);
+for(const [key,{x,t,depth,span}] of [['return',returnDesk],['cart',trayCart]])fitting(key,x,t,depth,span);
 fitting('sideSteps',-18.39,15.31,3.38,8.18);
 fitting('escalator',8.55,2.21,11.52,4.5);
 fitting('bakery',bakery.x,bakery.t,bakery.width,bakery.depth);
