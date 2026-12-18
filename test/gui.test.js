@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {data,places,d2,match,list,lerpXY} from '../src/places.js';
 import {canWalk,canChooseVia,routeFrom,sampleRoute,turns,contains} from '../src/routes.js';
 import {standing} from '../src/entrances.js';
-import {gui,guiDoors,guiSeats,guiPillars,alongGui,guiLocal,inGui} from '../src/gui.js';
+import {gui,guiDoors,guiSeats,guiPillars,alongGui,guiLocal,inGui,marketCourt,inAlley} from '../src/gui.js';
 import {openWalls,partitionHeight,doorFraction} from '../src/hall.js';
 import {advance,groundLevel,footLevel,walkingSpeed,runningSpeed,followCamera,cameraCeiling} from '../src/walking.js';
 import {apron,bays,cycads,gallery,outdoorSeats,pots,shopfronts,forecourt} from '../src/gui-terrace.js';
@@ -27,7 +27,7 @@ test('The Xinjiang counter faces the alley from the right-hand short wall with t
  assert.equal(match('欣苑大门')[0].id,'G04');
  assert.notEqual(places.L11.entry,places.G04.entry)
 });
-test('Both facades have open lintels and closed flanks. Service counters, benches and pillars are solid',()=>{
+test('Three facades have open lintels and closed flanks. Service counters, benches and pillars are solid',()=>{
  let cuts=0;
  for(const [i,,polys] of data.solid){
    if(data.buildings[i].id!=='B09')continue;
@@ -36,17 +36,17 @@ test('Both facades have open lintels and closed flanks. Service counters, benche
      for(let k=1;k<ring.length;k++)if(partitionHeight(ring[k-1],ring[k])===gui.lintel)cuts++
    }
  }
- assert.equal(cuts,2);
+ assert.equal(cuts,3);
  for(const door of guiDoors){
    assert.equal(doorFraction(door.center,door.center),1);
    assert.equal(doorFraction(door.at(0,5),door.center),0);
    assert.ok(canWalk(door.center));
    for(const side of [-1,1]){
      assert.ok(!canWalk(door.at(side*2.35,.12)));
-     assert.ok(!canWalk(door.at(side*3.81,2.32))||door.id==='B09')
+     assert.ok(door.id!=='L11'||!canWalk(door.at(side*3.81,2.32)))
    }
  }
- for(const [t,x] of [...guiSeats,...guiPillars,[12,6.07],[12,-6.07]]){
+ for(const [t,x] of [...guiSeats,...guiPillars]){
    const p=alongGui(t,x);assert.ok(inGui(p));assert.ok(!canWalk(p)&&!canWalk(p,true))
  }
 });
@@ -67,7 +67,7 @@ test('Guiyuan entrance steps, threshold and both covered aisles can be walked in
  for(const v of [1.36,1.46,1.56]){
    const joint=f.at(corner+bevel*v,v);
    assert.ok(d2(joint,wing.at(-bevel*v,v))<.0001);
-   const path=[wing.at(-19,v),joint,f.at(0,v),f.at(22.45,v)];
+   const path=[wing.at(apron.start+1,v),joint,f.at(0,v),f.at(22.45,v)];
    for(const run of [false,true])for(const points of [path,[...path].reverse(),[f.at(0,7),f.at(0,-4)],[f.at(0,-4),f.at(0,7)]]){
      let p=points[0];
      for(const q of points.slice(1)){
@@ -114,6 +114,10 @@ test('The fixed window, single red storefront, seating and railing are solid on 
      const a=nodes[ids[j-1]],b=nodes[ids[j]];
      for(let i=0;i<=50;i++){
        const pt=lerpXY(a,b,i/50);
+       if(ids===gui.marketPath){
+         assert.ok(contains(pt,marketCourt)||inAlley(pt),'market paving at '+pt);
+         continue
+       }
        assert.ok(contains(pt,forecourt)||Math.min(d2(pt,nodes[82]),d2(pt,nodes[87]))<2.94,'paving at '+pt)
      }
    }

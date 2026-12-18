@@ -15,9 +15,44 @@ export function buildCrossings({plane,segment,label,posts,boxes,glowing,lobby,hi
    beam.updateMatrix();
    boxes.push([beam.matrix.clone(),new T.Color(col)])
  }
+ // The lower stringers on the Guiyuan side have two black/yellow
+ // safety bands. Shear the stripes along each run to meet the landings.
+ function caution(leg,start,end,k,z0,z1,offset,h,d){
+   const side=Math.sign(k),s=(z1-z0)/(end-start),count=Math.round((end-start)/.37);
+   slope(leg,start,end,k,z0+offset,z1+offset,h/Math.hypot(1,s),d,'#292c2c');
+   const dx=(end-start)/count;
+   for(let i=0;i<count;i++){
+     const t=start+(i+.5)*dx,[x,y]=leg.at(t,k+side*(d*.5+.009));
+     const m=new T.Matrix4().makeRotationY(leg.az),skew=h*.32;
+     m.multiply(new T.Matrix4().set(dx*.48,skew,0,0, dx*.48*s,h+skew*s,0,0, 0,0,.018,0, 0,0,0,1));
+     m.setPosition(x,z0+(t-start)*s+offset,-y);
+     boxes.push([m,new T.Color('#f1ac29')])
+   }
+ }
  function rail(leg,start,end,side){
    const q=plane(leg.from,leg.az),k=side*(w/2-.075),count=Math.ceil((end-start)/1.38);
    const z0=stepZ(leg,start),z1=stepZ(leg,end);
+   if(leg.a===bridge.west){
+     const silver='#c9cfca';
+     for(const [h,b,d,c] of [[-.18,.367,.154,'#767773'],[.062,.128,.16,frame],[.18,.071,.076,aluminium],
+       [.939,.071,.071,silver],[1.146,.08,.089,silver]]){
+       slope(leg,start,end,k,z0+h,z1+h,b,d,c)
+     }
+     // Keep the top of the rail level where the paired runs meet.
+     if(z1<3.8){
+       caution(leg,start,end,k,z0,z1,-.169,.271,.193);
+       caution(leg,start,end,k-side*.35,z0,z1,-.45,.343,.169)
+     }
+     const panels=Math.max(1,Math.round((end-start)/1.59)),n=panels*8;
+     for(let i=0;i<=n;i++){
+       const t=start+i*(end-start)/n,z=stepZ(leg,t);
+       if(i%8===0){
+         q(t,k,z+.61,.128,1.176,.117,t<.01?silver:'#e96f34');
+         q(t,k,z+.103,.17,.137,.154,'#6b767c')
+       }else q(t,k,z+.559,.036,.774,.041,silver)
+     }
+     return
+   }
    for(const [h,b,d,c] of [[-.21,.38,.16,frame],[.09,.20,.14,aluminium],[.32,.052,.06,frame],[.96,.05,.065,frame],[1.15,.088,.11,aluminium]]){
      slope(leg,start,end,k,z0+h,z1+h,b,d,c)
    }
@@ -98,6 +133,16 @@ export function buildCrossings({plane,segment,label,posts,boxes,glowing,lobby,hi
      const h=rise+.66;
      f(0,-inward*(w/2-.13),h,2.62,.54,.075,teal);
      label(sign,at(0,-inward*(w/2-.073)),az+(inward<0?Math.PI:0),2.37,.4,h,'#eff8f0',null,'sans','T02')
+   }
+   // The photographed Xin side has an unobstructed handrail return.
+   if(leg.a===bridge.west){
+     for(const s of [-1,1]){
+       const k=s*(w/2-.075);
+       f(end+.222,k,1.136,.453,.082,.092,aluminium);
+       f(end+.439,k,.574,.086,1.12,.09,aluminium);
+       f(end+.439,k,.097,.163,.18,.172,frame)
+     }
+     continue
    }
    // A direction plate faces pedestrians at the bottom of each flight.
    const k=-inward*(w/2+.04);

@@ -1,175 +1,251 @@
 import * as T from 'three';
-import {gui,alongGui,guiDoors,doorLocal,guiPillars,guiSeats} from './gui.js';
+import {gui,guiDoors,guiPillars,guiSeats,alongGui,footprint} from './gui.js';
 import {doorFraction} from './hall.js';
-import {apron} from './gui-terrace.js';
+import {xin} from './places.js';
+import {roomSurfaces} from './gui-surfaces.js';
+import {serving} from './gui-counters.js';
 
-export function guiRoom(scene,{plane,label,hitBox,glowing,inside}){
- const {length,axis,opening,half,court}=gui;
- const wood='#b67e51',oak='#daac71',cream='#efe6cf',ink='#334b4b',green='#215953',brass='#d9ad64';
- const q=plane(court.center,axis);
- const room=(...a)=>q(...a,inside);
- function cut(d,x){
-   const v=doorLocal(d,alongGui(0,x))[1],dv=doorLocal(d,alongGui(1,x))[1]-v;
-   return -v/dv
- }
- const corners=[];
- for(const sign of [-1,1]){
-   const x=half*sign,endpoints=guiDoors.map(d=>cut(d,x));
-   const [b,a]=endpoints,t=(a+b)*.5;
-   corners.push(...(sign<0?endpoints:endpoints.reverse()).map(t=>alongGui(t,x)));
-   room(t,x,2.07,b-a,4.14,.23,cream);
-   room(t,x-sign*.145,.57,b-a,1.14,.09,wood);
-   room(t,x-sign*.15,1.17,b-a,.058,.093,brass);
-   const counter=plane(alongGui(length/2,sign*6.8),axis+(sign>0?Math.PI:0));
-   const serve=(...a)=>counter(...a,inside);
-   serve(0,0,.6,14.92,1.2,1.59,green);
-   serve(0,0,1.19,14.96,.15,1.84,oak);
-   serve(0,.77,.22,14.84,.19,.19,ink);
-   serve(0,.82,3.18,14.92,.9,.14,sign>0?green:'#8c4633');
-   serve(0,.82,2.72,15,.09,.3,brass);
-   for(let j=-2;j<=2;j++)serve(j*3.71,.67,2,.14,1.48,.11,cream);
-   for(let i=0;i<4;i++){
-     const u=(i-1.5)*3.71;
-     counter(u,.65,2.65,2.41,.054,.11,'#fff0be',glowing);
-     const text=(sign>0?['面点','小炒','米饭','汤粉']:['热菜','主食','自选','饮品'])[i];
-     label(text,alongGui(length/2-u*sign,sign*5.88),axis+(sign>0?Math.PI:0),1.78,.54,3.21,'#fff3d0',null,'sans','B09');
-     for(let j=-1;j<2;j++){
-       serve(u+j*.89,.24,1.35,.77,.17,.72,'#a1aeac');
-       serve(u+j*.89,.24,1.44,.68,.034,.62,['#987145','#90a459','#d48445'][(j+i+4)%3])
-     }
+const ink='#252d33',tile='#e5e4dd',steel='#9ca8a8',white='#eef0ed',base='#525457';
+const pair=[-1,1],{level:y}=gui;
+const {hall}=xin.guiFront;
+export function guiRoom(scene,kit){
+ const {draw,inside,low}=kit;
+ const layer=f=>{
+   const q=draw(f);
+   return (x,t,a,w,h,d,c)=>q(x,t,y+a,w,h,d,c,inside)
+ };
+ const q=layer(hall);
+ roomSurfaces(scene,kit);
+ // Light-coloured stone wall lining. Clip at the actual three openings, even
+ // where the street and courtyard surfaces face different compass bearings.
+ for(const door of guiDoors){
+   const inner=layer(door),cut=door.opening/2;
+   const [l,r]=door.wall.map(p=>door.local(p)[0]).sort((a,b)=>a-b);
+   for(const [a,b] of [[l,-cut],[cut,r]]){
+     const len=b-a;
+     inner((a+b)/2,-.106,1.786,len,3.61,.194,tile);
+     inner((a+b)/2,-.211,.094,len,.188,.037,base);
+     for(let x=a+1.221;x<b-.12;x+=1.222)inner(x,-.206,1.87,.009,3.37,.014,'#b0b1b0')
    }
+   inner(0,-.095,3.112,door.opening+.05,.948,.271,white)
  }
- const shell=new T.Shape(corners.map(([x,y])=>new T.Vector2(x,y)));
- for(const [h,col] of [[.082,'#d2c6b2'],[4.06,'#e6e0d3']]){
-   const m=new T.Mesh(new T.ShapeGeometry(shell),new T.MeshBasicMaterial({color:col,side:T.DoubleSide}));
-   m.rotation.x=-Math.PI/2;m.position.y=h;scene.add(m)
+ for(const i of [1,2]){
+   const [t,x]=footprint[i],[a,b]=footprint[i+1];
+   kit.segment(alongGui(t,x),alongGui(a,b),y+1.8,.31,3.61,tile,inside)
  }
- for(let j=0;j<=10;j++){
-   const x=1.47*j-7.35,a=cut(guiDoors[1],x),b=cut(guiDoors[0],x);
-   room((b+a)/2,x,.084,b-a-.03,.004,.019,'#b9ad9c')
- }
- for(let j=0;j<14;j++)room(3.92+j*1.42,0,.085,.016,.005,14.97,'#b9ad9c');
- for(const sign of [-1,1]){
-   const x=sign*1.51,a=cut(guiDoors[1],x),b=cut(guiDoors[0],x);
-   room((a+b)/2,x,.089,b-a-.07,.007,.105,'#698a79');
-   room((a+b)/2,x*.93,.089,b-a-.08,.007,.025,wood)
- }
- for(const [t,x] of guiSeats){
-   room(t,x,.86,.96,.11,1.94,wood);
-   room(t,x,.923,.97,.052,1.97,'#efc385');
-   room(t,x+.52,1.021,.13,.15,.24,'#5e8478');
-   for(const sign of [-1,1]){
-     const a=t+.79*sign;
-     room(t,x+sign*.68,.47,.63,.81,.084,ink);
-     room(a,x,.52,.43,.072,1.9,green);
-     room(a+sign*.19,x,.83,.076,.32,1.9,'#548e82');
-     for(const k of [-1,1]){
-       room(a,x+.66*k,.27,.27,.46,.078,ink);
-       room(a+sign*.19,x+.66*k,.62,.075,.33,.078,ink)
-     }
-   }
+ // Street-side windows and notice board seen from the left dining room.
+ const road=guiDoors[0],wall=layer(road);
+ for(let i=0;i<4;i++){
+   const x=5.06+i*2.417;
+   wall(x,-.244,1.974,1.63,2.092,.074,ink);
+   wall(x,-.293,1.974,1.51,1.966,.046,'#c4d8dd');
+   for(const dx of [-.41,0,.41])wall(x+dx,-.337,1.98,.034,2.06,.05,'#8f9da4');
+   wall(x,-.327,2.37,1.524,.07,.039,ink)
  }
  for(const [t,x] of guiPillars){
-   room(t,x,2.04,.43,4.08,.43,cream);
-   room(t,x,.64,.48,1.29,.48,wood);
-   room(t,x,1.32,.51,.053,.51,brass)
- }
- for(let i=0;i<6;i++){
-   const t=4.2+3.68*i;
-   room(t,0,3.971,.24,.15,15.23,'#b5ac9d');
-   for(let j=-2;j<=2;j++){
-     room(t,j*3.03,3.86,.59,.09,1.87,ink);
-     q(t,j*3.03,3.8,.48,.046,1.72,'#fff5d7',glowing)
+   q(t,x,1.787,.656,3.61,.656,'#e0e6e6');
+   q(t,x,.091,.686,.182,.686,base);
+   for(const h of [1.196,2.391])q(t,x,h,.665,.013,.665,'#b7c1c3');
+   for(const s of pair)q(t+s*.322,x-.32,1.858,.018,3.324,.019,'#f7fcfc');
+   if(x>0){
+     q(t-.34,x,1.685,.038,.539,.376,'#87ac58');
+     q(t-.363,x,1.68,.014,.269,.221,'#f6f4d9')
    }
  }
- for(const t of [length*.29,length*.71]){
-   room(t,0,3.32,.18,.54,3.52,green);
-   for(const dir of [-1,1]){
-     room(t,dir*1.43,3.827,.042,.49,.04,ink);
-     label(dir===1?'欣苑公寓 ↑':'一环路 ↑',alongGui(t+dir*.107,0),axis+dir*Math.PI/2,2.5,.38,3.32,'#fcf7dc',null,'sans','B09')
+ // Four seats share a steel frame and white top. Local t follows the long
+ // edge, so facing the side door the slatted backs are seen from behind.
+ for(const [t,x,blue] of guiSeats){
+   const color=blue?'#7fb2c9':'#deb179',edge=blue?'#5889a5':'#b88856';
+   q(t,x,.736,1.553,.046,.756,'#c2c2b9');
+   q(t,x,.775,1.565,.051,.762,'#f6f6ec');
+   q(t,x,.804,.117,.009,.125,blue?'#3671a1':'#2f6c91');
+   for(const s of pair){
+     const u=t+.472*s;
+     q(u,x,.36,.073,.711,.072,ink);
+     q(u,x,.064,.089,.059,1.412,ink);
+     q(u,x,.689,.089,.063,.669,ink);
+     for(const a of pair){
+       const v=x+a*.625;
+       q(u,v,.238,.052,.386,.059,ink);
+       q(u,v,.414,.428,.058,.4,edge);q(u,v,.442,.432,.044,.402,color);
+       q(u,v+a*.207,.648,.43,.285,.044,color);
+       for(const b of low?[0]:pair)q(u+.167*b,v+a*.175,.538,.033,.281,.035,'#858b89');
+       if(!blue&&!low){
+         for(const b of pair)q(u+.109*b,v+a*.231,.648,.008,.269,.007,'#cca16c')
+       }
+     }
    }
  }
- const slides=[];
- const rise=apron.height-apron.inside;
- const threshold=new T.BoxGeometry(4.266,rise,apron.transition);
- const coords=threshold.attributes.position;
- for(let i=0;i<coords.count;i++){
-   const above=coords.getY(i)>0,z=coords.getZ(i)-apron.transition/2;
-   coords.setZ(i,z);
-   coords.setY(i,above?apron.height+z*rise/apron.transition:.062)
+ serving(kit);
+ stairs(scene,kit,layer);
+ return curtains(scene,kit,layer)
+}
+
+function stairs(scene,{inside,rod,sign},layer){
+ const start=xin.frame(alongGui(2.405,2.82),gui.axis+Math.PI);
+ const arch=layer(start);
+ // From the courtyard the fixed stairs are on the left of the escalator.
+ // Two shallow arcs, panel seams and the overhead lettering share one plane.
+ const trimmed=2.12;
+ const arc=new T.Shape();
+ arc.moveTo(-2.248,0);arc.lineTo(-trimmed,0);arc.lineTo(-trimmed,.586);
+ for(let i=1;i<=64;i++){
+   const t=Math.PI*(1-i/64);
+   arc.lineTo(trimmed*Math.cos(t),.586+1.966*Math.sin(t))
  }
- threshold.computeVertexNormals();
- const apronFloor=new T.Mesh(threshold,new T.MeshBasicMaterial({color:'#c9bcaa'}));
- apronFloor.position.set(court.center[0],0,-court.center[1]);
- apronFloor.rotation.y=court.az;scene.add(apronFloor);
- const glass=new T.MeshPhongMaterial({color:'#6cacae',opacity:.27,transparent:true,depthWrite:false,shininess:78});
- const frame=new T.MeshLambertMaterial({color:ink}),stripe=new T.MeshBasicMaterial({color:brass});
- const unit=new T.BoxGeometry();
- for(const door of guiDoors){
-   const {id,center,az,at}=door,street=id==='L11',u0=opening/2;
-   const f=plane(center,az),z=2.48,w=street?8.78:5.69,base=street?0:rise;
-   const inner=(...a)=>f(...a,inside);
-   const halfWall=Math.abs(doorLocal(door,alongGui(cut(door,half),half))[0]);
-   if(street){
-     f(0,1.18,3.93,w,.29,3.07,'#d2c3a6');
-     f(0,1.23,4.123,w+.19,.16,3.19,cream);
-     f(0,4.9,.009,11.5,.053,9.9,'#afa898');
-     for(let i=-4;i<=4;i++)for(let j=0;j<6;j++)f(i*1.26,j*1.62+.87,.041,1.24,.014,1.59,(i+j)%2?'#c9beac':'#c0b7a9')
-     f(0,1.84,.06,w,.038,4.18,'#c9c3b5');
-     f(0,1.23,.085,3.86,.02,1.33,green);
-     for(let j=-5;j<=5;j++)f(0,1.23+j*.112,.098,3.76,.01,.022,'#517872');
-     f(0,z,3.534,w+.04,.931,.21,green);
-     f(0,z+.116,3.062,w+.07,.062,.062,brass);
-     f(0,z+.116,3.992,w+.08,.066,.062,brass);
-     label('桂苑餐厅',at(-.87,z+.126),az,4.12,.832,3.516,'#fff7e7',null,'kai',id);
-     f(1.37,z+.127,3.53,.05,.53,.033,brass);
-     label('临街门',at(2.39,z+.128),az,1.82,.5,3.533,'#fff3d2',null,'sans',id)
+ arc.lineTo(trimmed,0);arc.lineTo(2.248,0);arc.lineTo(2.248,3.61);arc.lineTo(-2.248,3.61);arc.closePath();
+ const wood=document.createElement('canvas').getContext('2d');
+ wood.canvas.width=wood.canvas.height=256;
+ for(let i=0;i<256;i++){
+   const v=Math.round(5*Math.cos(i*7)+8*Math.sin(i*.136)+Math.sin(i*.832)*4);
+   wood.fillStyle='rgb('+(126+v)+','+(97+v)+','+(77+v)+')';
+   wood.fillRect(i,0,1,256);
+   if(i%32===0){wood.fillStyle='#473834';wood.fillRect(i,0,1,256)}
+ }
+ const grain=new T.CanvasTexture(wood.canvas);grain.wrapS=grain.wrapT=T.RepeatWrapping;
+ grain.colorSpace=T.SRGBColorSpace;
+ const facing=new T.Mesh(new T.ExtrudeGeometry(arc,{depth:.112,bevelEnabled:false}),new T.MeshBasicMaterial({map:grain}));
+ const [X,Z]=start.at(0,-.081);
+ facing.rotation.y=start.az;facing.position.set(X,y,-Z);scene.add(facing);
+ for(let i=0;i<36;i++){
+   const point=j=>[trimmed*Math.cos(j*Math.PI/36),.05,y+.586+1.966*Math.sin(j*Math.PI/36)];
+   rod(start,point(i),point(i+1),.04,ink,.069,inside)
+ }
+ sign(start,.032,.069,y+3.031,3.4,.628,'arch',true);
+ sign(start,1.314,.077,y+2.603,1.451,.213,'open',true);
+ arch(0,-8.36,2,4.46,4.03,.239,'#202630');
+ for(const s of pair)arch(s*2.137,-4.21,1.795,.127,3.594,8.36,'#8ca6b0');
+ for(let i=0;i<24;i++){
+   const h=(i+1)*.168,z=-.611-i*.305;
+   arch(-.928,z,h/2,2.212,h,.306,i%2?'#b7b2a9':'#b9b6af');
+   arch(-.928,z+.117,h+.006,2.16,.019,.039,'#68686a');
+   arch(1.157,z,h/2,1.143,h,.305,'#313438');
+   for(const a of [-1,1])arch(1.157+a*.545,z,h+.004,.018,.01,.295,'#c08c38');
+   if(i===0||i===7)sign(start,-.938,z+.157,y+h-.082,1.228,.134,'notice',true);
+   if(i===3)sign(start,-.933,z+.161,y+h-.08,.616,.131,'alert',true)
+ }
+ for(const u of [.48,1.826]){
+   for(const [z,h] of [[.026,.19],[-.5,.972]])arch(u,z,h/2,.202,h,1.04,'#383e44');
+   for(const [a,w,c] of [[.38,.182,'#30373c'],[.796,.114,'#9eaeb5'],[.97,.114,'#16191e']]){
+     rod(start,[u,-.385,y+a],[u,-7.336,y+a+3.84],w,c,a<.5?.7:.134,inside)
    }
-   hitBox(id,at(0,street?z*.54:.18),az,w,3.93,street?z+.39:.62,1.98+base);
-   inner(0,-.14,3.425+base/2,halfWall*2,1.26-base,.27,cream);
-   inner(0,-.324,3.19+base,3.92,.72,.128,green);
-   label(street?'一环路  出口':'欣苑公寓  出口',at(0,-.406),az+Math.PI,3.18,.464,3.18+base,'#fffae5',null,'sans',id);
-   f(0,.19,2.886+base,5.62,.37,.39,ink);
-   f(0,.421,2.73+base,3.81,.065,.06,'#fff3c1',glowing);
-   for(const sign of [-1,1]){
-     if(street){
-       f(sign*3.81,2.32,1.57,.34,3.14,.35,ink);
-       f(sign*3.81,2.32,.32,.43,.64,.43,'#948977')
+   arch(u,-.404,.98,.145,.114,.65,ink);
+   arch(u,-.175,.512,.128,.911,.144,steel)
+ }
+ // Stanchions and a red belt, visible even when the upper level is closed.
+ for(const u of [.216,1.9]){
+   arch(u,.107,.482,.071,.96,.071,steel);
+   arch(u,.107,.035,.352,.071,.303,base)
+ }
+ arch(1.06,.107,.88,1.709,.086,.062,'#ad1d2c');
+ // The separate flight beside the side door rises towards the street.
+ const side=xin.frame(alongGui(11.22,-18.39),gui.axis-Math.PI/2);
+ const q=layer(side);
+ q(0,-7.21,2.73,3.4,5.44,.24,white);
+ q(0,-5.563,5.11,3.813,.141,4.87,white);
+ q(1.672,-5.662,4.407,.136,1.711,4.553,'#cbcbbf');
+ q(-1.517,-3.85,2.58,.135,5.31,7.2,white);
+ // High panes beside the half-landing, screened by a dark metal grille.
+ q(-1.426,-4.229,2.622,.061,1.632,2.275,'#33383b');
+ q(-1.391,-4.229,2.622,.033,1.516,2.148,'#d6dcc6');
+ for(let j=-5;j<=5;j++)q(-1.352,-4.229+j*.187,2.622,.055,1.573,.031,ink);
+ for(const z of [1.872,2.572,3.373])q(-1.328,-4.229,z,.061,.054,2.169,ink);
+ q(0,-4.14,.534,3.017,1.07,3.66,'#ded0b9');
+ let dz=0;
+ for(let i=0;i<20;i++){
+   if(i===10)dz+=.857;
+   const h=(i+1)*.164,v=-.157-i*.313-dz;
+   q(0,v,h/2,3.04,h,.3135,i%2?'#b9b8ad':'#afafa5');
+   q(1.532,v,Math.max(.06,h-.197)*.5,.048,Math.max(.06,h-.197),.315,'#dcbf99');
+   q(-1.481,v,h+.027,.084,.192,.317,ink);
+   q(0,v+.118,h+.004,2.96,.012,.043,'#818181');
+   if(i===3||i===9||i===14)sign(side,0,v+.161,y+h-.082,i===3?.457:1.268,.143,i===3?'alert':'notice',true);
+   q(1.444,v,h+.476,.037,.966,.039,steel);
+   if(i%4===0)q(1.444,v,h+.487,.077,1.104,.069,'#c6ceca')
+ }
+ q(0,-3.554,.82,3.104,1.64,.862,'#c4bcae');
+ for(const offset of [.12,.872,1.037])for(const [v,h,b,a] of [[-.02,0,-3.13,1.64],[-3.13,1.64,-3.987,1.64],[-3.987,1.64,-7.11,3.28]]){
+   rod(side,[1.454,v,y+offset+h],[1.454,b,y+offset+a],.069,offset>1?'#4a5356':steel,.065,inside);
+ }
+ const wall=xin.guiFront.side,p=layer(wall);
+ p(-2.56,-.251,.28,.361,.56,.367,'#a72627');
+ p(-2.663,-.241,2.13,1.09,.793,.067,base);
+ p(-2.663,-.284,2.13,1.05,.758,.024,'#f6f0d9');
+ p(-2.663,-.302,2.16,.899,.399,.021,'#729b8d');
+ for(const u of [-2.839,-2.488]){
+   p(u,-.317,2.185,.269,.247,.021,'#b4c4ac');
+   for(const delta of [-1,1])p(u+delta*.087,-.331,2.197,.063,.149,.009,'#608979')
+ }
+ p(-2.721,-.344,2.416,.524,.029,.018,'#434848');
+ p(-2.652,-.344,1.93,.67,.024,.017,'#456777');
+ p(-2.34,-.241,1.561,.463,.274,.053,'#165581')
+}
+
+function curtains(scene,{sign,hitBox},layer){
+ const steelMat=new T.MeshBasicMaterial({color:0x99a6ab});
+ const sheet=new T.MeshPhongMaterial({color:0xc2d4df,opacity:.2,transparent:true,depthWrite:false,shininess:68});
+ const tape=new T.MeshBasicMaterial({color:0xb62739});
+ const anthracite=new T.MeshBasicMaterial({color:0x373d40});
+ const glass=new T.MeshPhongMaterial({color:0x97b5c5,transparent:true,opacity:.19,depthWrite:false,shininess:94});
+ const unit=new T.BoxGeometry(),leaves=[];
+ for(const d of guiDoors){
+   const f=layer(d),width=d.opening,street=d.id==='L11',flank=d.id==='L21',half=width/2;
+   const trim=flank?'#9b9c95':'#353837';
+   f(0,.055,2.647,d.width,.187,.216,trim);
+   f(0,-.314,2.741,width+.152,.281,.263,'#a3acaa');
+   for(let k=-12;k<=12;k++)f(k*width/26,-.455,2.744,.042,.199,.036,'#555e65');
+   const inner=xin.frame(d.center,d.az+Math.PI);
+   sign(inner,0,.622,3.584,.762,.236,'exit',true);
+   if(street)sign(inner,0,.236,3.856,5.809,.65,'meal',true);
+   else{
+     for(const s of pair)f(s*.364,-.602,3.235,.012,.671,.016,steel)
+   }
+   hitBox(d.id,d.at(0,.26),d.az,d.width,2.96,.75,2.08);
+   for(const s of pair){
+     f(s*half,0,1.332,.101,2.665,.442,trim);
+     if(d.id!=='B09'){
+       const w=d.width/2-half;
+       f(s*(half+w/2),.058,1.313,w,2.637,.175,trim);
+       f(s*(half+w/2),.154,1.341,w-.115,2.398,.049,'#536366');
+       f(s*(half+w/2),.187,1.162,w-.03,.075,.02,'#af3144')
      }
-     const x=sign*(halfWall+u0)/2;
-     inner(x,-.14,1.42+base/2,halfWall-u0,2.84+base,.25,cream);
-     inner(x,-.298,.612,halfWall-u0,1.22,.09,wood);
-     inner(x,-.31,1.25,halfWall-u0,.062,.11,brass);
-     for(const k of [3.25,5.96]){
-       inner(sign*k,-.316,2.04,2.37,1.36,.09,ink);
-       inner(sign*k,-.376,2.04,2.26,1.25,.06,'#8eaba4');
-       inner(sign*k,-.43,2.07,.067,1.23,.04,cream)
-     }
-     const count=street?2:0;
-     for(let j=0;j<count;j++){
-       const a=sign*(u0+.61+j*1.16);
-       f(a,.173,1.387,1.15,2.67,.128,'#375761');
-       f(a+sign*.577,.263,1.387,.092,2.7,.1,ink);
-       f(a,.27,.97,1.16,.078,.066,brass)
-     }
-     f(sign*u0,.18,1.42+base,.126,2.8,.44,ink);
-     const pivot=new T.Group();pivot.rotation.y=az;scene.add(pivot);
-     const leaf=(u,y,v,w,h,d,m)=>{
-       const mesh=new T.Mesh(unit,m);mesh.scale.set(w,h,d);mesh.position.set(u,y,v);pivot.add(mesh)
+     const pivot=new T.Group();scene.add(pivot);pivot.rotation.y=d.az;
+     const leaf=(x,h,v,w,height,z,material)=>{
+       const m=new T.Mesh(unit,material);m.scale.set(w,height,z);m.position.set(x,h,v);pivot.add(m)
      };
-     leaf(0,1.412,0,u0,2.62,.045,glass);
-     for(const s of [-1,1])leaf(s*(u0/2-.036),1.421,0,.075,2.631,.082,frame);
-     for(const y of [.181,2.641])leaf(0,y,0,u0,.142,.08,frame);
-     leaf(0,1.046,0,u0,.075,.063,stripe);
-     leaf(-sign*(u0/2-.18),1.27,.068,.04,.51,.08,stripe);
-     slides.push({door,pivot,sign})
+     // Separate rigid glazed leaves at the street. In the model they part
+     // automatically so a walker or a trailing lens never intersects a pane.
+     if(street){
+       const m=s*half/2;
+       leaf(m,1.297,.025,half-.033,2.494,.018,glass);
+       for(const x of [.031,half-.034])leaf(s*x,1.299,.069,.059,2.564,.097,anthracite);
+       for(const h of [.073,2.566])leaf(m,h,.068,half,.107,.096,anthracite);
+       leaf(m,1.181,.115,half-.072,.073,.024,tape);
+       for(const v of [-.024,.176]){
+         leaf(.152*s,1.237,v,.04,.923,.041,steelMat);
+         for(const z of [.87,1.6])leaf(.152*s,z,v*.51+.029,.038,.041,.134,steelMat)
+       }
+       leaves.push({d,pivot,s,half,rigid:true});
+       continue
+     }
+     // Each half of a flexible curtain folds towards its own jamb.
+     const count=flank?3:4;
+     for(let j=0;j<count;j++){
+       const x=s*half*(j+.5)/count,w=half/count;
+       leaf(x,1.296,.018*(j%2),w-.008,2.508,.012,sheet);
+       leaf(x+s*w*.5,1.28,.041,.019,2.522,.014,steelMat);
+       leaf(x,.065+.025*(j%2),.033,w-.013,.078,.028,steelMat);
+     }
+     leaves.push({d,pivot,s,half})
    }
  }
- function open(point,eye){
-   for(const {door,pivot,sign} of slides){
-     const ratio=Math.max(doorFraction(point,door.center),doorFraction(eye,door.center));
-     const [x,y]=door.at(sign*opening*(.25+.515*ratio),.384);
-     pivot.position.set(x,door.id==='B09'?rise:0,-y)
+ function open(p,eye){
+   for(const {d,pivot,s,half,rigid} of leaves){
+     const amount=Math.max(doorFraction(p,d.center),doorFraction(eye,d.center));
+     const slide=(rigid?1.02:.975)*amount;
+     pivot.scale.x=rigid?1:1-slide;
+     const [x,z]=d.at(s*half*slide,rigid?.42:.117);
+     pivot.position.set(x,y,-z)
    }
  }
  open(null);return open

@@ -1,10 +1,15 @@
 import * as T from 'three';
+import {mechanicalPlant} from './xin-plant.js';
+import {gardens} from './xin-garden.js';
+import {communityRoom} from './xin-community.js';
 import {xinPaths} from './xin-paths.js';
 import {xinFronts} from './xin-fronts.js';
 import {xinEntrance} from './xin-entrance.js';
 import {xinDetails} from './xin-details.js';
 import {xinPortal} from './xin-portal.js';
 import {xinNeighbours} from './xin-neighbours.js';
+import {guiRoom} from './gui-room.js';
+import {guiStreet} from './gui-street.js';
 import {guiFront} from './gui-front.js';
 import {guiGallery} from './gui-gallery.js';
 
@@ -44,21 +49,28 @@ export function buildXinyuan(scene,kit){
    }
  }
  const drawKit={...kit,draw,rod,crest,disc,rims,pitch,mirrors,bricks};
+ drawKit.plant=mechanicalPlant(drawKit);
  xinNeighbours(drawKit);
+ const doors=guiRoom(scene,drawKit);
+ guiStreet(scene,drawKit);
  guiFront(drawKit);
  guiGallery(scene,drawKit);
  xinPaths(scene,drawKit);
  xinFronts(drawKit);
+ communityRoom(scene,drawKit);
+ gardens(scene,drawKit);
  xinEntrance(drawKit,scene);
  xinDetails(drawKit);
  xinPortal(drawKit,scene);
+ drawKit.plant.finish();
  finishBatch(bricks,new T.BoxGeometry(),brickVeneer());
  finishBatch(badges,new T.CircleGeometry(1,24),new T.MeshLambertMaterial(),false);
  finishBatch(rims,new T.TorusGeometry(1,.071,5,18),new T.MeshLambertMaterial(),false);
  finishBatch(mirrors,new T.BoxGeometry(),new T.MeshPhongMaterial({
    color:'#edf4f7',envMap:kit.reflection,reflectivity:.59,shininess:63,
    combine:T.MixOperation,transparent:true,opacity:.72,depthWrite:false
- }),false)
+ }),false);
+ return doors
 }
 
 // One generated running-bond texture, tiled in metres on every wall. Keep

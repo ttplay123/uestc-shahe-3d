@@ -34,7 +34,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,87);
+  assert.equal(list.length,89);
   assert.equal(match('眺望台')[0].id,'B04');
   assert.equal(match('阳光餐厅右侧门')[0].id,'L14');
   assert.ok(!list.some(p=>p.id===data.edits.construction.history.building.id));
@@ -184,7 +184,8 @@ test('The walking graph preserves the main campus to Xinyuan crossing',()=>{
   const path=routeFrom('G00','B10');
   const metres=path.segments.filter(s=>s.tunnel).reduce((sum,s)=>sum+s.len,0);
   assert.ok(Math.abs(metres-tunnel.len)<1,'underpass length');
-  assert.ok(path.length>695&&path.length<704);
+  assert.ok(path.length>729&&path.length<731);
+  assert.equal(path.points.at(-2),data.network.nodes[405]); // turn between the two facing entrances
   assert.ok(path.stairs>46);
   assert.ok(turns(path).some(t=>t.text.includes('地下通道')));
   for(const s of path.segments.filter(s=>s.tunnel)){

@@ -11,7 +11,7 @@ import {deck} from '../src/crossings.js';
 // material batches. A light that touches the soffit must still have a distinct
 // visible face, even if the depth buffer happens to favour it on one device.
 const skip=()=>{};
-const kit=()=>({rod:skip,label:skip,segment:skip,crest:skip,hitBox:skip,pitch:skip,
+const kit=()=>({sign:skip,rod:skip,label:skip,segment:skip,crest:skip,hitBox:skip,pitch:skip,
  posts:[],subway:[],glowing:[],lobby:[],boxes:[],mirrors:[]});
 const faceBox=([x,v,y,width,height,depth,color,material])=>[x,v,y,width,depth,height,color,material];
 function checkFaces(boxes,axis,side){
@@ -25,7 +25,7 @@ function checkFaces(boxes,axis,side){
  }
 }
 test('Dorm entrance soffits, fascia and lamp faces have separate depths',()=>{
- const entrances=[xin.home,xin.six,xin.reform,...xin.court];
+ const entrances=[xin.home,xin.one,xin.two,xin.six,xin.reform,...xin.court];
  const shots=entrances.map(()=>[]),draw=f=>(...b)=>{
    if(entrances.includes(f)&&b[1]>.7&&b[2]>3)shots[entrances.indexOf(f)].push(faceBox(b))
  };

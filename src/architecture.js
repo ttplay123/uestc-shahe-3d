@@ -1,9 +1,10 @@
 import * as T from 'three';
 import {buildCrossings} from './overpass.js';
+import {diningMaterial} from './gui-surfaces.js';
 import {buildXinyuan} from './xin-scene.js';
 import {inXinRoad} from './xin-layout.js';
 import {serviceFronts} from './neighbourhood.js';
-import {guiRoom} from './gui-room.js';
+import {signage} from './xin-signs.js';
 import {isCourtWall} from './gui-terrace.js';
 import {cover,coveredSides} from './covered.js';
 import {clearOfCrossing} from './crossings.js';
@@ -139,7 +140,7 @@ function blockGeo(rings,h,base,n,width,door=false){
  geo.rotateX(-Math.PI/2);geo.translate(0,base,0);
  return geo;
 }
-export function architecture(scene,low,reflection){
+export function architecture(scene,low,reflection,signs){
  const glazingLOD=glazing(scene,low);
  const palette={},lit=[],pick=[],factory={},caps=roofTexture();
  const roofColors=['#ded8cc','#e8e6dc','#ccc3ad','#d9d9d4','#e1ddd3','#cac8c2'];
@@ -200,7 +201,7 @@ export function architecture(scene,low,reflection){
    const geo=blockGeo(poly,h,z0,n,windowPitch(style),isDining);
    const top=roofMats[b.id==='A51'?1:Math.floor(rng()*roofMats.length)];
    const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):fac(style)]);
-   mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id;
+   mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id==='B16'&&part===1?'L20':b.id;
    pick.push(mesh);scene.add(mesh);
    if(isRoof||b.id==='A58'||b.id==='B04')return;
    for(const ring of poly){
@@ -208,6 +209,10 @@ export function architecture(scene,low,reflection){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
      if(l<.5)continue;
      if(b.id==='B09'&&isCourtWall(p,q))continue;
+     if(b.id==='B16'&&xin.customClubWall(part,p,q))continue;
+     if(b.id==='B12'&&Math.abs(xin.reform.local(p)[1])<.1&&Math.abs(xin.reform.local(q)[1])<.1)continue;
+     if(['B06','B07','B10','B08','B11'].includes(b.id)&&
+        [xin.home,xin.two,xin.one,...xin.backs,...xin.ends].some(f=>Math.abs(f.local(p)[1])<.13&&Math.abs(f.local(q)[1])<.13))continue;
      segment(p,q,h+.23,.29,.47,'#e5dfd2',roofPieces);
      if(l>3.5)segment(p,q,h-.11,.72,.23,'#bfb6a6',roofPieces);
      if(l>5&&style!=='gym'&&!(isDining&&partitionHeight(p,q))){
@@ -546,16 +551,16 @@ export function architecture(scene,low,reflection){
    volume.rotation.y=a;volume.scale.set(w,h,d);volume.updateMatrixWorld();pick.push(volume)
  }
  const localKit={plane,segment,label,posts,boxes,glowing:streetlamps,lobby,hitBox};
- const guiInside=[];
- const guiDoors=guiRoom(scene,{...localKit,inside:guiInside});
- const doorway=(p,eye)=>{sunDoors(p,eye);guiDoors(p,eye)};
+ const guiInside=[],atlas=signage(scene,signs);
  serviceFronts(localKit);
  buildCrossings(localKit);
  const siteTime=buildSite(scene,{...localKit,low,reflection});
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
  const diningKit={...localKit,low,lights,finishBatch,reflection};
- buildXinyuan(scene,{...diningKit,subway});
+ const guiDoors=buildXinyuan(scene,{...diningKit,subway,inside:guiInside,sign:atlas.sign});
+ atlas.finish();
+ const doorway=(p,eye)=>{sunDoors(p,eye);guiDoors(p,eye)};
  loopStreet(scene,diningKit);
  mealFronts(scene,diningKit);
  const libraryTime=buildLibrary(scene,{...localKit,low,lights,litPanes,finishBatch,reflection});
@@ -633,14 +638,7 @@ export function architecture(scene,low,reflection){
      diffuseColor.rgb*=max(tone,.18);`);
  };
  finishBatch(indoor,unit,interior,false);
- const diningLight=new T.MeshBasicMaterial();
- diningLight.onBeforeCompile=shader=>{
-   shader.vertexShader='varying vec3 faceNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-     '#include <begin_vertex>\nfaceNormal=normalize(mat3(instanceMatrix)*normal);');
-   shader.fragmentShader='varying vec3 faceNormal;\n'+shader.fragmentShader.replace('#include <color_fragment>',
-     '#include <color_fragment>\ndiffuseColor.rgb*=.77+.20*faceNormal.y+.08*faceNormal.x+.09*faceNormal.z;')
- };
- finishBatch(guiInside,unit,diningLight,false);
+ finishBatch(guiInside,unit,diningMaterial(),false);
  const eveningGlass=new T.MeshLambertMaterial({emissive:0xffbe72,emissiveIntensity:0});
  const doorGlass=new T.MeshLambertMaterial({emissive:0xffd08f,emissiveIntensity:0});
  finishBatch(litPanes,unit,eveningGlass,false);finishBatch(lobby,unit,doorGlass,false);

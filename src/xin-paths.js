@@ -72,7 +72,7 @@ export function xinPaths(scene,{draw,rod,posts,segment,low}){
    ...['B10','B03','B02'].map(id=>[frame(...fronts[id]),0,3.3,3.28,2.1]),
    [gate,0,8,6,7],[gate,0,26,5.3,19.6],[college,0,3.1,5.25,1.61],
    [six,0,3.15,3.98,1.7],[xin.parcel,0,2,3.65,2.3],
-   [xin.reform,0,2.7,3.42,1.53],[platform,0,10.6,6.1,4.4],
+   [xin.reform,0,3.52,4.15,2.75],[xin.club,1,2.64,5.15,1.84],[platform,0,10.6,6.1,4.4],
    [promenade,.7,9.08,23.78,6.43]
  ];
  const open=p=>openings.some(([f,x,y,w,d])=>{
@@ -120,7 +120,7 @@ export function xinPaths(scene,{draw,rod,posts,segment,low}){
  }
  // Same woven red pavers at Xin 2. The beds and racks frame the lane and
  // stop short of the dorm entrance, leaving the central passage clear.
- for(const [a,b,v,w] of [[-29.97,-4.28,32.64,2.17],[4.3,33.37,32.64,2.17],[-30,33.47,45.26,2.62]]){
+ for(const [a,b,v,w] of [[-29.97,-4.28,32.64,2.17],[4.3,33.37,32.64,2.17],[-30,-5.93,45.26,2.62],[4.72,33.47,45.26,2.62]]){
    const mid=(a+b)/2,side=v<39?1:-1;
    h(mid,v,.062,b-a,.127,w,'#605439');
    h(mid,v+side*w/2,.106,b-a,.165,.106,'#acaa9d');
@@ -128,7 +128,8 @@ export function xinPaths(scene,{draw,rod,posts,segment,low}){
    if(!low)for(let i=0;i<b-a;i+=.51)h(a+i,v+Math.sin(i*73)*w*.29,.139,.48,.046,.46,i%2?'#78684c':'#514933')
  }
  area(home,'slabs',-30,30.04,30.5,31.58,.061);
- area(home,'slabs',-4.36,30.04,4.3,33.87,.065);
+ area(home,'slabs',-5.96,30.04,4.69,33.87,.065);
+ area(home,'slabs',-5.96,43.68,4.69,48.69,.065);
  area(home,'slabs',-30,46.54,30.5,48.54,.059);
  for(const [v,w,u,len] of [[15.87,4.7,0,59],[1.49,3.03,18.12,23.39],[1.54,2.93,-25.8,9.34]]){
    h(u,v,.069,len,.14,w,'#5a6339');
@@ -158,7 +159,7 @@ export function xinPaths(scene,{draw,rod,posts,segment,low}){
  area(lookout,'slabs',-2.55,front,2.55,1.75,deckHeight+.008);
  area(lookout,'slabs',left,edge,right,front,deckHeight+.008);
  for(const {face,w,d,n,t,h,foot,back} of stoops){
-   const q=draw(face),light=face===home;
+   const q=draw(face),light=[home,xin.one,xin.two].includes(face);
    if(face!==yard)q(0,(d+back)/2,h/2,w,h,d-back,light?'#e1dac5':'#a5a39d');
    if(face!==yard&&face!==lookout)area(face,'slabs',-w/2,back,w/2,d,h+.005);
    for(let j=0;j<n;j++){
@@ -166,7 +167,7 @@ export function xinPaths(scene,{draw,rod,posts,segment,low}){
      q(0,v,z/2,w,z,t+.002,light?'#ded3b6':'#aca79b');
      q(0,v+t*.34,z+.004,w,.011,.029,light?'#887350':'#585a54')
    }
-   if(face===home)for(const s of [-1,1]){
+   if(light)for(const s of [-1,1]){
      q(s*5.07,1.26,.716,.21,1.43,2.54,'#d5d6c5');
      for(let i=0;i<4;i++)q(s*5.07,d+t*(i+.5),.67-i*.063,.21,1.34-.126*i,t,'#d5d6c5');
      rod(face,[s*5.07,d,1.44],[s*5.07,foot,.92],.19,'#d8d4c5')

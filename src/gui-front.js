@@ -5,7 +5,7 @@ const {facade,wing,start,end,corner,height}=apron;
 const ink='#25323a',cream='#e5dec6',metal='#929a9f',gold='#dfb95a',red='#7d3028';
 const pale='#fbf5df',dark='#243d49',sides=[-1,1];
 
-export function guiFront({draw,bricks,label,lobby,glowing,hitBox,rod,posts,low}){
+export function guiFront({draw,bricks,label,lobby,glowing,hitBox,rod,posts,low,sign}){
  const front=draw(facade),left=draw(wing);
  const name=(f,x,z,y,w,h,text,fg,bg=null,style='sans')=>label(text,f.at(x,z),f.az,w,h,y,fg,bg,style,'B09');
  function panel(f,a,b,y,h,c,mat){
@@ -50,8 +50,7 @@ export function guiFront({draw,bricks,label,lobby,glowing,hitBox,rod,posts,low})
  panes(facade,16.82,19.41,3,6.568,1.68,true);
  front(21.951,.291,6.446,.529,.403,.159,metal);
  for(let i=0;i<6;i++)front(21.951,.383,6.303+i*.055,.456,.044,.078,ink);
- name(facade,0,.242,8.663,4.176,.844,'桂苑餐厅','#735127',null,'kai');
- name(facade,-.028,.274,8.7,4.176,.844,'桂苑餐厅',gold,null,'kai');
+ sign(facade,-.028,.295,8.707,4.04,1.007,'goldName');
  for(const [f,u,y] of [[wing,-.391,8.32],[wing,-15.77,8.53],[facade,9.908,8.64]]){
    const q=draw(f);
    q(u,.39,y*.5,.107,y,.114,'#c4c4ae',posts);
@@ -85,9 +84,11 @@ export function guiFront({draw,bricks,label,lobby,glowing,hitBox,rod,posts,low})
  }
  // Court-side aluminium door box. The sliding leaves are shared with the hall.
  front(0,.41,3.902,5.672,1.226,.378,'#ada792');
- front(0,.618,3.91,5.433,1.034,.083,'#344b62');
- for(let i=-36;i<=36;i++)front(i*.073,.666,3.911,.011,.968,.019,'#405568');
- name(facade,0,.698,3.909,4.659,.959,'桂苑餐厅','#fffef7');
+ front(0,.618,3.91,5.433,1.034,.083,'#b7a784');
+ for(let i=-36;i<=36;i++)front(i*.073,.666,3.911,.011,.968,.019,'#8b795b');
+ sign(facade,0,.704,3.909,4.552,1.028,'litName',true);
+ sign(facade,-2.136,.981,1.006,.309,.402,'alert',true);
+ front(-2.136,.948,1.006,.323,.536,.047,'#fad153');
  for(const s of sides){
    front(2.627*s,.231,1.984,.81,2.885,.275,cream);
    front(2.344*s,.386,1.948,.521,2.687,.124,ink);
@@ -124,28 +125,31 @@ export function guiFront({draw,bricks,label,lobby,glowing,hitBox,rod,posts,low})
    if(green){
      q(x,.673,3.851,w-.076,.828,.037,'#cef58c',glowing);
      q(x,.636,3.028,w*.77,.576,.092,'#e0f0a9',glowing);
-     name(f,x,.708,3.887,w*.666,.78,text,'#146135',null,'kai');
-     for(let k=-2;k<=2;k++){
-       q(x+k*.733,.707,3.023,.655,.472,.036,k%2?'#93bf66':'#8fbe8a');
-       for(let j=-1;j<=1;j++)q(x+k*.733,.743,3.084+j*.073,.392,.022,.042,pale)
-     }
+     sign(f,x,.705,3.84,w-.088,.953,'green',true);
+     sign(f,x,.687,2.99,w*.853,.631,'noodles',true);
      q(x,.566,1.243,w*.92,1.27,.405,'#897c62');
      q(x,.661,1.898,w*.94,.091,.358,metal);
      for(const s of sides)q(x+s*(w*.5-.148),.59,2.016,.211,2.801,.261,red)
    }else{
-     name(f,x,.706,3.873,w*.923,.729,text,'#efcb90',null,'kai');
+     sign(f,x,.693,3.857,w-.061,.918,index===0?'pot':'red',true);
      q(x,.513,2.013,w-.218,2.718,.073,'#767666');
      const stop=index===0?.754:2.339;
      for(let h=3.311;h>stop;h-=.081)q(x,.573,h,w-.282,.018,.033,'#56574d');
      if(index===2){
        q(x,.635,3.014,w*.731,.62,.097,'#debd72');
-       name(f,x,.703,3.028,w*.535,.391,'现点现炒','#763127');
+       sign(f,x,.718,3.02,w*.782,.648,'redLight',true);
        q(x,.566,1.447,w*.761,1.62,.074,'#353636');
        q(x,.67,1.109,w*.717,.949,.278,'#965444');
        q(x,.723,1.646,w*.731,.099,.293,metal);
-       q(x-.949,.676,1.974,2.145,1.12,.155,'#8b9292');
-       q(x+1.148,.699,2.029,1.647,.668,.123,'#ece5cd');
-       name(f,x+1.148,.777,2.053,1.42,.456,'冒烤鸭',ink,null,'kai')
+       sign(f,x,.829,1.131,w*.707,.838,'specials',true);
+       // The duck display is a freestanding unit beside the railing.
+       const u=17.78,v=3.06;
+       q(u,v,1.524,2.22,1.826,1.206,metal);
+       q(u,v,2.577,2.24,.411,1.224,ink);
+       q(u,v+.49,1.943,2.143,.901,.348,'#414c4d',lobby);
+       sign(f,u,v+.684,1.963,2.155,1.118,'duck',true);
+       sign(xin.frame(f.at(u-1.128,v),f.az-Math.PI/2),0,.018,1.954,1.186,1.503,'griddle',true);
+       for(const s of sides)q(u+s*1.034,v+.599,1.834,.065,2.29,.091,metal)
      }
    }
  }

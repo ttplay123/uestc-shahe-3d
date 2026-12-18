@@ -1,5 +1,6 @@
+import {reformFront} from './xin-community.js';
 import {xin} from './places.js';
-import {xinDoors} from './xin-layout.js';
+import {xinDoors,residenceEntries,endEntries} from './xin-layout.js';
 
 const {home,six,yard,store,tea,sign,court,screen,courtyardStore,platform,college,reform}=xin;
 const dark='#303f45',cream='#e9e5d7',navy='#183c66',steel='#818f91',blue='#477f91',grey='#a5a097';
@@ -17,7 +18,7 @@ export function xinFronts(kit){
    for(let j=0;j<num;j++){
      const x=u0+pitch*(j+.5);
      q(x,v+.026,y,pitch-.032,h-.08,.032,glass[j%glass.length],lobby);
-     if(f!==home&&f!==opposite)q(x,v+.054,y,pitch-.061,h-.099,.013,glass[j%glass.length],mirrors);
+     if(!residenceEntries.includes(f)&&!xin.backs.includes(f))q(x,v+.054,y,pitch-.061,h-.099,.013,glass[j%glass.length],mirrors);
      q(x-pitch/2,v+.069,y,.054,h+.052,.119,trim)
    }
    q(u1,v+.069,y,.064,h,.109,trim);
@@ -29,14 +30,32 @@ export function xinFronts(kit){
    q((a+b)/2,.277,.975,b-a+.14,.09,.28,'#aba594');
    q((a+b)/2,.321,2.83,b-a+.1,.061,.13,'#acaea7')
  }
- const opposite=xin.frame(home.at(-.8,18.43),home.az+Math.PI-.0053);
- for(const [f,w,x] of [[home,60.1,-.92],[opposite,59.6,0]]){
+ // The back of Xin 2 faces Xin 3. The actual front of Xin 2 faces Xin 1.
+ for(const [f,w,x] of [[home,60.1,-.92],[xin.backs[0],59.54,0],[xin.one,59.24,-.23],[xin.two,58.75,-.24],[xin.backs[1],66.81,0]]){
    const q=draw(f);
    q(x,.068,1.643,w,3.31,.183,'#aba89e');
    q(x,.167,.258,w,.52,.09,'#675f56');
-   if(f===home){
-     windows(home,-30.79,-1.79,19);windows(home,1.8,28.97,18)
-   }else windows(f,-29.7,29.77,39);
+   if(residenceEntries.includes(f)){
+     windows(f,x-w/2+.24,-1.79,18);windows(f,1.8,x+w/2-.2,18)
+   }else windows(f,x-w/2+.21,x+w/2-.22,40);
+   if(f===xin.backs[1]){
+     for(const y of [.47,.74]){
+       q(0,.388,y,66.38,.108,.121,'#706d59');
+       for(let j=-8;j<9;j++)q(j*3.611,.348,y,.061,.169,.314,'#99978a')
+     }
+     for(let j=-9;j<10;j++){
+       const x1=j*3.23;
+       q(x1,.227,10.86,.068,17.242,.076,'#c6c4b6',posts);
+       for(let i=0;i<5;i++){
+         if((j+i)%4===0)continue;
+         const y=3.817+i*3.145;
+         q(x1+.793,.334,y,.808,.523,.461,'#d9d9d0');
+         q(x1+.692,.575,y,.393,.381,.052,'#566169');
+         if(!low)for(let u=-3;u<=3;u++)q(x1+.692+u*.052,.613,y,.019,.386,.017,'#9eaaaa')
+       }
+     }
+     continue
+   }
    for(let j=0;j<17;j++){
      const u=x+(j-8)*3.48;
      if(j%3===0){
@@ -62,9 +81,33 @@ export function xinFronts(kit){
      }
    }
  }
+ for(const {face:f} of endEntries){
+   const q=draw(f);
+   q(0,.078,1.663,18.33,3.31,.209,'#c6c2b8');
+   q(0,.204,.239,18.33,.477,.105,'#716f65');
+   for(const s of pair){
+     windows(f,s<0?-8.97:2.06,s<0?-2.06:8.97,5);
+     q(s*1.72,.298,1.583,.397,3.061,.305,'#8b7260')
+   }
+   q(0,.585,3.007,4.683,.49,1.152,'#805f4b');
+   q(0,.91,2.763,3.273,.058,.408,'#615949');
+   q(0,.212,1.491,2.983,2.726,.126,'#484d50');
+   for(let i=0;i<3;i++){
+     const w=i===2?.55:1.086,x=i===2?1.109:i*1.1-.97;
+     q(x,.316,1.103,w-.057,1.827,.084,'#899391',lobby);
+     q(x,.313,2.397,w-.058,.597,.097,'#6d7574',lobby);
+     for(const side of pair)q(x+side*w/2,.372,1.51,.066,2.651,.082,cream);
+     if(i<2)q(x+.422,.445,1.169,.047,.176,.083,steel)
+   }
+   for(const y of [.166,2.083,2.736])q(0,.379,y,2.872,.079,.083,cream);
+   q(0,.376,2.199,.353,.101,.033,'#368446');
+   q(2.817,.429,.631,.636,.396,.059,navy);
+   label('消防通道',f.at(2.817,.467),f.az,.592,.18,.628,'#ece9dd')
+ }
  for(const {id,face:f,width:w,base:y} of xinDoors){
+   if(f===xin.club)continue;
    const q=draw(f),isStore=f===store,office=f===college;
-   const trim=f===home||office||isStore?steel:cream;
+   const trim=residenceEntries.includes(f)||office||isStore?steel:cream;
    q(0,.182,y+1.32,w+.57,2.66,.312,dark);
    for(const s of pair){
      q(s*(w/2+.09),.372,y+1.273,.156,2.55,.175,trim);
@@ -83,8 +126,8 @@ export function xinFronts(kit){
    }
    for(const z of [.064,2.214,2.579])q(0,.402,y+z,w+.237,.076,.127,trim);
    hitBox(id,f.at(0,.19),f.az,w+.43,2.73,.48,y+1.33);
-   if(isStore||office)continue;
-   const main=f===home,inner=id==='B05',a=inner?4.97:main?10.5:7.28,d=inner?1.62:main?2.89:2.39;
+   if(isStore||office||f===reform)continue;
+   const main=residenceEntries.includes(f),inner=id==='B05',a=inner?4.97:main?10.5:7.28,d=inner?1.62:main?2.89:2.39;
    const z=inner?3.69:main?3.52:3.26;
    // The soffit stops inside the fascia. Two faces on v=d produced a
    // travelling bright band even with the static porch lights switched off.
@@ -95,9 +138,16 @@ export function xinFronts(kit){
      q(k*a*.31,d*.76,z-.109,.405,.044,.405,'#655f50');
      q(k*a*.31,d*.76,z-.143,.338,.031,.338,'#fff5cb',glowing)
    }
-   const text=f===reform?'学生公寓 · 教改楼':main?'欣3':inner?'欣5':'欣6';
-   const signWidth=f===reform?3.12:1.34;
+   const text=main?['欣3','欣1','欣2'][residenceEntries.indexOf(f)]:inner?'欣5':'欣6';
+   const signWidth=main?.884:1.34;
    panel(f,0,d+.045,z+.183,signWidth,.694,text,'#f6f4e9',navy,id);
+   if(main){
+     q(-.501,d+.042,z+.183,.189,.694,.081,navy);
+     const face=xin.frame(f.at(-.506,d+.108),f.az);
+     for(let j=0;j<5;j++)label('UESTC'[j],face.center,face.az,.092,.095,z+.403-j*.108,cream,null,'latin',id);
+     q(.031,.505,2.994,1.364,.302,.051,navy);
+     label('电子科技大学',f.at(.031,.542),f.az,1.194,.195,2.993,cream,null,'sans',id)
+   }
    q(-w/2-.624,.401,y+1.57,.62,.91,.112,cream);
    q(-w/2-.624,.463,y+1.81,.52,.15,.02,navy);
    for(let j=0;j<5;j++)q(-w/2-.624,.464,y+1.66-.078*j,.436,.02,.022,grey);
@@ -108,7 +158,8 @@ export function xinFronts(kit){
      q(-2.61,1.1,2.994,.425,.418,.044,'#767a75')
    }
  }
- for(const f of [six,reform,...court]){
+ reformFront(kit);
+ for(const f of [six,...court]){
    const q=draw(f),x=f===yard?6.64:f===court[0]||f===court[2]?5.28:5.01;
    q(0,.068,1.711,x*2,3.42,.156,f===reform?'#d2b28d':'#d7bc9b');
    for(const s of pair)strip(f,s<0?-x+.27:2.33,s<0?-2.33:x-.27,2.022,1.72,3,['#728185','#99aaac'],cream,.17)
@@ -123,7 +174,10 @@ export function xinFronts(kit){
    q(0,.35,2.619,w*.934,.061,.067,dark);
    q(0,.259,.627,w*.937,.135,.305,'#a99076')
  }
- panel(sign,0,.444,3.12,13.79,.947,'校 园 超 市','#fffaed','#dd701d','L02');
+ // Carry the shop fascia past the projecting floor band of the dormitory.
+ draw(sign)(0,.4,3.12,13.77,.925,.579,'#b56521');
+ panel(sign,0,.72,3.12,13.79,.947,'校 园 超 市','#fffaed','#dd701d','L02');
+ hitBox('L02',sign.at(0,.71),sign.az,13.79,.947,.16,3.12);
  for(const side of pair){
    strip(store,side<0?-7.98:1.77,side<0?-1.77:7.48,2.123,2.84,4,['#80a5a6','#9db1a3','#7d979a'],steel,.184);
    for(let j=0;j<3;j++){

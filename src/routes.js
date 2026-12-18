@@ -23,12 +23,12 @@ export function canChooseVia(a,b){
  const zone=id=>places[id]?.zone==='欣苑片区';
  return !!places[a]&&!!places[b]&&zone(a)!==zone(b)&&![a,b].some(id=>id==='L11'||id==='T02')
 }
-const interpolated=t=>['plaza','garden','activitySteps','wanyouSteps','diningHall','guiApproach','guiEntrance','guiHall','detour','xinPath'].includes(t);
+const interpolated=t=>['plaza','garden','activitySteps','wanyouSteps','diningHall','guiApproach','guiEntrance','guiHall','guiSide','guiWalk','detour','xinPath'].includes(t);
 const riseOf=k=>k==='activitySteps'?stair.rise:k==='wanyouSteps'?wanyou.rise:k==='bridgeSteps'?bridge.rise:0;
 for(const [u,v,k,id] of edges){
 
  const costs=Math.hypot(d2(nodes[u],nodes[v]),riseOf(k));
- const through=k==='guiHall'||k==='guiEntrance',under=k==='stairs'||k==='tunnel',onDeck=k==='bridge';
+ const through=k==='guiHall'||k==='guiEntrance'||k==='guiSide',under=k==='stairs'||k==='tunnel',onDeck=k==='bridge';
  const byGate=k==='gateIn'||k==='gateOut';
  const add=(g,i,j,weight)=>{(g[i]||={})[j]=weight;if(!byGate)(g[j]||={})[i]=weight};
  if(!through)add(diningGraph,u,v,costs);
@@ -96,9 +96,10 @@ export function routeFrom(a,b,mapped=false,via=''){
  if(from===to)return{a,b,mapped,points:[nodes[from]],segments:[],length:0,minutes:0};
  // Only visits within the dining complex may use the illustrative indoor shortcut.
  const local=id=>['A15','L03','L04','L05','L07','L08','L14'].includes(id)||data.edits.sunshineShops.some(s=>s.id===id);
- const fromGui=(a==='L11'&&places[b].zone==='欣苑片区')||(b==='L11'&&places[a].zone==='欣苑片区');
+ const fromGui=(i,j)=>i==='L11'&&places[j].zone==='欣苑片区'||i==='L21'&&['L11','B09'].includes(j);
+ const atGui=fromGui(a,b)||fromGui(b,a);
  if(!canChooseVia(a,b)||!Object.hasOwn(arrivals,via)||mapped&&via==='gui')via='';
- const roads=via?(mapped?recorded:ways)[via]:mapped?strict:fromGui?courtyard:local(a)&&local(b)?diningGraph:graph;
+ const roads=via?(mapped?recorded:ways)[via]:mapped?strict:atGui?courtyard:local(a)&&local(b)?diningGraph:graph;
  const vertex=dijkstra.find_path(roads,from,to).map(Number);
  return assemble(a,b,mapped,via,vertex)
 }
@@ -154,6 +155,13 @@ export function turns(route){
    else if(s.from===nodes[89]&&s.to===nodes[88])text='左转，沿教改楼前的路走';
    else if(s.from===nodes[83]&&s.to===nodes[xin.facultyJunction])text='沿路直行，左侧是桂苑，右侧是继续教育学院';
    else if(s.to===nodes[anchors.B12]&&s.kind==='xinPath')text='走向教改楼的宿舍入口';
+   else if(s.from===nodes[78]&&s.to===nodes[407])text='沿校园超市对面的林荫路往前走';
+   else if(s.from===nodes[79]&&s.to===nodes[xin.clubJunction])text='沿圆弧墙走到活动室门前';
+   else if(s.to===nodes[anchors.L20])text='走向美育活动室门口的平台';
+   else if(s.from===nodes[79]&&s.to===nodes[417])text='沿棕榈树旁的小路往顺丰方向走';
+   else if(s.from===nodes[90]&&s.to===nodes[405])text='进入欣1、欣2之间的红砖院道';
+   else if(s.from===nodes[405]&&s.to===nodes[anchors.B10])text='走向欣1入口，身后是欣2';
+   else if(s.from===nodes[405]&&s.to===nodes[anchors.B07])text='走向欣2入口，身后是欣1';
    else if(s.to===nodes[anchors.B13]&&s.kind==='xinPath')text='到达继续教育学院雨棚前';
    else if(s.kind==='xinPath'&&s.to===places.L02.entry)text='上台阶，沿蓝色雨棚走到超市门口';
    else if(s.from===nodes[132]&&s.to===nodes[anchors.B06]&&prev?.from===nodes[362])text='左转进红砖院道，前往欣3';
@@ -164,7 +172,15 @@ export function turns(route){
    else if(s.kind==='bridge'&&prev?.kind!=='bridge')text='沿天桥横过一环路';
    else if(s.kind==='activitySteps')text=s.ascending?'沿楼梯上二楼':'沿楼梯下一楼';
    else if(s.kind==='wanyouSteps')text=s.ascending?'沿黄色外梯上万友餐厅平台':'沿风华外梯下楼';
-   else if(s.kind==='guiHall')text='穿过桂苑餐厅，从'+(s.to===nodes[data.edits.gui.inner]?'院内门进入欣苑':'临街门走出');
+   else if(s.kind==='guiHall'&&prev?.kind!=='guiHall'){
+     const end=s.to===nodes[data.edits.gui.crossing]?route.segments[i+1]?.to:s.to;
+     text=end===nodes[data.edits.gui.sideDoor]?'走进桂苑餐厅，前往侧门':'穿过桂苑餐厅，从'+(end===nodes[data.edits.gui.inner]?'院内门进入欣苑':'临街门走出')
+   }
+   else if(s.kind==='guiSide'&&prev?.kind!=='guiSide')text=s.from===nodes[data.edits.gui.lane]?'从桂苑侧门进入一楼':'从餐具回收处旁的侧门走出';
+   else if(s.kind==='guiWalk'&&prev?.kind!=='guiWalk')text=s.from===nodes[anchors.L11]?'沿天桥旁的人行道走向欣苑大门':'沿天桥旁的人行道走向桂苑临街门';
+   else if(s.to===nodes[data.edits.gui.marketPath[1]]&&s.from===nodes[data.edits.gui.walkOut])text='沿橙色超市招牌走，绕过楼角前往蓝色雨棚';
+   else if(s.from===nodes[data.edits.gui.turn]&&s.to===nodes[data.edits.gui.lane])text='沿红砖墙向前，右侧是桂苑侧门';
+   else if(s.from===nodes[data.edits.gui.lane])text='沿红砖墙经过热泵机组，回到院内';
    else if(s.kind==='guiApproach'&&prev?.kind!=='guiApproach')text=s.from===nodes[data.edits.gui.stair]?'前往桂苑餐厅临街门':'前往天桥北侧楼梯';
    else if(s.kind==='diningHall'){
      const {front,rear,sideDoor,turnA,turnB,sideTurn}=data.edits.hall;

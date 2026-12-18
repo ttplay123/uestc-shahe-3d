@@ -25,6 +25,7 @@ export function movement(rig,app){
    if(currentDoor===door)return;
    currentDoor=door;
    notice.querySelector('strong').textContent=door.name;
+   notice.querySelector('span').textContent=door.message||'室内场景暂未开放';
    notice.hidden=false
  }
  function walkState({third,running,nearby}){
@@ -107,7 +108,7 @@ export function movement(rig,app){
    if(kind==='bridgeSteps')return ascending?'走上天桥':'走下天桥';
    if(kind==='activitySteps')return ascending?'上楼 · 学生活动中心':'下楼 · 学生活动中心';
    if(kind==='wanyouSteps')return ascending?'上楼 · 万友餐厅':'下楼 · 风华餐厅';
-   const labels={guiHall:'桂苑餐厅一楼',guiApproach:'桂苑临街门',bridge:'过街天桥',diningHall:'阳光餐厅一楼',stairs:'台阶',tunnel:'地下通道'};
+   const labels={guiHall:'桂苑餐厅一楼',guiSide:'桂苑侧门',guiWalk:'桂苑临街步道',guiApproach:'桂苑临街门',bridge:'过街天桥',diningHall:'阳光餐厅一楼',stairs:'台阶',tunnel:'地下通道'};
    return labels[kind]||(segment.infer?'推定通路':'')
  }
  function arrived(){

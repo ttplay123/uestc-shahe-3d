@@ -86,19 +86,26 @@ export function panels(app){
    const neighbours={A15:'正门',L14:'右侧门',L08:'后门',L09:'西北美食屋',L03:'瑞幸咖啡',L05:'二楼学活',L04:'侧门超市',L07:'书亦烧仙草'};
    const food={A12:'风华餐厅',L13:'万友餐厅',A14:'新疆菜',L12:'校园文创店',L10:'文印中心',G02:'东门'};
    const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
+   const guiDoors={B09:'桂苑正门',L21:'桂苑侧门',L11:'桂苑临街门',L02:'校园超市',G04:'欣苑大门',T02:'过街天桥',B13:'继续教育学院'};
+   const shortcut={L11:['G04','沿街到欣苑大门'],G04:['L11','沿街到桂苑'],L21:['L02','经过热泵到超市'],L02:['L21','从超市到桂苑侧门']}[p.id];
    const cluster=library[p.id]?library:neighbours[p.id]?neighbours:food[p.id]?food:
-     ['A38','G03','T02','G04','L11'].includes(p.id)?crossing:
-     ['B04','B05','B06','L02'].includes(p.id)?{B06:'欣3',B04:'观景台',B05:'欣5',L02:'校园超市三分店',B09:'桂苑餐厅',B12:'教改楼',T01:'隧道口'}:
-     ['B09','B13','B12'].includes(p.id)?{B09:'桂苑餐厅',B13:'继续教育学院',B12:'教改楼',L02:'校园超市三分店',L11:'桂苑临街门',T01:'隧道口'}:
-     ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站',G04:'欣苑大门',T01:'隧道口'}:
+     ['A38','G03','T02','G04'].includes(p.id)?crossing:
+     ['B09','L21','L11','B13'].includes(p.id)?guiDoors:
+     ['B10','B07','B06'].includes(p.id)?{B10:'欣1',B07:'欣2',B06:'欣3',B04:'观景台',B05:'欣5',L02:'校园超市',B09:'桂苑餐厅',T01:'隧道口'}:
+     ['B04','B05','L02'].includes(p.id)?{B06:'欣3',B04:'观景台',B05:'欣5',L02:'校园超市',B09:'桂苑餐厅',L21:'桂苑侧门',B12:'教改楼',L20:'欣苑活动室',T01:'隧道口'}:
+     ['B12','L20','B16'].includes(p.id)?{B12:'教改楼',L20:'欣苑活动室',B16:'员工公寓',L02:'校园超市',L06:'顺丰驿站',B09:'桂苑餐厅'}:
+     ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站',L20:'欣苑活动室',G04:'欣苑大门',T01:'隧道口'}:
      ['A06','L01'].includes(p.id)?{A06:'学生宿舍 14 栋',L01:'菜鸟驿站'}:
-     p.id==='B00'?{T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑餐厅',L02:'校园超市三分店',L06:'顺丰驿站'}:p.id==='A17'?{L04:'好邻居校园超市'}:null;
+     p.id==='B00'?{T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑餐厅',L21:'桂苑侧门',L02:'校园超市',L20:'欣苑活动室',L06:'顺丰驿站'}:p.id==='A17'?{L04:'好邻居校园超市'}:null;
    const shortcuts=cluster?'<div class="dormList" aria-label="附近地点">'+Object.entries(cluster).filter(([id])=>id!==p.id).map(([id,text])=>
      '<button data-neighbour="'+id+'" title="'+esc(places[id].name)+'">'+text+'</button>').join('')+
      (library[p.id]?'<button id="libraryRoute">'+icon('Route',14)+'地道到图书馆</button>':'')+
      (app.can3D()&&library[p.id]?'<button id="libraryWindow">'+icon('Camera',14)+(p.id==='A58'||construction?'四楼窗边':'停车场与便道')+'</button>':'')+
      (['A15','A58','L08','L14'].includes(p.id)?'<button id="mealRoute">'+icon('Route',15)+'图书馆往返阳光餐厅</button>':'')+
-     (crossing[p.id]?'<button id="crossRoute">'+icon('Route',14)+(p.id==='L11'||p.id==='B09'?'穿过桂苑餐厅':p.id==='B00'?'欣苑进出路线':'过桥路线')+'</button>':'')+'</div>':'';
+     (shortcut&&crossing[p.id]?'<div class="routePair">':'')+
+     (shortcut?'<button id="guiRoute">'+icon('Route',14)+shortcut[1]+'</button>':'')+
+     (crossing[p.id]?'<button id="crossRoute">'+icon('Route',14)+(p.id==='L11'||p.id==='B09'?'穿过桂苑餐厅':p.id==='B00'?'欣苑进出路线':'过桥路线')+'</button>':'')+
+     (shortcut&&crossing[p.id]?'</div>':'')+'</div>':'';
    const pitch=data.edits.pitches.find(s=>s.id===p.id);
    if(pitch)refs.push(links('https://www.openstreetmap.org/way/'+pitch.osm,'场地轮廓','ExternalLink'));
    const pitchLinks=p.id.startsWith('S05')?'<div class="dormList pitchList" aria-label="从西向东">'+
@@ -117,6 +124,7 @@ export function panels(app){
    if($('#libraryRoute'))$('#libraryRoute').onclick=()=>app.plan(p.id==='T01'?'T01':'T00','A58',false,true,'tunnel');
    if($('#mealRoute'))$('#mealRoute').onclick=()=>app.plan('A58','A58',false,true,'meal');
    if($('#libraryWindow'))$('#libraryWindow').onclick=()=>app.preset(p.id==='A58'||construction?'libraryWindow':'libraryLane');
+   if(shortcut)$('#guiRoute').onclick=()=>app.plan(p.id,shortcut[0],false);
    if($('#crossRoute'))$('#crossRoute').onclick=()=>{
      if(p.id==='L11'||p.id==='B09')return app.plan(p.id,p.id==='L11'?'B09':'L11',false);
      if(p.id==='B00')return app.plan('G03','B00',false,true,'gate');
@@ -137,7 +145,9 @@ export function panels(app){
      if(trip.gap>0)remark.push('含约 '+Math.round(trip.gap)+' 米推定通路');
      if(trip.segments.some(s=>s.kind==='detour'))remark.push('图书馆旁施工，请沿围挡外通行');
      if(b==='C01')remark.push('终点在围挡外，工地禁止进入');
-     if(trip.segments.some(s=>s.kind==='guiHall'))remark.push('穿过桂苑餐厅一楼，室内布局为示意');
+     if(trip.segments.some(s=>s.kind==='guiHall'))remark.push('穿过桂苑餐厅一楼，通道尺寸按实拍估算');
+     if(trip.segments.some(s=>s.kind==='guiWalk'))remark.push('人行道在天桥与桂苑之间');
+     if([trip.a,trip.b].includes('L21'))remark.push('侧门外正对墙，出门左转可回院内');
      if(trip.segments.some(s=>s.kind==='diningHall'))remark.push('经阳光餐厅两厅，尺寸按实景估算');
      if(trip.altered)remark.push('起终点已就近匹配已记录道路');
      if(data.edits.pitches.some(p=>p.id===b))remark.push('终点在场地南侧路边，距场边约 19 米');

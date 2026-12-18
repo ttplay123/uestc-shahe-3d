@@ -3,7 +3,9 @@ import {Line2} from 'three/examples/jsm/lines/Line2.js';
 import {LineGeometry} from 'three/examples/jsm/lines/LineGeometry.js';
 import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
 import {v3,architecture,prng} from './architecture.js';
-import {places,topOf,data} from './places.js';
+import {places,topOf,height,data,xin} from './places.js';
+import streetURL from './art/xin-signs.webp';
+import diningURL from './art/gui-signs.webp';
 import {cutawayShader} from './passage.js';
 import {pitShader} from './construction.js';
 import {plantOsmanthus} from './osmanthus.js';
@@ -86,8 +88,8 @@ export async function world(canvas,low){
  Object.assign(sun.shadow.camera,{left:-455,right:455,top:452,bottom:-452,near:5,far:1690});
  sun.shadow.normalBias=.156;sun.shadow.bias=-.00007;sun.target.position.set(0,0,-13);scene.add(sun,hemi,sun.target);
  const load=async url=>{const t=await new T.TextureLoader().loadAsync(url);t.colorSpace=T.SRGBColorSpace;return t};
- const ground=await load(terrainURL);ground.anisotropy=low?4:8;
- const day=await load(dayURL),dusk=await load(duskURL);
+ const [ground,day,dusk,signs]=await Promise.all([load(terrainURL),load(dayURL),load(duskURL),Promise.all([streetURL,diningURL].map(load))]);
+ ground.anisotropy=low?4:8;
  day.wrapS=dusk.wrapS=T.RepeatWrapping;
  const uni={dayTex:{value:day},duskTex:{value:dusk},amber:{value:0},night:{value:0},haze:{value:scene.fog.color}};
  const sky=new T.Mesh(new T.SphereGeometry(1970,52,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:uni,vertexShader:skyVertex,fragmentShader:skyFragment}));
@@ -115,7 +117,7 @@ export async function world(canvas,low){
  probe.position.copy(v3(libraryPoint(0,6.5),8.6));
  const libraryFocus=v3(libraryPoint(0,-5),0);
  let capture=true,focused=false;
- const built=architecture(scene,low,reflection.texture);
+ const built=architecture(scene,low,reflection.texture,signs);
  plantOsmanthus(scene,low);
  const urban=woodland(scene,streetTrees,false,low),ginkgo=woodland(scene,golden,true,low);
  const litter=fallenLeaves(scene);
@@ -184,6 +186,8 @@ export async function world(canvas,low){
    const v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
    if(!v)return null;
    const q=[v.x,-v.z];
+   if(contains(q,xin.clubRing))return 'L20';
+   if(contains(q,data.edits.gui.side.ring))return 'L21';
    if(contains(q,site.ring))return site.id;
    if(contains(q,data.edits.station.ring))return 'L01';
    if(contains(q,data.edits.rear.ring))return 'L08';
@@ -201,16 +205,17 @@ export async function world(canvas,low){
  }
  function highlightPlace(place){
    clear(highlight);if(!place)return;
-   const rings=place.id===site.id?[site.ring]:place.id==='L01'?[data.edits.station.ring]:place.id==='S06'?data.edits.courts.map(c=>c.ring):
+   const rings=place.id==='L20'?[xin.clubRing]:place.id==='L21'?[data.edits.gui.side.ring]:place.id===site.id?[site.ring]:place.id==='L01'?[data.edits.station.ring]:place.id==='S06'?data.edits.courts.map(c=>c.ring):
      data.edits.pitches.filter(p=>place.id==='S05'||p.id===place.id).map(p=>p.ring);
    for(const ring of rings){
-     const geom=new T.BufferGeometry().setFromPoints(ring.map(p=>v3(p,place.id===site.id?barrierHeight+.1:place.id==='L01'?3.75:.18)));
+     const geom=new T.BufferGeometry().setFromPoints(ring.map(p=>v3(p,place.id==='L20'?3.84:place.id==='L21'?3.77:place.id===site.id?barrierHeight+.1:place.id==='L01'?3.75:.18)));
      highlight.add(new T.Line(geom,new T.LineBasicMaterial({color:'#ffefa9'})))
    }
    if(place.b){
-     for(const poly of place.b.rings){
-       const h=topOf(place.b)+1;
-       const pts=poly[0].map(p=>v3(p,h));
+     const parts=place.id==='B16'?xin.staffParts:place.b.rings.map(([ring])=>({ring}));
+     for(const {ring,levels} of parts){
+       const h=levels?height(place.b,levels)+.22:topOf(place.b)+1;
+       const pts=ring.map(p=>v3(p,h));
        const line=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({transparent:true,color:'#ffe6a1',opacity:.93}));
        highlight.add(line)
      }

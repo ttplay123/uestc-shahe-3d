@@ -247,7 +247,9 @@ body:not([data-active=walk]) #entryNotice,#entryNotice[hidden]{display:none}
 .arrival button[aria-pressed=true]{color:white;background:var(--accent)}
 .arrival button:disabled{opacity:.52}
 @media(max-width:365px){.arrival button{font-size:12px;gap:2px}.arrival button i{display:none}}
-#libraryRoute,#crossRoute,#mealRoute{flex:1 0 100%;gap:6px;color:var(--accent);background:#e1f1ea}
+#libraryRoute,#crossRoute,#mealRoute,#guiRoute{flex:1 0 100%;gap:6px;color:var(--accent);background:#e1f1ea}
+.dormList .routePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1 0 100%;gap:5px}
+.routePair #guiRoute,.routePair #crossRoute{min-width:0;font-size:12px;line-height:1.18}
 #libraryRoute:has(+ #libraryWindow),#libraryWindow{flex:1 0 44%;gap:5px;color:var(--accent);background:#e1f1ea}
 .dormList:has(#libraryWindow) [data-neighbour]{flex:1 0 26%}
 .dormList [data-neighbour]{flex:1 0 auto;padding:0 6px}

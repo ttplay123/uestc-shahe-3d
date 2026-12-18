@@ -34,6 +34,7 @@ export const fronts={
  A22:[[212,78.1],.335,19],
  B09:[data.edits.gui.court.center,data.edits.gui.court.az,17.5],
  L11:[data.edits.gui.street.center,data.edits.gui.street.az,7.2],
+ L21:[data.edits.gui.side.center,data.edits.gui.side.az,3.13],
  A12:[[108,171],angle,24.7],
  L13:[wanyou.origin,wanyou.az,21.4],
  A15:[[23.4,144.3],angle,23],
@@ -55,8 +56,8 @@ for(const id of residences){
   const edge=residenceEdge(id);
   if(edge)fronts[id]=[edge.cen,edge.az,id==='B05'?10.5:12.6]
 }
-for(const [id,face] of Object.entries({...xin.dorms,L02:xin.store})){
-  fronts[id]=[face.center,face.az,{B05:18.4,B06:10.9,B12:8.8,B13:9.2,B18:8.1,L02:10.7}[id]]
+for(const [id,face] of Object.entries({...xin.dorms,L02:xin.store,L20:xin.club})){
+  fronts[id]=[face.center,face.az,{B05:18.4,B06:10.9,B12:8.8,B13:9.2,B18:8.1,B10:10.5,B07:10.5,L02:10.7,L20:6.2}[id]]
 }
 
 // Entry frames are shared by facade geometry, the pedestrian and the chase camera.

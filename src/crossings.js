@@ -26,8 +26,23 @@ const approaches=edges.filter(([a,b])=>entrances.has(a)&&sidewalkEnds.has(b)||en
 export const ramps=[deck,...flights,...sidewalks,...approaches];
 // The gap between the two mapped footways is level ground outside Xinyuan.
 // Stop the gate-side strip short of the open stairwell into the underpass.
+// Two different landings on the Xinyuan side. The shorter flight ends
+// at the apartment gate, the longer flight in front of the dining hall.
 const xinSteps=flights.find(f=>f.b===bridge.guiFoot);
+export const guiSteps=flights.find(f=>f.a===west&&f!==xinSteps);
 const xinWalk=sidewalks.find(f=>f.a===xinSteps.b||f.b===xinSteps.b);
+// Between the two flights a strip of ordinary pavement crosses the covered
+// part of the underpass. Do not connect it to the open stairwell below.
+export const streetWalk=span(data.network.anchors.L11,data.edits.gui.gateEnd,'footway');
+export function onGuiWalk(p,pad=0){
+ const [u,v]=xin.guiFront.roadside.local(p);
+ if(u< -54.2-pad||u> -39.3+pad||v>7.43+pad)return false;
+ const [along,lateral]=local(xinSteps,p);
+ if(along<xinSteps.end&&Math.abs(lateral)<half+.12-pad)return false;
+ const [t,x]=tunnelLocal(p);
+ if(Math.abs(x)<3.36-pad&&t>tunnel.len-tunnel.right-.15+pad)return false;
+ return v>(u< -39.95?2.55:.49)-pad
+}
 export const xinApron={
  origin:xinSteps.at(xinSteps.end,0),az:xinSteps.az,
  length:9.65,road:-1.87,wall:5.34,notch:2.12,booth:7.51
@@ -44,9 +59,18 @@ function onApron(p,pad){
 export function xinStepSlide(p,q){
  if(!inArea(p))return;
  const [u,v]=local(xinSteps,p),out=u-xinSteps.end;
- if(out<0||out>.56||v<half-.48||v>wall)return;
- const [a,b]=local(xinSteps,q);
- if(a<u&&b<v-.001)return xinSteps.at(u,b)
+ if(out>=0&&out<=.56&&v>=half-.48&&v<=wall){
+   const [a,b]=local(xinSteps,q);
+   if(a<u&&b<v-.001)return xinSteps.at(u,b)
+ }
+ // On a diagonal from the door a premature turn can meet the returning
+ // handrail. Follow the tread edge until the walker clears the post.
+ const [s,w]=local(guiSteps,p);
+ if(s<guiSteps.end||s>guiSteps.end+1.28||Math.abs(w)<half-.48||Math.abs(w)>3.6)return;
+ const [next,across]=local(guiSteps,q);
+ if(next<s&&Math.abs(across)<Math.abs(w)-.001){
+   return guiSteps.at(s+.026*Math.abs(w-across),across)
+ }
 }
 const inArea=([x,y])=>x< -181&&x> -266&&y< -101&&y> -204;
 export function local(leg,[x,y]){
@@ -76,6 +100,10 @@ export function onBridge(p,padding=0){
  if(onApron(p,padding)){
    const [u,v]=local(xinWalk,p);
    return {leg:xinWalk,u,v}
+ }
+ if(onGuiWalk(p,padding)){
+   const [u,v]=local(streetWalk,p);
+   return {leg:streetWalk,u,v}
  }
  return null
 }

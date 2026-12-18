@@ -19,23 +19,25 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 87 个地点支持名称、别名或编号搜索。试试“观景台”“欣苑 5 栋”“校园超市三分店”“继续教育学院”“教改楼”“南北小味”“阳光餐厅右侧门”“顺丰”“五人制”“工地”“文创店”。
+- 89 个地点支持名称、别名或编号搜索。试试“桂苑侧门”“欣苑活动室”“观景台”“欣苑 5 栋”“校园超市三分店”“继续教育学院”“教改楼”“南北小味”“阳光餐厅右侧门”“顺丰”“五人制”“工地”“文创店”。
 - 自由漫游时向未开放的门走近，会显示地点名和「室内场景暂未开放」。沿墙经过和沿路漫游不会触发提示。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
 - “分享视角”提供镜头链接和 PNG 导出。自由漫游链接保留位置、朝向、视角与步行或跑步档位。链接数据只在 URL 片段中保存。无 WebGL 2 时自动切换到平面图，保留地点和路线。
 
-![欣苑红砖院道、欣5内院、超市和大门](preview/xinyuan.jpg)
+[![欣苑宿舍院道、教改楼、活动室和大门外街景](preview/xinyuan.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=L20)
 
 ### 在欣苑走一圈
 
 [从欣3走到隧道口](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=T01)。出门左拐沿红砖院道走，到丁字路口右转。欣5内院三面各有一组宿舍门，靠欣3的一翼是茶室玻璃窗，靠桂苑的一翼是[校园超市三分店](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。
 
-也可以在丁字路口左转，[上观景台](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=B04)，走到[护栏边看一环路](https://ttplay123.github.io/uestc-shahe-3d/#place=B04&labels=0&view=w,-333.4884,-60.82913,0.85778,-0.156,0,0)，再原路下楼。[欣2入口](https://ttplay123.github.io/uestc-shahe-3d/#place=B07&labels=0&view=w,-343.30807,-122.25218,-2.08134,-0.06,0,0)与欣3门前同为红砖院道。
+也可以在丁字路口左转，[上观景台](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=B04)，走到[护栏边看一环路](https://ttplay123.github.io/uestc-shahe-3d/#place=B04&labels=0&view=w,-333.4884,-60.82913,0.85778,-0.156,0,0)，再原路下楼。[欣1与欣2的入口隔路相对](https://ttplay123.github.io/uestc-shahe-3d/#place=B10&labels=0&view=w,-365.80576,-135.02398,-2.09379,0.12,0,0)，和欣3门前一样铺了红砖。
 
 [从隧道往欣3走](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=B06)。右拐前看到的是欣6平台。右拐后，左手是[继续教育学院](https://ttplay123.github.io/uestc-shahe-3d/#place=B13)，右手是桂苑餐厅。前方能看到超市橙色侧招，转弯后可以从蓝棚下走到玻璃门。
 
 [从大门去顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=G04&to=L06)。欣6的宿舍入口在这条路上，走到尽头右转前，左手靠墙就是顺丰。面向苑外，左侧蓝棚进苑，右侧蓝棚出苑。出门左转可以上天桥，右转是沿街小店。
+
+从超市对面，经过[教改楼](https://ttplay123.github.io/uestc-shahe-3d/#place=B12)门前草坪，可走到[欣苑活动室](https://ttplay123.github.io/uestc-shahe-3d/#place=L20)。圆弧墙旁的门上有两块铭牌，后方带走廊的楼属于[员工公寓](https://ttplay123.github.io/uestc-shahe-3d/#place=B16)。还可以[沿棕榈树走到顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=L20&to=L06)。
 
 ## 图书馆旁施工便道
 
@@ -65,11 +67,25 @@
 | [穿桂苑](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=gui) | 过天桥走北段楼梯，从[桂苑餐厅临街门](https://ttplay123.github.io/uestc-shahe-3d/#place=L11)穿过一楼，到[院内门](https://ttplay123.github.io/uestc-shahe-3d/#place=B09) |
 | [地下通道](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=tunnel) | 从[主区口](https://ttplay123.github.io/uestc-shahe-3d/#place=T00)下行，穿过一环路后从[欣苑口](https://ttplay123.github.io/uestc-shahe-3d/#place=T01)上行 |
 
+### 桂苑餐厅一楼
+
+[查看一楼动线、座位和窗口顺序](preview/guiyuan-plan.png)　·　[三维预览](preview/guiyuan.jpg)
+
+餐具回收处和熊猫糕升前有两排木色桌椅，中间留出过道。室内共布置 66 组四人桌，排布和尺寸按实拍估计。被立柱挡住的灯箱暂只标出能辨认的「蜀味快」三个字。
+
 面向[桂苑院内门](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-298.41359,-155.1502,1.31365,0.181,0,0)，[左侧折角](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-301.70485,-151.60512,1.2513,0.163,0,0)依次为欣苑里小火锅、南北小味。沿[右侧外廊](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-285.40535,-155.18643,3.05343,0.012,0,0)走过固定玻璃和两幅照片，就到红色横招下的店铺。「江湖爆炒」和「铁板食堂」是同一家店。
 
-[从桂苑临街门开始步行](https://ttplay123.github.io/uestc-shahe-3d/#place=L11&view=w,-254.00731,-143.41617,-1.87695,0.032,1,0)或[回放两门之间的路线](https://ttplay123.github.io/uestc-shahe-3d/#from=L11&to=B09)。模型中两门间距约 24 米，临街门、室内布局和陈设为示意。
+从[院内正门穿过一楼](https://ttplay123.github.io/uestc-shahe-3d/#from=B09&to=L11)，直行约 24 米就能到临街门。进门左侧是[熊猫糕升和通往侧门的走道](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-277.70889,-148.77276,-0.28033,0.025,0,0)。[木色餐桌旁](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-282.0055,-142.15081,-0.11435,-0.035,0,0)可以看到餐具回收处、侧门和旁边的楼梯。进门右侧是[拱门内的楼梯和扶梯](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-282.34371,-151.30334,2.68361,0.031,0,0)。[右侧就餐区](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-274.32574,-150.9189,2.8386,-0.014,0,0)可以绕桌椅一圈，经过打餐窗口和[沿斜墙延伸的自选餐台](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-268.93003,-149.97267,2.49324,0.044,0,0)。两处上楼入口都只展示一层可见的部分，靠近会提示二楼暂未开放。
 
-![桂苑院内门、左右店面、檐下座位和临街门](preview/guiyuan.jpg)
+| 出口 | 走法 |
+| --- | --- |
+| [侧门到校园超市](https://ttplay123.github.io/uestc-shahe-3d/#from=L21&to=L02) | 侧门在楼梯和餐具回收处之间。出门正对墙，右转约 5 米到头。左转沿红砖墙走，经过花架、洗手池和热泵机组，回到校园超市旁的院子 |
+| [临街门上天桥](https://ttplay123.github.io/uestc-shahe-3d/#from=L11&to=T02) | 从临街门走到盲道交叉处，向右对准楼梯，穿过宽阔的平地上桥 |
+| [临街门到欣苑大门](https://ttplay123.github.io/uestc-shahe-3d/#from=L11&to=G04) | 出门右前方是天桥。向右沿盲道走，经过地下通道上方，直达欣苑大门。左侧在花箱和护栏处止步 |
+
+[![桂苑门楣、外廊、扶梯、左右就餐区、侧巷和临街步道](preview/guiyuan.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#from=B09&to=L11)
+
+### 东门
 
 在[东门附近步行](https://ttplay123.github.io/uestc-shahe-3d/#place=G02&view=w,58.079,241.949,0.760,0.048,1,0)，朝校外走近岗亭会询问是否离开。选择“继续漫游”可留在原地，选择“确认离开”会回到初始日间主楼广场视角。沿路漫游到东门只显示抵达状态。
 
@@ -134,7 +150,7 @@
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 校准后的路网含 505 个节点、544 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 校准后的路网含 519 个节点、561 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -163,7 +179,12 @@ npm run build
 | `src/student.js`、`src/walking.js` | 人物动作、移动速度、镜头跟随与避障、落脚高度 |
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
 | `src/gui-front.js`、`src/gui-terrace.js`、`src/gui-gallery.js` | 桂苑折角立面、檐下平台、店面、桌椅及碰撞 |
-| `src/gui.js`、`src/gui-room.js` | 桂苑双向出入口、自动门与室内示意 |
+| `src/gui.js`、`src/gui-room.js` | 桂苑一楼三门、通道、立柱、楼梯和二楼未开放提示 |
+| `src/gui-surfaces.js`、`src/gui-counters.js`、`src/gui-street.js` | 桂苑顶棚与地面、档口和桌椅、临街立面与侧巷 |
+| `src/xin-survey.js`、`src/xin-layout.js` | 欣苑实拍修正、入口和分层路线、通行范围 |
+| `src/xin-community.js`、`src/xin-fronts.js`、`src/xin-neighbours.js` | 活动室、教改楼、宿舍门廊和大门外建筑 |
+| `src/xin-garden.js`、`src/xin-parking.js`、`src/xin-plant.js` | 绿地、车辆、设备和水箱 |
+| `src/xin-signs.js`、`src/art/*-signs.webp`、`src/art/*-signs.json` | 招牌图集与像素坐标，原片不参与运行或构建 |
 | `src/crossings.js`、`src/overpass.js` | 天桥高度、校门碰撞、楼梯和岗亭模型 |
 | `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋、校园文创店及文印中心 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |

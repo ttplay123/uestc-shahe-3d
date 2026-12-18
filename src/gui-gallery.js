@@ -6,7 +6,7 @@ const {facade,wing,start,end,corner,bevel,depth,height,left,right,run,count}=apr
 const ink='#293437',iron='#727977',slate='#5e6868',silver='#bac1bb',warm='#f4e5b9';
 const sides=[-1,1];
 
-export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment}){
+export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment,posts:round}){
  const main=draw(facade),canopy=4.611;
  // A single mitred polygon avoids a crack or overlapping floors at the fold.
  const floor=d=>[...outline(0),...outline(d).reverse()];
@@ -28,7 +28,11 @@ export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment}){
  sheet(forecourt,.026,pavement);
  sheet(floor(depth),.003,new T.MeshLambertMaterial({color:'#b5ad9b'}),height-.014);
  sheet(floor(depth),height,pavement);
- sheet(floor(depth+.25),canopy,new T.MeshLambertMaterial({color:'#424e51'}),.111);
+ sheet(floor(depth+.25),canopy,new T.MeshPhongMaterial({color:'#9ebbb3',transparent:true,opacity:.41,
+   side:T.DoubleSide,depthWrite:false,shininess:56}));
+ for(const [f,a,b] of [[wing,start,-bevel*depth],[facade,corner+bevel*depth,end]]){
+   for(const z of [1.26,2.82])draw(f)((a+b)*.5,z,canopy-.049,b-a,.086,.073,ink)
+ }
  // Four stone treads, a clear break in the rails, two potted sago palms.
  const mid=(left+right)/2;
  for(let i=0;i<count;i++){
@@ -85,7 +89,8 @@ export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment}){
  for(const [f,u,v,color] of outdoorSeats){
    const q=draw(f),y=height;
    q(u,v,y+.713,1.52,.065,.786,'#8a6b46');
-   q(u,v,y+.768,1.543,.058,.807,'#d6b57b');
+   q(u,v,y+.768,1.543,.058,.807,'#ecebe6');
+   if(f===wing&&u< -6.63){q(u,v,y+.801,.421,.029,.421,ink,round);q(u,v,y+.818,.338,.016,.338,'#47453d',round)}
    q(u,v,y+.409,.091,.639,.091,slate);
    q(u,v,y+.094,.896,.065,.426,iron);
    for(const a of sides)for(const b of sides){
@@ -109,18 +114,6 @@ export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment}){
      main(x+j*.249,z,y,.265,.231,.296,foliage[(2+i+j)%5]);
      if(!low&&(i+j)%3)main(x+j*.259,z+.034,y+.164,.082,.091,.069,j%2?'#d67987':'#e4b16e')
    }
- }
- const pergola=draw(wing);
- for(let i=0;i<5;i++)pergola(start+i*.915,2.21,3.947,.088,.117,4.89,'#76817c');
- pergola(start+1.842,4.65,3.864,3.81,.166,.119,'#76817c');
- for(const x of [start,start+3.62])pergola(x,4.663,1.966,.097,3.924,.097,iron);
- for(let j=0;j<58;j++){
-   const x=start+3.746*(Math.sin(j*73)+1)*.5;
-   const z=4.27+Math.cos(27*j)*.461;
-   pergola(x,z,4.116+.326*Math.sin(41*j),.581,.462,.501,foliage[j%5])
- }
- for(const x of [start+.16,start+3.42])for(let j=0;j<7;j++){
-   pergola(x+Math.sin(13*j)*.077,4.612+.047*Math.cos(j*3),3.868-j*.429,.47,.52,.403,foliage[j%5])
  }
  for(const [a,b] of [[-3.09,-.84],[.84,2.86]]){
    segment(facade.at(a,depth+.02),facade.at(b,depth+.02),height-.028,.031,.066,iron)

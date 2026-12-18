@@ -205,7 +205,7 @@ const joints=[...spans.values()].filter(Boolean);
 const matches=([a,b],p,q)=>d2(a,p)<.01&&d2(b,q)<.01||d2(a,q)<.01&&d2(b,p)<.01;
 const doors=[rear,front,rightDoor,upstairs,...guiDoors].map(({wall,center,width,az,id})=>{
  const f=basis(center,az);
- return {wall,a:f(-width/2,0),b:f(width/2,0),lintel:id==='L05'?3.46:['B09','L11'].includes(id)?gui.lintel:hall.lintel}
+ return {wall,a:f(-width/2,0),b:f(width/2,0),lintel:id==='L05'?3.46:['B09','L11','L21'].includes(id)?gui.lintel:hall.lintel}
 });
 // The dining bay faces the court-side street across two OSM wall sections.
 export const diningWindows=[];

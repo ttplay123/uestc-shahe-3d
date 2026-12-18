@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
-import {xinDoors,lookout,onLookout,terrace,brickLanes,roadLines,lockers,stoops} from './xin-layout.js';
+import {xinDoors,lookout,onLookout,terrace,brickLanes,roadLines,lockers,stoops,lawn,backFence} from './xin-layout.js';
 import {apron as guiApron,outdoorSeats,outline,forecourt,gallery,shopfronts} from './gui-terrace.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
 import {v3} from './architecture.js';
@@ -13,7 +13,7 @@ import {student} from './student.js';
 import {steering,stickAxes,followCamera,footLevel,groundLevel,reach} from './walking.js';
 import {approachingDoor} from './closed-doors.js';
 import {hallZone,indoorPortals} from './hall.js';
-import {gui,inGui} from './gui.js';
+import {gui,guiZone,guiNotice,marketCourt,guiSeats,guiPillars,fixtures,alongGui} from './gui.js';
 import {tunnelLocal,tunnel} from './passage.js';
 import {site,sitePoint,siteLocation,siteRect,bypass,corners,osmanthus} from './worksite.js';
 import {entryAt} from './porticos.js';
@@ -24,7 +24,7 @@ const clamp=T.MathUtils.clamp;
 const cx=(a,b,t)=>a+(b-a)*t;
 const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const newSites=[...data.edits.services,...gates,gui.street,...shops];
+const newSites=[...data.edits.services,...gates,gui.street,gui.side,...shops];
 const serviceViews=new Set([...newSites.map(s=>s.id),'T02','A15','S02','L05','L01','L08','L14',...data.edits.shops.map(s=>s.id)]);
 const servicePoints=[...data.edits.services,...data.edits.shops,...shops,{...data.edits.station,id:'L01'}];
 const fallbackImage=new Image();
@@ -76,6 +76,8 @@ for(const [id,d,h,u,targetH] of [
 spots.T00=[[...sitePoint(11.3,.02),2.96],[...site.origin,1.79]];
 for(const [id,u,d,h,z] of [
  ['B05',.83,22.19,4.63,2.66],['B06',-1.05,13.09,3.04,2.72],
+ ['B10',.53,10.63,2.27,2.7],['B07',-.41,10.19,2.27,2.7],
+ ['L20',-4.88,8.06,2.41,1.9],['L21',-.39,2.916,2.21,2.08],
  ['B12',1.1,9.15,3.01,2.43],['B13',3.43,11.75,2.91,2.68],
  ['B18',-2.25,9.73,3.23,2.62],['L02',1.15,12.42,2.39,2.29],
  ['L06',-2.03,8.43,2.78,1.65],['B09',1.38,16.69,2.55,4.41],
@@ -83,6 +85,8 @@ for(const [id,u,d,h,z] of [
 ]){
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,z]]
 }
+// Stand in the gap between the palm row and the apartment gallery.
+spots.B16=[[...xin.club.at(-3.94,-10.21),2.15],[...xin.club.at(.97,-18.97),2.87]];
 spots.L13=[[...wanPoint(8.3,24.3),6.1],[...wanPoint(0,5.6),3.59]];
 spots.A15=[[...frontPoint(-6.7,21.4),3.36],[...frontPoint(-6.7,2.8),4.68]];
 spots.L05=[[...frontPoint(stair.u-1.25,14.85),2.65],[...frontPoint(stair.u,.55),4.56]];
@@ -134,7 +138,8 @@ function bird(key){
  let vals=spots[key];
  const portrait=narrow();
  if(portrait){
-   const close={B05:[0,12.6,2.72,2.84],B13:[.63,16.56,2.52,2.92],B06:[0,13.41,2.12,2.65],B09:[-.78,15.48,2.09,3.97],L06:[.68,8.14,2.1,1.71]};
+   const close={B12:[.1,9.03,2.06,2.413],B10:[0,10.87,2.27,2.68],B07:[0,10.49,2.27,2.68],L21:[-.06,2.914,2.12,2.047],L20:[-1.63,8.38,1.86,1.92],
+     B05:[0,12.6,2.72,2.84],B13:[1.75,11.75,2.42,2.87],B06:[0,13.41,2.12,2.65],B09:[-.78,15.48,2.09,3.97],L06:[.68,8.14,2.1,1.71]};
    if(close[key]){
      const [u,v,y,z]=close[key],[center,az]=fronts[key];
      const at=basis(center,az);
@@ -152,7 +157,7 @@ function bird(key){
    vals=[[point[0],point[1],r*.55+k*.71],[p[0],p[1],k*.28]]
  }
  const target=point3(vals[1]),pos=point3(vals[0]);
- if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00','A15'].includes(key)){
+ if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00','A15','B16'].includes(key)){
    const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
    if(['L03','L04'].includes(key))delta.multiplyScalar(1.33);
    if(!newSites.some(s=>s.id===key)&&!['A54','L01','L02','L03','L04','L05','L06','L07','L08','L14','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
@@ -193,6 +198,16 @@ export async function makeCamera(ui){
      const span=W-2*Math.abs(shiftX)-(narrow()?43:173);
      camera.zoom=clamp(span/H*Math.tan(rad(camera.fov/2))*.86,.21,1)
    }
+   if(!plan&&!active&&!trip&&narrow()&&['B13','B16'].includes(selection?.id)){
+     // A wider field keeps the viewpoint in front of the light pole and palms.
+     camera.zoom=clamp(W/H*(selection.id==='B13'?1.44:1.52),.42,.9)
+   }
+   // The side door faces a wall only four metres away. Widen the lens
+   // inside the alley instead of moving the camera through the brickwork.
+   if(!plan&&!active&&!trip&&selection?.id==='L21'){
+     const free=Math.min(side.free||H-121,H-112);
+     camera.zoom=clamp(Math.min((W-2*Math.abs(shiftX)-26)/4.35,(free-53)/3.77)*5.68/H*Math.tan(rad(camera.fov/2)),.33,.93)
+   }
    if(shiftX||shiftY)camera.setViewOffset(W,H,-shiftX,-shiftY,W,H);
    else camera.clearViewOffset();
    camera.updateProjectionMatrix();dirty()
@@ -222,6 +237,11 @@ export async function makeCamera(ui){
    transition={from:controls.target.clone(),to:target,r0:start.r,r1:o.radius,a0:start.a,a1:start.a+wrap(o.theta-start.a),p0:start.p,p1:o.phi,t:performance.now(),time};
    dirty()
  }
+ // Keep the side door and the opposite end of the dining room visible
+ // when the place card occupies the lower half of a portrait display.
+ function planFocus(p){
+   return p.id==='L21'||p.id==='B09'?alongGui(10,-3):[...p.label]
+ }
  function planScale(key,factor){
    if(key===site.id){
      const side=ui.overlay();
@@ -231,6 +251,10 @@ export async function makeCamera(ui){
      const available=ui.overlay();
      return Math.max(.6,Math.min((W-2*Math.abs(available.x)-(narrow()?38:114))/(key==='S05'?100:77),(available.free||H-110)/79,14*base));
    }
+   if(['L20','L21','L11','B09','B10','B07','B06','B16'].includes(key)){
+     const side=ui.overlay();
+     return Math.min((W-2*Math.abs(side.x)-30)/76,(side.free||H-120)/67,base*14)
+   }
    if(serviceViews.has(key)){
      const side=ui.overlay(),area=Math.max(135,W-2*Math.abs(side.x)-(narrow()?24:115));
      const h=Math.max(116,(side.free||H-140)-30),d=key==='T02'?107:key==='S02'?166:key==='A15'?110:key==='L02'?61:53;
@@ -239,6 +263,7 @@ export async function makeCamera(ui){
    return base*factor
  }
  function fitSelection(key,view){
+   if(key==='L21')return;
    const {pos,target}=view,side=ui.overlay();
    const width=Math.max(120,W-2*Math.abs(side.x)-(narrow()?43:173));
    const height=Math.max(112,(side.free||H-138)-34);
@@ -317,10 +342,11 @@ export async function makeCamera(ui){
  function shot(key,instant=false){
    const changedWindow=libraryView(key)!==libraryView(poseName);
    poseName=key;
+   controls.minDistance=key==='L21'?2.42:6.5;
    if(changedWindow)cssShift();
    const p=places[key];
    if(plan){
-    mapCenter=p?[...p.label]:[-13,21];
+    mapCenter=p?planFocus(p):[-13,21];
     scale=planScale(key,p?(key==='B00'?2.3:3.4):1);
     dirty();return
    }
@@ -333,7 +359,7 @@ export async function makeCamera(ui){
    transition=null;plan=next;controls.enabled=!plan&&!active;
    canvas.hidden=plan;flat.hidden=!plan;cssShift();
    if(plan){
-    mapCenter=selection?[...selection.label]:[-16,17];scale=planScale(selection?.id,selection?2.9:1);
+    mapCenter=selection?planFocus(selection):[-16,17];scale=planScale(selection?.id,selection?2.9:1);
     if(trip)fitRoute(trip,true);
    }else if(trip)fitRoute(trip,true);else if(selection)shot(selection.id,true);
    ui.planChanged(plan);dirty()
@@ -416,7 +442,17 @@ export async function makeCamera(ui){
       }
       for(const [a,b,c,d] of brickLanes)polygon([[xin.home.at(a,b),xin.home.at(c,b),xin.home.at(c,d),xin.home.at(a,d)]],'#d1a894',null)
     }
+    if(s>1){
+      polygon([marketCourt],'#e9e6dc');
+      polygon([lawn.map(a=>xin.reform.at(...a))],'#9aba73','#85a275',.57/s);
+      for(const [x,z,X,Z] of backFence)polygon([[xin.club.at(x,z),xin.club.at(X,Z)]],null,'#56645c',1.06/s)
+    }
     for(const b of data.buildings){
+      if(b.id==='B16'){
+        for(const {ring} of xin.staffParts)polygon([ring],selection?.id==='B16'?'#016e58':small?'#719188':'#e7dfd3','#7e847a',.8/s);
+        polygon([xin.clubRing],selection?.id==='L20'?'#016e58':'#b78263','#faf3e1',.81/s);
+        continue
+      }
       for(const ring of b.rings)polygon(ring,selection?.id===b.id?'#016e58':small?'#719188':'#e7dfd3',small?'#597869':'#7e847a',.8/s)
     }
     paintWorksite(ctx,polygon,s,small,selection?.id===site.id,trip);
@@ -456,8 +492,30 @@ export async function makeCamera(ui){
       polygon([[facade.at(left,depth),facade.at(right,depth),facade.at(right,foot),facade.at(left,foot)]],'#cfc6b7','#faf9ef',.65/s);
       for(const [f,u,v] of outdoorSeats)polygon([[f.at(u-.72,v),f.at(u+.72,v)]],null,'#9d7648',.87)
     }
-    polygon([[gui.court.center,gui.street.center]],null,'#fff9ef',2.25+.62/s);
-    polygon([[gui.court.center,gui.street.center]],null,'#97ab9c',1.14+.3/s);
+    const gp=data.network.nodes;
+    if(s>1.5){
+      const rect=(x,t,w,d,color)=>polygon([[alongGui(t-d/2,x-w/2),alongGui(t+d/2,x-w/2),
+        alongGui(t+d/2,x+w/2),alongGui(t-d/2,x+w/2)]],color);
+      rect(gui.sideX-2.105,.365,4.21,24.17,'#d9d0be');
+      rect(-26.58,-2.31,4.6,7.26,'#8a9893');
+      if(s>2.32){
+        for(const {x,t,w,d,kind,ring} of fixtures){
+          if(ring)polygon([ring],'#579858');
+          else rect(x,t,w,d,kind==='sideSteps'||kind==='escalator'?'#a2aaa9':'#ce985b')
+        }
+        for(const [t,x,cool] of guiSeats)rect(x,t,1.57,1.18,cool?'#598eaa':'#b58f5a');
+        for(const [t,x] of guiPillars)rect(x,t,.64,.64,'#40544b')
+      }
+    }
+    // Draw the same three door paths as the route planner. A polyline
+    // here must remain open at its two ends to avoid a false diagonal.
+    for(const ids of [[gui.inner,gui.outer],[gui.crossing,gui.lane,gui.turn,...gui.marketPath]]){
+      ctx.beginPath();
+      ids.forEach((id,j)=>{const [x,y]=gp[id];if(j)ctx.lineTo(x,-y);else ctx.moveTo(x,-y)});
+      ctx.strokeStyle='#fff9ef';ctx.lineWidth=2.25+.62/s;ctx.stroke();
+      ctx.strokeStyle='#97ab9c';ctx.lineWidth=1.14+.3/s;ctx.stroke()
+    }
+    polygon([gui.side.ring],selection?.id==='L21'?'#006c59':'#bc6428','#fff',.85/s);
     polygon([gui.court.ring],selection?.id==='B09'?'#006c59':'#bc6428','#fff',.85/s);
     if(s>1.6){
       const {nodes}=data.network,h=data.edits.hall;
@@ -528,7 +586,7 @@ export async function makeCamera(ui){
    if(detour)return detour;
    const room=hallZone(p);
    if(room)return room;
-   if(inGui(p))return '桂苑餐厅 · 一楼';
+   const guiyuan=guiZone(p);if(guiyuan)return guiyuan;
    const patio=gallery(p);
    if(patio){
      const shop=shopfronts.find(s=>s.face===patio.face&&s.lo<patio.x&&s.hi>patio.x);
@@ -627,13 +685,13 @@ export async function makeCamera(ui){
        const direction=Math.atan2(arrival[0]-position[0],arrival[1]-position[1]);
        const t=1-(trip.length-run)/4.5;
        desired+=wrap(direction-desired)*t;
-       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,L07:.17,L08:.098,L09:.16,L10:.16,L11:.09,L12:.156,A14:.093,A15:.29}[trip.b]??.04;
+       const finalPitch={L01:.12,L02:.18,L03:.27,L04:.18,L05:.53,L06:.18,L07:.17,L08:.098,L09:.16,L10:.16,L11:.09,L20:.092,L21:.035,L12:.156,A14:.093,A15:.29}[trip.b]??.04;
        pitch=cx(-.09,finalPitch,t);
        if(run>=trip.length){theta=desired+yawOffset;groundPitch=0}
      }
      theta+=wrap(desired+yawOffset-theta)*Math.min(1,dt*7.5);
      if(!autowalk.paused)yawOffset*=Math.pow(.13,dt);
-     ui.journeyProgress(run,trip.length,view.segment,hallZone(view.p));
+     ui.journeyProgress(run,trip.length,view.segment,hallZone(view.p)||guiZone(view.p));
      aimWalk(previous,dt);return
    }
    const f=Number(pressed.has('KeyW')||pressed.has('ArrowUp'))-Number(pressed.has('KeyS')||pressed.has('ArrowDown'))-joy[1]+wheelMotion;
@@ -644,7 +702,7 @@ export async function makeCamera(ui){
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
    const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0,joy[0]!==0||joy[1]!==0);
    position=control.point;theta=control.yaw;
-   const closed=control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position));
+   const closed=guiNotice(position,control.heading)??(control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    if(d2(position,places.G02.entry)>6.2)exitReady=true;
    if(exitReady&&leaving(previous,position)){
@@ -738,6 +796,8 @@ export async function makeCamera(ui){
      if(contains(q,data.edits.rear.ring)||d2(q,data.edits.rear.center)<Math.min(3.75,13/scale))return 'L08';
      const bridgePoint=onBridge(q,Math.min(2.2,6/scale));
      if(bridgePoint&&bridgePoint.leg.kind!=='footway')return 'T02';
+     if(contains(q,xin.clubRing))return 'L20';
+     if(contains(q,gui.side.ring))return 'L21';
      const sites=[...data.edits.shops,...newSites];
      const shop=sites.find(b=>contains(q,b.ring))||sites
        .filter(b=>d2(q,b.center)<Math.min(6.5,16/scale)).sort((a,b)=>d2(q,a.center)-d2(q,b.center))[0];

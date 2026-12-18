@@ -6,6 +6,10 @@ export function survey(data,basis,lerp){
  // footprints. The red residential block has no mapped floor count.
  const streetBlocks=data.context.blocks.filter(([,r,id])=>[733459024,846885149].includes(id));
  for(const b of streetBlocks)if(b[0]==null&&b[2]===846885149)b[0]=6;
+ // Only the skyline is visible above the brick building. Reuse a mapped
+ // background footprint. The height is an estimate from the gate panorama.
+ const skyline=data.context.blocks.find(([,r,id])=>id===1342679339);
+ if(skyline)skyline[0]??=23;
  const net=data.network,{nodes,anchors,edges}=net;
  const point=p=>nodes.push(p)-1;
  const join=(a,b,k='xinPath',id=0)=>edges.push([a,b,k,id]);
@@ -26,7 +30,20 @@ export function survey(data,basis,lerp){
  const facade=frame(basis(door.center,door.az)(-9.1,0),door.az);
  const outline=restaurant.rings[0][0],hinge=facade.at(-3.05,0);
  outline.splice(9,2,hinge);
- restaurant.flags.push('院内立面折角按实拍估计');
+ const wing=frame(hinge,Math.atan2(hinge[1]-outline[0][1],hinge[0]-outline[0][0]));
+ // The west service strip in the old footprint includes the covered alley,
+ // plant and the recess behind the side exit. Stop the hall at its brick wall.
+ const axis=Math.atan2(food.street.center[1]-facade.center[1],food.street.center[0]-facade.center[0]);
+ const hall=frame(facade.center,axis),sideX=-20.15,sideT=7.45;
+ outline[0]=outline[outline.length-1]=wing.at((sideX-hall.local(hinge)[1])/Math.cos(wing.az-axis+Math.PI/2),0);
+ outline[1]=hall.at(18.95,sideX);
+ outline[2]=hall.at(20.08,-17.62);
+ const side=frame(hall.at(sideT,sideX),axis+Math.PI);
+ food.side={id:'L21',center:side.center,az:side.az,width:3.58,depth:.74,
+   ring:ring(side.at,3.58,.74),wall:[outline[0],outline[1]]};
+ data.landmarks.L21=['桂苑餐厅侧门',side.center,'生活'];
+ restaurant.flags.push('院内折角和侧门巷道据实拍估计');
+ food.source='据桂苑一楼实拍、墙上平面示意和现场说明校准，门宽、餐桌位置、通廊长度为估计。';
  restaurant.area=Math.round(Math.abs(outline.slice(1).reduce((v,p,i)=>v+outline[i][0]*p[1]-outline[i][1]*p[0],0))*.5);
  for(const part of data.solid)if(data.buildings[part[0]]===restaurant)part[2]=restaurant.rings;
  Object.assign(door,{center:facade.center,wall:[hinge,outline[8]],ring:ring(facade.at,door.width,door.depth)});
@@ -37,8 +54,22 @@ export function survey(data,basis,lerp){
    [295,-19.34,14.59],[296,-18.65,15.58],[297,-14.16,16.13],[298,-11.59,9.04],[299,-10.13,11.71]]){
    nodes[i]=facade.at(u,v)
  }
- const wing=frame(hinge,Math.atan2(hinge[1]-outline[0][1],hinge[0]-outline[0][0]));
- const guiFront={facade,wing,corner:-3.05,end:facade.local(outline[8])[0],start:wing.local(outline[0])[0]};
+ const roadside=frame(food.street.center,food.street.az);
+ // Leave a level turning area beyond the street doorway and the bridge approach.
+ const streetLimit=8.9;
+ const guiFront={facade,wing,hall,side,sideX,sideT,roadside,streetLimit,corner:-3.05,end:facade.local(outline[8])[0],start:wing.local(outline[0])[0]};
+ const crossing=split(food.inner,food.outer,sideT/Math.hypot(...hall.local(food.street.center)));
+ const sideDoor=point(side.center),lane=point(side.at(0,2.08));
+ anchors.L21=lane;
+ const turn=point(hall.at(-7.78,sideX-2.08)),walkOut=point(hall.at(-11.26,-22.23));
+ join(crossing,sideDoor,'guiSide');join(sideDoor,lane,'guiSide');
+ join(lane,turn);join(turn,walkOut);join(walkOut,295);
+ // Right out of the street door, along the tactile strip towards Xin gate.
+ // The north stub used to continue off-site beyond the foot of the bridge.
+ nodes[449]=roadside.at(streetLimit-1.25,9.26);
+ const pavement=point(roadside.at(-37.6,5.04)),gateEnd=point(roadside.at(-48.5,5.04));
+ join(anchors.L11,pavement,'guiWalk');join(pavement,gateEnd,'guiWalk');
+ Object.assign(food,{crossing,sideDoor,lane,turn,walkOut,pavement,gateEnd});
  function frame(center,az){
    const c=Math.cos(az),s=Math.sin(az);
    return {center,az,at:basis(center,az),local:([x,y])=>[(x-center[0])*c+(y-center[1])*s,(x-center[0])*s-(y-center[1])*c]}
@@ -61,6 +92,34 @@ export function survey(data,basis,lerp){
  separate('B13',[[-292.58,-197.56],[-301.45,-159.7],[-307.62,-161.1],[-308.11,-158.91],[-311.85,-159.76],[-308.26,-175.21],[-302.34,-199.87]],[-302,-179],4);
  const yard=wall('B05',8,.5,nodes[90]);
  const home=wall('B06',3,.485,nodes[404]);
+ // Each brick court has a glazed end door, separate from the numbered
+ // residence entrances. Xin 1 and 2 face each other across the same path.
+ const two=wall('B07',4,.495,nodes[405]),one=wall('B10',0,.505,nodes[405]);
+ const ends=[wall('B08',2,.5,nodes[133]),wall('B11',2,.5,nodes[134])];
+ const backs=[wall('B07',2,.5,nodes[404]),wall('B10',4,.5,nodes[407])];
+ const courtAxis=lerp(one.center,two.center,.5);
+ nodes[405]=courtAxis;
+ const courtEntries={};
+ for(const [id,f] of [['B10',one],['B07',two]]){
+   anchors[id]=point(f.at(0,5.52));join(405,anchors[id]);
+   courtEntries[id]=anchors[id]
+ }
+ // Only the single-storey round bay of the original B16 outline is the
+ // activity room. Retain the staff apartments and the covered walk behind.
+ const club=wall('B16',18,.54,nodes[80]);
+ const clubRing=data.solid.find(([idx,levels])=>data.buildings[idx]===block.B16&&levels===1)[2][0][0];
+ const staffParts=data.solid.filter(([idx,levels])=>data.buildings[idx]===block.B16&&levels>1)
+   .flatMap(([,levels,polys])=>polys.map(([ring])=>({ring,levels})));
+ const customClubWall=(part,p,q)=>{
+   if(part===1)return true;
+   const [x,v]=club.local(p),[u,z]=club.local(q);
+   return Math.abs(v)<.13&&Math.abs(z)<.13||
+     part===2&&Math.abs(x-2)<.15&&Math.abs(u-2)<.15
+ };
+ const clubJunction=split(79,80,project(club.center,79,80));
+ const clubPoint=club.at(-1.28,-3.53);
+ data.landmarks.L20=['欣苑活动室',clubPoint,'生活'];
+ anchors.L20=point(club.at(0,3.9));join(clubJunction,anchors.L20);
  const court=[
    wall('B05',11,.53,nodes[91]),yard,wall('B05',5,.52,nodes[91])
  ];
@@ -73,7 +132,7 @@ export function survey(data,basis,lerp){
  const sign=wall('B05',3,.835,nodes[87]);
  const screen=wall('B05',11,.81,nodes[91]);
  const courtyardStore=wall('B05',5,.173,nodes[91]);
- const dorms={B06:home,B05:yard,B18:six,B13:college,B12:reform};
+ const dorms={B06:home,B05:yard,B18:six,B13:college,B12:reform,B10:one,B07:two};
  const shops=data.edits.shops;
  function updateShop(id,ref,width,depth,detail){
    const {center,az,at}=ref;
@@ -90,6 +149,11 @@ export function survey(data,basis,lerp){
  const landing=point(store.at(0,8.24)),entrance=point(store.at(0,1.79));
  join(storeJunction,landing);join(landing,entrance);
  anchors.L02=entrance;
+ // Follow the orange sign, round the corner of Xin 5 and approach the blue
+ // canopy from the side. A straight line here would enter the shop wall.
+ const marketPath=[walkOut,point(sign.at(-3,4)),point(store.at(10.76,5.44)),point(store.at(5.4,8.24)),landing];
+ for(let i=1;i<marketPath.length;i++)join(marketPath[i-1],marketPath[i]);
+ food.marketPath=marketPath;
  const facultyJunction=split(82,83,project(college.center,82,83));
  anchors.B13=point(college.at(0,5.19));join(facultyJunction,anchors.B13);
  // Separate from the through road that runs behind the college.
@@ -110,11 +174,12 @@ export function survey(data,basis,lerp){
  nodes[inside]=gate.at(0,5.9);
  const street=edges.find(e=>e[0]===inside&&e[1]===outside||e[1]===inside&&e[0]===outside);
  const apron=point(gate.at(0,-5.7));
+ join(gateEnd,apron,'guiWalk');
  street[0]=outside;street[1]=apron;
  for(const side of [-1,1]){
    const a=point(gate.at(side*4.34,-2.25)),b=point(gate.at(side*4.34,2.25));
    const path=side<0?[apron,a,b,inside]:[inside,b,a,apron];
    for(let i=1;i<path.length;i++)join(path[i-1],path[i],side<0?'gateIn':'gateOut',543815810)
  }
- return {frame,wall,home,court,yard,dorms,six,platform,college,reform,store,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,guiFront,lookout}
+ return {frame,wall,home,one,two,ends,backs,club,clubRing,staffParts,customClubWall,clubJunction,courtEntries,court,yard,dorms,six,platform,college,reform,store,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,skyline,guiFront,lookout}
 }
