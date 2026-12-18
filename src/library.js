@@ -79,10 +79,10 @@ export function buildLibrary(scene,kit){
  }
  const {half,rise,run,front,steps}=entrance,base=.054;
  const bottom=rise+base;
- q(0,1.73,bottom/2,half*2,bottom,4.46,'#54534d');
+ q(0,1.73,(bottom-.012)/2,half*2,bottom-.012,4.46,'#54534d');
  for(let i=0;i<steps;i++){
    const depth=front+(i+.5)*run,top=bottom-i*rise/steps;
-   q(0,depth,top/2,half*2,top,run+.006,'#5d5e5a');
+   q(0,depth,(top-.027)/2,half*2-.016,top-.027,run,'#5d5e5a');
    q(0,depth,top-.014,half*2,.028,run+.026,'#99958b');
    q(0,depth+.138,top+.001,half*2,.004,.034,'#cbc6b6');
    for(let j=-13;j<=13;j++)q(j*1.14,depth,top+.001,.01,.004,run-.012,'#545552')
@@ -191,7 +191,7 @@ function buildSide({plane,posts},glass){
  q((s.x+s.top)/2,s.z,top/2,s.top-s.x,top,s.width,'#8a8a81');
  for(let i=0;i<s.steps;i++){
    const y=top-s.rise*i/s.steps,x=s.top+s.run*(i+.5);
-   q(x,s.z,y/2,s.run+.01,y,s.width,'#787771');
+   q(x,s.z,(y-.042)/2,s.run,y-.042,s.width-.016,'#787771');
    q(x,s.z,y-.023,s.run+.028,.046,s.width,'#aeaead')
  }
  for(const d of [-1,1])q(48.2,s.z+d*2.84,2.1,.23,4.2,.84,'#d2d5d2');

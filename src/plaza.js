@@ -51,7 +51,7 @@ export function buildPlaza(scene,kit){
  squareDisplays(scene,kit);
  for(const side of [-1,1]){
    q(23.84*side,38,.274,21.7,.46,2.41,'#3b522e');
-   for(let i=0;i<65;i++)q((13.21+i*.33)*side,37.87,.51+rng()*.08,.35,.21,1.83,i%3?'#8e8a39':'#ac9e37');
+   for(let i=0;i<65;i++)q((13.21+i*.33)*side,37.87,.51+rng()*.08,.33,.21,1.83,i%3?'#8e8a39':'#ac9e37');
    q(25.67*side,31.1,.562,3.35,.146,.65,'#a6a193');
    for(const i of [-1,1])q(25.67*side+i*1.23,31.1,.297,.25,.5,.57,'#928f86')
  }

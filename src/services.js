@@ -98,7 +98,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  selectable('A15',frontPoint(0,2.4),az,2.23,17.52,4.41,.2);
  selectable('L05',frontPoint(u,panelOffset+.3),az,4.65,4.58,9.28,.5);
  // Straight two-flight stairs. The sloped rails follow the same rise and run as walking.
- q(u,top/2,rise/2,w,rise,top+.01,'#b1a895');
+ q(u,top/2,(rise-.082)/2,w-.021,rise-.082,top,'#b1a895');
  q(u,top/2,rise-.048,w,.096,top+.016,'#d2c9bc');
  q(u,top+run+landing/2,rise/4,w,rise/2,landing+.01,'#bbb2a2');
  const railGeo=new T.CylinderGeometry(.047,.047,1,8);
@@ -114,7 +114,7 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  for(const start of [top,top+run+landing]){
    for(let i=0;i<steps;i++){
      const depth=run/steps,v=start+(i+.5)*depth,h=stairHeight(v-depth/2);
-     q(u,v,h/2,w,h,depth+.006,i%2?'#b4ab9c':'#b8ae9f');
+     q(u,v,h/2,w,h,depth,i%2?'#b4ab9c':'#b8ae9f');
      q(u,v+depth*.27,h+.006,w-.04,.014,.054,'#736c62');
      for(const side of [-1,1])q(u+side*(w/2-.2),v,h+.011,.082,.023,depth,'#efb53c')
    }

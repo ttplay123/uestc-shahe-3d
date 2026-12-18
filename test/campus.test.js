@@ -34,7 +34,8 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,86);
+  assert.equal(list.length,87);
+  assert.equal(match('眺望台')[0].id,'B04');
   assert.equal(match('阳光餐厅右侧门')[0].id,'L14');
   assert.ok(!list.some(p=>p.id===data.edits.construction.history.building.id));
   for(const p of list){

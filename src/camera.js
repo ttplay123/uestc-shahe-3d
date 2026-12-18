@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
-import {xinDoors,lookout,roadLines,lockers,stoops} from './xin-layout.js';
+import {xinDoors,lookout,onLookout,terrace,brickLanes,roadLines,lockers,stoops} from './xin-layout.js';
+import {apron as guiApron,outdoorSeats,outline,forecourt,gallery,shopfronts} from './gui-terrace.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
 import {v3} from './architecture.js';
 import {world,groundImage} from './environment.js';
@@ -33,6 +34,7 @@ const spots={
  libraryLane:[[...sitePoint(11.76,38.38),12.66],[...sitePoint(11.64,11.13),.97]],
  C01:[[...sitePoint(50,87),58],[...sitePoint(42,-24),5]],
  T02:[[-192,-207,23],[-223.5,-161.98,3.9]],
+ B04:[[...lookout.at(-2.5,2.72),9.8],[...lookout.at(1.47,-21),3.56]],
  S05:[[-92,-106,61],[-117.44,-30.34,0]],
  S06:[[-67,147,44],[-119.79,194.04,1.4]],
 
@@ -76,7 +78,7 @@ for(const [id,u,d,h,z] of [
  ['B05',.83,22.19,4.63,2.66],['B06',-1.05,13.09,3.04,2.72],
  ['B12',1.1,9.15,3.01,2.43],['B13',3.43,11.75,2.91,2.68],
  ['B18',-2.25,9.73,3.23,2.62],['L02',1.15,12.42,2.39,2.29],
- ['L06',-2.03,8.43,2.78,1.65],['B09',1.62,12.38,2.55,3.18],
+ ['L06',-2.03,8.43,2.78,1.65],['B09',1.38,16.69,2.55,4.41],
  ['G04',.92,14.27,2.54,1.79],['T01',.68,9.54,2.76,1.78]
 ]){
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,z]]
@@ -132,7 +134,7 @@ function bird(key){
  let vals=spots[key];
  const portrait=narrow();
  if(portrait){
-   const close={B05:[0,12.6,2.72,2.84],B13:[.63,16.56,2.52,2.92],B06:[0,13.41,2.12,2.65],L06:[.68,8.14,2.1,1.71]};
+   const close={B05:[0,12.6,2.72,2.84],B13:[.63,16.56,2.52,2.92],B06:[0,13.41,2.12,2.65],B09:[-.78,15.48,2.09,3.97],L06:[.68,8.14,2.1,1.71]};
    if(close[key]){
      const [u,v,y,z]=close[key],[center,az]=fronts[key];
      const at=basis(center,az);
@@ -412,7 +414,7 @@ export async function makeCamera(ui){
       for(const [ids,w] of roadLines)for(let i=1;i<ids.length;i++){
         polygon([[data.network.nodes[ids[i-1]],data.network.nodes[ids[i]]]],null,'#dbd9ce',w)
       }
-      polygon([[xin.home.at(-30,7.92),xin.home.at(34,7.92)]],null,'#d1a894',8.61)
+      for(const [a,b,c,d] of brickLanes)polygon([[xin.home.at(a,b),xin.home.at(c,b),xin.home.at(c,d),xin.home.at(a,d)]],'#d1a894',null)
     }
     for(const b of data.buildings){
       for(const ring of b.rings)polygon(ring,selection?.id===b.id?'#016e58':small?'#719188':'#e7dfd3',small?'#597869':'#7e847a',.8/s)
@@ -436,14 +438,23 @@ export async function makeCamera(ui){
       }
     }
     if(s>1.5){
-      for(const {face,w,foot} of stoops){
+      const {left,right,front,edge}=terrace;
+      polygon([[lookout.at(left,front),lookout.at(left,edge),lookout.at(right,edge),lookout.at(right,front)]],'#dedbcb','#967f69',.86/s);
+      for(const {face,w,foot,back} of stoops){
         const {at}=face;
-        polygon([[at(-w/2,0),at(w/2,0),at(w/2,foot),at(-w/2,foot)]],face===xin.store?'#699bb9':'#cfc6b7','#faf9ef',.69/s)
+        polygon([[at(-w/2,back),at(w/2,back),at(w/2,foot),at(-w/2,foot)]],face===xin.store?'#699bb9':'#cfc6b7','#faf9ef',.69/s)
       }
       for(const [f,w] of lockers)polygon([[f.at(-w/2,0),f.at(w/2,0)]],null,'#d4a23e',1.12);
       for(const {face:{at},width:w} of xinDoors){
         polygon([[at(-w*.57,.37),at(w*.57,.37),at(0,2.62)]],'#0f635d','#fff',.82/s)
       }
+    }
+    if(s>1.1){
+      const {facade,depth,left,right,foot}=guiApron;
+      polygon([forecourt],'#edeae2',null);
+      polygon([[...outline(0),...outline(depth).reverse()]],'#d3dfd1','#6b877b',.79/s);
+      polygon([[facade.at(left,depth),facade.at(right,depth),facade.at(right,foot),facade.at(left,foot)]],'#cfc6b7','#faf9ef',.65/s);
+      for(const [f,u,v] of outdoorSeats)polygon([[f.at(u-.72,v),f.at(u+.72,v)]],null,'#9d7648',.87)
     }
     polygon([[gui.court.center,gui.street.center]],null,'#fff9ef',2.25+.62/s);
     polygon([[gui.court.center,gui.street.center]],null,'#97ab9c',1.14+.3/s);
@@ -518,6 +529,12 @@ export async function makeCamera(ui){
    const room=hallZone(p);
    if(room)return room;
    if(inGui(p))return '桂苑餐厅 · 一楼';
+   const patio=gallery(p);
+   if(patio){
+     const shop=shopfronts.find(s=>s.face===patio.face&&s.lo<patio.x&&s.hi>patio.x);
+     if(shop)return shop.name;
+     if(patio.face!==guiApron.facade||Math.abs(patio.x)>3)return '桂苑餐厅 · 檐下座位'
+   }
    if(d2(p,gui.street.center)<8.3)return places.L11.name;
    if(d2(p,gui.court.center)<10.8)return '桂苑餐厅院内门';
    if(d2(p,indoorPortals.L08)<6.3)return places.L08.name;
@@ -538,7 +555,7 @@ export async function makeCamera(ui){
    if(wanHeight(p)>.02)return places.L13.name;
    if(walkHeight(p)>.1)return places.L05.name;
    if(p[0]<-220){
-     if(d2(p,lookout.center)<9.5)return '观景台';
+     if(onLookout(p)||d2(p,lookout.center)<9.5)return '观景台';
      if(d2(p,xin.platform.center)<6.63)return '欣6平台';
      if(d2(p,xin.store.center)<8.37)return places.L02.name;
      for(const {face,id} of xinDoors)if(d2(p,face.center)<5.86)return places[id].name

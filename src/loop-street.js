@@ -147,7 +147,7 @@ export function loopStreet(scene,kit){
    if(kind==='hedge'){
      for(let i=0;i<n*4;i++){
        const t=l*(i+.5)/(4*n)-l/2;
-       panel(t,0,.349,l/(4*n)+.02,.66+Math.sin(t)*.065,.7,i%3?'#364b34':'#4e5633')
+       panel(t,0,.349,l/(4*n),.66+Math.sin(t)*.065,.7,i%3?'#364b34':'#4e5633')
      }
      continue
    }
@@ -265,7 +265,7 @@ function loopGarage({plane,posts,label,lobby,glowing}){
  draw(0,-4.22,.078,9.58,.156,9.31,'#484f50');
  draw(-1.56,-4.77,1.57,6.07,2.92,.19,'#1b252d');
  for(let i=0;i<11;i++){
-   draw(-1.56,-4.6+i*.33,.21,6.14,.094,.342,['#232a31','#282d35','#2f3437','#343639','#373d43','#40474a'][Math.floor(i/2)]);
+   draw(-1.56,-4.6+i*.33,.21,6.14,.094,.33,['#232a31','#282d35','#2f3437','#343639','#373d43','#40474a'][Math.floor(i/2)]);
    draw(-1.56,-4.37+i*.33,2.73,6.11,.096,.052,iron)
  }
  for(const x of [-4.58,1.51]){

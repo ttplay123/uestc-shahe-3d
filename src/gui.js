@@ -1,11 +1,12 @@
 import {basis,data,d2} from './places.js';
+import {gallery,patioLevel,guiOutdoorBlocked,apron} from './gui-terrace.js';
 
 const source=data.edits.gui;
 const {street,court}=source;
 const axis=Math.atan2(street.center[1]-court.center[1],street.center[0]-court.center[0]);
 const length=d2(court.center,street.center);
 const c=Math.cos(axis),s=Math.sin(axis);
-export const gui={...source,axis,length,opening:4.08,lintel:3.15,half:7.65};
+export const gui={...source,axis,length,opening:4.08,lintel:3.39,half:7.65};
 const at=basis(court.center,axis);
 export const alongGui=(t,x=0)=>at(t,x);
 export const guiDoors=[street,court].map(d=>({...d,c:Math.cos(d.az),s:Math.sin(d.az),at:basis(d.center,d.az)}));
@@ -20,7 +21,7 @@ export function doorLocal(d,[x,y]){
  const dx=x-d.center[0],dy=y-d.center[1];
  return [dx*d.c+dy*d.s,dx*d.s-dy*d.c]
 }
-const near=([x,y])=>x>=-296&&x<=-249&&y>=-174&&y<=-132;
+const near=([x,y])=>x>=-309&&x<=-249&&y>=-184&&y<=-120;
 export function inGui(p){
  if(!near(p))return false;
  const [,x]=guiLocal(p);
@@ -29,6 +30,7 @@ export function inGui(p){
 export function guiSpace(p,eye){
  if(!near(p))return;
  const r=eye?.16:.42;
+ if(guiOutdoorBlocked(p,r))return false;
  const [t,x]=guiLocal(p);
  const [u,v]=doorLocal(guiDoors[0],p),[a,b]=doorLocal(guiDoors[1],p);
  // The street facade lies on the parcel boundary. The apron joins the north bridge stair.
@@ -52,21 +54,21 @@ export function guiSpace(p,eye){
  if(Math.abs(t-length*.5)<7.48+r&&Math.abs(x)>5.86-r)return false;
  return true
 }
-export function guiLevel(p){
+export function guiLevel(p,feet=false){
  if(!near(p))return 0;
+ const step=patioLevel(p,feet);
+ if(step)return step;
  if(inGui(p))return .082;
- for(const d of guiDoors){
-   const [u,v]=doorLocal(d,p);
-   if(v>=0&&v<=3.96&&Math.abs(u)<(d===guiDoors[0]?4.4:6.9))return .08
- }
+ const [u,v]=doorLocal(guiDoors[0],p);
+ if(v>=0&&v<=3.96&&Math.abs(u)<4.4)return .08;
  return 0
 }
 export function guiCeiling(p){
  if(!near(p))return Infinity;
  for(const d of guiDoors){
    const [u,v]=doorLocal(d,p);
-   if(Math.abs(u)<2.95&&Math.abs(v)<.83)return 2.54;
+   if(Math.abs(u)<2.95&&Math.abs(v)<.83)return d.id==='B09'?apron.height+2.4:2.54;
    if(d.id==='L11'&&v>=0&&v<3.1&&Math.abs(u)<4.5)return 2.83
  }
- return inGui(p)?3.11:Infinity
+ return gallery(p)?3.74:inGui(p)?3.11:Infinity
 }

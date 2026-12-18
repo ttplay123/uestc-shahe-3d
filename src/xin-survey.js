@@ -2,6 +2,10 @@
 // (including the building catalogue and 2D fallback) see the same corrections.
 export function survey(data,basis,lerp){
  const block=Object.fromEntries(data.buildings.map(b=>[b.id,b]));
+ // The side and front views from the tunnel meet at these two context
+ // footprints. The red residential block has no mapped floor count.
+ const streetBlocks=data.context.blocks.filter(([,r,id])=>[733459024,846885149].includes(id));
+ for(const b of streetBlocks)if(b[0]==null&&b[2]===846885149)b[0]=6;
  const net=data.network,{nodes,anchors,edges}=net;
  const point=p=>nodes.push(p)-1;
  const join=(a,b,k='xinPath',id=0)=>edges.push([a,b,k,id]);
@@ -15,6 +19,26 @@ export function survey(data,basis,lerp){
    return ((p[0]-x)*dx+(p[1]-y)*dy)/(dx*dx+dy*dy)
  };
  const ring=(at,w,d)=>[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([s,t])=>at(s*w/2,t*d/2));
+ // Keep both ends of the mapped courtyard frontage and the street door.
+ // The centre of the old straight segment put the entrance halfway along
+ // the glazed dining bay. Align it with the bend opposite the road corner.
+ const restaurant=block.B09,food=data.edits.gui,door=food.court;
+ const facade=frame(basis(door.center,door.az)(-9.1,0),door.az);
+ const outline=restaurant.rings[0][0],hinge=facade.at(-3.05,0);
+ outline.splice(9,2,hinge);
+ restaurant.flags.push('院内立面折角按实拍估计');
+ restaurant.area=Math.round(Math.abs(outline.slice(1).reduce((v,p,i)=>v+outline[i][0]*p[1]-outline[i][1]*p[0],0))*.5);
+ for(const part of data.solid)if(data.buildings[part[0]]===restaurant)part[2]=restaurant.rings;
+ Object.assign(door,{center:facade.center,wall:[hinge,outline[8]],ring:ring(facade.at,door.width,door.depth)});
+ nodes[food.inner]=door.center;
+ // The recorded footpath now follows the outer rail, not the tables.
+ for(const [i,u,v] of [[289,23.61,8.92],[290,19.54,7.48],[291,11.73,7.22],
+   [anchors.B09,.44,7.14],[292,-10.9,10.1],[293,-17.69,12.92],[294,-18.85,13.54],
+   [295,-19.34,14.59],[296,-18.65,15.58],[297,-14.16,16.13],[298,-11.59,9.04],[299,-10.13,11.71]]){
+   nodes[i]=facade.at(u,v)
+ }
+ const wing=frame(hinge,Math.atan2(hinge[1]-outline[0][1],hinge[0]-outline[0][0]));
+ const guiFront={facade,wing,corner:-3.05,end:facade.local(outline[8])[0],start:wing.local(outline[0])[0]};
  function frame(center,az){
    const c=Math.cos(az),s=Math.sin(az);
    return {center,az,at:basis(center,az),local:([x,y])=>[(x-center[0])*c+(y-center[1])*s,(x-center[0])*s-(y-center[1])*c]}
@@ -73,6 +97,12 @@ export function survey(data,basis,lerp){
  anchors.B12=dormApproach;
  const bend=split(77,81,.26),lead=point([-269,-196.6]);
  join(anchors.T01,lead);join(lead,bend);
+ // A visit ends out on the viewing terrace. Only the approach to the
+ // head of the stairs is recorded on the source map.
+ const end=nodes[286],spur=nodes[287];
+ const lookout=frame(end,Math.atan2(end[1]-spur[1],end[0]-spur[0])-Math.PI/2);
+ anchors.B04=point(lookout.at(0,-14.6));
+ join(286,anchors.B04);
  // A gate viewed from inside: u increases towards the outbound lane.
  const gateData=data.edits.gates.find(g=>g.id==='G04'),gate=frame(gateData.center,gateData.az);
  gateData.width=11.72;gateData.ring=ring(gate.at,11.72,3.6);
@@ -86,5 +116,5 @@ export function survey(data,basis,lerp){
    const path=side<0?[apron,a,b,inside]:[inside,b,a,apron];
    for(let i=1;i<path.length;i++)join(path[i-1],path[i],side<0?'gateIn':'gateOut',543815810)
  }
- return {frame,wall,home,court,yard,dorms,six,platform,college,reform,store,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction}
+ return {frame,wall,home,court,yard,dorms,six,platform,college,reform,store,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,guiFront,lookout}
 }

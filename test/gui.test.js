@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {data,places,d2,match,list} from '../src/places.js';
-import {canWalk,canChooseVia,routeFrom,sampleRoute,turns} from '../src/routes.js';
+import {data,places,d2,match,list,lerpXY} from '../src/places.js';
+import {canWalk,canChooseVia,routeFrom,sampleRoute,turns,contains} from '../src/routes.js';
 import {standing} from '../src/entrances.js';
 import {gui,guiDoors,guiSeats,guiPillars,alongGui,guiLocal,inGui} from '../src/gui.js';
 import {openWalls,partitionHeight,doorFraction} from '../src/hall.js';
-import {advance,groundLevel,walkingSpeed,runningSpeed,followCamera,cameraCeiling} from '../src/walking.js';
+import {advance,groundLevel,footLevel,walkingSpeed,runningSpeed,followCamera,cameraCeiling} from '../src/walking.js';
+import {apron,bays,cycads,gallery,outdoorSeats,pots,shopfronts,forecourt} from '../src/gui-terrace.js';
+import {approachingDoor} from '../src/closed-doors.js';
+import {roadLines} from '../src/xin-layout.js';
 import {portal,tunnel,tunnelLocal,tunnelWorld} from '../src/passage.js';
 
 test('The Xinjiang counter faces the alley from the right-hand short wall with the grill outside',()=>{
@@ -45,6 +48,75 @@ test('Both facades have open lintels and closed flanks. Service counters, benche
  }
  for(const [t,x] of [...guiSeats,...guiPillars,[12,6.07],[12,-6.07]]){
    const p=alongGui(t,x);assert.ok(inGui(p));assert.ok(!canWalk(p)&&!canWalk(p,true))
+ }
+});
+test('Guiyuan entrance steps, threshold and both covered aisles can be walked in either direction',()=>{
+ const {facade:f,wing,corner,bevel,height,depth,count,foot}=apron;
+ const treads=new Set();
+ let previous=0;
+ for(let z=foot+.04;z>=-4;z-=.02){
+   const p=f.at(0,z),level=groundLevel(p);
+   assert.ok(canWalk(p)&&Math.abs(level-previous)<.011);
+   if(z<foot&&z>depth){
+     treads.add(footLevel(p).toFixed(3));
+     assert.ok(footLevel(p)>=level-.001&&footLevel(p)-level<=height/count+.001)
+   }
+   previous=level
+ }
+ assert.equal(treads.size,4);
+ for(const v of [1.36,1.46,1.56]){
+   const joint=f.at(corner+bevel*v,v);
+   assert.ok(d2(joint,wing.at(-bevel*v,v))<.0001);
+   const path=[wing.at(-19,v),joint,f.at(0,v),f.at(22.45,v)];
+   for(const run of [false,true])for(const points of [path,[...path].reverse(),[f.at(0,7),f.at(0,-4)],[f.at(0,-4),f.at(0,7)]]){
+     let p=points[0];
+     for(const q of points.slice(1)){
+       const yaw=Math.atan2(q[0]-p[0],q[1]-p[1]);
+       const end=advance(p,yaw,1,0,d2(p,q)/(run?runningSpeed:walkingSpeed),run);
+       assert.ok(d2(q,end)<.001);
+       if(points.length>2){
+         for(let i=0;i<=20;i++){
+           const loc=lerpXY(p,q,i/20),view=followCamera(loc,yaw,0);
+           assert.ok(gallery(loc)&&groundLevel(loc)===height);
+           assert.ok(canWalk(view.pt,true)&&view.y<=cameraCeiling(view.pt)+.001)
+         }
+       }
+       p=end
+     }
+   }
+ }
+});
+test('The fixed window, single red storefront, seating and railing are solid on the surveyed sides',()=>{
+ const {facade:f,wing,depth}=apron;
+ assert.deepEqual(shopfronts.map(s=>s.face),[wing,wing,f]);
+ assert.ok(shopfronts[0].hi<shopfronts[1].lo&&shopfronts[1].hi<0);
+ assert.ok(shopfronts[2].lo>14&&shopfronts[2].name.includes('江湖爆炒')&&shopfronts[2].name.includes('铁板食堂'));
+ for(const key of ['欣苑里小火锅','南北小味','江湖爆炒','铁板食堂'])assert.equal(match(key)[0].id,'B09');
+ for(const x of [3.4,5.3,6.4,8.67]){
+   const pos=f.at(x,1.41);
+   assert.ok(!approachingDoor(pos,-f.az,groundLevel(pos)));
+   const stop=advance(pos,-f.az,1,0,1,true);
+   assert.ok(f.local(stop)[1]>.87&&!inGui(stop))
+ }
+ const blocked=p=>assert.ok(!canWalk(p)&&!canWalk(p,true),p.toString());
+ for(const {face,lo,hi,posts} of bays){
+   for(const x of posts)blocked(face.at(x,depth-.17));
+   blocked(face.at((lo+hi)/2,depth-.11))
+ }
+ for(const [face,x,z] of outdoorSeats)blocked(face.at(x,z));
+ for(const x of pots)blocked(f.at(x,depth+.38));
+ for(const x of cycads)blocked(f.at(x,depth+.66));
+ for(const {face,lo,hi} of shopfronts)blocked(face.at((lo+hi)/2,.5));
+ const {nodes}=data.network;
+ for(const [ids,,kind] of roadLines){
+   if(kind!=='slabs')continue;
+   for(let j=1;j<ids.length;j++){
+     const a=nodes[ids[j-1]],b=nodes[ids[j]];
+     for(let i=0;i<=50;i++){
+       const pt=lerpXY(a,b,i/50);
+       assert.ok(contains(pt,forecourt)||Math.min(d2(pt,nodes[82]),d2(pt,nodes[87]))<2.94,'paving at '+pt)
+     }
+   }
  }
 });
 test('Holding forward on either side walks or runs through Guiyuan to daylight with an unobstructed camera',()=>{

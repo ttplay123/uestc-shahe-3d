@@ -12,7 +12,7 @@ import {treeBlocked} from './trees.js';
 import {loopBlocked} from './loop-layout.js';
 import {windowBlocked} from './windows.js';
 import {libraryBlocked} from './library-layout.js';
-import {xinBlocked} from './xin-layout.js';
+import {xinBlocked,onLookout} from './xin-layout.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
 const graph={},strict={},diningGraph={},courtyard={};
@@ -139,6 +139,9 @@ export function turns(route){
    if(turn)text=turn;
    else if(s.kind==='gateIn'&&prev?.kind!==s.kind)text='从外卖柜旁的蓝棚进入欣苑';
    else if(s.kind==='gateOut'&&prev?.kind!==s.kind)text='走右侧蓝棚出苑';
+   else if(s.from===nodes[287]&&s.to===nodes[286])text='沿台阶走上欣苑观景台';
+   else if(s.to===nodes[anchors.B04])text='直走到临街护栏前';
+   else if(s.from===nodes[anchors.B04])text='沿原路返回，走下观景台';
    else if(s.kind==='xinPath'&&s.from===nodes[anchors.T01])text='出隧道向前，走到欣6平台前';
    else if(s.from===nodes[anchors.T01]&&s.to===nodes[76])text='出隧道往左后方走，前往欣苑大门';
    else if(s.from===nodes[anchors.B06]&&s.to===nodes[132])text='出欣3左转，走到红砖院道尽头';
@@ -201,9 +204,15 @@ for(const b of data.buildings){
  if(b.kind==='roof'||['A49','A50'].includes(b.id))continue;
  for(const poly of b.rings){
    const xs=poly[0].map(p=>p[0]),ys=poly[0].map(p=>p[1]);
-   walls.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),poly])
+   walls.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),poly,b.id])
  }
 }
+// Context blocks are scenery outside the walking map. Only an orbiting
+// camera close to a boundary can reach them.
+const neighbours=data.context.blocks.map(([,poly])=>{
+ const x=poly[0].map(p=>p[0]),y=poly[0].map(p=>p[1]);
+ return [Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y),poly]
+});
 function touches([x,y],ring,r){
  for(let i=1;i<ring.length;i++){
    const [a,b]=ring[i-1],[u,v]=ring[i];
@@ -213,6 +222,26 @@ function touches([x,y],ring,r){
    if((x-a-dx*t)**2+(y-b-dy*t)**2<r*r)return true
  }
  return false
+}
+export const onCampus=p=>data.campus.some(g=>contains(p,g[0]));
+// At an unmapped edge use the actual tangent, not a discretised normal.
+// This keeps the heading stable when holding a diagonal against the fence.
+export function perimeterStep(p,q){
+ if(onCampus(q)||!onCampus(p))return;
+ const dx=q[0]-p[0],dy=q[1]-p[1];
+ for(const [ring] of data.campus){
+   for(let i=1;i<ring.length;i++){
+     const [a,b]=ring[i-1],x=ring[i][0]-a,y=ring[i][1]-b;
+     const det=x*dy-y*dx;
+     if(Math.abs(det)<1e-10)continue;
+     const u=((p[0]-a)*dy-(p[1]-b)*dx)/det;
+     const t=((p[0]-a)*y-(p[1]-b)*x)/det;
+     if(u<0||u>1||t<0||t>1)continue;
+     const projection=(x*dx+y*dy)/(x*x+y*y);
+     if(Math.abs(projection)*Math.hypot(x,y)<.15*Math.hypot(dx,dy))return p;
+     return [p[0]+x*projection,p[1]+y*projection]
+   }
+ }
 }
 export function canWalk(p,camera=false){
  const[x,y]=p;
@@ -247,14 +276,25 @@ export function canWalk(p,camera=false){
  const passage=path?undefined:tunnelSpace(p,r);
  if(passage!==undefined)return passage;
  if(gui!==undefined)return gui;
- if(!path&&!gate&&d2(p,places.G00.entry)>.64&&!data.campus.some(g=>contains(p,g[0]))&&!data.network.edges.some(([u,v,t])=>{
-   if(t!=='tunnel'&&t!=='stairs')return false;
-   const a=nodes[u],b=nodes[v];return d2(a,p)+d2(p,b)<d2(a,b)+.28
- }))return false;
+ if(!path&&!gate&&d2(p,places.G00.entry)>.64&&!onCampus(p)){
+   // The edge of a survey is not a wall. Give the trailing lens room for a
+   // full turn. The walker, physical walls, shops, gates and rails stay solid.
+   if(eye){
+     if(!data.campus.some(([ring])=>touches(p,ring,4.5)))return false;
+     for(const [x0,y0,x1,y1,poly] of neighbours){
+       if(x<x0-r||x>x1+r||y<y0-r||y>y1+r)continue;
+       if(contains(p,poly[0])||touches(p,poly[0],r))return false
+     }
+   }else if(!data.network.edges.some(([u,v,t])=>{
+     if(t!=='tunnel'&&t!=='stairs')return false;
+     const a=nodes[u],b=nodes[v];return d2(a,p)+d2(p,b)<d2(a,b)+.28
+   }))return false
+ }
  if(inCovered(p,r))return true;
  const clearance=r+.2;
- for(const[x0,y0,x1,y1,poly]of walls){
+ for(const[x0,y0,x1,y1,poly,id]of walls){
   if(x<x0-clearance||x>x1+clearance||y<y0-clearance||y>y1+clearance)continue;
+  if(id==='B04'&&onLookout(p))continue;
   if(contains(p,poly[0])&&!poly.slice(1).some(h=>contains(p,h))||poly.some(ring=>touches(p,ring,clearance)))return false
  }
  return true;

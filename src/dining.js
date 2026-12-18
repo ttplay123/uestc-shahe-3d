@@ -112,7 +112,7 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
      }
    }
  }
- room(frontX,-(l+exit)/2,.049,4.76,.058,exit-l+.12,'#d5cbb8');
+ room(frontX,-(l+exit)/2,.049,4.76,.058,exit-l,'#d5cbb8');
  // Two glazed wall sections meet at the change of facade direction.
  const pane=new T.MeshPhongMaterial({color:'#8eafc9',transparent:true,opacity:.32,depthWrite:false,shininess:78});
  for(const {a,b} of diningWindows){
@@ -125,7 +125,7 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
    for(let j=0;j<=count;j++){
      frame(j*len/count,2.36,j%3?.068:.13,2.96,.16,j%3?'#afb6b4':'#647277')
    }
-   for(const y of [.96,2.27,3.77])frame(len/2,y,len,.083,.16,'#96a5a6')
+   for(const y of [.96,2.27,3.77])frame(len/2,y,len,.083,.187,'#96a5a6')
  }
  for(const {x,t,w,d,kind} of dividers){
    if(kind==='returns'){
@@ -262,11 +262,11 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
    const bays=Math.max(1,Math.round(len/3.27)),pitch=len/bays;
    slab(0,-d/2,.562,len,.977,d,whiteTile?'#f2f3ed':milk?'#ab473c':'#c8bb9e');
    slab(0,.004,.16,len,.17,.06,'#5a5650');
-   slab(0,-d/2+.04,1.07,len,.117,d+.07,'#e2ddd1');
+   slab(0,-d/2+.04,1.07,len+.035,.117,d+.07,'#e2ddd1');
    slab(0,.098,1.064,len,.059,.078,silver);
    {
-     slab(0,.17-d,2.025,len,4.05,.21,'#737975');
-     for(const s of [-1,1])slab(s*(len/2-.067),-d/2,2.01,.13,4.02,d,ivory);
+     slab(0,.17-d,2.025,len-.225,4.05,.21,'#737975');
+     for(const s of [-1,1])slab(s*(len/2-.067),-d/2,2.01,.13,4.02,d+.047,ivory);
      for(const y of [1.85,2.59])slab(0,.5-d,y,len-.1,.077,.64,silver);
      slab(0,-d*.5,3.457,len,1.15,d,ivory);
      slab(0,.052,3.426,len-.078,.9,.151,color);

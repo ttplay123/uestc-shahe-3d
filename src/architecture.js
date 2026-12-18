@@ -4,6 +4,7 @@ import {buildXinyuan} from './xin-scene.js';
 import {inXinRoad} from './xin-layout.js';
 import {serviceFronts} from './neighbourhood.js';
 import {guiRoom} from './gui-room.js';
+import {isCourtWall} from './gui-terrace.js';
 import {cover,coveredSides} from './covered.js';
 import {clearOfCrossing} from './crossings.js';
 import {underpass,portals,portal} from './passage.js';
@@ -201,11 +202,12 @@ export function architecture(scene,low,reflection){
    const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):fac(style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id;
    pick.push(mesh);scene.add(mesh);
-   if(isRoof||b.id==='A58')return;
+   if(isRoof||b.id==='A58'||b.id==='B04')return;
    for(const ring of poly){
     for(let j=1;j<ring.length;j++){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
      if(l<.5)continue;
+     if(b.id==='B09'&&isCourtWall(p,q))continue;
      segment(p,q,h+.23,.29,.47,'#e5dfd2',roofPieces);
      if(l>3.5)segment(p,q,h-.11,.72,.23,'#bfb6a6',roofPieces);
      if(l>5&&style!=='gym'&&!(isDining&&partitionHeight(p,q))){
@@ -283,7 +285,7 @@ export function architecture(scene,low,reflection){
    m(u,1.37,2.74,4.4,3.7,.2,'#463c33');
    m(u,1.53,3.15,3.8,2.83,.17,'#38484b',lobby);
    for(let j=-2;j<=2;j++)m(u+j*.96,1.65,3.1,.09,2.88,.08,'#c7a273');
-   m(u,1.65,3.68,3.85,.09,.08,'#b49770');
+   m(u,1.665,3.68,3.85,.09,.09,'#b49770');
  }
  for(const u of mainPosts){
    col(main,u,4.13,5.51,.83,'#dfc9a4');
@@ -386,7 +388,7 @@ export function architecture(scene,low,reflection){
  // Raked spectator benches and edge of the field.
  for(let k=0;k<10;k++){
    const z=.46+(9-k)*.43;
-   box([-225+k*1.22,88],z/2,1.24,z,116.4,0,k%3?'#c3b8a2':'#c9c0af');
+   box([-225+k*1.22,88],z/2,1.22,z,116.4,0,k%3?'#c3b8a2':'#c9c0af');
    for(let i=-4;i<=4;i++)box([-224.7+k*1.22,88+i*12],z+.28,.44,.5,10.1,0,(Math.abs(i)+k)%5===0?'#dedacf':'#547f9a');
  }
  box([-222.2,88],10.65,16,.48,119,0,'#e1ded1');
@@ -511,9 +513,9 @@ export function architecture(scene,low,reflection){
      q(0,.17,3.47,5.48,.09,.72,'#9b9f9f');
      q(0,.26,3.57,.81,.083,.22,'#e8f4ff',streetlamps);
      for(const side of [-1,1]){
-       q(side*2.39,-4.48,1.41,.28,3.59,7.24,white);
-       for(let j=0;j<7;j++)q(side*2.239,-1.05-1.13*j,1.42,.018,3.67,.022,edge);
-       for(let h=0;h<4;h++)q(side*2.232,-4.49,.25+.84*h,.021,.019,7.2,edge)
+       q(side*2.39,-4.48,1.41,.304,3.59,7.24,white);
+       for(let j=0;j<7;j++)q(side*2.229,-1.05-1.13*j,1.42,.018,3.67,.022,edge);
+       for(let h=0;h<4;h++)q(side*2.219,-4.49,.25+.84*h,.021,.019,7.2,edge)
      }
      for(let j=0;j<5;j++){
        q(0,-.17-j*1.91,3.19,4.96,.125,.134,edge);
@@ -523,7 +525,7 @@ export function architecture(scene,low,reflection){
        q(0,-.17-j*1.91,2.35,.31,.062,.31,'#ffdda3',streetlamps)
      }
      q(0,-3.85,3.26,4.92,.04,7.65,'#c7bfa8',subway);
-     q(0,-13.86,2.36,5.09,.32,11.96,'#848986');
+     q(0,-13.86,2.36,5.17,.32,12.01,'#848986');
      q(0,-8.12,2.61,5.12,1.59,.29,'#b6b6a8');
      q(0,-19.64,1.13,5.12,2.73,.27,'#b8b7ac');
      for(const s of [-1,1])q(2.44*s,-13.86,1.12,.21,2.54,11.96,'#999987');

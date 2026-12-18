@@ -27,8 +27,11 @@ const skyVertex='varying vec3 vDir; void main(){vDir=position; gl_Position=proje
 const skyFragment=[
 'varying vec3 vDir; uniform sampler2D dayTex;uniform sampler2D duskTex;uniform float amber;uniform float night;uniform vec3 haze;',
 'float rand(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}',
-'void main(){vec3 d=normalize(vDir);float u=fract(atan(d.x,-d.z)/6.2831853+.638);float v=clamp(.068+asin(clamp(d.y,-1.,1.))*.591,.002,.997);',
-'vec3 sky=mix(texture2D(dayTex,vec2(u,v)).rgb,texture2D(duskTex,vec2(fract(u-.069),v)).rgb,amber);',
+// Longitude repeats. A screen quad straddling the seam must sample the same
+// mip level as its neighbours, including at atan's own ±pi discontinuity.
+'void main(){vec3 d=normalize(vDir);float u=atan(d.x,-d.z)/6.2831853+.638;float v=clamp(.068+asin(clamp(d.y,-1.,1.))*.591,.002,.997);',
+'vec2 uv=vec2(u,v),dx=dFdx(uv),dy=dFdy(uv);dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);',
+'vec3 sky=mix(textureGrad(dayTex,uv,dx,dy).rgb,textureGrad(duskTex,uv-vec2(.069,0.),dx,dy).rgb,amber);u=fract(u);',
 'vec3 dark=mix(vec3(.026,.049,.086),vec3(.002,.006,.021),pow(max(d.y,0.),.55));',
 'float stars=smoothstep(.9988,1.,rand(floor(vec2(u*1900.,v*590.))))*smoothstep(.06,.35,d.y);dark+=stars*.53;',
 'sky=mix(sky,dark,night);sky=mix(haze,sky,smoothstep(-.03,.157,d.y));gl_FragColor=vec4(sky,1.);',

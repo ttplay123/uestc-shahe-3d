@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {gui,alongGui,guiDoors,doorLocal,guiPillars,guiSeats} from './gui.js';
 import {doorFraction} from './hall.js';
+import {apron} from './gui-terrace.js';
 
 export function guiRoom(scene,{plane,label,hitBox,glowing,inside}){
  const {length,axis,opening,half,court}=gui;
@@ -89,12 +90,24 @@ export function guiRoom(scene,{plane,label,hitBox,glowing,inside}){
    }
  }
  const slides=[];
+ const rise=apron.height-apron.inside;
+ const threshold=new T.BoxGeometry(4.266,rise,apron.transition);
+ const coords=threshold.attributes.position;
+ for(let i=0;i<coords.count;i++){
+   const above=coords.getY(i)>0,z=coords.getZ(i)-apron.transition/2;
+   coords.setZ(i,z);
+   coords.setY(i,above?apron.height+z*rise/apron.transition:.062)
+ }
+ threshold.computeVertexNormals();
+ const apronFloor=new T.Mesh(threshold,new T.MeshBasicMaterial({color:'#c9bcaa'}));
+ apronFloor.position.set(court.center[0],0,-court.center[1]);
+ apronFloor.rotation.y=court.az;scene.add(apronFloor);
  const glass=new T.MeshPhongMaterial({color:'#6cacae',opacity:.27,transparent:true,depthWrite:false,shininess:78});
  const frame=new T.MeshLambertMaterial({color:ink}),stripe=new T.MeshBasicMaterial({color:brass});
  const unit=new T.BoxGeometry();
  for(const door of guiDoors){
    const {id,center,az,at}=door,street=id==='L11',u0=opening/2;
-   const f=plane(center,az),z=street?2.48:1.11,w=street?8.78:8.23;
+   const f=plane(center,az),z=2.48,w=street?8.78:5.69,base=street?0:rise;
    const inner=(...a)=>f(...a,inside);
    const halfWall=Math.abs(doorLocal(door,alongGui(cut(door,half),half))[0]);
    if(street){
@@ -102,31 +115,29 @@ export function guiRoom(scene,{plane,label,hitBox,glowing,inside}){
      f(0,1.23,4.123,w+.19,.16,3.19,cream);
      f(0,4.9,.009,11.5,.053,9.9,'#afa898');
      for(let i=-4;i<=4;i++)for(let j=0;j<6;j++)f(i*1.26,j*1.62+.87,.041,1.24,.014,1.59,(i+j)%2?'#c9beac':'#c0b7a9')
-   }
-   f(0,1.84,.06,w,.038,4.18,'#c9c3b5');
-   f(0,1.23,.085,3.86,.02,1.33,green);
-   for(let j=-5;j<=5;j++)f(0,1.23+j*.112,.098,3.76,.01,.022,'#517872');
-   f(0,z,3.534,w+.04,.931,.21,street?green:'#1e3651');
-   f(0,z+.116,3.062,w+.07,.062,.062,brass);
-   f(0,z+.116,3.992,w+.08,.066,.062,brass);
-   label('桂苑餐厅',at(street?-.87:0,z+.126),az,4.12,.832,3.516,'#fff7e7',null,'kai',id);
-   if(street){
+     f(0,1.84,.06,w,.038,4.18,'#c9c3b5');
+     f(0,1.23,.085,3.86,.02,1.33,green);
+     for(let j=-5;j<=5;j++)f(0,1.23+j*.112,.098,3.76,.01,.022,'#517872');
+     f(0,z,3.534,w+.04,.931,.21,green);
+     f(0,z+.116,3.062,w+.07,.062,.062,brass);
+     f(0,z+.116,3.992,w+.08,.066,.062,brass);
+     label('桂苑餐厅',at(-.87,z+.126),az,4.12,.832,3.516,'#fff7e7',null,'kai',id);
      f(1.37,z+.127,3.53,.05,.53,.033,brass);
      label('临街门',at(2.39,z+.128),az,1.82,.5,3.533,'#fff3d2',null,'sans',id)
    }
-   hitBox(id,at(0,z*.54),az,w,3.93,z+.39,1.98);
-   inner(0,-.14,3.425,halfWall*2,1.26,.27,cream);
-   inner(0,-.324,3.19,3.92,.72,.128,green);
-   label(street?'一环路  出口':'欣苑公寓  出口',at(0,-.406),az+Math.PI,3.18,.464,3.18,'#fffae5',null,'sans',id);
-   f(0,.19,2.886,5.62,.37,.39,ink);
-   f(0,.421,2.73,3.81,.065,.06,'#fff3c1',glowing);
+   hitBox(id,at(0,street?z*.54:.18),az,w,3.93,street?z+.39:.62,1.98+base);
+   inner(0,-.14,3.425+base/2,halfWall*2,1.26-base,.27,cream);
+   inner(0,-.324,3.19+base,3.92,.72,.128,green);
+   label(street?'一环路  出口':'欣苑公寓  出口',at(0,-.406),az+Math.PI,3.18,.464,3.18+base,'#fffae5',null,'sans',id);
+   f(0,.19,2.886+base,5.62,.37,.39,ink);
+   f(0,.421,2.73+base,3.81,.065,.06,'#fff3c1',glowing);
    for(const sign of [-1,1]){
      if(street){
        f(sign*3.81,2.32,1.57,.34,3.14,.35,ink);
        f(sign*3.81,2.32,.32,.43,.64,.43,'#948977')
      }
      const x=sign*(halfWall+u0)/2;
-     inner(x,-.14,1.42,halfWall-u0,2.84,.25,cream);
+     inner(x,-.14,1.42+base/2,halfWall-u0,2.84+base,.25,cream);
      inner(x,-.298,.612,halfWall-u0,1.22,.09,wood);
      inner(x,-.31,1.25,halfWall-u0,.062,.11,brass);
      for(const k of [3.25,5.96]){
@@ -134,14 +145,14 @@ export function guiRoom(scene,{plane,label,hitBox,glowing,inside}){
        inner(sign*k,-.376,2.04,2.26,1.25,.06,'#8eaba4');
        inner(sign*k,-.43,2.07,.067,1.23,.04,cream)
      }
-     const count=street?2:4;
+     const count=street?2:0;
      for(let j=0;j<count;j++){
        const a=sign*(u0+.61+j*1.16);
        f(a,.173,1.387,1.15,2.67,.128,'#375761');
        f(a+sign*.577,.263,1.387,.092,2.7,.1,ink);
        f(a,.27,.97,1.16,.078,.066,brass)
      }
-     f(sign*u0,.18,1.42,.126,2.8,.44,ink);
+     f(sign*u0,.18,1.42+base,.126,2.8,.44,ink);
      const pivot=new T.Group();pivot.rotation.y=az;scene.add(pivot);
      const leaf=(u,y,v,w,h,d,m)=>{
        const mesh=new T.Mesh(unit,m);mesh.scale.set(w,h,d);mesh.position.set(u,y,v);pivot.add(mesh)
@@ -158,7 +169,7 @@ export function guiRoom(scene,{plane,label,hitBox,glowing,inside}){
    for(const {door,pivot,sign} of slides){
      const ratio=Math.max(doorFraction(point,door.center),doorFraction(eye,door.center));
      const [x,y]=door.at(sign*opening*(.25+.515*ratio),.384);
-     pivot.position.set(x,0,-y)
+     pivot.position.set(x,door.id==='B09'?rise:0,-y)
    }
  }
  open(null);return open

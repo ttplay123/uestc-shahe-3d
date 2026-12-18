@@ -10,7 +10,7 @@ export function xinEntrance({draw,rod,posts,glowing,pitch,segment,crest,label,hi
  const group=new T.Group();group.position.set(gate.center[0],0,-gate.center[1]);group.rotation.y=gate.az;scene.add(group);
  pavement(group,'asphalt',-5.7,-10.86,6.9,7.27,.049);
  pavement(group,'slabs',6.76,-10.78,40.54,-3.95,.058);
- pavement(group,'asphalt',-5.7,6.98,5.88,15.87,.044);
+ pavement(group,'asphalt',-5.12,6.98,5.88,15.87,.044);
  for(const [u,v] of gatePosts)q(u,v,1.26,.105,2.51,.106,steel);
  for(const s of [-1,1]){
    const u=s*4.34;
@@ -54,7 +54,7 @@ export function xinEntrance({draw,rod,posts,glowing,pitch,segment,crest,label,hi
    c(0,-.346,1.177,w,2.053,.706,color);
    c(0,-.274,2.248,w+.086,.088,1.007,'#50565a');
    c(0,.044,2.094,w-.051,.195,.082,color===gold?gold:'#936b2f');
-   label(color==='#f5f3e8'?'淘宝闪购  取餐柜':'美团外卖  取餐柜',f.at(0,.107),f.az,1.64,.162,2.093,cream,null,'sans','G04');
+   label(color==='#f5f3e8'?'淘宝闪购  取餐柜':'美团外卖  取餐柜',f.at(0,.107),f.az,Math.min(w-.08,1.64),.162,2.093,cream,null,'sans','G04');
    for(let j=0;j<n;j++){
      const x=(j+.5-n/2)*(w-.134)/n;
      for(let i=0;i<6;i++){
@@ -81,8 +81,7 @@ export function xinEntrance({draw,rod,posts,glowing,pitch,segment,crest,label,hi
    shop(u,.777,3.288,2.5,.062,.119,'#fff9dc',glowing);
    shop(u,.363,2.748,4.22,.498,.092,['#536347','#833e31','#305473'][i%3]);
    if(i<3)for(let j=0;j<5;j++){
-     const h=.346+(j%3)*.126;
-     shop(u+1.56,.306,h*(j+.5)*.522,.721,.22,.421,['#b4432e','#e3c673','#71937f'][j%3])
+     shop(u+1.56,.306,.29+j*.371,.721,.22,.421,['#b4432e','#e3c673','#71937f'][j%3])
    }
  }
  shop(-11.938,.5,2.828,.911,.564,.112,'#123456');

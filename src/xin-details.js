@@ -1,17 +1,8 @@
 import {xin} from './places.js';
-import {furnishings,pots,promenade} from './xin-layout.js';
+import {furnishings} from './xin-layout.js';
 
 const ink='#30393d',steel='#828d92',silver='#bec7c8',navy='#264962',orange='#c86136';
 export function xinDetails({draw,disc,rims,rod,posts,glowing,label,pitch,low}){
- const gui=draw(promenade);
- for(const x of pots){
-   gui(x,2.11,.278,.96,.427,.455,'#6c4d37');
-   gui(x,2.11,.482,1.038,.081,.491,'#9c6544');
-   for(let i=-2;i<=2;i++){
-     gui(x+.179*i,2.11,.661+.036*(i%2),.23,.32,.24,i%2?'#485836':'#596a3b');
-     if(!low)gui(x+.18*i,2.15,.821,.065,.06,.065,i%2?'#cf6441':'#f7da97')
-   }
- }
  for(const [face,u,v,w,d,kind] of furnishings){
    const f=xin.frame(face.at(u,v),face.az),q=draw(f);
    if(kind==='vending'){
@@ -61,7 +52,7 @@ export function xinDetails({draw,disc,rims,rod,posts,glowing,label,pitch,low}){
      q(.053,0,.191,2.278,.384,1.636,'#756f61');
      for(const s of [-1,1])q(s*1.129,.337,.248,1.149,.442,1.29,'#58653c')
    }else if(kind==='bikes'){
-     if(face===xin.home){
+     if(face===xin.home&&d>3){
        q(0,0,2.311,w+.12,.082,3.08,'#366c73');
        for(const s of [-1,1]){
          q(0,s*1.51,2.289,w+.129,.092,.089,ink);

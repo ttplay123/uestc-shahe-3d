@@ -95,7 +95,8 @@
 ## 三处校门与天桥
 
 - [东门](https://www.openstreetmap.org/node/6228930797)为具名出入口，岗亭按校内使用者描述绘制。出校询问是作品交互。体育馆南侧的[西门](https://www.openstreetmap.org/node/6868728844)对应主路出口，门柱和岗亭参考[校方历史全景](https://720yun.com/t/48e26ma6qli?scene_id=606007)。[欣苑学生公寓大门](https://www.openstreetmap.org/node/6868807344)位于桂苑餐厅南侧，校内使用者确认岗亭归属。后两处的原始节点未标正式门名。
-- [桂苑餐厅](https://www.openstreetmap.org/way/543815819)沿一环路的临街门根据使用者截图和天桥北段楼梯估计位置，院内门沿用原门廊位置。两侧门洞、通道、家具、自动开门动画均为示意。未核实实际开放时间。
+- [桂苑餐厅](https://www.openstreetmap.org/way/543815819)院内侧按连续实拍和拍摄者核对的立面图校准。保留轮廓两端，按金色楼名和门楣位置调整院内门。左翼带折角，主门右侧是固定玻璃，两幅老照片后面的红色横招属于同一家店。相框中的图案为示意。折角角度、檐下进深、台阶和 12 组桌椅均按画面估算，轮廓面积为调整后的模型值。临街门位置依据使用者截图和天桥北段楼梯估计，一楼通道、室内陈设和自动开门方式暂为示意。未核实实际开放时间。
+- [B04 单层轮廓](https://www.openstreetmap.org/way/683885294)上的观景平台按现场描述开放至临街护栏，沿原路返回。平台宽度和高度、道路标线与绿化按模型估计。欣2路口红砖、隧道外灰色阳台及红砖楼的色彩参考实拍，周边建筑依照公开轮廓，红砖楼层数为估计。
 - 门前落脚点的少量调整保存在 `edits.walkAlignment`。翰海楼旁[约 6 米的通道](https://www.openstreetmap.org/way/780896389)沿用原连接线，处理为有顶通道，净高、宽度和断面为估计。
 - [桥面](https://www.openstreetmap.org/way/558240062)长约 33 米。[主区侧楼梯](https://www.openstreetmap.org/way/558240061)、[欣苑侧楼梯](https://www.openstreetmap.org/way/558240063)各分南北两段。[主区北](https://www.openstreetmap.org/way/1241967259)、[主区南](https://www.openstreetmap.org/way/1241967258)、[欣苑北](https://www.openstreetmap.org/way/733459021)、[欣苑南](https://www.openstreetmap.org/way/733459020)步道沿用公开中心线。
 - 天桥估高 5.8 米，宽约 3.6 米。坡度、平台、净空、栏杆、标牌与铺装为视觉估计。楼梯采用 `bridgeSteps`，桥面采用 `bridge`，同坐标处的地道单独通行。欣苑一侧地道开口按楼梯投影缩短，地下通道的路线和两端坐标未改。

@@ -6,6 +6,7 @@ import {along,hall} from './hall.js';
 import {gui,alongGui} from './gui.js';
 import {flights,bridge} from './crossings.js';
 import {site,bypass} from './worksite.js';
+import {lookout} from './xin-layout.js';
 export {fronts,residenceEdge,residences} from './porticos.js';
 export const standing={};
 for(const [id,[poi,az,distance]] of Object.entries(fronts)){
@@ -35,6 +36,7 @@ standing.L12={pos:basis(...fronts.L12.slice(0,2))(0,14.85),target:fronts.L12[0],
 standing.A14={pos:basis(...fronts.A14.slice(0,2))(7.2,4.21),target:fronts.A14[0],pitch:.04};
 standing.L11={pos:alongGui(gui.length+7.77),target:gui.street.center,pitch:.032};
 standing.B09={pos:alongGui(-10.5),target:gui.court.center,pitch:.052};
+standing.B04={pos:lookout.at(.25,-13.14),target:lookout.at(.25,-44),pitch:-.136};
 standing.L05.pitch=.26;
 standing.L08={pos:along(-10.45),target:along(0),pitch:.052};
 standing.A15={pos:along(hall.exit+21),target:along(hall.exit),pitch:.063};

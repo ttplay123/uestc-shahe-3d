@@ -19,7 +19,7 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 86 个地点支持名称、别名或编号搜索。试试“欣苑 5 栋”“校园超市三分店”“继续教育学院”“教改楼”“A12”“阳光餐厅右侧门”“顺丰”“五人制”“工地”“文创店”。
+- 87 个地点支持名称、别名或编号搜索。试试“观景台”“欣苑 5 栋”“校园超市三分店”“继续教育学院”“教改楼”“南北小味”“阳光餐厅右侧门”“顺丰”“五人制”“工地”“文创店”。
 - 自由漫游时向未开放的门走近，会显示地点名和「室内场景暂未开放」。沿墙经过和沿路漫游不会触发提示。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
@@ -29,7 +29,9 @@
 
 ### 在欣苑走一圈
 
-[从欣3走到隧道口](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=T01)。出门左拐沿红砖院道走，到丁字路口右转。欣5内院三面各有一组宿舍门，靠欣3的一翼是茶室玻璃窗，靠桂苑的一翼是[校园超市三分店](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。丁字路口另一侧的台阶通往观景台。
+[从欣3走到隧道口](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=T01)。出门左拐沿红砖院道走，到丁字路口右转。欣5内院三面各有一组宿舍门，靠欣3的一翼是茶室玻璃窗，靠桂苑的一翼是[校园超市三分店](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。
+
+也可以在丁字路口左转，[上观景台](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=B04)，走到[护栏边看一环路](https://ttplay123.github.io/uestc-shahe-3d/#place=B04&labels=0&view=w,-333.4884,-60.82913,0.85778,-0.156,0,0)，再原路下楼。[欣2入口](https://ttplay123.github.io/uestc-shahe-3d/#place=B07&labels=0&view=w,-343.30807,-122.25218,-2.08134,-0.06,0,0)与欣3门前同为红砖院道。
 
 [从隧道往欣3走](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=B06)。右拐前看到的是欣6平台。右拐后，左手是[继续教育学院](https://ttplay123.github.io/uestc-shahe-3d/#place=B13)，右手是桂苑餐厅。前方能看到超市橙色侧招，转弯后可以从蓝棚下走到玻璃门。
 
@@ -63,9 +65,11 @@
 | [穿桂苑](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=gui) | 过天桥走北段楼梯，从[桂苑餐厅临街门](https://ttplay123.github.io/uestc-shahe-3d/#place=L11)穿过一楼，到[院内门](https://ttplay123.github.io/uestc-shahe-3d/#place=B09) |
 | [地下通道](https://ttplay123.github.io/uestc-shahe-3d/#from=G03&to=B00&via=tunnel) | 从[主区口](https://ttplay123.github.io/uestc-shahe-3d/#place=T00)下行，穿过一环路后从[欣苑口](https://ttplay123.github.io/uestc-shahe-3d/#place=T01)上行 |
 
-[从桂苑临街门直接开始步行](https://ttplay123.github.io/uestc-shahe-3d/#place=L11&view=w,-255.272,-141.002,-2.22957,0.032,1,0)或[回放两门之间的路线](https://ttplay123.github.io/uestc-shahe-3d/#from=L11&to=B09)。两门之间约 26 米，门洞位置、室内布局和陈设为示意。
+面向[桂苑院内门](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-298.41359,-155.1502,1.31365,0.181,0,0)，[左侧折角](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-301.70485,-151.60512,1.2513,0.163,0,0)依次为欣苑里小火锅、南北小味。沿[右侧外廊](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-285.40535,-155.18643,3.05343,0.012,0,0)走过固定玻璃和两幅照片，就到红色横招下的店铺。「江湖爆炒」和「铁板食堂」是同一家店。
 
-![欣苑公寓大门、桂苑两侧入口及室内通道](preview/guiyuan.jpg)
+[从桂苑临街门开始步行](https://ttplay123.github.io/uestc-shahe-3d/#place=L11&view=w,-254.00731,-143.41617,-1.87695,0.032,1,0)或[回放两门之间的路线](https://ttplay123.github.io/uestc-shahe-3d/#from=L11&to=B09)。模型中两门间距约 24 米，临街门、室内布局和陈设为示意。
+
+![桂苑院内门、左右店面、檐下座位和临街门](preview/guiyuan.jpg)
 
 在[东门附近步行](https://ttplay123.github.io/uestc-shahe-3d/#place=G02&view=w,58.079,241.949,0.760,0.048,1,0)，朝校外走近岗亭会询问是否离开。选择“继续漫游”可留在原地，选择“确认离开”会回到初始日间主楼广场视角。沿路漫游到东门只显示抵达状态。
 
@@ -130,7 +134,7 @@
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 路网含 489 个节点、526 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 校准后的路网含 505 个节点、544 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -158,7 +162,8 @@ npm run build
 | `src/closed-doors.js` | 未开放入口的位置、接近方向及触发范围 |
 | `src/student.js`、`src/walking.js` | 人物动作、移动速度、镜头跟随与避障、落脚高度 |
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
-| `src/gui.js`、`src/gui-room.js` | 桂苑双向出入口、家具碰撞、自动门与餐厅室内 |
+| `src/gui-front.js`、`src/gui-terrace.js`、`src/gui-gallery.js` | 桂苑折角立面、檐下平台、店面、桌椅及碰撞 |
+| `src/gui.js`、`src/gui-room.js` | 桂苑双向出入口、自动门与室内示意 |
 | `src/crossings.js`、`src/overpass.js` | 天桥高度、校门碰撞、楼梯和岗亭模型 |
 | `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋、校园文创店及文印中心 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |

@@ -4,6 +4,9 @@ import {xinFronts} from './xin-fronts.js';
 import {xinEntrance} from './xin-entrance.js';
 import {xinDetails} from './xin-details.js';
 import {xinPortal} from './xin-portal.js';
+import {xinNeighbours} from './xin-neighbours.js';
+import {guiFront} from './gui-front.js';
+import {guiGallery} from './gui-gallery.js';
 
 export function buildXinyuan(scene,kit){
  const {plane,boxes,finishBatch}=kit;
@@ -25,7 +28,7 @@ export function buildXinyuan(scene,kit){
    object.updateMatrix();
    list.push([object.matrix.clone(),new T.Color(color)])
  }
- const badges=[],rims=[],mirrors=[];
+ const badges=[],rims=[],mirrors=[],bricks=[];
  function disc(f,x,v,h,r,color,list=badges){
    const [a,b]=f.at(x,v);
    object.position.set(a,h,-b);object.scale.set(r,r,r);
@@ -40,16 +43,46 @@ export function buildXinyuan(scene,kit){
      q(x+i*r*.17,v+.045,h-r*.04,r*.092,r*(.84-Math.abs(i)*.23),.014,'#295a86')
    }
  }
- const drawKit={...kit,draw,rod,crest,disc,rims,pitch,mirrors};
+ const drawKit={...kit,draw,rod,crest,disc,rims,pitch,mirrors,bricks};
+ xinNeighbours(drawKit);
+ guiFront(drawKit);
+ guiGallery(scene,drawKit);
  xinPaths(scene,drawKit);
  xinFronts(drawKit);
  xinEntrance(drawKit,scene);
  xinDetails(drawKit);
  xinPortal(drawKit,scene);
+ finishBatch(bricks,new T.BoxGeometry(),brickVeneer());
  finishBatch(badges,new T.CircleGeometry(1,24),new T.MeshLambertMaterial(),false);
  finishBatch(rims,new T.TorusGeometry(1,.071,5,18),new T.MeshLambertMaterial(),false);
  finishBatch(mirrors,new T.BoxGeometry(),new T.MeshPhongMaterial({
    color:'#edf4f7',envMap:kit.reflection,reflectivity:.59,shininess:63,
    combine:T.MixOperation,transparent:true,opacity:.72,depthWrite:false
  }),false)
+}
+
+// One generated running-bond texture, tiled in metres on every wall. Keep
+// the courses the same size on the broad gable and the window mullions.
+function brickVeneer(){
+ const c=document.createElement('canvas').getContext('2d');
+ c.canvas.width=c.canvas.height=512;
+ c.fillStyle='#b7a89d';c.fillRect(0,0,512,512);
+ for(let j=0;j<48;j++)for(let i=-1;i<16;i++){
+   const x=32*i+(j%2)*16,y=j*512/48;
+   const v=Math.round(Math.sin(i*26.7+j*49.25)*11+Math.sin(j*78-i*23.9)*7);
+   c.fillStyle='rgb('+(202+v)+','+(124+v)+','+(100+v)+')';
+   c.fillRect(x+.5,y+.5,31.07,9.72);
+   c.fillStyle='#542a2447';c.fillRect(x,y+.5,31,.93)
+ }
+ const map=new T.CanvasTexture(c.canvas);
+ map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
+ const m=new T.MeshLambertMaterial({map});
+ m.onBeforeCompile=shader=>{
+   shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
+     #include <uv_vertex>
+     vec3 dims=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+     vMapUv=uv*vec2(abs(normal.x)>.5?dims.z:dims.x,abs(normal.y)>.5?dims.z:dims.y)/3.84;
+   `)
+ };
+ return m
 }

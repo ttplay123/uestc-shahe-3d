@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {xin,places,data,d2,basis,lerpXY,match} from '../src/places.js';
-import {xinDoors,stoops,lookout,inXinRoad,lockers} from '../src/xin-layout.js';
+import {xinDoors,stoops,lookout,lookoutRoads,terrace,inXinRoad,lockers,brickLanes,roadLines} from '../src/xin-layout.js';
+import {standing} from '../src/entrances.js';
 import {canWalk,routeFrom,turns,contains} from '../src/routes.js';
 import {surface} from '../src/crossings.js';
 import {advance,groundLevel,footLevel,followCamera,runningSpeed,walkingSpeed,cameraCeiling} from '../src/walking.js';
@@ -104,10 +105,51 @@ test('Road centres stay clear including the turn beyond SF. The lookout ends at 
    }
  }
  follow([nodes[132],nodes[287],nodes[286]],true);
- const limit=advance(lookout.center,-lookout.az,1,0,1.4,true);
- assert.ok(lookout.local(limit)[1]>-1.9&&groundLevel(limit)>3.8);
- assert.ok(!canWalk(lookout.at(0,-1.85)));
+ for(const run of [true,false]){
+   const stop=advance(lookout.center,-lookout.az,1,0,7,run);
+   const [u,v]=lookout.local(stop);
+   assert.ok(v<terrace.edge+.73&&v>terrace.edge+.42&&Math.abs(u)<.01);
+   assert.equal(groundLevel(stop),terrace.h);
+   assert.ok(canWalk(lookout.at(0,-1.85)));
+   assert.ok(!canWalk(lookout.at(0,terrace.edge)));
+   assert.ok(!canWalk(lookout.at(terrace.right,-10)));
+   follow([stop,lookout.at(4,-12),lookout.at(-5,-12),lookout.at(0,-6),nodes[286],nodes[287]],run)
+ }
  assert.ok(!canWalk(home.at(3.81,1.11))&&!canWalk(home.at(-7.22,1.68)))
+});
+
+test('The lookout route reaches a clear view of both carriageways and returns to the dorm',()=>{
+ assert.ok(canWalk(standing.B04.pos)&&groundLevel(standing.B04.pos)===terrace.h);
+ assert.ok(lookout.local(places.B04.entry)[1]<-10);
+ for(const run of [true,false]){
+   follow(routeFrom('B06','B04').points,run);
+   follow(routeFrom('B04','B06').points,run)
+ }
+ assert.ok(turns(routeFrom('B06','B04')).some(s=>s.text.includes('临街护栏')));
+ assert.ok(lookoutRoads.length>=4);
+ for(const {face,from,to,radius} of lookoutRoads){
+   assert.ok(inXinRoad(face.at((from+to)/2,0),.1));
+   for(const tree of trees){
+     const [u,v]=face.local(tree);
+     assert.ok(u<from||u>to||Math.abs(v)>radius+.25)
+   }
+ }
+});
+
+test('Xinyuan service lanes meet at junctions, with red pavers on both dorm paths',()=>{
+ const paved=new Set(roadLines.flatMap(([ids])=>ids.slice(1).map((b,i)=>[ids[i],b].sort().join('-'))));
+ for(const [i,j,k] of data.network.edges){
+   if(k!=='service'||nodes[i][0]>-280||nodes[j][0]>-280||[i,j].includes(91))continue;
+   if(paved.has([i,j].sort().join('-')))continue;
+   for(let a=1;a<10;a++){
+     const [u,v]=home.local(lerpXY(nodes[i],nodes[j],a/10));
+     assert.ok(brickLanes.some(([x,z,X,Z])=>u>=x&&u<=X&&v>=z&&v<=Z),i+' to '+j)
+   }
+ }
+ for(const ids of [[90,405,134],[132,404,133],[78,407,79,417,163],[132,287,403,280]]){
+   follow(ids.map(i=>nodes[i]),true);
+   follow(ids.reverse().map(i=>nodes[i]))
+ }
 });
 
 test('Every stair has a continuous walking height and a solid upper landing',()=>{

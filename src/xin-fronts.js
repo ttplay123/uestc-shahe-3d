@@ -1,5 +1,5 @@
 import {xin} from './places.js';
-import {xinDoors,promenade} from './xin-layout.js';
+import {xinDoors} from './xin-layout.js';
 
 const {home,six,yard,store,tea,sign,court,screen,courtyardStore,platform,college,reform}=xin;
 const dark='#303f45',cream='#e9e5d7',navy='#183c66',steel='#818f91',blue='#477f91',grey='#a5a097';
@@ -32,7 +32,7 @@ export function xinFronts(kit){
  const opposite=xin.frame(home.at(-.8,18.43),home.az+Math.PI-.0053);
  for(const [f,w,x] of [[home,60.1,-.92],[opposite,59.6,0]]){
    const q=draw(f);
-   q(x,.081,1.643,w,3.31,.161,'#aba89e');
+   q(x,.068,1.643,w,3.31,.183,'#aba89e');
    q(x,.167,.258,w,.52,.09,'#675f56');
    if(f===home){
      windows(home,-30.79,-1.79,19);windows(home,1.8,28.97,18)
@@ -86,10 +86,15 @@ export function xinFronts(kit){
    if(isStore||office)continue;
    const main=f===home,inner=id==='B05',a=inner?4.97:main?10.5:7.28,d=inner?1.62:main?2.89:2.39;
    const z=inner?3.69:main?3.52:3.26;
-   q(0,d/2,z,a,.19,d,main?'#dbd4bd':'#bcb8ac');
+   // The soffit stops inside the fascia. Two faces on v=d produced a
+   // travelling bright band even with the static porch lights switched off.
+   q(0,(d-.143)/2,z,a-.044,.19,d-.143,main?'#dbd4bd':'#bcb8ac');
    q(0,d-.092,z+.175,a,.536,.184,main?'#87705e':inner?'#b38d6c':'#978e7d');
    q(0,d-.01,z-.069,a,.079,.12,grey);
-   for(const k of pair)q(k*a*.31,d*.76,z-.138,.327,.054,.327,'#fff5cb',glowing);
+   for(const k of pair){
+     q(k*a*.31,d*.76,z-.109,.405,.044,.405,'#655f50');
+     q(k*a*.31,d*.76,z-.143,.338,.031,.338,'#fff5cb',glowing)
+   }
    const text=f===reform?'学生公寓 · 教改楼':main?'欣3':inner?'欣5':'欣6';
    const signWidth=f===reform?3.12:1.34;
    panel(f,0,d+.045,z+.183,signWidth,.694,text,'#f6f4e9',navy,id);
@@ -154,7 +159,7 @@ export function xinFronts(kit){
  label('校园超市',store.at(-.39,5.785),store.az,1.989,.419,3.431,'#f9f7ee',null,'sans','L02');
  label('三分店',store.at(1.021,5.785),store.az,.754,.227,3.388,'#f8f3e7',null,'sans','L02');
  hitBox('L02',store.at(0,2.96),store.az,3.73,.83,5.72,3.55);
- faculty();guiShops();
+ faculty();
  function faculty(){
    const q=draw(college);
    q(-2.12,.071,1.978,38.69,3.89,.162,'#dbac7c');
@@ -187,26 +192,5 @@ export function xinFronts(kit){
    for(const side of pair)p(side*2.73,2.53,1.991,.188,3.17,.188,steel,posts);
    for(let j=-3;j<=3;j++)p(j*.894,2.874,3.954,.041,.496,.048,steel);
    p(0,2.88,4.181,5.59,.054,.067,steel)
- }
- function guiShops(){
-   const q=draw(promenade);
-   q(0,.166,6.984,28.39,4.403,.29,'#e9e1cb');
-   strip(promenade,-13.69,13.69,6.12,2.163,18,['#405a67','#4b6471','#435965'],dark,.335);
-   label('桂 苑 餐 厅',promenade.at(0,.343),promenade.az,9.38,1.146,8.15,'#9a7636',null,'kai','B09');
-   for(const [x,w,text,bg] of [[-11.71,4.92,'欣苑里小火锅','#793224'],[-6.76,4.46,'南北小味','#438232'],[9.15,9.44,'江湖爆炒  铁板食堂','#792c22']]){
-     q(x,.46,1.722,w,3.391,.161,x>0?'#94503d':'#92866a');
-     strip(promenade,x-w*.447,x+w*.447,1.465,2.383,4,['#395056','#5a736f'],dark,.54);
-     panel(promenade,x,.726,3.061,w-.119,.721,text,'#fff0c3',bg,'B09','kai')
-   }
-   for(const a of pair){
-     q(a*9.116,1.53,3.538,10.09,.106,2.08,'#637d7f',lobby);
-     q(a*9.116,2.56,3.51,10.12,.168,.145,dark);
-     for(let j=0;j<9;j++){
-       q(a*(4.48+j*1.18),1.547,3.46,.067,.134,2.12,dark);
-       if(j%4===0)q(a*(4.55+j*1.121),1.89,1.73,.126,3.46,.126,dark)
-     }
-     for(const y of [.173,1.06])q(a*9.08,1.89,y,9.16,.059,.068,steel);
-     for(let k=0;k<37;k++)q(a*(4.541+k*.253),1.89,.587,.038,.923,.042,steel)
-   }
  }
 }

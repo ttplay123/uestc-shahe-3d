@@ -112,7 +112,8 @@ export function woodland(scene,trees,autumn,low){
    o.updateMatrix();stem.setMatrixAt(i,o.matrix);stem.setColorAt(i,new T.Color('#574334').multiplyScalar(.79+rng()*.42));
    o.position.y=.605;o.scale.set(radius*1.033,1.21,radius*1.033);o.updateMatrix();wash.setMatrixAt(i,o.matrix);
    wash.setColorAt(i,new T.Color(autumn||tree[4]?'#e0ded1':'#61513a'));
-   o.position.y=0;o.scale.set(r,h,r*(.82+.31*rng()));o.updateMatrix();
+   const clearStem=tree[5]??0;
+   o.position.y=clearStem;o.scale.set(r,h-clearStem,r*(.82+.31*rng()));o.updateMatrix();
    const shades=tree[4]==='plane'?['#995937','#9c6834','#803e25','#b26e43','#866a36']:tree[4]==='evergreen'?['#254b37','#375939','#48613e','#4b6041']:autumn?['#ce9421','#e5a617','#d99b21','#efbe37','#dfb528','#bf9121']:['#617449','#567039','#577341','#67783c'];
    return {x,y,m:o.matrix.clone(),color:new T.Color(shades[Math.floor(rng()*shades.length)])}
  });

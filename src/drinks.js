@@ -8,7 +8,7 @@ export function drinks(shop,{pos,draw:q,selectable,label,glowing,posts,lobby}){
  selectable(id,center,az,1.96,w,3.92,d+.81);
  q(0,-.07,1.91,w,3.81,d-.09,pale);
  q(0,v-.071,1.442,w-.28,2.72,.1,black);
- q(0,v+.22,.095,w+.28,.19,1.15,'#a59f91');
+ q(0,v+.22,.11,w+.28,.16,1.15,'#a59f91');
  q(0,v+.18,3.255,w+.18,1.15,.61,color);
  q(0,v+.15,3.882,w+.28,.11,.85,pale);
  q(0,v+.435,2.718,w+.32,.087,.36,milk);

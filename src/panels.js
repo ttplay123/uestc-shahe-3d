@@ -88,7 +88,7 @@ export function panels(app){
    const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
    const cluster=library[p.id]?library:neighbours[p.id]?neighbours:food[p.id]?food:
      ['A38','G03','T02','G04','L11'].includes(p.id)?crossing:
-     ['B05','B06','L02'].includes(p.id)?{B06:'欣3',B05:'欣5',L02:'校园超市三分店',B09:'桂苑餐厅',B12:'教改楼',T01:'隧道口'}:
+     ['B04','B05','B06','L02'].includes(p.id)?{B06:'欣3',B04:'观景台',B05:'欣5',L02:'校园超市三分店',B09:'桂苑餐厅',B12:'教改楼',T01:'隧道口'}:
      ['B09','B13','B12'].includes(p.id)?{B09:'桂苑餐厅',B13:'继续教育学院',B12:'教改楼',L02:'校园超市三分店',L11:'桂苑临街门',T01:'隧道口'}:
      ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站',G04:'欣苑大门',T01:'隧道口'}:
      ['A06','L01'].includes(p.id)?{A06:'学生宿舍 14 栋',L01:'菜鸟驿站'}:

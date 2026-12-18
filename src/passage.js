@@ -62,7 +62,7 @@ export function underpass(plane,glowing,lamps){
      for(let j=0;j<steps;j++){
        const cursor=u(a+(j+.5)*run/steps),y=levelAt(cursor);
        q(cursor,0,y-.10,run/steps+.014,.201,width,dir?'#838382':'#9d9d97',glowing);
-       q(cursor,0,y+.003,run/steps*.10,.009,width-.12,'#6d726e',glowing);
+       q(cursor,0,y+.005,run/steps*.10,.009,dir?3.91:4.1,'#6d726e',glowing);
        for(const v of [-2.12,2.12])q(cursor,v,y+.005,run/steps,.009,dir?.31:.11,dir?'#2a3336':'#e6b35b',glowing)
      }
      if(k<count-1){
@@ -85,7 +85,7 @@ export function underpass(plane,glowing,lamps){
  q(mid,0,low-.1,length+.08,.2,width,'#aaa18c',glowing);
  q(mid,0,-1.25,length,.28,width+.2,'#aeaca3',glowing);
  for(const s of [-1,1]){
-   q(mid,s*2.04,low+.004,length,.012,.243,'#393d39',glowing);
+   q(mid,s*2.04,low+.009,length,.02,.243,'#393d39',glowing);
    q(mid,s*2.26,low+.096,length,.195,.219,'#a49c84',glowing);
    q(mid,s*2.333,low+1.036,length,1.917,.084,'#c0b49a',glowing);
    q(mid,s*2.302,low+1.906,length,.082,.102,'#323333',glowing);
@@ -103,6 +103,5 @@ export function underpass(plane,glowing,lamps){
  for(let x=tunnel.left+.92;x<end;x+=4.25){
    q(x,0,-1.486,.193,.08,2.694,'#effbff',lamps);
    q(x,0,-1.415,.26,.075,2.879,'#8b8f8f',glowing);
-   q(x,0,low+.004,.352,.012,3.765,'#c9c3ac',glowing)
  }
 }

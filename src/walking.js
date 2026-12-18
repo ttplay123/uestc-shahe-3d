@@ -1,5 +1,5 @@
 import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
-import {canWalk,contains} from './routes.js';
+import {canWalk,contains,perimeterStep} from './routes.js';
 import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal,levelAt} from './passage.js';
 import {bridgeZ,surface,xinStepSlide} from './crossings.js';
@@ -45,7 +45,7 @@ export function steering(){
      // Contact can alternate between sliding and a free step. Keep the
      // joystick's requested bearing independent of those collision corrections.
      if(Math.hypot(dx,dy)>.0001)goal=stick?base+Math.atan2(side,forward):Math.atan2(dx,dy);
-     else if(stick)goal=null
+     else goal=null
    }else base=null;
    if(manual)goal=null;
    if(goal!==null){
@@ -76,7 +76,7 @@ export function footLevel(p){
  const porch=entryAt(p);
  if(porch?.site.id==='A15'&&porch.v<5.31&&Math.abs(porch.u)<9.31)return .075;
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
- return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p)||libraryLevel(p)||entryLevel(porch)||walkHeight(p))
+ return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||entryLevel(porch)||walkHeight(p))
 }
 export const groundLevel=p=>xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||entryLevel(entryAt(p),true)||walkHeight(p);
 
@@ -100,6 +100,9 @@ export function advance(start,theta,forward,side,dt,running){
        const alongTread=next(across);
        if(legal(alongTread)){p=alongTread;continue}
      }
+     const tangent=height===0&&perimeterStep(p,q);
+     if(tangent===p)break;
+     if(tangent&&legal(tangent)){p=tangent;continue}
      // Infer the free half-plane at contact. Project along it, even for rotated walls.
      let nx=0,ny=0;
      for(let k=0;k<16;k++){

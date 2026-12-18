@@ -52,7 +52,7 @@ export const estimatedDoors=[];
 const candidates=new Map();
 const dedicated=new Set(closedDoors.map(d=>d.id));
 for(const b of data.buildings){
- if(!places[b.id]||dedicated.has(b.id)||['A15','B09','A08','A10'].includes(b.id))continue;
+ if(!places[b.id]||dedicated.has(b.id)||['A15','B09','B04','A08','A10'].includes(b.id))continue;
  if(b.kind==='roof'||b.kind==='grandstand')continue;
  candidates.set(b.id,[])
 }
