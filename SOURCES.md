@@ -105,6 +105,8 @@
 - [桥面](https://www.openstreetmap.org/way/558240062)长约 33 米。[主区侧楼梯](https://www.openstreetmap.org/way/558240061)、[欣苑侧楼梯](https://www.openstreetmap.org/way/558240063)各分南北两段。[主区北](https://www.openstreetmap.org/way/1241967259)、[主区南](https://www.openstreetmap.org/way/1241967258)、[欣苑北](https://www.openstreetmap.org/way/733459021)、[欣苑南](https://www.openstreetmap.org/way/733459020)步道沿用公开中心线。
 - 天桥估高 5.8 米，宽约 3.6 米。欣苑侧可见的灰色栏杆、橙色立柱、黄黑边带及临街盲道参考实拍。坡度、平台、净空、立柱间距和未拍到的桥面细节仍为估计。楼梯采用 `bridgeSteps`，桥面采用 `bridge`，同坐标处的地道单独通行。欣苑一侧地道开口按楼梯投影缩短，地下通道的路线和两端坐标未改。
 
+自选区的两块蓝牌根据窗口近照分别标为「自选区出口」「自选区入口」。两段绿招与四川蘸水菜之间的柱子、窗口玻璃挡板和卷帘参考连续照片，尺寸按模型估算。「蜀味快」右端被遮挡，未补写看不见的字。临街门外左侧花箱到天桥第一级台阶的沿街距离在模型中约为 14 米。
+
 ## 外观与实景参考
 
 - [电子科技大学官网](https://www.uestc.edu.cn/) 和 [学校可视化位置服务平台](https://gis.uestc.edu.cn/#/) 提供了校区位置与公开场景的参考。作品在已匹配的地点提供可访问的 [720yun 外部全景](https://720yun.com/t/48e26ma6qli?scene_id=606000) 链接。该服务的内容由原站提供，访问情况取决于原站。

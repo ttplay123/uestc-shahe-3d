@@ -1,5 +1,5 @@
 import {xin} from './places.js';
-import {gui,alongGui,buffet,buffetRuns,endStalls,bakery as pastry} from './gui.js';
+import {gui,alongGui,buffet,buffetPier,buffetRuns,endStalls,bakery as pastry} from './gui.js';
 
 const ink='#26333b',stone='#d1d3c9',white='#eceeed',steel='#9aa7aa',red='#9a3435',yellow='#e5ab40';
 const pair=[-1,1];
@@ -7,7 +7,7 @@ const palette=['#eaad49','#b56323','#d5ad74','#e5c489','#a24e34','#87a857','#dfd
 // Each counter local frame looks back into the room. Positive v is towards
 // the diner. Fittings are part of the interior batch and stay lit after dark.
 export function serving(kit){
- const {draw,sign,inside,low,mirrors}=kit;
+ const {draw,sign,inside,low,mirrors,rod,wood}=kit;
  const y=gui.level;
  const face=(x,t,a=0)=>xin.frame(alongGui(t,x),gui.axis+a);
  const surface=f=>{
@@ -20,7 +20,63 @@ export function serving(kit){
    q(x,z,1.35,.33,.275,.082,ink);q(x,z+.046,1.35,.271,.211,.024,'#3c7284');
    q(x,z+.066,1.403,.206,.03,.01,'#cee2e7')
  }
- function bar(f,width,key,accent=white){
+ // The green self-service counter is one continuous run. The open end
+ // nearer the street has the exit plaque, the receding end the entry plaque.
+ // All detail is behind the front lip of the collision footprint.
+ function selfService(f,width,key){
+   const q=surface(f),bend=key==='greenMeal',h=width/2;
+   q(0,-.632,1.428,width-.084,2.72,.105,'#233035');
+   q(0,-.161,1.906,width-.27,.257,.888,'#333f41');
+   q(0,.006,.454,width-.079,.908,1.078,'#ebece4');
+   q(0,.516,.079,width-.086,.158,.094,'#696f75');
+   q(0,.069,.944,width-.06,.086,1.144,'#222527');
+   for(const s of pair){
+     q(s*(h-.122),-.034,1.795,.244,3.61,1.286,'#d6d9d4');
+     q(s*(h-.122),.614,1.34,.24,.014,.017,steel)
+   }
+   for(let i=1;i<7;i++)q((i/7-.5)*(width-.55),.551,.503,.013,.803,.02,'#c2c9c6');
+   q(0,.276,2.578,width-.019,1.101,.695,'#d4dccd');
+   q(0,.051,3.36,width-.02,.49,1.154,'#dadcd5');
+   sign(f,0,.635,y+2.581,width-.31,.974,key,true);
+   const labelX=(bend?1:-1)*(h-1.28);
+   q(labelX,.537,1.896,.799,.271,.054,'#4b5574');
+   sign(f,labelX,.572,y+1.896,.779,.253,bend?'buffetIn':'buffetOut',true);
+   if(!bend)for(const z of [1.464,2.474])q(-h+.112,.645,z,.093,.114,.048,'#a1252c');
+   // Recessed stainless serving bays, warmer lids in the closed bays.
+   for(let i=0;i<3;i++){
+     const x=(i-1)*(width-.562)/3,w=(width-.676)/3;
+     for(const s of pair){
+       q(x+s*(w/2-.043),-.309,1.448,.049,.957,.493,steel);
+       q(x+s*(w/2-.058),.289,1.27,.042,.583,.056,'#202930')
+     }
+     q(x,.073,1.568,w,.045,.525,'#303d3f');
+     q(x,.274,1.552,w-.079,.034,.127,'#859396');
+     q(x,.291,1.27,w-.123,.513,.018,'#b2c7c4',mirrors);
+     if(bend){
+       q(x,-.49,1.461,w-.08,.964,.072,'#495458');
+       if(!low)for(let j=0;j<13;j++)q(x,-.443,1.022+j*.071,w-.089,.011,.036,'#727a7a')
+     }else{
+       q(x,-.484,1.315,w-.317,.596,.098,i===1?'#a4ada7':'#647078');
+       q(x,-.442,1.639,w-.067,.109,.296,'#bec5c2');
+       for(let j=-1;j<=1;j++){
+         const u=x+j*w*.269;
+         q(u,-.039,1.011,w*.251,.042,.502,steel);
+         q(u,-.039,1.034,w*.213,.009,.409,'#646a67')
+       }
+     }
+   }
+   for(const [i,at] of (bend?[-.404,-.34,-.259]:[.108,.192,.343,.395]).entries()){
+     const u=at*width;
+     q(u,.454,1.069,.209,.166,.201,i%2?'#985840':'#9eb65f');
+     for(let j=0;j<(low?5:10);j++){
+       const a=j*2.4,dx=.157*Math.sin(a),dv=.129*Math.cos(a);
+       const z=1.223+.119*Math.cos(j*2.13);
+       rod(f,[u,.45,y+1.12],[u+dx,.45+dv,y+z],.027,'#3e6231',.025,inside);
+       rod(f,[u+dx,.45+dv,y+z],[u+1.48*dx,.45+1.36*dv,y+z-.071],.073,j%2?'#497137':'#476035',.05,inside)
+     }
+   }
+ }
+ function bar(f,width,key){
    const q=surface(f);
    q(0,-.69,1.81,width,3.64,.12,stone);
    q(0,-.62,1.56,width-.12,1.26,.035,'#546068');
@@ -34,29 +90,26 @@ export function serving(kit){
        q(x,-.26,1.984,.077,.058,.083,ink)
      }
    }
-   q(0,.084,.467,width-.123,.935,.981,accent);
+   q(0,.084,.467,width-.123,.935,.981,white);
    q(0,.56,.092,width-.16,.167,.082,'#707676');
    q(0,.186,.939,width-.084,.1,.984,'#34393c');
-   q(0,.412,2.519,width-.044,.953,.4,key==='buffet'||key==='greenMeal'?'#c8cebd':'#afa9a3');
+   q(0,.412,2.519,width-.044,.953,.4,'#afa9a3');
    sign(f,0,.628,y+2.544,width-.147,.807,key,true);
-   if(key==='buffet'||key==='greenMeal'){
-     // One green fascia continues across several bays. Short partitions
-     // and lowered screens distinguish the quieter windows on the bend.
-     for(const s of pair){
-       const x=s*width/6;
-       q(x,.016,1.533,.079,1.092,.884,steel);
-       if(key==='greenMeal'){
-         q(x*1.85,-.43,1.782,width*.292,.491,.079,'#787f7e');
-         if(!low)for(let j=0;j<8;j++)q(x*1.85,-.379,1.579+j*.055,width*.288,.012,.027,steel)
-       }
-     }
-   }
    q(0,.234,3.263,width,.736,.764,white);
    q(0,.297,2.053,width-.08,.074,.163,ink);
+   // Short menu lights and black rails above the glass counter cases.
+   const spicy=key==='sichuan';
    for(let j=-1;j<=1;j++){
      const x=j*width*.16;
-     q(x,.365,1.917,width*.154,.223,.041,j?'#e4e6cc':'#fdf4df');
-     q(x,.394,1.916,width*.086,.032,.025,j===0?red:'#ac6a3c')
+     q(x,.365,1.917,width*.154,.223,.041,spicy?'#c93328':j?'#e4e6cc':'#fdf4df');
+     for(const a of [-1,0,1])q(x,.394,1.916+a*.051,width*(.082+.016*a),.015,.025,spicy?'#ffef99':j===0?red:'#ac6a3c')
+   }
+   for(const s of pair){
+     const x=s*width*.205,w=width*.314;
+     q(x,.286,1.512,w,.036,.426,ink);
+     q(x,.326,1.481,w*.92,.028,.107,'#fffbe0');
+     q(x,.482,1.286,w-.019,.405,.011,'#cbdfe1',mirrors);
+     for(const side of pair)q(x+side*(w/2-.013),.492,1.255,.025,.496,.037,ink)
    }
    const count=Math.max(3,Math.floor(width/.57)-1);
    for(let j=0;j<count;j++){
@@ -77,7 +130,11 @@ export function serving(kit){
  bar(face(6.73,7.81,Math.PI/2),4.94,'garden');
  bar(face(11.78,7.81,Math.PI/2),5.16,'shu');
  bar(face(16.94,7.81,Math.PI/2),5.16,'steam');
- for(const {f,w,key} of buffetRuns)bar(f,w+.018,key,'#deddd2');
+ for(const {f,w,key} of buffetRuns)selfService(f,w,key);
+ const {x:cx,t:ct,w:cw,d:cd}=buffetPier,pier=surface(face(cx,ct));
+ pier(0,0,1.79,cd,3.59,cw,'#e3e6e2');
+ pier(0,0,.078,cd+.012,.156,cw+.012,'#697171');
+ for(const h of [1.32,2.56])pier(0,0,h,cd+.007,.012,cw+.007,'#b9c1c1');
  // Red illuminated fascia, wood base, two pastry cases and alternating
  // pendant lamps. Keep a return around the end visible from the entrance.
  const bakery=face(pastry.x,pastry.t,Math.PI/2),b=surface(bakery);
@@ -86,7 +143,7 @@ export function serving(kit){
  b(0,.215,2.852,6.26,1.24,.917,'#af2521');
  sign(bakery,0,.686,y+2.864,6.18,1.195,'panda',true);
  b(0,.2,.439,6.13,.852,.849,'#a47a43');
- b(0,.642,.476,6.12,.682,.064,'#c19859');
+ b(0,.642,.476,6.12,.682,.064,'#ca9e60',wood);
  for(const v of [.091,.847,1.53])b(0,.262,v,6.156,.055,.91,steel);
  for(let j=-3;j<=3;j++)b(j*.996,.675,.773,.044,1.502,.065,steel);
  b(0,.654,1.207,6.04,.617,.024,'#bdd8e3',mirrors);
@@ -114,7 +171,7 @@ export function serving(kit){
  q(0,-.81,1.721,3.7,3.58,.09,'#575152');
  q(0,-.054,2.883,3.868,1.291,.59,'#aa181e');
  sign(cap,0,.263,y+2.891,2.78,.976,'panda',true);
- q(.027,-.241,.464,3.603,.862,.812,'#ab804a');
+ q(.027,-.241,.464,3.603,.862,.812,'#bb9255',wood);
  for(const h of [.084,.88,1.196,1.511])q(.061,-.217,h,3.615,.043,.91,steel);
  q(.07,.156,1.209,3.467,.582,.016,'#98b6b7',mirrors);
  for(let j=-2;j<=2;j++)q(.058+j*.858,.189,1.19,.038,.672,.082,steel);

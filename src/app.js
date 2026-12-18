@@ -95,6 +95,11 @@ function noGL(){
  body.classList.add('mapOnly');
  for(const el of all('[data-mode="walk"],[data-mode="tour"],#lightGroup,#mapSwitch'))el.hidden=true
 }
+function recovering(shown){
+ $('#glWait').hidden=!shown;
+ if(shown)body.dataset.recovering='true';
+ else delete body.dataset.recovering
+}
 function makeLink(){
  const hash=new URLSearchParams();
  if(route?.via==='meal')hash.set('tour','meal');
@@ -128,6 +133,7 @@ function restartCampus(){
  tag(true);clock(0);title('main');rig.restart();layout()
 }
 function connect(){
+ $('#stayOnMap').onclick=()=>{travel.stop(false);rig.togglePlan(true)};
  const go=i=>preset(shots[(Math.max(0,shots.indexOf(pose))+i+shots.length)%shots.length]);
  presets.innerHTML=shots.map(k=>'<button data-pose="'+k+'">'+icon(places[k]?symbol(places[k]):k==='main'?'Landmark':'Scan',17)+esc(titleFor(k))+'</button>').join('');
  mount(presets);title('main');
@@ -213,7 +219,7 @@ async function init(){
  const renderTicks=makeLabels(select);
  rig=await makeCamera({
    canvas:$('#campus'),flat:$('#flat'),mini:$('#locator'),pad:$('#pad'),
-   overlay,noGL,planChanged,select,
+   overlay,noGL,planChanged,select,recovering,
    renderTicks(args){
      renderTicks(args);
      if(!ready&&rig){

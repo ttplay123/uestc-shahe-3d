@@ -12,6 +12,10 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #269
 #viewport{position:absolute;inset:0;overflow:hidden;isolation:isolate}.mapOnly #campus{display:none}
 #campus,#flat{position:absolute;inset:0;width:100%;height:100%;outline:0;display:block;touch-action:none;cursor:grab}
 #campus:active,#flat:active{cursor:grabbing}#campus.hover,#flat.hover{cursor:pointer}
+#glWait{position:absolute;z-index:12;left:50%;top:32%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;padding:11px 14px;max-width:96vw;white-space:nowrap;font-size:13px}
+#stayOnMap{padding:9px;background:var(--mint);color:var(--accent);border-radius:5px}
+body[data-recovering] :is(#markers,#progress,#pad,#walkBar,#tourBar,#entryNotice){visibility:hidden}
+body[data-recovering] #flat{pointer-events:none}
 #progress{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#184739;background:#f1f5f0;z-index:9;gap:8px}
 #progress strong{font-size:30px;letter-spacing:0}#progress span{font-size:14px;color:#536f65}#progress i{width:131px;height:3px;background:#d4dfd6;margin-top:15px;border-radius:2px;overflow:hidden}
 #progress i::before{display:block;content:"";height:100%;width:45%;background:#10755e;animation:waiting 1.25s ease-in-out infinite}

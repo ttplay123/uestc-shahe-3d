@@ -31,6 +31,8 @@ export const marketCourt=[[-11.72,-20.15],[-11.81,-15.37],[-20.81,-12.96],
 // The counter at the street door continues around a shallow bend into
 // the last open bay. All users of the frontage share these two segments.
 export const buffet={start:2.35,bend:11.96,end:19.58,t:21.36,back:23.17};
+// Tiled pier overlapping the backs of both counters at the oblique joint.
+export const buffetPier={x:19.8,t:buffet.back+.15,w:.94,d:1.41};
 export const buffetEdge=x=>buffet.t+(buffet.back-buffet.t)*Math.max(0,x-buffet.bend)/(buffet.end-buffet.bend);
 export const buffetRuns=[],guiSeats=[],guiPillars=[],fixtures=[];
 export const bakery={x:-6.31,t:2.64,width:6.31,depth:1.48,wall:2.11};
@@ -84,7 +86,7 @@ for(const [from,to,key] of [[buffet.start,buffet.bend,'buffet'],[buffet.bend,buf
 solid(2.53,1.24,.44,1.46);
 solid(2.72,2.93,.29,2.42);
 solid(-15.08,bakery.wall,11.24,.25);
-solid(19.8,buffet.back+.15,.94,1.41);
+solid(buffetPier.x,buffetPier.t,buffetPier.w,buffetPier.d);
 for(const [x,t,w,d] of [[-24.2,7.06,.32,11.07],[-22.25,12.47,4.32,.19],
  [-23.82,5.27,.87,3.83],[-23.73,2.25,.96,1.92],[-23.25,11.93,1.84,.92],
  [-20.74,11.91,.96,1.1],[-26.58,-2.31,5.06,7.28],[-25.27,-8.45,2.11,4.81],

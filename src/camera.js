@@ -5,7 +5,7 @@ import {xinDoors,lookout,onLookout,terrace,brickLanes,roadLines,lockers,stoops,l
 import {apron as guiApron,outdoorSeats,outline,forecourt,gallery,shopfronts} from './gui-terrace.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
 import {v3} from './architecture.js';
-import {world,groundImage} from './environment.js';
+import {world,terrain} from './environment.js';
 import {walkHeight,stairRim,frontPoint,dining,stair,wanPoint,wanHeight,wanSpace,wanyou} from './activity.js';
 import {standing,fronts} from './entrances.js';
 import {shops} from './loop-layout.js';
@@ -27,8 +27,7 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const newSites=[...data.edits.services,...gates,gui.street,gui.side,...shops];
 const serviceViews=new Set([...newSites.map(s=>s.id),'T02','A15','S02','L05','L01','L08','L14',...data.edits.shops.map(s=>s.id)]);
 const servicePoints=[...data.edits.services,...data.edits.shops,...shops,{...data.edits.station,id:'L01'}];
-const fallbackImage=new Image();
-fallbackImage.src=groundImage;
+const maps=terrain.map(({url})=>{const image=new Image();image.src=url;return image});
 const spots={
  libraryWindow:[[...sitePoint(51.52,42.41),15.25],[...sitePoint(46.5,-19),4.85]],
  libraryLane:[[...sitePoint(11.76,38.38),12.66],[...sitePoint(11.64,11.13),.97]],
@@ -168,7 +167,7 @@ function bird(key){
 const constrain=(n,lo,hi)=>clamp(n,lo,hi);
 export async function makeCamera(ui){
  const {canvas,flat,mini}=ui;
- let W=0,H=0,ratio=1,ticket=0,last=performance.now(),transition=null,engine=null,plan=false;
+ let W=0,H=0,ratio=1,ticket=0,last=performance.now(),transition=null,engine=null,plan=false,interrupted=false;
  const camera=new T.PerspectiveCamera(51,1,.19,3600);
  const controls=new OrbitControls(camera,canvas);
  controls.minDistance=6.5;controls.maxDistance=2550;controls.minPolarAngle=.002;controls.maxPolarAngle=Math.PI*.558;
@@ -180,9 +179,9 @@ export async function makeCamera(ui){
  const dirty=()=>{if(!ticket)ticket=requestAnimationFrame(tick)};
  const inspect=()=>{const o=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));return{x:controls.target.x,y:-controls.target.z,h:controls.target.y,r:o.radius,a:o.theta,p:o.phi}};
  const isLow=matchMedia('(pointer:coarse)').matches||navigator.hardwareConcurrency<=4;
- try{engine=await world(canvas,isLow)}
+ try{engine=await world(canvas,isLow,maps)}
  catch(e){console.warn('二维渲染回退',e.message);plan=true;ui.noGL()}
- await fallbackImage.decode().catch(()=>{});
+ if(!engine)await Promise.allSettled(maps.map(image=>image.decode()));
  let shiftX=0,shiftY=0,transTime=680;
  const cssShift=()=>{
    const side=ui.overlay();
@@ -218,8 +217,8 @@ export async function makeCamera(ui){
  }
  function resize(){
    W=canvas.parentElement.clientWidth;H=canvas.parentElement.clientHeight;
-   ratio=Math.min(devicePixelRatio||1,isLow?1.45:1.7);
    if(W<=0||H<=0)return;
+   ratio=Math.min(devicePixelRatio||1,isLow?1.45:1.7,Math.sqrt((isLow?1650000:4200000)/(W*H)));
    camera.aspect=W/H;camera.fov=narrow()?63:51;
    if(engine){engine.renderer.setPixelRatio(ratio);engine.renderer.setSize(W,H,false)}
    flat.width=Math.round(W*ratio);flat.height=Math.round(H*ratio);
@@ -357,7 +356,7 @@ export async function makeCamera(ui){
  function togglePlan(next=!plan){
    if(!next&&!engine)return;
    transition=null;plan=next;controls.enabled=!plan&&!active;
-   canvas.hidden=plan;flat.hidden=!plan;cssShift();
+   canvas.hidden=plan;flat.hidden=!plan&&!interrupted;ui.recovering(interrupted&&!plan);cssShift();
    if(plan){
     mapCenter=selection?planFocus(selection):[-16,17];scale=planScale(selection?.id,selection?2.9:1);
     if(trip)fitRoute(trip,true);
@@ -407,7 +406,9 @@ export async function makeCamera(ui){
     ctx.save();
     ctx.fillStyle='#d3dbd4';ctx.fillRect(0,0,w,h);
     ctx.translate(w/2+(small?0:shiftX),h/2+(small?0:shiftY));ctx.scale(s,s);ctx.translate(-mid[0],mid[1]);
-    if(fallbackImage.naturalWidth)ctx.drawImage(fallbackImage,-768,-768,1536,1536);
+    for(const [i,{w:width,h:height}] of terrain.entries()){
+      if(maps[i].naturalWidth&&(!i||!small&&s>.68))ctx.drawImage(maps[i],-width/2,-height/2,width,height)
+    }
     ctx.fillStyle=small?'#f4f6e8c2':'#f2f9f1aa';ctx.fillRect(-2000,-2000,4000,4000);
     ctx.lineJoin=ctx.lineCap='round';
     function polygon(rings,fill,edge,width){
@@ -713,6 +714,19 @@ export async function makeCamera(ui){
  }
  function tick(t){
    ticket=0;const dt=Math.min(.09,Math.max(0,(t-last)/1000));last=t;
+   // Do not advance a route or walk blindly while the browser is rebuilding
+   // WebGL resources. Keep the original camera and show its location on the map.
+   if(interrupted&&!plan){
+     const moving=active==='walk'||active==='journey';
+     const point=moving?position:[controls.target.x,-controls.target.z];
+     if(W&&H){
+       flatctx.setTransform(flat.width/W,0,0,flat.height/H,0,0);
+       paintMap(flatctx,W,H,point,moving?Math.min(14,Math.min(W,H)/65):Math.max(.5,base*1.4));
+       flatctx.beginPath();flatctx.arc(W/2+shiftX,H/2+shiftY,6,0,Math.PI*2);
+       flatctx.fillStyle='#1476af';flatctx.fill();flatctx.strokeStyle='white';flatctx.lineWidth=2.4;flatctx.stroke()
+     }
+     return
+   }
    if(transition){
      const m=transition,x=clamp((t-m.t)/m.time,0,1),k=x*x*(3-2*x);
      const target=m.from.clone().lerp(m.to,k);
@@ -922,6 +936,21 @@ export async function makeCamera(ui){
  }
  function clock(n){clockMode=n;engine?.setTime(n);dirty()}
  function pins(n){showPins=n;dirty()}
+ // Three restores its renderer, but an idle view has no animation loop to
+ // draw the first frame. Restore light probes, shadow maps and that frame here.
+ if(engine){
+   const lost=e=>{
+     e?.preventDefault();interrupted=true;releaseInputs();
+     flat.hidden=false;ui.recovering(!plan)
+   };
+   canvas.addEventListener('webglcontextlost',lost);
+   canvas.addEventListener('webglcontextrestored',()=>{
+     interrupted=false;releaseInputs();ui.recovering(false);flat.hidden=!plan;
+     last=performance.now();engine.setTime(clockMode);
+     engine.renderer.setPixelRatio(ratio);engine.renderer.setSize(W,H,false);dirty()
+   });
+   if(engine.renderer.getContext().isContextLost())lost()
+ }
  resize();window.addEventListener('resize',resize);
  new ResizeObserver(()=>{cssShift()}).observe(document.querySelector('#left'));
  shot('main',true);togglePlan(!engine);dirty();

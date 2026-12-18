@@ -2,17 +2,17 @@ import * as T from 'three';
 import {gui,guiDoors,guiPillars,guiSeats,alongGui,footprint} from './gui.js';
 import {doorFraction} from './hall.js';
 import {xin} from './places.js';
-import {roomSurfaces} from './gui-surfaces.js';
+import {roomSurfaces,beechMaterial,vinylStrip} from './gui-surfaces.js';
 import {serving} from './gui-counters.js';
 
 const ink='#252d33',tile='#e5e4dd',steel='#9ca8a8',white='#eef0ed',base='#525457';
 const pair=[-1,1],{level:y}=gui;
 const {hall}=xin.guiFront;
 export function guiRoom(scene,kit){
- const {draw,inside,low}=kit;
+ const {draw,inside,low}=kit,wood=[];
  const layer=f=>{
    const q=draw(f);
-   return (x,t,a,w,h,d,c)=>q(x,t,y+a,w,h,d,c,inside)
+   return (x,t,a,w,h,d,c,batch=inside)=>q(x,t,y+a,w,h,d,c,batch)
  };
  const q=layer(hall);
  roomSurfaces(scene,kit);
@@ -55,10 +55,14 @@ export function guiRoom(scene,kit){
  // Four seats share a steel frame and white top. Local t follows the long
  // edge, so facing the side door the slatted backs are seen from behind.
  for(const [t,x,blue] of guiSeats){
-   const color=blue?'#7fb2c9':'#deb179',edge=blue?'#5889a5':'#b88856';
+   const color=blue?'#7fb2c9':'#f2cd95',edge=blue?'#5889a5':'#b88856';
    q(t,x,.736,1.553,.046,.756,'#c2c2b9');
    q(t,x,.775,1.565,.051,.762,'#f6f6ec');
-   q(t,x,.804,.117,.009,.125,blue?'#3671a1':'#2f6c91');
+   q(t,x,.804,.172,.006,.108,blue?'#3671a1':'#2f6c91');
+   if(!low){
+     q(t-.029,x,.808,.097,.001,.082,'#d9e5ec');
+     q(t-.029,x,.809,.057,.001,.049,'#275f83')
+   }
    for(const s of pair){
      const u=t+.472*s;
      q(u,x,.36,.073,.711,.072,ink);
@@ -67,16 +71,16 @@ export function guiRoom(scene,kit){
      for(const a of pair){
        const v=x+a*.625;
        q(u,v,.238,.052,.386,.059,ink);
-       q(u,v,.414,.428,.058,.4,edge);q(u,v,.442,.432,.044,.402,color);
-       q(u,v+a*.207,.648,.43,.285,.044,color);
-       for(const b of low?[0]:pair)q(u+.167*b,v+a*.175,.538,.033,.281,.035,'#858b89');
-       if(!blue&&!low){
-         for(const b of pair)q(u+.109*b,v+a*.231,.648,.008,.269,.007,'#cca16c')
-       }
+       q(u,v,.414,.428,.05,.4,edge);
+       q(u,v,.439,.432,.038,.402,color,blue?inside:wood);
+       q(u,v+a*.203,.651,.43,.287,.032,color,blue?inside:wood);
+       for(const b of pair)q(u+.163*b,v+a*.174,.596,.023,.389,.021,steel);
+       q(u,v+a*.175,.788,.347,.022,.024,'#bec8c4')
      }
    }
  }
- serving(kit);
+ serving({...kit,wood});
+ kit.finishBatch(wood,new T.BoxGeometry(),beechMaterial(),false);
  stairs(scene,kit,layer);
  return curtains(scene,kit,layer)
 }
@@ -183,7 +187,7 @@ function stairs(scene,{inside,rod,sign},layer){
 
 function curtains(scene,{sign,hitBox},layer){
  const steelMat=new T.MeshBasicMaterial({color:0x99a6ab});
- const sheet=new T.MeshPhongMaterial({color:0xc2d4df,opacity:.2,transparent:true,depthWrite:false,shininess:68});
+ const sheet=vinylStrip();
  const tape=new T.MeshBasicMaterial({color:0xb62739});
  const anthracite=new T.MeshBasicMaterial({color:0x373d40});
  const glass=new T.MeshPhongMaterial({color:0x97b5c5,transparent:true,opacity:.19,depthWrite:false,shininess:94});
@@ -192,8 +196,14 @@ function curtains(scene,{sign,hitBox},layer){
    const f=layer(d),width=d.opening,street=d.id==='L11',flank=d.id==='L21',half=width/2;
    const trim=flank?'#9b9c95':'#353837';
    f(0,.055,2.647,d.width,.187,.216,trim);
-   f(0,-.314,2.741,width+.152,.281,.263,'#a3acaa');
-   for(let k=-12;k<=12;k++)f(k*width/26,-.455,2.744,.042,.199,.036,'#555e65');
+   const fans=street?4:flank?2:3,span=(width+.082)/fans;
+   for(let j=0;j<fans;j++){
+     const u=(j+.5-fans/2)*span;
+     f(u,-.314,2.741,span-.022,.279,.263,'#c6c5ba');
+     f(u,-.453,2.765,span-.081,.153,.018,'#51595b');
+     f(u,-.442,2.635,span-.093,.032,.052,'#616268');
+     for(let k=-2;k<=2;k++)f(u,-.468,2.765+k*.029,span-.09,.009,.022,'#a4a7a1')
+   }
    const inner=xin.frame(d.center,d.az+Math.PI);
    sign(inner,0,.622,3.584,.762,.236,'exit',true);
    if(street)sign(inner,0,.236,3.856,5.809,.65,'meal',true);
@@ -232,7 +242,9 @@ function curtains(scene,{sign,hitBox},layer){
      const count=flank?3:4;
      for(let j=0;j<count;j++){
        const x=s*half*(j+.5)/count,w=half/count;
-       leaf(x,1.296,.018*(j%2),w-.008,2.508,.012,sheet);
+       const strip=new T.Mesh(sheet.geo,sheet.material);
+       strip.scale.set(s*(w-.008),2.508,1);
+       strip.position.set(x,1.296,.018*(j%2));pivot.add(strip);
        leaf(x+s*w*.5,1.28,.041,.019,2.522,.014,steelMat);
        leaf(x,.065+.025*(j%2),.033,w-.013,.078,.028,steelMat);
      }

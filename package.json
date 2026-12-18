@@ -6,7 +6,7 @@
   "description": "A personal 3D walking atlas of the UESTC Shahe Campus in Chengdu.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test",
+    "test": "node --test --test-concurrency=2",
     "start": "node scripts/serve.mjs"
   },
   "dependencies": {

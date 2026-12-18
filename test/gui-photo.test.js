@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {data,places,d2,lerpXY,xin,match} from '../src/places.js';
 import {canWalk,routeFrom,sampleRoute,turns,contains} from '../src/routes.js';
 import {advance,groundLevel,footLevel,runningSpeed,walkingSpeed,followCamera,cameraCeiling,stickAxes,steering} from '../src/walking.js';
-import {gui,guiLocal,alongGui as at,nearGuiFlight,guiFlights,guiZone,guiNotice,alleyCabinet,buffet,buffetEdge,buffetRuns,endStalls,bakery,inAlley,inGui,fixtures,guiSeats} from '../src/gui.js';
+import {gui,guiLocal,alongGui as at,nearGuiFlight,guiFlights,guiZone,guiNotice,alleyCabinet,buffet,buffetPier,buffetEdge,buffetRuns,endStalls,bakery,inAlley,inGui,fixtures,guiSeats} from '../src/gui.js';
 import {tunnelLocal} from '../src/passage.js';
 import {surface,bridgeZ,guiSteps,local,bridge} from '../src/crossings.js';
 import {closedDoors,approachingDoor} from '../src/closed-doors.js';
 import {utilityDoor,backFence,endEntries,plantFront,cycadsByTank,palms,hedges,corridor,parkedCars,gardenEdge} from '../src/xin-layout.js';
+import diningArt from '../src/art/gui-signs.json' with {type:'json'};
 
 const {gate,club,one,two,guiFront:{roadside:r,streetLimit}}=xin;
 const {nodes}=data.network;
@@ -90,6 +91,19 @@ test('Sloping buffet meets the last window. The full service aisle can be walked
    if(x>19.12)assert.ok(!canWalk(queue))
  }
  walkBoth([at(20.37),at(20.37,buffet.bend),at(buffetEdge(18.2)-1.05,18.2),at(9.8,18.2),at(9.8)])
+});
+
+test('The last self-service bay meets the tiled corner and both blue plaques have their own artwork',()=>{
+ const {x,t,w,d}=buffetPier;
+ for(const p of [buffetRuns[1].f.at(buffetRuns[1].w/2,.675),at(buffet.back,19.55)]){
+   const [u,v]=guiLocal(p);
+   assert.ok(Math.abs(t-u)<d/2&&Math.abs(x-v)<w/2);
+   solid(p)
+ }
+ assert.ok(canWalk(at(buffetEdge(18.33)-.85,18.33)));
+ assert.ok(diningArt.buffetIn&&diningArt.buffetOut);
+ assert.notDeepEqual(diningArt.buffetIn,diningArt.buffetOut);
+ for(const key of ['自选区入口','自选区出口','自由搭配','四川蘸水菜'])assert.equal(match(key)[0].id,'B09')
 });
 
 test('Room beyond the street door for the turn onto the bridge and the return, with a solid far boundary',()=>{

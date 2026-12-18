@@ -15,11 +15,14 @@ import {contains} from './routes.js';
 import {trees} from './trees.js';
 import {woodland} from './woodland.js';
 import {libraryPoint} from './library-layout.js';
-import terrainURL from './art/terrain.webp';
+import terrainURL from './art/terrain-outside.webp';
+import campusURL from './art/terrain-campus.webp';
 import dayURL from './art/day.webp';
 import duskURL from './art/dusk.webp';
-export const groundImage=terrainURL;
 const extent=1536;
+// Share the decoded images with the plan. The detailed centre is sampled at
+// the original 0.375 m/texel without keeping a 4096² texture on the graphics card.
+export const terrain=[{url:terrainURL,w:extent,h:extent},{url:campusURL,w:960,h:792}];
 const golden=[],streetTrees=[];
 for(const tree of trees){
  const inside=data.campus.some(r=>contains(tree,r[0])&&!r.slice(1).some(h=>contains(tree,h)));
@@ -77,19 +80,24 @@ const daylight=[
  {sky:'#edcbcd',earth:'#998484',skyPower:1.53,sun:'#ffc275',power:2.70,pos:[-705,316,140],haze:'#dfb6a0',density:.00124,emissive:.41},
  {sky:'#b3d3ff',earth:'#677fa9',skyPower:.58,sun:'#93afe6',power:.49,pos:[362,520,-310],haze:'#23385a',density:.00176,emissive:1}
 ];
-export async function world(canvas,low){
+export async function world(canvas,low,images){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  if(!gl)throw Error('WebGL2 unavailable');
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  const scene=new T.Scene();scene.fog=new T.FogExp2('#d7e1e5',.00115);scene.background=new T.Color('#d7e1e5');
  const hemi=new T.HemisphereLight(0xffffff,0xbbbbc1,1.68),sun=new T.DirectionalLight(0xfff0d5,2.45);
- sun.castShadow=true;sun.shadow.mapSize.setScalar(low?1536:3072);
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(low?1280:2560);
  Object.assign(sun.shadow.camera,{left:-455,right:455,top:452,bottom:-452,near:5,far:1690});
  sun.shadow.normalBias=.156;sun.shadow.bias=-.00007;sun.target.position.set(0,0,-13);scene.add(sun,hemi,sun.target);
  const load=async url=>{const t=await new T.TextureLoader().loadAsync(url);t.colorSpace=T.SRGBColorSpace;return t};
- const [ground,day,dusk,signs]=await Promise.all([load(terrainURL),load(dayURL),load(duskURL),Promise.all([streetURL,diningURL].map(load))]);
- ground.anisotropy=low?4:8;
+ const mapTexture=async image=>{
+   await image.decode();
+   const t=new T.Texture(image);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;
+   return t
+ };
+ const [[ground,detail],day,dusk,signs]=await Promise.all([Promise.all(images.map(mapTexture)),load(dayURL),load(duskURL),Promise.all([streetURL,diningURL].map(load))]);
+ ground.anisotropy=low?2:4;detail.anisotropy=low?4:8;
  day.wrapS=dusk.wrapS=T.RepeatWrapping;
  const uni={dayTex:{value:day},duskTex:{value:dusk},amber:{value:0},night:{value:0},haze:{value:scene.fog.color}};
  const sky=new T.Mesh(new T.SphereGeometry(1970,52,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:uni,vertexShader:skyVertex,fragmentShader:skyFragment}));
@@ -98,9 +106,14 @@ export async function world(canvas,low){
  const groundMat=new T.MeshLambertMaterial({map:ground});
  groundMat.onBeforeCompile=shader=>{
    shader.uniforms.grainMap={value:noise};shader.uniforms.lampPower=litGround;
-   shader.fragmentShader='uniform sampler2D grainMap;\nuniform float lampPower;\n'+shader.fragmentShader.replace('#include <map_fragment>',[
-    '#include <map_fragment>',
+   shader.uniforms.detailMap={value:detail};
+   shader.uniforms.detailSpan={value:new T.Vector2(terrain[1].w,terrain[1].h)};
+   shader.fragmentShader='uniform sampler2D grainMap,detailMap;\nuniform vec2 detailSpan;\nuniform float lampPower;\n'+shader.fragmentShader.replace('#include <map_fragment>',[
     'vec2 m=(vMapUv-vec2(.5))*1536.;',
+    // A soft transition outside the surveyed area prevents seams at all zooms.
+    'vec2 margin=detailSpan*.5-abs(m);',
+    'float core=smoothstep(0.,18.,min(margin.x,margin.y));',
+    'diffuseColor*=mix(texture2D(map,vMapUv),texture2D(detailMap,m/detailSpan+.5),core);',
     cutawayShader(),
     pitShader(),
     'float tile=texture2D(grainMap,m*.11).r;',

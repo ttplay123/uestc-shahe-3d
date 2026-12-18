@@ -68,6 +68,53 @@ export function diningMaterial(){
  };
  return m
 }
+// Grain follows the panels' own UVs. One small repeating texture and one
+// instanced batch cover all wooden chairs and the two faces of the cake case.
+export function beechMaterial(){
+ const m=diningMaterial();
+ m.map=texture(256,256,c=>{
+   const a=c.createImageData(256,256);
+   let seed=721;
+   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+     const i=(y*256+x)*4;
+     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+     const g=x+.82*Math.sin(y*.039+x*.14)+1.12*Math.sin(y*.022+x*.088);
+     const line=Math.pow(.5+.5*Math.cos(.83*g+Math.sin(.15*g)),9);
+     const tone=12+19*line+6*Math.cos(.28*g)+8*Math.sin(.125*g)+11*(seed/4294967296-.5);
+     a.data[i]=255-.67*tone;a.data[i+1]=255-tone;a.data[i+2]=255-1.36*tone;a.data[i+3]=255
+   }
+   c.putImageData(a,0,0)
+ });
+ return m
+}
+// A slightly bowed strip of clear PVC with rippled overhead highlights.
+// The transparent panels collapse into the jambs with the existing doorway.
+export function vinylStrip(){
+ const geo=new T.PlaneGeometry(1,1,8,14);
+ const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){
+   const x=p.getX(i)+.5,y=.5-p.getY(i);
+   p.setZ(i,Math.sin(x*Math.PI)*(.023+.048*y+.018*Math.sin(12*y))+.015*y*Math.sin(x*6.28))
+ }
+ geo.computeVertexNormals();
+ const map=texture(128,384,c=>{
+   const a=c.createImageData(128,384);
+   for(let y=0;y<384;y++)for(let x=0;x<128;x++){
+     const i=(y*128+x)*4,u=x/128,v=y/384;
+     const wobble=(.022+.043*v)*Math.sin(v*11+Math.sin(v*33)*.24)+.048*Math.cos(v*5+u*6.28);
+     const s=u+wobble,crest=(k,b)=>Math.exp(-((s-k)**2)*b);
+     const edge=crest(.096,400)+crest(.85,168)+.56*crest(.59,1260);
+     const beam=Math.exp(-((v-.114-.118*Math.sin(3.14159*s))**2)*3200);
+     const glint=Math.min(1,edge*(.48+.37*Math.sin(14*v))+.84*beam+.48*crest(.82,3500));
+     const light=123+132*glint+18*Math.sin(u*8.1);
+     a.data[i]=light-14;a.data[i+1]=light-4;a.data[i+2]=light+15;a.data[i+3]=81+96*glint
+   }
+   c.putImageData(a,0,0)
+ });
+ const material=new T.MeshBasicMaterial({map,side:T.DoubleSide,transparent:true,depthWrite:false});
+ material.forceSinglePass=true;
+ return {geo,material}
+}
 // A tiny ceiling light map keeps reflections fixed to the source luminaires
 // when the viewpoint changes, even on phones without screen-space reflections.
 function ceilingLightMap(){
@@ -142,9 +189,9 @@ function stone(low){
     vec2 coords=hallXY(bounce);
     vec2 lightUV=vec2((coords.x+24.)/48.,1.-(coords.y+4.)/36.);
     float finish=smoothstep(.055,.29,diffuseColor.g);
-    vec3 glints=texture2D(lightMapGui,lightUV,1.1).rgb;
+    vec3 glints=texture2D(lightMapGui,lightUV,0.72).rgb;
     diffuseColor.rgb*=.78+.097*min(1.,abs(ray.y)*3.);
-    diffuseColor.rgb+=glints*(.036+.285*finish)*smoothstep(.09,.26,-ray.y);`)
+    diffuseColor.rgb+=glints*(.036+.404*finish)*smoothstep(.066,.213,-ray.y);`)
  };
  return mat
 }
