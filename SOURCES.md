@@ -77,7 +77,11 @@
 
 补充的 42 张欣苑实拍用于核对欣1和欣2相向的入口、院道尽端玻璃门、大门外街景、教改楼门禁与草坪、桂苑店面和活动室。原始地图编号 B16 的圆弧段按门牌和拍摄者确认单独标为 L20 欣苑活动室，后面的走廊楼仍为员工公寓。临街建筑的进深、背立面、层高、树木间距和停放车辆按可见部分估计。
 
-场景几何由程序生成。桂苑金色题字、发光字、临街校名、部分店招及活动室门牌从拍摄者提供的局部实拍校正透视或重绘，压入两张 WebP 图集。菜单小字不能辨认处简化，营业时间、价目、店名均只用于复原拍摄时的街景。原始照片、现场疏散图原图、路人、车牌和其他个人信息均不随模型发布。校准后的门、通道、台阶、树和围栏尺寸由三维画面、漫游碰撞和路线测试共用。大门导航按面向苑外时左入右出分流。地下通道欣苑端建为两跑楼梯，天桥的主体仍沿用公开资料估计的形状。
+场景几何由程序生成。桂苑金色题字、发光字、部分店招及活动室门牌从拍摄者提供的局部实拍校正透视或重绘，压入两张 WebP 图集。菜单小字不能辨认处简化，营业时间、价目、店名均只用于复原拍摄时的街景。原始照片、现场疏散图原图、路人、车牌和其他个人信息均不随模型发布。校准后的门、通道、台阶、树和围栏尺寸由三维画面、漫游碰撞和路线测试共用。大门导航按面向苑外时左入右出分流。地下通道欣苑端建为两跑楼梯，天桥的主体仍沿用公开资料估计的形状。
+
+桂苑爆炒店以右和大门至顺丰一段采用 8 张全景及近照校对。铁皮房的深色双扇门、上方格栅、两株老树和弧形树池按可见部分建模，房后进深按既有楼体估算。临街两行楼名按街面近照校正透视，去除投影后逐字提取轮廓，存于 `src/art/gui-letters.json`。十个字按两条基线排布并挤出厚度。
+
+从大门到顺丰，平行车位和垂直车位由一段伸向道路的绿地隔开。模型按可用长度排布 9 个约 5.59 × 2.67 米的平行车位和 10 个约 2.55 × 5.18 米的垂直车位。数量、线宽、绿带和具体停车位置均为估计。欣苑道路默认回放结合标线靠右行进，选用仅走已记录道路时保留原始中心线。
 
 `src/art/dorm-signs.webp` 使用欣3楼牌和自动售货机内饮品的局部照片。欣1、欣2入口的楼牌沿用欣3的版式重绘。台阶警示、垃圾分类牌和停车标识按可辨内容简化。自行车、停放的电动车、车架、树池和院砖以实拍为参照，数量与间距按可用空间估算。
 
@@ -120,11 +124,11 @@
 
 - [电子科技大学官网](https://www.uestc.edu.cn/) 和 [学校可视化位置服务平台](https://gis.uestc.edu.cn/#/) 提供了校区位置与公开场景的参考。作品在已匹配的地点提供可访问的 [720yun 外部全景](https://720yun.com/t/48e26ma6qli?scene_id=606000) 链接。该服务的内容由原站提供，访问情况取决于原站。
 - [Wikimedia Commons 沙河校区分类](https://commons.wikimedia.org/wiki/Category:Shahe_Campus,_University_of_Electronic_Science_and_Technology_of_China) 中的 [桂苑餐厅](https://commons.wikimedia.org/?curid=178613964)、[信息与软件工程学院](https://commons.wikimedia.org/?curid=178302955)、[建筑群](https://commons.wikimedia.org/?curid=178303700) 等公开照片供外观比对。
-- 立面、门牌、树冠和局部设施为程序生成。校名使用系统字体绘制。仓库不包含校方全景原图、校园地图底图、官方模型或校徽。
+- 立面、门牌、树冠和局部设施为程序生成。除上文标注的实拍题字外，校名使用系统字体绘制。仓库不包含校方全景原图、校园地图底图、官方模型或校徽。
 - 天空使用 Poly Haven 的 [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) 和 [Qwantani Dusk 2 Pure Sky](https://polyhaven.com/a/qwantani_dusk_2_puresky)，根据 [CC0](https://polyhaven.com/license) 裁剪、调色并转换为 WebP。
 
 ## 软件依赖
 
-运行时使用 [Three.js](https://github.com/mrdoob/three.js)、[Lucide](https://github.com/lucide-icons/lucide) 和 [DijkstraJS](https://github.com/tcort/dijkstrajs)。各依赖的版权及许可文本在构建时嵌入 `docs/index.html`。构建工具为 [esbuild](https://github.com/evanw/esbuild)。
+运行时使用 [Three.js](https://github.com/mrdoob/three.js)、[Lucide](https://github.com/lucide-icons/lucide) 和 [DijkstraJS](https://github.com/tcort/dijkstrajs)。各依赖的版权及许可文本在构建时嵌入 `docs/index.html`。使用 [esbuild](https://github.com/evanw/esbuild) 打包，构建时用 [polygon-clipping](https://github.com/mfogel/polygon-clipping) 裁切欣苑铺装。浏览器直接使用裁切后的轮廓。
 
 各项数据、依赖和外部素材按上述各自的许可使用。仓库中的个人原创代码及独立美术创作未另行指定开源许可。

@@ -2,7 +2,8 @@ import * as T from 'three';
 import {xin} from './places.js';
 import {awningBeds,marketBeds,bikeScreen,lawn,hedges,palms,plantFront,cycadsByTank,homeBushes} from './xin-layout.js';
 import {foliage} from './xin-leaves.js';
-import {surfaceSheet} from './gui-surfaces.js';
+import {planting,palmBed,oldTrees} from './xin-verges.js';
+import {contains} from './routes.js';
 
 const {reform:r,club:k,guiFront:{hall}}=xin;
 const greens=['#536831','#607642','#536539','#486333','#425b39','#395039'];
@@ -96,10 +97,20 @@ export function gardens(scene,kit){
    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
    g.computeVertexNormals();return g
  }
+ // Batch the soil and turf from all beds into one mesh. Trunk positions,
+ // kerbstones and the adjoining ground all use the same surveyed outlines.
+ const soil=[],tint=[],uv=[];
  function bed(f,outline,level=.117,color='#677447'){
-   const ring=outline.map(([x,v])=>f.at(x,v));
-   surfaceSheet(scene,ring,level,new T.MeshLambertMaterial({color}));
-   for(let i=0;i<ring.length;i++)segment(ring[i],ring[(i+1)%ring.length],level*.56,.159,level*1.21,'#b2b1a1')
+   const ring=outline.map(([x,v])=>f.at(x,v)),c=new T.Color(color);
+   const path=ring.map(p=>new T.Vector2(...p));
+   for(const tri of T.ShapeUtils.triangulateShape(path,[]))for(const j of tri){
+     const [x,y]=ring[j];
+     soil.push(x,level,-y);uv.push(x*.247,y*.247);tint.push(c.r,c.g,c.b)
+   }
+   for(let i=0;i<ring.length;i++){
+     const a=ring[i],b=ring[(i+1)%ring.length];
+     segment(a,b,level*.56,.142,level*1.18,'#aaa894')
+   }
  }
  function light(f,x,v){
    const q=draw(f);
@@ -118,13 +129,35 @@ export function gardens(scene,kit){
  }
  light(r,3.92,6.21);light(r,14.54,7.311);
  rr(-5.24,6.81,1.579,.087,3.153,.087,silver,posts);
- for(const [i,text] of ['学生公寓','继续教育学院','校园超市'].entries()){
-   const s=i===0?-1:1;
-   rr(-5.24+s*.521,6.81,2.97-i*.319,1.15,.247,.06,'#28668b');
-   label(text,r.at(-5.24+s*.517,6.852),r.az,1.04,.189,2.97-i*.319,'#fcfaf4')
+ // Preserve the photographed emergency wayfinding boards at the
+ // T junction. They are scenery, independent of the walking route.
+ function board(f,x,v,z,dir,text){
+   const q=draw(f),u=x+dir*.589;
+   q(u,v,z,1.178,.283,.054,'#285676');
+   for(const s of [-1,1]){
+     q(u,v+.033,z+s*.114,1.169,.014,.011,'#e4ebdd');
+     kit.pitch(f,x+dir*1.239,v,z+s*.071,.209,.056,.057,-s*dir*.772,'#385d75');
+     rod(f,[x+dir*1.171,v+.037,z+s*.112],[x+dir*1.286,v+.037,z],.017,'#f3f3df')
+   }
+   label(text,f.at(u,v+.036),f.az,1.017,.199,z,'#f2f1e2')
+ }
+ for(const [i,text] of ['应急监控','逃生路线','应急出口','应急供水'].entries())
+   board(r,-5.24,6.81,2.97-i*.303,i%2?1:-1,text);
+ for(const [start,end,z] of [[5.89,16.99,.679],[-21.22,-8.04,.834]]){
+   for(let x=start;x<end;x+=.407)
+     add(shrubs,xin.college,x,z,.469,.517,.387+rand()*.069,.526,greens[Math.floor(rand()*6)])
+ }
+ const home=xin.home;
+ light(home,32.06,1.02);
+ for(const [x,v] of [[32.59,15.81],[31.83,56.42]]){
+   const q=draw(home);
+   q(x,v,2.89,.109,5.72,.109,'#e1dfcf',posts);
+   q(x+.126,v,2.371,.361,.517,.357,'#a9ada6');
+   rod(home,[x,v,5.377],[x+.838,v,5.778],.078,'#ced3cc');
+   q(x+.899,v,5.76,.51,.131,.252,'#9ca5a1');
+   q(x+.93,v,5.693,.435,.053,.215,'#faf1cc',glowing)
  }
  // The planting bed follows the rounded corner without widening into the lane.
- const palmBed=[[-1.97,.09],[-1.96,1.919],[-7.83,1.88],[-9.38,1.17],[-10.04,-.56],[-9.87,-3.01],[-3.43,-27.82],[-1.21,-27.86],[-1.21,-8.93],[-5.84,-5.07],[-5.08,-1.795]];
  bed(k,palmBed,.131,'#465331');
  for(const [i,[u,v]] of palms.entries())palm(k,u,v,5.55+.8*Math.cos(4*i),2.57);
  for(let j=0;j<62;j++){
@@ -162,13 +195,61 @@ export function gardens(scene,kit){
    }
    for(let j=0;j<3;j++)awning(left+.319+j*.443,4.324,.356,.332,.329,.326,'#a69474',posts)
  }
- // The tree and shrub strip sits behind the whole row of cars.
- const bays=xin.gardenEdge;
- for(let i=0;i<58;i++){
-   const u=.67+1.053*i,v=-4.43+rand()*.201;
-   add(shrubs,bays,u,v,.707,.888,.667,.627,greens[(i+1)%6]);
-   for(let j=0;j<(low?2:4);j++)add(shrubs,bays,u+.73*rand()-.44,v+.321*rand(),1.153+rand()*.136,.476,.382,.444,greens[(i+j)%6]);
-   for(let j=0;j<(low?3:6);j++)add(blades,bays,u+rand()-.51,-3.53-rand()*.22,.161,.289,.325,.32,greens[(i+j)%5])
+ // Dense, low liriope under the two mature trees. Keep clear of the
+ // inspection cover beside the service doors. Clipped hedges stay low
+ // enough to see the parking lines and the wall from across the lane.
+ for(const {face,outline,kind,rise} of planting){
+   const dense=kind==='liriope',strip=kind==='border';
+   const color={grass:'#96975a',shade:'#646c3c',border:'#506039',liriope:'#404928'}[kind];
+   bed(face,outline,rise,color);
+   const us=outline.map(p=>p[0]),vs=outline.map(p=>p[1]);
+   const pitch=dense?(low?.47:.312):strip?(low?.736:.522):low?.938:.691;
+   for(let i=0,x=Math.min(...us)+.112;x<Math.max(...us);i++,x+=pitch){
+     for(let j=0,v=Math.min(...vs)+.132;v<Math.max(...vs);j++,v+=pitch){
+       const a=x+pitch*(.25+rand()*.55),b=v+pitch*(.19+rand()*.62);
+       if(!contains([a,b],outline)||face===xin.guiFront.facade&&a>28.14&&a<29.83&&b<4.86)continue;
+       if(dense||strip){
+         const pad=dense?.157:.138;
+         if(!contains([a+pad,b],outline)||!contains([a-pad,b],outline)||
+            !contains([a,b-pad],outline)||!contains([a,b+pad],outline))continue
+       }
+       const w=dense?.363:strip?.535:.476;
+       const green=greens[(i*3+j+2)%6];
+       if(dense||strip||rand()<.47)add(blades,face,a,b,rise-.007,w,.169+rand()*(dense?.248:.139),w,green);
+       if((strip||dense)&&((i+j)%2===0||low))add(shrubs,face,a,b,rise+.057,w*.743,.113+rand()*.045,w*.71,green)
+     }
+   }
+ }
+ // Layered hedges and low trees behind the two visible bends.
+ for(const [a,b] of [[42.19,5.17],[44.69,5.88],[47.84,4.46],[50.65,3.12],[45.53,16.72],
+      [42.42,27.14],[42.44,30.88],[32.04,2.172],[33.53,61.67],[33.21,62.72]]){
+   const r=a>35?1.037:.667;
+   bush(home,a,b,.32+r*.37,r,a<36?'#664948':'#416234');
+   if(a<40)continue;
+   for(let j=-1;j<=1;j++){
+     const t=2.147+Math.sin(a+j)*.304;
+     rod(home,[a,b,.143],[a+.427*j,b-.102,t],.08,'#716352',.083,posts);
+     add(shrubs,home,a+.521*j,b,t+.495,1.152,.994,1.25,greens[j+2])
+   }
+ }
+ // Broad crowns at the two forks beside Guiyuan. These smaller leaf
+ // clusters are attached to the ends of the lower spreading branches.
+ for(const [i,[x,v]] of oldTrees.entries()){
+   const f=xin.guiFront.facade;
+   for(let j=0;j<7;j++){
+     const a=j*2.399+i*.86+.34;
+     const u=x+3.53*Math.cos(a),w=v+3.53*Math.sin(a),z=6.05+j*.527;
+     for(let l=0;l<(low?3:6);l++){
+       const b=a+l*2.13,r=.79+rand()*1.24;
+       const dx=Math.cos(b)*r,dv=Math.sin(b)*r,height=z-.74+rand()*1.49;
+       rod(f,[u,w,z],[u+dx,w+dv,height],.079,'#534233',.093,posts);
+       add(shrubs,f,u+dx,w+dv,height+.23,1.316,.756+rand()*.38,1.49,['#36502c','#334635','#40602e','#486134'][l%4]);
+       for(let n=0;n<3;n++)add(sprays,f,u+dx+Math.cos(n*2.1),w+dv+Math.sin(n*2.1),height-.26,.76,.66,.61,greens[(j+n)%6])
+     }
+   }
+ }
+ for(const [a,b] of [[36.46,2.13],[37.04,2.41],[37.56,2.06],[38.12,2.33],[38.77,2.13],[39.24,2.56]]){
+   bush(xin.guiFront.facade,a,b,.473,.577,'#395334')
  }
  bed(hall,island,.158,'#697445');bed(hall,strip,.211,'#545935');
  const edge=(pts,height,rad,dark=false)=>{
@@ -293,6 +374,22 @@ export function gardens(scene,kit){
    }
  }
  for(const x of homeBushes)bush(xin.home,x,15.419,.606,.873,'#5a7538');
+ // Speckled ground cover is projected continuously in metres, with no
+ // visible reset between the triangles of a concave tree island.
+ const tile=new Uint8Array(192*192*4);
+ for(let j=0;j<tile.length;j+=4){
+   const value=144+rand()*110;
+   tile.set([value,value,Math.max(0,value-rand()*48),255],j)
+ }
+ const cover=new T.DataTexture(tile,192,192);
+ cover.wrapS=cover.wrapT=T.RepeatWrapping;cover.generateMipmaps=true;
+ cover.minFilter=T.LinearMipmapLinearFilter;cover.magFilter=T.LinearFilter;cover.needsUpdate=true;
+ const base=new T.BufferGeometry();
+ base.setAttribute('position',new T.Float32BufferAttribute(soil,3));
+ base.setAttribute('color',new T.Float32BufferAttribute(tint,3));
+ base.setAttribute('uv',new T.Float32BufferAttribute(uv,2));base.computeVertexNormals();
+ const vegetation=new T.Mesh(base,new T.MeshLambertMaterial({vertexColors:true,map:cover}));
+ vegetation.receiveShadow=true;scene.add(vegetation);
  const sphere=new T.IcosahedronGeometry(1,1),position=sphere.attributes.position;
  for(let i=0;i<position.count;i++){
    const x=position.getX(i),y=position.getY(i),z=position.getZ(i),s=1+.1*Math.sin(81*x+212*y-49*z);

@@ -1,16 +1,9 @@
 import {xin} from './places.js';
 import {gatePosts} from './xin-layout.js';
-import {pavement} from './paving.js';
-import * as T from 'three';
-
 const {gate,frame}=xin;
 const steel='#889295',dark='#283439',blue='#175484',gold='#e9ac25',cream='#f5f2df';
-export function xinEntrance({draw,rod,posts,glowing,pitch,segment,crest,label,hitBox,lobby,low},scene){
+export function xinEntrance({draw,rod,posts,glowing,pitch,segment,crest,label,hitBox,lobby,low}){
  const q=draw(gate),at=gate.at;
- const group=new T.Group();group.position.set(gate.center[0],0,-gate.center[1]);group.rotation.y=gate.az;scene.add(group);
- pavement(group,'asphalt',-5.7,-10.86,6.9,7.27,.049);
- pavement(group,'slabs',6.76,-10.78,40.54,-3.95,.058);
- pavement(group,'asphalt',-5.12,6.98,5.88,15.87,.044);
  for(const [u,v] of gatePosts)q(u,v,1.26,.105,2.51,.106,steel);
  for(const s of [-1,1]){
    const u=s*4.34;

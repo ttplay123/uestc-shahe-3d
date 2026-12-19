@@ -1,8 +1,6 @@
 import * as T from 'three';
 import {xin,d2,lerpXY} from './places.js';
 import {backFence,corridor} from './xin-layout.js';
-import {pavementMaterial} from './paving.js';
-import {surfaceSheet} from './gui-surfaces.js';
 
 const steel='#8c9495',bronze='#74624e',light='#e0e0d6',ink='#313833',wine='#572a24',silver='#b0b8b8';
 const both=[-1,1],{reform,club}=xin;
@@ -191,7 +189,5 @@ export function communityRoom(scene,{draw,sign,rod,posts,lobby,hitBox,finishBatc
      q(u,v,1.039,w,2.056,w,ink)
    }
  }
- const floor=[[-2.14,2.285],[8.22,2.395],[13.861,1.94],[14.36,10.61],[-2.06,10.4]];
- surfaceSheet(scene,floor.map(a=>club.at(...a)),.025,pavementMaterial('asphalt'),p=>club.local(p).map(x=>x/4));
  finishBatch(tile,new T.BoxGeometry(),tileMaterial())
 }

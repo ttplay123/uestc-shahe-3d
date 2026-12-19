@@ -13,6 +13,7 @@ import {treeBlocked} from './trees.js';
 import {loopBlocked} from './loop-layout.js';
 import {windowBlocked} from './windows.js';
 import {libraryBlocked} from './library-layout.js';
+import {alignXinLanes,lanePoint} from './xin-lanes.js';
 import {xinBlocked,onLookout} from './xin-layout.js';
 const {edges,nodes,anchors}=data.network;
 const links=new Map();
@@ -118,6 +119,8 @@ function assemble(a,b,mapped,via,vertex){
    segments.push({from:points[j-1],to:points[j],start:length,len,kind:k,id,yaw,tunnel,infer,ascending,construction});
    length+=len;if(k==='steps'||k==='stairs'||riseOf(k))stairs+=len;if(infer)gap+=len;
  }
+ // In recorded-only mode the path must stay exactly on each mapped edge.
+ if(!mapped)alignXinLanes(segments);
  return{a,b,mapped,via,points,segments,length,stairs,gap,minutes:Math.max(1,Math.ceil((length/1.27+stairs*.62)/60)),altered:from!==anchors[a]||to!==anchors[b]};
 }
 export function sampleRoute(route,dist){
@@ -125,7 +128,7 @@ export function sampleRoute(route,dist){
  if(!segments.length)return{p:points[0],angle:0,segment:null};
  dist=Math.min(length,Math.max(0,dist));
  let seg=segments.find(g=>g.start+g.len>=dist)||segments.at(-1);
- const p=lerpXY(seg.from,seg.to,(dist-seg.start)/seg.len);
+ const p=lanePoint(seg,(dist-seg.start)/seg.len);
  return {p:seg.tunnel?p:surface(p),angle:seg.yaw,segment:seg};
 }
 export function turns(route){

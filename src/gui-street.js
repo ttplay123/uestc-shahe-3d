@@ -1,16 +1,45 @@
 import * as T from 'three';
-import {gui,marketCourt,alleyCabinet,joinEdge,grade,spur,spurGrade} from './gui.js';
+import {gui,alleyCabinet,joinEdge,grade,spur,spurGrade} from './gui.js';
 import {xin} from './places.js';
 import {surfaceSheet} from './gui-surfaces.js';
 import {pavementMaterial} from './paving.js';
+import streetLetters from './art/gui-letters.json' with {type:'json'};
 
 const {hall,roadside:r,side,streetLimit}=xin.guiFront;
 const ink='#30383a',cream='#e8dfc5',metal='#859095',silver='#c2c4be',white='#ede6d6',green='#527546';
 const pair=[-1,1];
 const panel=(f,x,z,X,Z)=>[f.at(x,z),f.at(X,z),f.at(X,Z),f.at(x,Z)];
 const uv=(f,width)=>p=>f.local(p).map(i=>i/width);
+// Rectified metal faces from the street view, traced without their drop
+// shadows. The first six are 电子科技大学, the remaining four 桂苑餐厅.
+// Preserve the brush contours, with even spacing and a baseline per row.
+function streetName(scene){
+ const shapes=[];
+ streetLetters.forEach(([width,height,pieces],index)=>{
+   const small=index<6,scale=(small?.608:.927)/height;
+   const u=small?(index-2.5)*1.237:(index-7.5)*1.46;
+   const y=small?.174:-.932;
+   const path=coords=>{
+     const points=[];
+     for(let i=0;i<coords.length;i+=2)
+       points.push(new T.Vector2(u+(coords[i]-width/2)*scale,y+(height-coords[i+1])*scale));
+     return points
+   };
+   for(const [outer,...holes] of pieces){
+     const shape=new T.Shape(path(outer));
+     for(const hole of holes)shape.holes.push(new T.Path(path(hole)));
+     shapes.push(shape)
+   }
+ });
+ const geometry=new T.ExtrudeGeometry(shapes,{depth:.063,bevelEnabled:false});
+ const metal=new T.MeshPhongMaterial({color:'#284561',specular:'#62788b',shininess:19});
+ const mesh=new T.Mesh(geometry,metal),[x,z]=r.at(-4.96,.881);
+ mesh.position.set(x,8.052,-z);mesh.rotation.y=r.az;
+ mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)
+}
+
 export function guiStreet(scene,kit){
- const {draw,bricks,sign,lobby,glowing,posts,mirrors}=kit;
+ const {draw,bricks,lobby,glowing,posts,mirrors}=kit;
  const q=draw(r);
  // The red recessed bay sits to the right of centre as viewed from the street.
  for(const [a,b,c] of [[-28.65,-15.53,bricks],[-15.53,-3.76],[-3.76,3.76,bricks],[3.76,15.42]]){
@@ -29,8 +58,9 @@ export function guiStreet(scene,kit){
    q(u,.364,4.771,.707,9.59,.585,ink);
    q(u+.407,.37,4.816,.128,9.6,.594,'#b6543a',bricks)
  }
- for(const x of [-11.53,-.08,9.526]){
-   const w=x< -6?6.48:x<4?6.66:9.814;
+ // Two continuous rows of glazing under the sign meet at the narrow pier
+ // beside the entrance. The cream wall between floors stops at the sill.
+ for(const [x,w] of [[-9.69,10.16],[-.08,6.66],[9.526,9.814]]){
    q(x,.223,5.615,w,1.941,.159,ink);
    const n=Math.floor(w/.806);
    for(let j=0;j<n;j++){
@@ -38,7 +68,8 @@ export function guiStreet(scene,kit){
      q(a,.322,5.62,w/n-.063,1.821,.049,j%3?'#4f798e':'#527e99',lobby);
      q(a,.364,5.623,w/n-.059,1.804,.016,'#7397b2',mirrors)
    }
-   q(x,.397,5.947,w,.074,.139,ink)
+   q(x,.397,5.947,w,.074,.139,ink);
+   q(x,.394,4.678,w+.09,.066,.291,ink)
  }
  for(const x of [-13.25,-10.62,-7.78,-5.61,6.92,9.86,12.82]){
    q(x,.259,2.093,1.385,2.233,.243,ink);
@@ -48,7 +79,11 @@ export function guiStreet(scene,kit){
  }
  q(-4.96,.723,8.052,19.26,2.486,.165,'#dfd3b7');
  q(-4.96,.796,8.052,19.078,2.322,.147,cream);
- sign(r,-4.96,.891,8.052,7.36,2.046,'rearName');
+ for(const s of pair){
+   q(-4.96,.889,8.052+s*1.176,19.26,.105,.126,'#c3bda9');
+   q(-4.96+s*9.577,.889,8.052,.106,2.32,.126,'#c3bda9')
+ }
+ streetName(scene);
  q(0,1.008,4.075,8.34,.177,2.203,ink);
  for(const s of pair){
    q(s*3.81,2.32,1.921,.374,3.838,.346,ink);
@@ -63,10 +98,7 @@ export function guiStreet(scene,kit){
  q(0,3.91,4.114,8.378,.247,.133,ink);
  // The striped sidewalk joins the gate apron, stopping on the roofed side
  // of the tunnel. Leave the opening of the staircase unobstructed.
- const paving=pavementMaterial('plaza');
- surfaceSheet(scene,panel(r,-40,.021,streetLimit+1.23,11.87),.068,paving,uv(r,4.8));
- surfaceSheet(scene,panel(r,-54.69,3.678,-40,11.87),.068,paving,uv(r,4.8));
- surfaceSheet(scene,panel(r,-4.387,0,4.387,3.96),p=>.071+gui.level*(1-r.local(p)[1]/3.96),
+ surfaceSheet(scene,panel(r,-4.387,0,4.387,3.96),p=>.042+(gui.level-.037)*(1-r.local(p)[1]/3.96),
     pavementMaterial('slabs'),uv(r,4.8));
  for(const s of pair){
    const w=3.96;
@@ -179,10 +211,9 @@ function alley(scene,{draw,bricks,posts,rod,glowing,low,plant,mirrors,label}){
  const {a:corner,b,base}=joinEdge;
  const points=list=>list.map(p=>hall.at(...p));
  surfaceSheet(scene,points([[b[0],wall],[12.52,wall],[12.52,x],corner,b]),y+.005,floor,uv(hall,4.8));
- surfaceSheet(scene,points([[base,wall],[b[0],wall],b,[base,x]]),p=>.036+(y-.031)*grade(t(p)),floor,uv(hall,4.8));
+ surfaceSheet(scene,points([[base,wall],[b[0],wall],b,[base,x]]),p=>.042+(y-.037)*grade(t(p)),floor,uv(hall,4.8));
  surfaceSheet(scene,panel(hall,spur.lo,spur.far,spur.hi,wall),
-   p=>.037+(y-.032)*spurGrade(hall.local(p)[1]),floor,uv(hall,4.8));
- surfaceSheet(scene,marketCourt,.033,pavementMaterial('concrete'),uv(hall,9));
+   p=>.042+(y-.037)*spurGrade(hall.local(p)[1]),floor,uv(hall,4.8));
  for(const [start,end] of [[-11.49,-1.763],[1.768,12.1]]){
    const w=end-start,u=(end+start)/2;
    a(u,.084,2.31,w,4.622,.166,white,bricks);

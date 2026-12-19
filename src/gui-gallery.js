@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {pavementMaterial} from './paving.js';
-import {apron,bays,cycads,outdoorSeats,pots,forecourt,outline} from './gui-terrace.js';
+import {apron,bays,cycads,outdoorSeats,pots,outline} from './gui-terrace.js';
 
 const {facade,wing,start,end,corner,bevel,depth,height,left,right,run,count}=apron;
 const ink='#293437',iron='#727977',slate='#5e6868',silver='#bac1bb',warm='#f4e5b9';
@@ -25,7 +25,6 @@ export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment,posts
    m.castShadow=!!thickness;m.receiveShadow=true;m.position.y=h;scene.add(m)
  }
  const pavement=pavementMaterial('slabs');
- sheet(forecourt,.026,pavement);
  sheet(floor(depth),.003,new T.MeshLambertMaterial({color:'#b5ad9b'}),height-.014);
  sheet(floor(depth),height,pavement);
  sheet(floor(depth+.25),canopy,new T.MeshPhongMaterial({color:'#9ebbb3',transparent:true,opacity:.41,

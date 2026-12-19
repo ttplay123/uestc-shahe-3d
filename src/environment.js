@@ -262,8 +262,9 @@ export async function world(canvas,low,images){
    const strips=[];
    for(const s of route.segments){
      const key=s.kind.startsWith('bridge')?'bridge':s.tunnel?'tunnel':s.infer?'gap':'normal';
-     if(strips.at(-1)?.key!==key)strips.push({key,points:[s.from]});
-     strips.at(-1).points.push(s.to)
+     if(strips.at(-1)?.key!==key)strips.push({key,points:[s.lane?.[0]??s.from]});
+     if(s.lane)strips.at(-1).points.push(...s.lane.slice(1));
+     else strips.at(-1).points.push(s.to)
    }
    for(const {key,points}of strips)for(const edge of [true,false]){
      const geom=new LineGeometry().setPositions(points.flatMap(([x,y])=>[x,.4+Math.max(0,walkHeight([x,y])),-y]));

@@ -35,7 +35,11 @@
 
 [从隧道往欣3走](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=B06)。右拐前看到的是欣6平台。右拐后，左手是[继续教育学院](https://ttplay123.github.io/uestc-shahe-3d/#place=B13)，右手是桂苑餐厅。前方能看到超市橙色侧招，转弯后可以从蓝棚下走到玻璃门。
 
-[从大门去顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=G04&to=L06)。欣6的宿舍入口在这条路上，走到尽头右转前，左手靠墙就是顺丰。面向苑外，左侧蓝棚进苑，右侧蓝棚出苑。出门左转可以上天桥，右转是沿街小店。
+[从大门去顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=G04&to=L06)。左手的[停车位先沿围墙横排](https://ttplay123.github.io/uestc-shahe-3d/#place=L06&labels=0&view=w,-281.29739,-205.19305,-2.2976,0.027,0,0)，绕过[伸到路边的绿地](https://ttplay123.github.io/uestc-shahe-3d/#place=L06&labels=0&view=w,-293.18863,-208.87256,-1.97984,-0.066,0,0)后转为垂直车位。右手是欣6的宿舍入口，走到尽头右转前，左手靠墙就是顺丰。面向苑外，左侧蓝棚进苑，右侧蓝棚出苑。出门左转可以上天桥，右转是沿街小店。
+
+默认路线回放在欣苑主路上靠右走，转弯时逐渐回到路口。自由漫游时可以自己选方向，也能走进空车位。去[超市对面的路口](https://ttplay123.github.io/uestc-shahe-3d/#place=B12&labels=0&view=w,-340.64678,-153.49726,1.1084,-0.126,0,0)看标线，或从[欣5旁](https://ttplay123.github.io/uestc-shahe-3d/#place=B05&labels=0&view=w,-349.44841,-111.90553,2.52927,-0.195,0,0)看红砖、灰砖和沥青的接缝。
+
+桂苑院内一侧的爆炒店旁有[两棵大树和一间铁皮房](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-292.55057,-185.61475,1.34165,0.068,0,0)。沿桂苑一楼走到临街门，回头可以看到[电子科技大学和桂苑餐厅两行立体字](https://ttplay123.github.io/uestc-shahe-3d/#place=L11&labels=0&view=w,-246.8152,-152.67979,-1.34077,0.445,0,0)。
 
 从超市对面，经过[教改楼](https://ttplay123.github.io/uestc-shahe-3d/#place=B12)门前草坪，可走到[欣苑活动室](https://ttplay123.github.io/uestc-shahe-3d/#place=L20)。圆弧墙旁的门上有两块铭牌，后方带走廊的楼属于[员工公寓](https://ttplay123.github.io/uestc-shahe-3d/#place=B16)。还可以[沿棕榈树走到顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=L20&to=L06)。
 
@@ -199,6 +203,9 @@ npm run build
 | `src/gui-front.js`、`src/gui-terrace.js`、`src/gui-gallery.js` | 桂苑折角立面、檐下平台、店面、桌椅及碰撞 |
 | `src/gui.js`、`src/gui-room.js` | 桂苑一楼三门、通道、立柱、楼梯和二楼未开放提示 |
 | `src/gui-surfaces.js`、`src/gui-counters.js`、`src/gui-street.js` | 桂苑顶棚与地面、档口和桌椅、临街立面与侧巷 |
+| `src/gui-service-yard.js`、`src/art/gui-letters.json` | 爆炒店旁的铁皮房、老树和桂苑临街题字轮廓 |
+| `src/xin-surface-plan.js`、`src/xin-ground.js`、`src/xin-verges.js` | 构建时裁切欣苑的铺装，共用花坛、路缘和车位边线 |
+| `src/xin-lanes.js`、`src/xin-markings.js` | 欣苑主路靠右回放、车道标线和箭头 |
 | `src/xin-survey.js`、`src/xin-layout.js` | 欣苑实拍修正、入口和分层路线、通行范围 |
 | `src/xin-community.js`、`src/xin-fronts.js`、`src/xin-neighbours.js` | 活动室、教改楼、宿舍门廊和大门外建筑 |
 | `src/xin-garden.js`、`src/xin-leaves.js`、`src/xin-parking.js`、`src/xin-plant.js` | 花坛、藤架、车辆、设备和水箱 |

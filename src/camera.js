@@ -2,10 +2,12 @@ import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
 import {miniMarket,shelfColour} from './market-view.js';
+import {xinSurfaces} from './xin-surface-plan.js';
+import {parkingBays} from './xin-verges.js';
 import {boundaryNotice,boundarySpans} from './xin-boundary.js';
 import {marketRing,marketFixtures,marketPart,marketNotice} from './market-plan.js';
-import {xinDoors,lookout,onLookout,terrace,brickLanes,roadLines,lockers,stoops,lawn,awningBeds,marketBeds,bikeScreen} from './xin-layout.js';
-import {apron as guiApron,outdoorSeats,outline,forecourt,gallery,shopfronts} from './gui-terrace.js';
+import {xinDoors,lookout,onLookout,terrace,planting,lockers,stoops,lawn,awningBeds,marketBeds,bikeScreen} from './xin-layout.js';
+import {apron as guiApron,outdoorSeats,outline,gallery,shopfronts} from './gui-terrace.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
 import {v3} from './architecture.js';
 import {world,terrain} from './environment.js';
@@ -16,7 +18,7 @@ import {student} from './student.js';
 import {steering,stickAxes,followCamera,footLevel,groundLevel,reach} from './walking.js';
 import {approachingDoor} from './closed-doors.js';
 import {hallZone,indoorPortals} from './hall.js';
-import {gui,guiZone,guiNotice,marketCourt,guiSeats,guiPillars,fixtures,alongGui} from './gui.js';
+import {gui,guiZone,guiNotice,guiSeats,guiPillars,fixtures,alongGui} from './gui.js';
 import {tunnelLocal,tunnel} from './passage.js';
 import {site,sitePoint,siteLocation,siteRect,bypass,corners,osmanthus} from './worksite.js';
 import {entryAt} from './porticos.js';
@@ -452,13 +454,15 @@ export async function makeCamera(ui){
       ctx.lineWidth=Math.max(t==='service'?4.5:2,.7/s);ctx.stroke()
     }
     if(s>.4){
-      for(const [ids,w] of roadLines)for(let i=1;i<ids.length;i++){
-        polygon([[data.network.nodes[ids[i-1]],data.network.nodes[ids[i]]]],null,'#dbd9ce',w)
+      for(const [key,parts] of Object.entries(xinSurfaces)){
+        const tint=key==='court'?'#d1a894':key==='asphalt'?'#d4d2c9':'#edeae2';
+        for(const part of parts)polygon(part,tint,null)
       }
-      for(const [a,b,c,d] of brickLanes)polygon([[xin.home.at(a,b),xin.home.at(c,b),xin.home.at(c,d),xin.home.at(a,d)]],'#d1a894',null)
+      polygon([xin.guiFront.serviceYard.ring],'#ac9073','#806e5d',.61/s)
     }
     if(s>1){
-      polygon([marketCourt],'#e9e6dc');
+      for(const {ring} of parkingBays)polygon([ring],null,'#fff',.58/s);
+      for(const {ring} of planting)polygon([ring],'#8fae71','#728d61',.53/s);
       polygon([lawn.map(a=>xin.reform.at(...a))],'#9aba73','#85a275',.57/s);
       for(const bed of awningBeds)polygon([bed.map(p=>xin.store.at(...p))],'#8fae71','#728d61',.53/s);
       for(const bed of marketBeds)polygon([bed.map(p=>xin.guiFront.hall.at(...p))],'#8fae71','#728d61',.53/s);
@@ -514,7 +518,6 @@ export async function makeCamera(ui){
     }
     if(s>1.1){
       const {facade,depth,left,right,foot}=guiApron;
-      polygon([forecourt],'#edeae2',null);
       polygon([[...outline(0),...outline(depth).reverse()]],'#d3dfd1','#6b877b',.79/s);
       polygon([[facade.at(left,depth),facade.at(right,depth),facade.at(right,foot),facade.at(left,foot)]],'#cfc6b7','#faf9ef',.65/s);
       for(const [f,u,v] of outdoorSeats)polygon([[f.at(u-.72,v),f.at(u+.72,v)]],null,'#9d7648',.87)
@@ -565,7 +568,8 @@ export async function makeCamera(ui){
     }
     if(trip){
       for(const seg of trip.segments){
-        const{from:p,to:q}=seg;ctx.beginPath();ctx.moveTo(p[0],-p[1]);ctx.lineTo(q[0],-q[1]);
+        const track=seg.lane??[seg.from,seg.to];ctx.beginPath();ctx.moveTo(track[0][0],-track[0][1]);
+        for(let j=1;j<track.length;j++)ctx.lineTo(track[j][0],-track[j][1]);
         ctx.strokeStyle='#fff';ctx.lineWidth=(small?4:8)/s;ctx.stroke();
         ctx.strokeStyle=seg.kind.startsWith('bridge')?'#087c88':seg.tunnel?'#ad6221':seg.infer?'#009177':'#086edc';ctx.lineWidth=(small?2.4:4.7)/s;
         if(seg.tunnel||seg.infer)ctx.setLineDash([6/s,3.25/s]);ctx.stroke();ctx.setLineDash([])

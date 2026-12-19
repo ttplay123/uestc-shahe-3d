@@ -14,6 +14,7 @@ import {xinNeighbours} from './xin-neighbours.js';
 import {marketRoom} from './market-room.js';
 import {guiRoom} from './gui-room.js';
 import {guiStreet} from './gui-street.js';
+import {guiServiceYard} from './gui-service-yard.js';
 import {guiFront} from './gui-front.js';
 import {guiGallery} from './gui-gallery.js';
 
@@ -59,6 +60,7 @@ export function buildXinyuan(scene,kit){
  const doors=guiRoom(scene,drawKit);
  guiStreet(scene,drawKit);
  guiFront(drawKit);
+ guiServiceYard(drawKit);
  guiGallery(scene,drawKit);
  xinPaths(scene,drawKit);
  boundaryGeometry(drawKit);
@@ -66,7 +68,7 @@ export function buildXinyuan(scene,kit){
  marketWing(drawKit);
  communityRoom(scene,drawKit);
  gardens(scene,drawKit);
- xinEntrance(drawKit,scene);
+ xinEntrance(drawKit);
  const lockers=lockerBank(scene,drawKit);
  xinDetails(drawKit);
  xinPortal(drawKit,scene);

@@ -50,6 +50,12 @@ export function survey(data,basis,lerp){
  for(const part of data.solid)if(data.buildings[part[0]]===restaurant)part[2]=restaurant.rings;
  Object.assign(door,{center:facade.center,wall:[hinge,outline[8]],ring:ring(facade.at,door.width,door.depth)});
  nodes[food.inner]=door.center;
+ // The short drive ends at the outbuilding beside the last restaurant bay.
+ // The two service walls continue back to the older, recessed footprint.
+ const serviceYard={door:32.44,front:.71,right:37.17,
+   ring:[outline[7],facade.at(37.17,-13.86),facade.at(37.17,.71),facade.at(23.5,.71)]};
+ nodes[81]=facade.at(serviceYard.door,13.528);
+ nodes[288]=facade.at(serviceYard.door,2.08);
  // The recorded footpath now follows the outer rail, not the tables.
  for(const [i,u,v] of [[289,23.61,8.92],[290,19.54,7.48],[291,11.73,7.22],
    [anchors.B09,.44,7.14],[292,-10.9,10.1],[293,-17.69,12.92],[294,-18.85,13.54],
@@ -59,7 +65,7 @@ export function survey(data,basis,lerp){
  const roadside=frame(food.street.center,food.street.az);
  // Leave a level turning area beyond the street doorway and the bridge approach.
  const streetLimit=8.9;
- const guiFront={facade,wing,hall,side,sideX,sideT,roadside,streetLimit,corner:-3.05,end:facade.local(outline[8])[0],start:wing.local(outline[0])[0]};
+ const guiFront={serviceYard,facade,wing,hall,side,sideX,sideT,roadside,streetLimit,corner:-3.05,end:facade.local(outline[8])[0],start:wing.local(outline[0])[0]};
  const crossing=split(food.inner,food.outer,sideT/Math.hypot(...hall.local(food.street.center)));
  const sideDoor=point(side.center),lane=point(side.at(0,2.08));
  anchors.L21=lane;
@@ -177,8 +183,9 @@ export function survey(data,basis,lerp){
  // The parking lane is inside the wall behind the planted strip. The
  // old parcel polygon traced the kerb in front of the parking bays.
  const gardenEdge=frame(gate.at(9.46,2.2),gate.az-Math.PI/2-.016);
- const boundary=data.campus[1][0];
- boundary.splice(16,1,gardenEdge.at(65.15,.076),gardenEdge.at(62,-5.03),
+ // The same wall continues behind the second bank of nose-out bays.
+ const wallEnd=104.68,boundary=data.campus[1][0];
+ boundary.splice(16,1,gardenEdge.at(106.73,.076),gardenEdge.at(wallEnd,-5.03),
    gardenEdge.at(0,-5.03),gardenEdge.at(-1.46,-5.03));
  gateData.width=11.72;gateData.ring=ring(gate.at,11.72,3.6);
  const outside=447,inside=anchors.G04;
@@ -192,5 +199,5 @@ export function survey(data,basis,lerp){
    const path=side<0?[apron,a,b,inside]:[inside,b,a,apron];
    for(let i=1;i<path.length;i++)join(path[i-1],path[i],side<0?'gateIn':'gateOut',543815810)
  }
- return {frame,wall,gardenEdge,home,one,two,ends,backs,club,clubRing,staffParts,customClubWall,clubJunction,courtEntries,court,yard,dorms,six,platform,college,reform,store,marketFacade,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,skyline,guiFront,lookout}
+ return {frame,wall,wallEnd,gardenEdge,home,one,two,ends,backs,club,clubRing,staffParts,customClubWall,clubJunction,courtEntries,court,yard,dorms,six,platform,college,reform,store,marketFacade,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,skyline,guiFront,lookout}
 }

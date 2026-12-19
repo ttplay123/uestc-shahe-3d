@@ -151,17 +151,19 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
  function shopFront(shop){
    const {id,center,az:a,width,depth}=shop;
    const pos=basis(center,a),draw=plane(center,a),v=depth/2;
-   const length=id==='L03'?4.26:1.94;
-   const span=width+1.06;
-   draw(0,v+length/2,.012,span,.024,length,'#bcb6ab');
-   const nx=Math.round(span/1.13),ny=Math.ceil(length/.86);
-   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
-     const tile=['#ccc6b9','#c7c2b6','#c9c3b9','#c6c1b4'][(i*3+j*7+i*j)%4];
-     draw((i+.5-nx/2)*span/nx,v+(j+.5)*length/ny,.026,span/nx-.019,.021,length/ny-.018,tile)
+   if(id==='L03'){
+     const length=4.26;
+     const span=width+1.06;
+     draw(0,v+length/2,.012,span,.024,length,'#bcb6ab');
+     const nx=Math.round(span/1.13),ny=Math.ceil(length/.86);
+     for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+       const tile=['#ccc6b9','#c7c2b6','#c9c3b9','#c6c1b4'][(i*3+j*7+i*j)%4];
+       draw((i+.5-nx/2)*span/nx,v+(j+.5)*length/ny,.026,span/nx-.019,.021,length/ny-.018,tile)
+     }
+     draw(0,v+.38,.045,width,.024,.74,'#989080');
+     draw(0,v+.95,.047,1.7,.026,.81,'#545e5b');
+     for(let i=-3;i<=3;i++)draw(0,v+.95+i*.095,.063,1.64,.009,.023,'#717876');
    }
-   draw(0,v+.38,.045,width,.024,.74,'#989080');
-   draw(0,v+.95,.047,1.7,.026,.81,'#545e5b');
-   for(let i=-3;i<=3;i++)draw(0,v+.95+i*.095,.063,1.64,.009,.023,'#717876');
    if(id==='L06'){
      const black='#273337',silver='#d4dad7',accent='#d24535';
      selectable(id,center,a,1.52,width,3.04,depth+.26);
@@ -177,8 +179,27 @@ export function services(scene,{plane,label,pick,boxes,lobby,glowing,posts,indoo
      draw(0,v+.1,2.68,width+.1,.64,.23,black);
      draw(0,v+.24,2.37,width+.16,.074,.068,accent);
      label('顺丰速运',pos(0,v+.23),a,2.36,.54,2.70,'#fff',null,'sans',id);
-     draw(0,v+.55,2.29,5.87,.092,1.04,'#5d6869');
-     draw(0,v+1.06,2.245,5.88,.1,.074,accent);
+     // Shallow striped awning and the projecting sign visible from the bays.
+     for(let j=-16;j<=16;j++){
+       const col=j%2?'#e5dec8':'#667c91';
+       draw(j*.173,v+.55,2.29,.173,.092,1.04,col);
+       draw(j*.173,v+1.06,2.212,.173,.136+(j%2?.026:0),.074,col)
+     }
+     const side=plane(pos(-width/2-.024,0),a-Math.PI/2);
+     side(0,.028,.388,depth,.664,.118,'#34778d');
+     side(-.196,.078,1.537,1.776,1.393,.071,'#6f7675');
+     for(let i=-6;i<=6;i++)side(-.196,.118,1.533+.11*i,1.75,.052,.042,'#989b94');
+     side(-.318,.364,2.469,1.942,.085,.806,silver);
+     for(let i=-6;i<=6;i++){
+       const col=i%2?'#dedbc9':'#637a91';
+       side(-.318+i*.148,.39,2.532,.149,.063,.811,col);
+       side(-.318+i*.148,.804,2.457,.149,.157,.056,col)
+     }
+     side(.996,.211,2.527,.72,.734,.399,black);
+     const [cx,cy]=pos(-width/2-.452,.996);
+     const rim=new T.Mesh(new T.RingGeometry(.281,.317,32),new T.MeshLambertMaterial({color:'#f5f4ed'}));
+     rim.position.set(cx,2.527,-cy);rim.rotation.y=a-Math.PI/2;scene.add(rim);
+     label('SF',pos(-width/2-.458,.996),a-Math.PI/2,.461,.343,2.546,'#fff',null,'latin',id);
      draw(0,v+.91,2.206,5.49,.05,.095,'#fff5cc',glowing);
      draw(0,v+.066,1.31,3.52,1.76,.095,'#23333c');
      draw(0,v+.324,.865,3.78,.095,.84,black);

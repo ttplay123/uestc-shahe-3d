@@ -24,7 +24,7 @@ line([club.at(22.95,-27.95),ring[13],ring[14],ring[15]]);
 // The wall behind SF stops at the return behind the last space.
 line(ring.slice(15,18),'wall');
 add(gardenEdge.at(0,-5.03),gardenEdge.at(-1.46,-5.03),'wall');
-add(gardenEdge.at(0,-5.03),gardenEdge.at(62,-5.03),'parking');
+add(gardenEdge.at(0,-5.03),gardenEdge.at(xin.wallEnd,-5.03),'parking');
 line([gate.at(5.95,-10.867),gate.at(40.008,-10.867),gate.at(40.008,-4.62)],'street');
 // Also show the approach warning along the existing service spur. Its
 // rails and colliders are supplied by the activity room.

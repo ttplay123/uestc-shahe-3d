@@ -1,12 +1,14 @@
 import {xin,data,d2,lerpXY} from './places.js';
 import {placeBoundary,backFence} from './xin-boundary.js';
 import {market,insideMarket} from './market-plan.js';
+import {parkingBays,planting,oldTrees,binBay,directionPost,vanBay} from './xin-verges.js';
 import {spatialIndex} from './solids.js';
 
 const {home,one,two,yard,store,court,six,college,reform,gate,platform,frame,club}=xin;
 export const residenceEntries=[home,one,two];
 export const endEntries=xin.ends.map((face,i)=>({id:i?'B11':'B08',face,name:i?'欣1、欣2院道尽头':'欣3院道尽头'}));
 const {nodes}=data.network;
+export {planting};
 export const {lookout}=xin;
 const end=lookout.center;
 // Top of the former staircase joins the single-storey B04 roof. The outer
@@ -170,16 +172,28 @@ for(const [kind,points] of data.context.roads){
 export const {gardenEdge}=xin;
 clear(gardenEdge,62,-.21,125,10.17);
 placeBoundary(solids);
-// Parking lies *outside* the walkable lane. Keep the existing break in
-// the row by the turning point, including room to swing a chase camera.
+// Bay geometry is independent of occupancy. Rotate the solid with the car,
+ // including the white sedan facing the gate and the nose-out SUV near SF.
 export const parkedCars=[
- [12.02,-1.62,'#2e343e',0],[17.32,-1.62,'#2475bd',1],[22.62,-1.62,'#e8e6e1',2],
- [35.6,-1.62,'#9f3434',1],[40.9,-1.62,'#414c57',2],[46.2,-1.62,'#ece9df',0]
-].map(([u,v,color,model])=>({u,v,color,model,length:[4.52,3.98,4.61][model]}));
-for(const {u,v,length} of parkedCars)box(gardenEdge,u,v,length,1.89);
+ [0,'#2e343e',0],[1,'#2475bd',1],[2,'#e8e6e1',2],[4,'#9f3434',1],
+ [5,'#414c57',2],[8,'#f0eee9',0,true],[15,'#eeeae1',2]
+].map(([bay,color,model,reverse])=>{
+ const {u,v,across}=parkingBays[bay];
+ const face=frame(gardenEdge.at(u,v),gardenEdge.az+(across?-Math.PI*.5:reverse?Math.PI:0));
+ const length=[4.52,3.98,4.61][model];
+ box(face,0,0,length,1.89);
+ return {u,v,color,model,face,length,bay}
+});
+box(binBay,0,0,2.02,.78);
+box(vanBay,0,0,2.86,1.16);
+box(gardenEdge,...directionPost,.09,.09);
+for(const {ring} of planting)solids.polygon(ring);
+solids.polygon(xin.guiFront.serviceYard.ring);
+clear(promenade,33,-1.61,19.4,24.35);
+box(promenade,23.89,1.45,.75,1.47);
 export const mopeds=[[5.77,-1.24,.086],[8.445,-1.29,-.24]].map(([x,v,a])=>frame(gardenEdge.at(x,v),gardenEdge.az+a));
 for(const f of mopeds)box(f,0,0,1.764,.713);
-export const edgeLights=[3.04,11.26,34.77,56.25];
+export const edgeLights=[3.04,15.41,32.04,50.53,70.87,91.12];
 for(const x of edgeLights)box(gardenEdge,x,-3.408,.138,.138);
 export const brickLanes=[
  [-30.9,3.1,35.28,13.44],[-30.22,33.76,35.44,43.91]
@@ -310,19 +324,24 @@ box(club,-22.39,-.261,6.91,.206);
 box(club,-17.49,-2.58,.174,3.53);
 for(const s of [-1,1])grove(yard,5.43*s,15.24,5.28,14.17);
 for(const u of [-25,-18.8,-11,-4,3,10,17.5,24,30.4])grove(home,u,15.32,3.41,9.38,u%2!==0,2.46);
-for(const u of [-26.3,-11.02,8,14.3,21.7,27.6])grove(home,u,2.28,4.32,11.26,true,2.91);
+for(const u of [-28.18,-11.02,8,14.3,21.7,27.6])grove(home,u,2.28,4.32,11.26,true,2.91);
 for(const u of [-26.08,-19.2,-12.6,-5.35,1.1,7.29,14.8,21.1,27.9,32.84]){
- if(u<32&&Math.abs(u+.6)>5.21)grove(home,u,45.17,4.35,11.48,u!==7.29);
+ if(u<32&&(u< -6.4||u>5.5))grove(home,u,45.17,4.35,11.48,u!==7.29);
  if(Math.abs(u-.26)>5.98)grove(home,u-.75,32.65,u===32.84?5.13:4.71,11.86)
 }
-for(const [u,v] of [[-27,25.5],[-21,26],[-14,26.84],[-8,28.8],[6,31.35],[12.56,33.54]])grove(yard,u,v,3.88,9.95);
+for(const [u,v] of [[-27,25.08],[-21,26],[-14,26.84],[-8,28.8],[6,31.98],[12.56,32.68]])grove(yard,u,v,3.88,9.95);
 // Keep the shifted blue awning clear even from the trailing camera.
 grove(store,3.57,3.12,3.38,10.04,true,3.25);
 grove(store,-3.68,3.59,3.662,10.98,true,3.01);
-for(const [u,v] of [[-13.8,32],[-13.63,40.23],[-11.47,46.12]])grove(gate,u,v,4.46,11.9);
+for(const [x,v] of [[31.67,1.44],[31.18,19.63],[31.73,25.92],[32.14,50.18],[32.43,57.89],[32.6,62.25]]){
+ grove(home,x,v,4.13,10.82+Math.sin(v),true,2.65)
+}
+for(const [x,v] of [[32.59,15.81],[32.06,1.02],[31.83,56.42]])box(home,x,v,.17,.17);
+for(const [x,v,r,h] of oldTrees)grove(promenade,x,v,r,h,true,3.12);
 // The canopy starts above eye and chase-camera height. A trunk alone
 // doesn't describe the sightline when the camera swings over the verge.
 for(let i=0;i<13;i++)grove(gardenEdge,2.57+i*4.74,-4.23,2.637+(i%3)*.23,6.78+Math.cos(i*8)*.57,true,2.98);
-for(const x of [67.31,73.8,80.16,88.51,97.11])grove(gardenEdge,x,.881,2.749,8.32,true,2.92);
-for(const u of [-17.3,-9.78,8.84,15])grove(college,u,1.1,2.73,8.9);
-for(const u of [-22.75,-12.03,-7.12,8.61,17.7,25.45])grove(six,u,1.52,2.68,8.88,u<8);
+for(const [x,v] of [[63.72,-2.85],[68.55,-2.96],[73.8,-3.35],[79.83,-3.78],[84.48,-3.93],
+ [89.39,-3.77],[93.95,-3.94],[98.3,-3.56],[102.47,-3.84]])grove(gardenEdge,x,v,3.27,9.14+Math.sin(x),true,2.95);
+for(const u of [-17.3,-9.78,8.84,15])grove(college,u,u>0?.66:.94,2.73,8.9,true,2.56);
+for(const u of [-22.75,-12.03,-7.12,8.61,17.7,25.45])grove(six,u,u<0?1.52:.89,2.68,8.88,u<8,2.67);
