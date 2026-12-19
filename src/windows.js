@@ -17,7 +17,7 @@ export function styleFor(b){
  return b.kind==='school'?'hall':'sand'
 }
 export const windowPitch=style=>style==='dorm'?3.28:style==='cafe'?4.12:3.85;
-export const omitted=['A61','A55','A23','A49','A50','A57'];
+export const omitted=['A61','A55','A23','A49','A50','A57','A40','A42','A45','A46'];
 export const windows=[];
 const solids=spatialIndex();
 export const windowBlocked=solids.blocked;

@@ -1,5 +1,6 @@
 import {squareDisplays} from './square-type.js';
 import {cycles} from './loop-layout.js';
+import {gateBikes} from './west-layout.js';
 import * as T from 'three';
 import {pavement} from './paving.js';
 import {prng} from './architecture.js';
@@ -138,7 +139,7 @@ function contact(scene){
 
 function bicycleModels({plane,finishBatch,posts,low}){
  const tyres=[],bars=[],o=new T.Object3D(),black='#26292a';
- for(const {p,az,type} of [...bikes,...cycles]){
+ for(const {p,az,type} of [...bikes,...cycles,...gateBikes]){
    const q=plane(p,az),paint=['#e9b429','#2389c5','#e2b128','#323d43','#39a2c2'][type];
    function rod(x,y,u,v,d,col){
      o.rotation.set(0,az,Math.atan2(v-y,u-x));

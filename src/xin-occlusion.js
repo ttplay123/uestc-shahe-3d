@@ -14,10 +14,10 @@ const screens=[
 // Distances are measured in wall coordinates, with +v towards the viewer.
 // Leave 24 m of depth behind each face: this also preserves the entire
 // interior seen through the shop opening and the glass beside it.
-export function wallVolume([f,left,right,top],eye){
+export function wallVolume([f,left,right,top],eye,range=69,side=26){
  const c=Math.cos(f.az),s=Math.sin(f.az),[a,b]=f.center;
  const [u,v]=f.local([eye.x,-eye.z]),y=eye.y;
- if(v<=.14||v>69||u<left-26||u>right+26)return;
+ if(v<=.14||v>range||u<left-side||u>right+side)return;
  const l=left-u,r=u-right,low=-y,high=y-top;
  const L=Math.hypot(l,v),R=Math.hypot(r,v),B=Math.hypot(low,v),H=Math.hypot(high,v);
  return ({center:p,radius:d})=>{
@@ -32,13 +32,17 @@ export function wallVolume([f,left,right,top],eye){
 // Consider only static, top-level scenery. Movable groups, variable-count
 // foliage, lights, camera helpers, and the map overlays are never affected.
 // Each object is put back immediately, including after a failed GL draw.
-export function xinyuanOcclusion(scene){
+export function xinyuanOcclusion(scene,extraWalls){
  const items=scene.children.filter(o=>o.isMesh&&o.frustumCulled&&!o.children.length&&
     !o.isSkinnedMesh&&(!o.isInstancedMesh||o.count===o.instanceMatrix.count));
  const hidden=[],sphere=new T.Sphere();
  function conceal(eye){
-   if(eye.x>-255||eye.x< -446||eye.z<53||eye.z>220||eye.y<.8||eye.y>5.7)return;
-   const walls=screens.map(s=>wallVolume(s,eye)).filter(Boolean);
+   const housing=eye.x<=-255&&eye.x>=-446&&eye.z>=53&&eye.z<=220&&eye.y>=.8&&eye.y<=5.7;
+   const walls=extraWalls?.(eye)||[];
+   if(housing)for(const screen of screens){
+     const test=wallVolume(screen,eye);
+     if(test)walls.push(test)
+   }
    if(!walls.length)return;
    for(const o of items){
      if(!o.visible)continue;

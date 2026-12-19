@@ -1,3 +1,4 @@
+import {westernGround,clearWest} from './west-layout.js';
 import {data,basis,d2,xin} from './places.js';
 import {tunnelLocal,tunnel} from './passage.js';
 
@@ -147,10 +148,16 @@ export function xinStreet(p,r=0){
  return true
 }
 export function gateAt(p,r=0){
+ // Surface furniture must not narrow the underpass directly beneath
+ // the median. The layer bit distinguishes an upper stair/bridge view.
+ if(p[2]===1||Math.abs(tunnelLocal(p)[1])>=tunnel.halfWidth+.18){
+   const west=westernGround(p,r);
+   if(west!==undefined)return west
+ }
  const street=xinStreet(p,r);
  if(street!==undefined)return street;
  for(const g of gates){
-   if(g.id==='G04')continue;
+   if(g.id!=='G02')continue;
    if(Math.abs(p[0]-g.center[0])>14||Math.abs(p[1]-g.center[1])>14)continue;
    const [u,v]=gateLocal(g,p),w=lane(g);
    if(Math.abs(v)<1.72+r&&Math.abs(u-boothU(g))<1.52+r)return false;
@@ -171,7 +178,7 @@ export function nearGate(p){
  return gates.find(g=>d2(p,g.center)<9.5)
 }
 export function clearOfCrossing(p,pad){
- if(onBridge(p,pad))return false;
+ if(!clearWest(p,pad)||onBridge(p,pad))return false;
  for(const g of gates){
    const [u,v]=gateLocal(g,p);
    if(Math.abs(u)<g.width/2+pad+1.4&&Math.abs(v)<5+pad)return false

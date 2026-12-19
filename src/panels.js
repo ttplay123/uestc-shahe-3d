@@ -85,11 +85,11 @@ export function panels(app){
    const library={T01:'欣苑口',T00:'主区口',C01:'施工区',A58:'图书馆'};
    const neighbours={A15:'正门',L14:'右侧门',L08:'后门',L09:'西北美食屋',L03:'瑞幸咖啡',L05:'二楼学活',L04:'侧门超市',L07:'书亦烧仙草'};
    const food={A12:'风华餐厅',L13:'万友餐厅',A14:'新疆菜',L12:'校园文创店',L10:'文印中心',G02:'东门'};
-   const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
+   const crossing={A38:'体育馆',G05:'西门侧门',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
    const guiDoors={B09:'桂苑正门',L21:'桂苑侧门',L11:'桂苑临街门',L02:'校园超市',G04:'欣苑大门',T02:'过街天桥',B13:'继续教育学院'};
    const shortcut={L11:['G04','沿街到欣苑大门'],G04:['L11','沿街到桂苑'],L21:['L02','经过热泵到超市'],L02:['L21','去桂苑侧门']}[p.id];
    const cluster=library[p.id]?library:neighbours[p.id]?neighbours:food[p.id]?food:
-     ['A38','G03','T02','G04'].includes(p.id)?crossing:
+     ['A38','G03','G05','T02','G04'].includes(p.id)?crossing:
      ['B09','L21','L11','B13'].includes(p.id)?guiDoors:
      ['B10','B07','B06'].includes(p.id)?{B10:'欣1',B07:'欣2',B06:'欣3',B04:'观景台',B05:'欣5',L02:'校园超市',B09:'桂苑餐厅',T01:'隧道口'}:
      ['B04','B05','L02'].includes(p.id)?{B06:'欣3',B04:'观景台',B05:'欣5',L02:'校园超市',B09:'桂苑餐厅',L21:'桂苑侧门',B12:'教改楼',L20:'欣苑活动室',T01:'隧道口'}:
@@ -130,6 +130,7 @@ export function panels(app){
    if(shortcut)$('#guiRoute').onclick=()=>app.plan(p.id,shortcut[0],false);
    if($('#crossRoute'))$('#crossRoute').onclick=()=>{
      if(p.id==='L11'||p.id==='B09')return app.plan(p.id,p.id==='L11'?'B09':'L11',false);
+     if(p.id==='G05')return app.plan('G05','G04',false,true,'gate');
      if(p.id==='B00')return app.plan('G03','B00',false,true,'gate');
      return p.id==='G04'?app.plan('G04','G03',false,true,'gate'):app.plan('G03','G04',false,true,'gate')
    };

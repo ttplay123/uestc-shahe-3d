@@ -25,7 +25,7 @@ export function canChooseVia(a,b){
  const zone=id=>places[id]?.zone==='欣苑片区';
  return !!places[a]&&!!places[b]&&zone(a)!==zone(b)&&![a,b].some(id=>id==='L11'||id==='T02')
 }
-const interpolated=t=>['plaza','garden','activitySteps','wanyouSteps','diningHall','guiApproach','guiEntrance','guiHall','guiSide','guiWalk','detour','xinPath'].includes(t);
+const interpolated=t=>['plaza','garden','activitySteps','wanyouSteps','diningHall','guiApproach','guiEntrance','guiHall','guiSide','guiWalk','detour','xinPath','westWalk'].includes(t);
 const riseOf=k=>k==='activitySteps'?stair.rise:k==='wanyouSteps'?wanyou.rise:k==='bridgeSteps'?bridge.rise:0;
 for(const [u,v,k,id] of edges){
 
@@ -142,6 +142,10 @@ export function turns(route){
    const turn=detourStep(s,prev);
    let text='';
    if(turn)text=turn;
+   else if(s.kind==='westWalk'&&prev?.kind!=='westWalk')text=s.from===nodes[anchors.G05]?'出侧门，沿花坛走向西门门楼':'沿校名石墙外侧走向体育馆侧门';
+   else if(s.from===nodes[anchors.G05]&&s.to===nodes[346])text='从校名墙旁的小路进校';
+   else if(s.from===nodes[346]&&s.to===nodes[anchors.G05])text='从体育馆旁的侧门出校';
+   else if(s.from===nodes[446]&&s.to===nodes[anchors.G03])text='走体育馆侧的行人通道';
    else if(s.kind==='gateIn'&&prev?.kind!==s.kind)text='从外卖柜旁的蓝棚进入欣苑';
    else if(s.kind==='gateOut'&&prev?.kind!==s.kind)text='走右侧蓝棚出苑';
    else if(s.from===nodes[287]&&s.to===nodes[286])text='沿台阶走上欣苑观景台';

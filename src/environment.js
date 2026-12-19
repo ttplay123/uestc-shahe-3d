@@ -7,6 +7,7 @@ import {places,topOf,height,data,xin} from './places.js';
 import streetURL from './art/xin-signs.webp';
 import diningURL from './art/gui-signs.webp';
 import {xinyuanOcclusion} from './xin-occlusion.js';
+import {westScreens} from './west-sight.js';
 import {marketVisibility,shopLayer} from './market-view.js';
 import dormURL from './art/dorm-signs.webp';
 import marketURL from './art/market.webp';
@@ -17,6 +18,7 @@ import {plantOsmanthus} from './osmanthus.js';
 import {site,barrierHeight} from './worksite.js';
 import {walkHeight} from './activity.js';
 import {contains} from './routes.js';
+import {west,gateTrees} from './west-layout.js';
 import {trees} from './trees.js';
 import {woodland} from './woodland.js';
 import {libraryPoint} from './library-layout.js';
@@ -30,6 +32,7 @@ const extent=1536;
 export const terrain=[{url:terrainURL,w:extent,h:extent},{url:campusURL,w:960,h:792}];
 const golden=[],streetTrees=[];
 for(const tree of trees){
+ if(gateTrees.includes(tree))continue;
  const inside=data.campus.some(r=>contains(tree,r[0])&&!r.slice(1).some(h=>contains(tree,h)));
  (inside&&!['plane','evergreen'].includes(tree[4])?golden:streetTrees).push(tree)
 }
@@ -138,7 +141,9 @@ export async function world(canvas,low,images){
  const probe=new T.CubeCamera(.35,760,reflection);
  probe.position.copy(v3(libraryPoint(0,6.5),8.6));
  const libraryFocus=v3(libraryPoint(0,-5),0);
- let capture=true,focused=false;
+ const westFocus=v3(west.at(5,2),4);
+ const libraryEye=probe.position.clone(),westEye=v3(west.at(-11.4,8.56),6.417);
+ let capture=true,focused=null;
  const built=architecture(scene,low,reflection.texture,signs,leaf);
  plantOsmanthus(scene,low);
  const urban=woodland(scene,streetTrees,false,low,leaf),ginkgo=woodland(scene,golden,true,low);
@@ -163,28 +168,35 @@ export async function world(canvas,low,images){
  function setTime(index){
    capture=true;
    const s=daylight[index];hemi.color.set(s.sky);hemi.groundColor.set(s.earth);hemi.intensity=s.skyPower;
-   sun.position.fromArray(s.pos);if(focused)sun.position.add(libraryFocus);
+   sun.position.fromArray(s.pos);if(focused)sun.position.add(focused);
    sun.color.set(s.sun);sun.intensity=s.power;
    scene.fog.color.set(s.haze);scene.background.set(s.haze);baseDensity=s.density;
    uni.amber.value=index===1?1:0;uni.night.value=index===2?1:0;built.apply(s.emissive);
    litGround.value=s.emissive;glows.visible=!!s.emissive;renderer.shadowMap.needsUpdate=true
  }
  setTime(0);
- const isolated=marketVisibility(),housing=xinyuanOcclusion(scene);
+ const isolated=marketVisibility(),housing=xinyuanOcclusion(scene,westScreens);
  for(const light of [hemi,sun])light.layers.enable(shopLayer);
  function render(camera){
    camera.layers.enable(1);
    urban(camera);ginkgo(camera);built.update?.(camera);
-   const close=camera.position.distanceToSquared(libraryFocus)<(focused?136:115)**2;
+   // Keep the depth map and glass reflections local when walking along
+   // the west frontage. The two thresholds prevent toggling at the rim.
+   const distance=camera.position.distanceToSquared(westFocus);
+   const close=distance<(focused===westFocus?107:86)**2?westFocus:
+    camera.position.distanceToSquared(libraryFocus)<(focused===libraryFocus?136:115)**2?libraryFocus:null;
    if(close!==focused){
+     if(focused)sun.position.sub(focused);
      focused=close;
      const range=focused?149:455,cam=sun.shadow.camera;
      Object.assign(cam,{left:-range,right:range,top:range,bottom:-range});
      cam.updateProjectionMatrix();
      sun.shadow.normalBias=focused?.046:.156;
      sun.shadow.bias=focused?-.000027:-.00007;
-     if(focused){sun.position.add(libraryFocus);sun.target.position.copy(libraryFocus)}
-     else{sun.position.sub(libraryFocus);sun.target.position.set(0,0,-13)}
+     if(focused){sun.position.add(focused);sun.target.position.copy(focused)}
+     else sun.target.position.set(0,0,-13);
+     const eye=focused===westFocus?westEye:libraryEye;
+     if(!probe.position.equals(eye)){probe.position.copy(eye);capture=true}
      renderer.shadowMap.needsUpdate=true
    }
    litter.visible=camera.position.y<95;

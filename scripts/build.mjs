@@ -8,6 +8,10 @@ const paving={name:'xin-surfaces',setup(build){
    const {xinSurfaces}=await import('../src/xin-surface-plan.js');
    return {contents:'export const xinSurfaces='+JSON.stringify(xinSurfaces)}
  })
+ build.onLoad({filter:/[\\/]west-surface-plan\.js$/},async()=>{
+   const {westSurfaces,yellowGrid}=await import('../src/west-surface-plan.js');
+   return {contents:'export const westSurfaces='+JSON.stringify(westSurfaces)+',yellowGrid='+JSON.stringify(yellowGrid)}
+ })
 }};
 const result=await build({plugins:[paving],entryPoints:['src/app.js'],bundle:true,write:false,loader:{'.webp':'dataurl','.jpg':'dataurl'},minify:true,charset:'utf8',format:'iife',target:['chrome110','edge110','safari16'],legalComments:'none'});
 const read=p=>readFile(p,'utf8');

@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
 import {miniMarket,shelfColour} from './market-view.js';
 import {xinSurfaces} from './xin-surface-plan.js';
+import {westSurfaces} from './west-surface-plan.js';
 import {parkingBays} from './xin-verges.js';
 import {boundaryNotice,boundarySpans} from './xin-boundary.js';
 import {marketRing,marketFixtures,marketPart,marketNotice} from './market-plan.js';
@@ -22,6 +23,7 @@ import {gui,guiZone,guiNotice,guiSeats,guiPillars,fixtures,alongGui} from './gui
 import {tunnelLocal,tunnel} from './passage.js';
 import {site,sitePoint,siteLocation,siteRect,bypass,corners,osmanthus} from './worksite.js';
 import {entryAt} from './porticos.js';
+import {west,sideGate,nameWall,gatePlan,footpath,works,westSites,westNotice} from './west-layout.js';
 import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates,xinApron,apronStrips} from './crossings.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
 const rad=(a)=>a*Math.PI/180;
@@ -29,7 +31,10 @@ const clamp=T.MathUtils.clamp;
 const cx=(a,b,t)=>a+(b-a)*t;
 const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const newSites=[...data.edits.services,...gates,gui.street,gui.side,...shops];
+const fencedApproach=footpath(works);
+const westPath=data.network.edges.filter(edge=>edge[2]==='westWalk')
+ .map(([a,b])=>[data.network.nodes[a],data.network.nodes[b]]);
+const newSites=[...data.edits.services,...gates.filter(g=>g.id!=='G03'),...westSites,gui.street,gui.side,...shops];
 const serviceViews=new Set([...newSites.map(s=>s.id),'T02','A15','S02','L05','L01','L08','L14',...data.edits.shops.map(s=>s.id)]);
 const servicePoints=[...data.edits.services,...data.edits.shops,...shops,{...data.edits.station,id:'L01'}];
 const maps=terrain.map(({url})=>{const image=new Image();image.src=url;return image});
@@ -37,7 +42,9 @@ const spots={
  libraryWindow:[[...sitePoint(51.52,42.41),15.25],[...sitePoint(46.5,-19),4.85]],
  libraryLane:[[...sitePoint(11.76,38.38),12.66],[...sitePoint(11.64,11.13),.97]],
  C01:[[...sitePoint(50,87),58],[...sitePoint(42,-24),5]],
- T02:[[-192,-207,23],[-223.5,-161.98,3.9]],
+ T02:[[...deck.at(53,-28),24],[...deck.at(16,0),4.2]],
+ G03:[[...west.at(7.7,17.92),3.19],[...west.at(6.17,-.08),2.87]],
+ G05:[[...sideGate.at(12.43,12.65),2.16],[...sideGate.at(8.37,.14),3.867]],
  B04:[[...lookout.at(-2.5,2.72),9.8],[...lookout.at(1.47,-21),3.56]],
  S05:[[-92,-106,61],[-117.44,-30.34,0]],
  S06:[[-67,147,44],[-119.79,194.04,1.4]],
@@ -70,7 +77,7 @@ for(const [id,d,h,u,z] of [['L14',14,3.15,-1.1,1.95],['L01',17.5,6.35,5.05,1.82]
 for(const [id,d,h,u,targetH] of [
  ['A14',4.25,2.71,8.73,1.95],['L11',8.95,2.76,1.86,1.89],['L09',14.75,3.27,.2,2.04],['L10',24,5.44,-2,2],
  ['L12',11.8,2.66,1.93,2.03],
- ['G02',16.85,3.28,-2.4,1.78],['G03',23.25,4.49,-1.7,2.25],['G04',16,3.22,1.1,1.86],
+ ['G02',16.85,3.28,-2.4,1.78],['G04',16,3.22,1.1,1.86],
  ['A12',37.5,9.6,-2,5.7],['B09',24,7,0,4.8],
  ['A41',33,12,1,6.4],['A47',21.4,7,-1,6.2],['A22',32,11,0,6.4],
  ['A38',47,11,1,6.2],['A58',43.5,8,0,7.8],['T00',17,5.4,0,2],['T01',15,4.8,0,2]
@@ -94,7 +101,7 @@ spots.B16=[[...xin.club.at(-3.94,-10.21),2.15],[...xin.club.at(.97,-18.97),2.87]
 spots.L13=[[...wanPoint(8.3,24.3),6.1],[...wanPoint(0,5.6),3.59]];
 spots.A15=[[...frontPoint(-6.7,21.4),3.36],[...frontPoint(-6.7,2.8),4.68]];
 spots.L05=[[...frontPoint(stair.u-1.25,14.85),2.65],[...frontPoint(stair.u,.55),4.56]];
-export const shots=['main','G00','Y00','Y01','A58','libraryWindow','libraryLane','C01','A54','A47','A41','A12','A15','L03','L05','L04','L01','A14','L09','L10','G02','S01','S02','S05','S06','A38','G03','T02','G04','L11','B00','B09','L02','L06','wide'];
+export const shots=['main','G00','Y00','Y01','A58','libraryWindow','libraryLane','C01','A54','A47','A41','A12','A15','L03','L05','L04','L01','A14','L09','L10','G02','S01','S02','S05','S06','A38','G03','G05','T02','G04','L11','B00','B09','L02','L06','wide'];
 export const libraryView=key=>key==='libraryWindow'||key==='libraryLane';
 export function titleFor(key){
  if(key==='libraryWindow')return '图书馆四楼窗边';
@@ -160,8 +167,10 @@ function bird(key){
    const point=basis(p,az)(0,r);
    vals=[[point[0],point[1],r*.55+k*.71],[p[0],p[1],k*.28]]
  }
+ if(portrait&&key==='G03')vals=[[...west.at(1.48,14.42),2.85],[...west.at(.64,.13),2.96]];
+ if(portrait&&key==='G05')vals=[[...sideGate.at(13.12,13.21),2.63],[...sideGate.at(8.28,.04),3.32]];
  const target=point3(vals[1]),pos=point3(vals[0]);
- if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00','A15','B16'].includes(key)){
+ if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00','A15','B16','G03','G05'].includes(key)){
    const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
    if(['L03','L04'].includes(key))delta.multiplyScalar(1.33);
    if(!newSites.some(s=>s.id===key)&&!['A54','L01','L02','L03','L04','L05','L06','L07','L08','L14','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
@@ -212,6 +221,14 @@ export async function makeCamera(ui){
    if(!plan&&!active&&!trip&&selection?.id==='L21'){
      const free=Math.min(side.free||H-121,H-112);
      camera.zoom=clamp(Math.min((W-2*Math.abs(shiftX)-26)/4.35,(free-53)/3.77)*5.68/H*Math.tan(rad(camera.fov/2)),.33,.93)
+   }
+   if(!plan&&!active&&!trip&&['G03','G05'].includes(selection?.id)){
+     // Keep the eye on the campus side of the planted median. Frame
+     // the masonry and the opening by varying field of view instead.
+     const gate=selection.id==='G03';
+     const width=(W-2*Math.abs(shiftX)-(narrow()?29:91))/H;
+     const coverage=narrow()?(gate?.864:.615):(gate?.638:.571);
+     camera.zoom=clamp(width*coverage*2*Math.tan(rad(camera.fov/2)),.33,.96)
    }
    if(shiftX||shiftY)camera.setViewOffset(W,H,-shiftX,-shiftY,W,H);
    else camera.clearViewOffset();
@@ -278,7 +295,7 @@ export async function makeCamera(ui){
    return base*factor
  }
  function fitSelection(key,view){
-   if(key==='L21')return;
+   if(['L21','G03','G05'].includes(key))return;
    const {pos,target}=view,side=ui.overlay();
    const width=Math.max(120,W-2*Math.abs(side.x)-(narrow()?43:173));
    const height=Math.max(112,(side.free||H-138)-34);
@@ -446,8 +463,14 @@ export async function makeCamera(ui){
       const picked=selection?.id===p.id||selection?.id==='S05';
       polygon([p.ring],picked?'#17634e55':'#50904333',picked?'#006c59':'#fafbea',(picked?2:1)/s)
     }
-    const apron=basis(xinApron.origin,xinApron.az);
-    for(const [a,b,c,d] of apronStrips)polygon([[apron(a,c),apron(b,c),apron(b,d),apron(a,d)]],'#f1e9da',null);
+    if(!small&&s>.4){
+      for(const [key,tint] of [['asphalt','#d2d4cd'],['slabs','#f0ece0'],['plaza','#f5ecda'],['beds','#90ae72']])
+        for(const part of westSurfaces[key])polygon(part,tint)
+    }
+    if(small||s<=.4){
+      const apron=basis(xinApron.origin,xinApron.az);
+      for(const [a,b,c,d] of apronStrips)polygon([[apron(a,c),apron(b,c),apron(b,d),apron(a,d)]],'#f1e9da',null)
+    }
     for(const [a,b,t] of data.network.edges){
       const p=data.network.nodes[a],q=data.network.nodes[b];
       ctx.beginPath();ctx.moveTo(p[0],-p[1]);ctx.lineTo(q[0],-q[1]);ctx.strokeStyle=t==='stairs'||t==='tunnel'?'#827664':'#fffff8';
@@ -478,6 +501,22 @@ export async function makeCamera(ui){
       for(const ring of b.rings)polygon(ring,selection?.id===b.id?'#016e58':small?'#719188':'#e7dfd3',small?'#597869':'#7e847a',.8/s)
     }
     paintWorksite(ctx,polygon,s,small,selection?.id===site.id,trip);
+    polygon([fencedApproach],small?'#df9949':'#f7dfba','#3f7195',.94/s);
+    if(!small&&s>.75){
+      ctx.save();ctx.clip();ctx.beginPath();
+      const [x,y]=west.center;
+      for(let i=-80;i<65;i+=Math.max(3,9/s)){
+        ctx.moveTo(x+i,-y+65);ctx.lineTo(x+i+48,-y-11)
+      }
+      ctx.lineWidth=1.1/s;ctx.strokeStyle='#cd833955';ctx.stroke();ctx.restore()
+    }
+    for(const ring of gatePlan)polygon([ring],'#b8af9e','#695e52',.73/s);
+    polygon([[nameWall.at(-nameWall.len/2,0),nameWall.at(nameWall.len/2,0)]],null,'#547858',1.6+.5/s);
+    for(const line of westPath)polygon([line],null,'#f9f6eb',3.13);
+    if(!small&&s>1.74){
+      for(const [x,X,z] of [[3.67,7.74,-.89],[8.18,12.04,-1.86],[14.03,17.43,-.66]])
+        polygon([[west.at(x,z),west.at(X,z)]],null,'#9a5639',.45+.69/s)
+    }
     for(const leg of ramps){
       if(leg.kind==='footway')continue;
       const selected=selection?.id==='T02';
@@ -593,7 +632,10 @@ export async function makeCamera(ui){
     }
     ctx.restore()
  }
- let indoorLocator=false;
+ // The small plan is static between route, selection and size changes.
+ // Only redraw the current dot and field of view as the walker moves.
+ const baseMap=document.createElement('canvas').getContext('2d');
+ let indoorLocator=false,miniSelection,miniTrip;
  function tinyMap(){
   const w=mini.clientWidth,h=mini.clientHeight;
   if(!w||!h)return;
@@ -603,7 +645,14 @@ export async function makeCamera(ui){
   if(shop!==indoorLocator){indoorLocator=shop;ui.locatorChanged(plan,shop)}
   if(shop)return;
   const mid=[-12,19],s=Math.min((w-8)/855,(h-7)/699);
-  paintMap(tiny,w,h,mid,s,true);
+  if(baseMap.canvas.width!==mini.width||baseMap.canvas.height!==mini.height||
+      miniSelection!==selection||miniTrip!==trip){
+    baseMap.canvas.width=mini.width;baseMap.canvas.height=mini.height;
+    baseMap.setTransform(d,0,0,d,0,0);
+    paintMap(baseMap,w,h,mid,s,true);
+    miniSelection=selection;miniTrip=trip
+  }
+  tiny.drawImage(baseMap.canvas,0,0,w,h);
   const q=plan?mapCenter:active==='walk'||active==='journey'?position:[controls.target.x,-controls.target.z];
   const x=w/2+(q[0]-mid[0])*s,y=h/2-(q[1]-mid[1])*s;
   tiny.save();tiny.translate(x,y);
@@ -646,7 +695,9 @@ export async function makeCamera(ui){
      if(along<tunnel.left)return places.T00.name;
      if(along>tunnel.len-tunnel.right)return places.T01.name
    }
+   if(d2(p,sideGate.center)<8)return places.G05.name;
    if(gate)return places[gate.id].name;
+   if(d2(p,nameWall.center)<16.1)return '西门 · 校名墙';
    if(path)return path.leg.kind==='footway'?'天桥旁人行道':'过街天桥';
    if(walkHeight(p)<-.1)return '地下通道';
    if(wanHeight(p)>.02)return places.L13.name;
@@ -741,7 +792,7 @@ export async function makeCamera(ui){
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
    const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0,joy[0]!==0||joy[1]!==0);
    position=control.point;theta=control.yaw;
-   const closed=guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
+   const closed=westNotice(position,control.heading)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    if(d2(position,places.G02.entry)>6.2)exitReady=true;

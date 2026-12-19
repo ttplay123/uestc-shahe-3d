@@ -1,3 +1,4 @@
+import {westCeiling,gateSlide} from './west-layout.js';
 import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
 import {canWalk,contains,perimeterStep} from './routes.js';
 import {hallLocal,hall,inHall} from './hall.js';
@@ -98,7 +99,7 @@ export function advance(start,theta,forward,side,dt,running){
    const q=next([p[0]+x,p[1]+y]);
    if(legal(q))p=q;
    else {
-     const across=height===0&&xinStepSlide(p,q);
+     const across=height===0&&(xinStepSlide(p,q)??gateSlide(p,q,legal));
      if(across){
        const alongTread=next(across);
        if(legal(alongTread)){p=alongTread;continue}
@@ -149,7 +150,7 @@ export function cameraCeiling(p){
  if(p[2]!==1&&Math.abs(w)<tunnel.halfWidth&&u>=tunnel.len-tunnel.right&&u<tunnel.len+.65){
    return Math.min(2.25,levelAt(u)+2.15)
  }
- return Math.min(cap,guiCeiling(p),xinCeiling(p))
+ return Math.min(cap,guiCeiling(p),xinCeiling(p),westCeiling(p))
 }
 export const reach=4.32;
 export function followCamera(position,theta,pitch,desired=reach){

@@ -1,11 +1,12 @@
 // Evaluated once at build time. Only the cut rings are sent to the browser.
 import clip from 'polygon-clipping';
 import {xin,data,d2,lerpXY} from './places.js';
-import {portals,portal} from './passage.js';
+import {portals,portal,tunnel} from './passage.js';
 import {gui,marketCourt,joinEdge,spur} from './gui.js';
 import {apron,outline,forecourt} from './gui-terrace.js';
 import {roadLines,brickLanes,awningBeds,marketBeds,lawn,stoops,planting} from './xin-layout.js';
 import {palmBed,binApron} from './xin-verges.js';
+import {west,streetSections} from './west-layout.js';
 
 const {nodes}=data.network;
 const {gate,club,yard,store,home,platform,six,college,reform,gardenEdge:edge,frame}=xin;
@@ -115,7 +116,7 @@ function surfaces(){
  const reserved=join([
    ...planting.map(b=>b.ring),ring(club,palmBed),ring(reform,lawn),
    ...marketBeds.map(p=>ring(hall,p)),...awningBeds.map(p=>ring(store,p)),
-   serviceYard.ring,rect(mouth,-2.53,-24,2.53,-portal.setback),
+   serviceYard.ring,rect(mouth,-2.53,-tunnel.right,2.53,-portal.setback),
    [...outline(0),...outline(apron.depth).reverse()],
    rect(facade,apron.left,apron.depth,apron.right,apron.foot),
    rect(hall,joinEdge.base,gui.alleyWall,12.52,gui.sideX),
@@ -126,8 +127,12 @@ function surfaces(){
    ...data.buildings.filter(b=>b.id.startsWith('B')&&b.id!=='B16').flatMap(b=>b.rings.map(p=>p[0])),
    xin.clubRing,...xin.staffParts.map(p=>p.ring)
  ]);
- const plaza=join([ring(roadside,[[-40,.021],[streetLimit+1.23,.021],[streetLimit+1.23,11.87],
-   [-54.69,11.87],[-54.69,3.678],[-40,3.678]])]);
+ // At the south foot the old straight plaza edge cut across the bend
+ // in the boulevard. Use the exact same kerb vertices on both sides.
+ const street=streetSections.filter(([x])=>x>=0);
+ const driveEdge=[...street.map(([x,,,z])=>west.at(x,z)),...street.slice().reverse().map(([x,z])=>west.at(x,z))];
+ const plaza=clip.difference(join([ring(roadside,[[-40,.021],[streetLimit+1.23,.021],[streetLimit+1.23,11.87],
+   [-54.69,11.87],[-54.69,2.86],[-40,2.86]])]),[driveEdge]);
  const entrance=join([rect(mouth,-2.18,-portal.setback,2.18,1.08)]);
  const asphalt=clip.difference(drive(),join([ring(edge,binApron)]));
  const court=join(brickLanes.map(([x,z,X,Z])=>rect(home,x,z,X+2,Z)));

@@ -19,7 +19,7 @@
 | 第一与第三人称 | 按 V 或点视角按钮 | 点底部的视角按钮 |
 | 退出漫游 | Esc 或关闭按钮 | 关闭按钮 |
 
-- 89 个地点支持名称、别名或编号搜索。试试“桂苑侧门”“欣苑活动室”“观景台”“欣苑 5 栋”“校园超市三分店”“继续教育学院”“教改楼”“南北小味”“阳光餐厅右侧门”“顺丰”“五人制”“工地”“文创店”。
+- 90 个地点支持名称、别名或编号搜索。试试“西门侧门”“桂苑侧门”“欣苑活动室”“观景台”“欣苑 5 栋”“校园超市三分店”“继续教育学院”“教改楼”“南北小味”“阳光餐厅右侧门”“顺丰”“五人制”“工地”“文创店”。
 - 自由漫游时向未开放的门走近，会显示地点名和「室内场景暂未开放」。沿墙经过和沿路漫游不会触发提示。
 - 路线支持交换起终点、逐段指引和两种视角的回放。蓝线为已记录步道，绿色虚线为推定通路，橙色虚线为地下段，青色实线为天桥。
 - 13 站导览可以暂停、前进、后退。日间、黄昏和夜晚是三组光照预设。
@@ -73,6 +73,12 @@
 此处复原的是 2026 年 12 月的施工场景。平面图用斜线标出禁入区，导航至施工区会停在围挡外。模型中的出口到小广场约 145 米，转弯顺序经现场核对，距离和围挡边界按照片估算。实际通行请以现场指引为准。
 
 ## 过街天桥与校门
+
+[站在欣苑桥头看西门](https://ttplay123.github.io/uestc-shahe-3d/#place=T02&labels=0&view=w,-237.73961,-168.68957,1.12706,-0.074,0,0) · [下桥回望桂苑](https://ttplay123.github.io/uestc-shahe-3d/#place=T02&labels=0&view=w,-211.13126,-150.49263,-1.56242,-0.063,0,0) · [从欣苑大门走到西门侧门](https://ttplay123.github.io/uestc-shahe-3d/#from=G04&to=G05)
+
+从欣苑过桥，左转沿花藤旁的楼梯下到一环路人行道。施工期间，[西门门楼](https://ttplay123.github.io/uestc-shahe-3d/#place=G03&labels=0)靠体育馆的人行口可双向通行。继续沿红花花坛往前走，校名墙左侧的[小路](https://ttplay123.github.io/uestc-shahe-3d/#place=G05&labels=0)也可以进出。中间车道和工地专用通道不供行人通行。返回欣苑时，在桥头右转去桂苑，左转去公寓大门。
+
+[![欣苑桥头、回看桂苑、西门门楼和体育馆前的校名墙](preview/west-gate.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=T02&labels=0)
 
 从体育馆旁的[西门](https://ttplay123.github.io/uestc-shahe-3d/#place=G03)到[欣苑学生公寓](https://ttplay123.github.io/uestc-shahe-3d/#place=B00)，可在路线面板切换三种走法，也可以交换起终点。
 
@@ -167,7 +173,7 @@
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 校准后的路网含 519 个节点、561 条边。默认允许部分推定广场通路、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 校准后的路网含 522 个节点、565 条边。默认允许部分推定广场通路、西门校名墙外侧步道、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -210,11 +216,15 @@ npm run build
 | `src/xin-community.js`、`src/xin-fronts.js`、`src/xin-neighbours.js` | 活动室、教改楼、宿舍门廊和大门外建筑 |
 | `src/xin-garden.js`、`src/xin-leaves.js`、`src/xin-parking.js`、`src/xin-plant.js` | 花坛、藤架、车辆、设备和水箱 |
 | `src/xin-boundary.js`、`src/xin-lockers.js`、`src/xin-five.js` | 欣苑边缘的栏杆、提示与碰撞，外卖柜和欣5临街立面 |
-| `src/xin-details.js`、`src/xin-occlusion.js` | 售货机、院内停车架和车辆，宿舍墙面遮挡判断 |
+| `src/xin-details.js` | 售货机、院内停车架和车辆 |
 | `src/market-plan.js`、`src/market-view.js` | 店内局部坐标、货架与通道、碰撞、分区名、店内图和门窗视野判断 |
 | `src/market-room.js`、`src/market-kit.js`、`src/market-stock.js`、`src/market-checkouts.js` | 进店时按需创建的模型、包装图集坐标、货架、冰柜及收银区 |
 | `src/xin-signs.js`、`src/art/*-signs.webp`、`src/art/*-signs.json` | 招牌图集与像素坐标，原片不参与运行或构建 |
-| `src/crossings.js`、`src/overpass.js` | 天桥高度、校门碰撞、楼梯和岗亭模型 |
+| `src/crossings.js`、`src/overpass.js`、`src/bridge-structure.js` | 天桥高程、四段楼梯、桥面与栏杆、东门岗亭 |
+| `src/west-layout.js`、`src/west-entrance.js`、`src/west-signs.js` | 西门两处行人通道、门楼、施工围挡、现场标牌和通行提示 |
+| `src/west-gym.js`、`src/art/gym-letters.json`、`src/west-street.js` | 体育馆临街面、校名墙、题字轮廓与街边建筑 |
+| `src/west-ground.js`、`src/west-surface-plan.js`、`src/west-garden.js`、`src/west-kit.js` | 西门铺装、路面标线、灯具、绿化与共用材质 |
+| `src/west-sight.js`、`src/xin-occlusion.js` | 西门、体育馆与欣苑的静态遮挡判断，保留玻璃和通道的视线 |
 | `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋、校园文创店及文印中心 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |
 | `src/construction.js`、`src/worksite.js` | 基坑、塔吊、停车场、施工围挡与便道通行边界 |

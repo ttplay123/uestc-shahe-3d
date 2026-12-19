@@ -198,7 +198,7 @@ export function architecture(scene,low,reflection,signs,leaf){
  // Instances in a campus-wide mesh share one bounding sphere. Split
  // the largest opaque runs so an eye-level view can reject entire blocks.
  // All cells share geometry and material, including in the shadow pass.
- function localBatches(list,geometry,mat,cast=true,size=112){
+ function localBatches(list,geometry,mat,cast=true,size=112,register){
    const chunks=new Map();
    for(const item of list){
      const e=item[0].elements;
@@ -208,7 +208,10 @@ export function architecture(scene,low,reflection,signs,leaf){
      cell.push(item)
    }
    list.length=0;
-   for(const cell of chunks.values())finishBatch(cell,geometry,mat,cast)
+   for(const cell of chunks.values()){
+     const mesh=finishBatch(cell,geometry,mat,cast);
+     if(register)register(mesh)
+   }
  }
  const rng=prng(2010);
  function addBlock(b,part,poly){
@@ -576,11 +579,11 @@ export function architecture(scene,low,reflection,signs,leaf){
  const localKit={plane,segment,label,posts,boxes,glowing:streetlamps,lobby,hitBox};
  const guiInside=[],atlas=signage(scene,signs);
  serviceFronts(localKit);
- buildCrossings(localKit);
  const siteTime=buildSite(scene,{...localKit,low,reflection});
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
  const diningKit={...localKit,low,lights,finishBatch,reflection};
+ const updateCrossings=buildCrossings({...diningKit,scene,localBatches,leaf});
  const housing=buildXinyuan(scene,{...diningKit,localBatches,leaf,marketMap:signs[2],subway,inside:guiInside,sign:atlas.sign});
  atlas.finish();
  const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye)};
@@ -673,9 +676,9 @@ export function architecture(scene,low,reflection,signs,leaf){
  const spr=drawing(64,64);const gl=spr.createRadialGradient(32,32,0,32,32,32);
  gl.addColorStop(0,'#fff7c9');gl.addColorStop(.12,'#ffcd85bb');gl.addColorStop(.32,'#ffac514d');gl.addColorStop(1,'#dc973300');
  spr.fillStyle=gl;spr.fillRect(0,0,64,64);
- const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
+ const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,p[2]??5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
- return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera)},apply(night){
+ return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera);updateCrossings(camera)},apply(night){
     glazingLOD.light(night);
     siteTime(night);libraryTime(night);
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;

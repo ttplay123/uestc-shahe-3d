@@ -1,10 +1,11 @@
+import {west,sideGate} from './west-layout.js';
 import {basis,data,xin} from './places.js';
 import {canWalk} from './routes.js';
 import {estimatedDoors} from './closed-doors.js';
 import {fronts} from './porticos.js';
 import {along,hall} from './hall.js';
 import {gui,alongGui} from './gui.js';
-import {flights,bridge} from './crossings.js';
+import {deck} from './crossings.js';
 import {site,bypass} from './worksite.js';
 import {lookout} from './xin-layout.js';
 export {fronts,residenceEdge,residences} from './porticos.js';
@@ -27,9 +28,10 @@ for(const {id,center,az} of estimatedDoors){
    }
  }
 }
-const westApproach=flights.find(leg=>leg.b===bridge.mainFoot);
-standing.T02={pos:westApproach.at(westApproach.len+5.4,0),target:westApproach.from,pitch:.22};
-for(const id of ['G02','G03','G04'])standing[id].pitch=.048;
+standing.T02={pos:deck.at(deck.len-1.25,0),target:deck.from,pitch:-.089};
+standing.G03={pos:west.at(-.31,7.96),target:west.at(0,-2),pitch:.1};
+standing.G05={pos:sideGate.at(.14,5.04),target:sideGate.at(0,-6),pitch:.073};
+for(const id of ['G02','G04'])standing[id].pitch=.048;
 standing.L10.pitch=.063;
 standing.L09.pitch=.089;
 standing.L12={pos:basis(...fronts.L12.slice(0,2))(0,14.85),target:fronts.L12[0],pitch:.038};

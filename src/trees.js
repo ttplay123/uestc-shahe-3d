@@ -1,3 +1,4 @@
+import {gateTrees} from './west-layout.js';
 import {d2,angle,places,data} from './places.js';
 import {tunnel,tunnelLocal} from './passage.js';
 import {frontPoint as dining} from './activity.js';
@@ -48,7 +49,7 @@ export function scenicTree([x,y,r,h]){
  return true
 }
 export const trunkRadius=([,,r,h])=>Math.max(.108,Math.min(.32,r*.024+h*.009));
-export const trees=candidates.filter(scenicTree).concat(avenue,xinGrove);
+export const trees=candidates.filter(scenicTree).concat(avenue,xinGrove,gateTrees);
 const trunks=spatialIndex();
 for(const tree of trees)trunks.disc(tree,trunkRadius(tree));
 export const treeBlocked=trunks.blocked;

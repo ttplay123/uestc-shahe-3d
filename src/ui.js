@@ -58,7 +58,7 @@ export function makeLabels(choose){
      b.dataset.number=field.westIndex
    }
    b.addEventListener('click',()=>choose(p.id));
-   root.append(b);labels.set(p.id,{b,h:p.id==='T02'?7.46:p.id==='A14'?5.37:p.id==='L10'?5.04:p.id.startsWith('G')?4.14:p.b?topOf(p.b)+.65:p.id==='L05'?7.35:p.id.startsWith('L')?4.45:p.id==='S06'?4:2.5});
+   root.append(b);labels.set(p.id,{b,h:p.id==='T02'?7.46:p.id==='A14'?5.37:p.id==='L10'?5.04:p.id==='G03'?5.23:p.id==='G05'?2.74:p.id.startsWith('G')?4.14:p.b?topOf(p.b)+.65:p.id==='L05'?7.35:p.id.startsWith('L')?4.45:p.id==='S06'?4:2.5});
  }
  mount(root);
  let shown=new Set();

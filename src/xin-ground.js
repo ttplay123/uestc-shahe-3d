@@ -36,12 +36,12 @@ function canopyShade(){
    ctx.restore()
  }
  const map=new T.CanvasTexture(ctx.canvas);
- map.channel=1;return map
+ map.channel=1;map.userData.origin=[462,264];return map
 }
 
 // Index all islands of one finish into a single draw call. All level paths
 // have the same elevation. They meet along the rings cut by the build step.
-function surface(scene,parts,kind,base,size,ao,level=.042){
+export function surface(scene,parts,kind,base,size,ao,level=.042){
  const positions=[],uv=[],aux=[],indices=[];
  for(const [outer,...holes] of parts){
    const points=pts=>pts.map(p=>new T.Vector2(...p));
@@ -49,7 +49,7 @@ function surface(scene,parts,kind,base,size,ao,level=.042){
    for(const [x,y] of [outer,...holes].flat()){
      const [u,v]=base?base.local([x,y]):[x,-y];
      positions.push(x,level,-y);uv.push(u/size,-v/size);
-     if(ao)aux.push((x+462)/256,1-(y+264)/256)
+     if(ao)aux.push((x+ao.userData.origin[0])/256,1-(y+ao.userData.origin[1])/256)
    }
    for(const tri of T.ShapeUtils.triangulateShape(points(outer),holes.map(points))){
      indices.push(start+tri[0],start+tri[1],start+tri[2])
