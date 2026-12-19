@@ -72,6 +72,10 @@ export function westSigns(scene){
    disk(121,121,120,'#ba1517');disk(121,121,101,white);text('30',121,133,177,135,'#151515')
  });
  tile('panel',268,778,631,206,'#194572',()=>text('中国建筑',315,107,576,123));
+ tile('limit',933,903,374,112,'#205354',()=>{
+   border(6,6,362,100,'#d8e3d7');
+   text('漫游边界',187,56,328,55)
+ });
  const positions=[],uv=[],index=[];
  function put(f,x,z,y,w,h,id,lean=0){
    const [u,v,a,b]=signs[id],offset=positions.length/3;

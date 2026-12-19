@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
-import {west,gateTrees,nameWall,gardenStart,gardenEnd} from './west-layout.js';
+import {west,gateTrees,monument,planterEdge,forecourtGarden,run} from './west-layout.js';
+import {surfaceSheet} from './gui-surfaces.js';
 import {trunkRadius} from './trees.js';
 
 // Ragged leaf clusters on volume-distributed branch tips. The dark inner
@@ -86,13 +87,48 @@ export function vergeTrees(kit){
  const geo=new T.PlaneGeometry(1,1);
  for(let i=0;i<2;i++)detailBatches(leavesByKind[i],geo,leaves(!!i),low?34:57,low?69:102);
  kit.finishBatch(cores,new T.IcosahedronGeometry(1,1),new T.MeshLambertMaterial());
- // The wall border in the December photographs is almost continuous red,
- // with lower dark leaves in the outer row and taller round shrubs at the ends.
- const shades=['#c81438','#ec2544','#e8363a','#da182f','#c31032','#f14832'];
- for(let i=0;i<(low?425:1030);i++){
-   const x=gardenStart+1.35+(gardenEnd-gardenStart-3.82)*rand(),z=.436+rand()*1.089;
-   const y=.94-.18*(z-.5)**2+.053*Math.sin(x*2.541)+rand()*.096;
-   const r=(.042+rand()*.039)*(low?1.26:1);
-   oval(nameWall,x,z,y,r,r*.753,r*.894,shades[(rand()*shades.length)|0],low?kit.sprigs:kit.blooms)
+ stoneBorder(kit)
+}
+
+function stoneBorder(kit){
+ const {draw,tuft,oval,stone,low}=kit,rand=prng(172456);
+ const shades=['#ae182c','#d82231','#d23a36','#bc1422','#9d1020','#df462a'];
+ surfaceSheet(kit.scene,forecourtGarden,.293,new T.MeshLambertMaterial({color:'#554638'}));
+ for(let k=1;k<planterEdge.length;k++){
+   const f=run(planterEdge[k-1],planterEdge[k]),slab=draw(f),n=Math.ceil(f.len/.445),dx=f.len/n;
+   for(let i=0;i<n;i++){
+     const x=(i+.5)*dx-f.len/2;
+     slab(x,0,.202,dx-.009,.324,.158,'#b7b0a2',stone);
+     slab(x,0,.376,dx-.006,.028,.167,'#d0cbbb',stone)
+   }
+   // The outer course is a low hedge. Stagger the azaleas behind it
+   // so the six characters remain legible at pedestrian eye height.
+   if(k===1||k===3||k>=6){
+     // Follow the three short returns without projecting out of the bed.
+     const n=Math.ceil(f.len/.43);
+     for(let j=0;j<n;j++){
+       const x=(j+.5)*f.len/n-f.len/2;
+       tuft(f,x,-.284,.526,.303,.204,.284,'#273e29')
+     }
+     continue
+   }
+   const count=Math.ceil(f.len/.383),w=f.len/count;
+   for(let i=0;i<count;i++){
+     const x=(i+.5)*w-f.len/2;
+     const y=.518+.042*Math.sin(x*1.43);
+     tuft(f,x,-.344,y,.335,.223,.335,'#233827');
+     tuft(f,x,-.879,y+.064,.413,.247,.403,'#303e28');
+     for(let j=0;j<(low?8:19);j++){
+       const a=x+(rand()-.5)*w,v=.534+rand()*.608;
+       const h=y+.23+.105*rand()-.26*(v-.92)**2;
+       const r=(.023+rand()*.033)*(low?1.27:1);
+       oval(f,a,-v,h,r,r*.753,r*.865,shades[Math.floor(rand()*shades.length)],kit.blooms)
+     }
+   }
+ }
+ const edge=monument.len/2;
+ for(const [x,z,w,h] of [[-edge-.44,1.054,.698,.76],[-edge+.076,1.383,.676,.581],
+  [edge-1.04,1.224,.772,.802],[edge+.57,.653,.893,.953],[edge+.04,1.27,.634,.572]]){
+   tuft(monument,x,z,.35+h,w,h,w*.88,'#223627')
  }
 }

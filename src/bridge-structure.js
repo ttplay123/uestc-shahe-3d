@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {bridge,deck,flights,guiSteps,local,stepZ} from './crossings.js';
+import {bridge,deck,flights,guiSteps,local,stepZ,stairGuards} from './crossings.js';
 import {prng} from './architecture.js';
 
 export function bridgeStructure(kit){
@@ -8,6 +8,16 @@ export function bridgeStructure(kit){
  const {width:w,rise}=bridge,L=deck.len,k=w/2-.084;
  const alu='#eef0ec',cap='#ed6f32',inner='#ce5421',kerb='#383c3c',rand=prng(7615);
  const paving=['#c0c3bf','#cbcec9','#c1c6c3','#b5bab9','#bdc0bb','#c8cdc8'];
+ for(const {leg,path} of stairGuards){
+   const f=draw(leg);
+   for(const [i,[x,v]] of path.entries()){
+     f(x,v,.134,.154,.18,.154,'#5a605e',kit.posts);
+     f(x,v,.588,.083,1.103,.083,'#66716e',kit.posts);
+     f(x,v,.965,.087,.123,.087,'#efb844',kit.posts);
+     if(i)for(const y of [.397,.729,1.126])
+       rod(leg,[...path[i-1],y],[x,v,y],.057,'#89948f')
+   }
+ }
  // The two lower fascia strips on the Guiyuan stair share a slope
  // but have different setbacks. Clip the chevrons at each landing.
  function chevrons(leg,a,b,v,y,Y,h,d){

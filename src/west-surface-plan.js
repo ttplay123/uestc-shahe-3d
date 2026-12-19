@@ -1,7 +1,7 @@
 // Compiled into disjoint surface rings for the standalone page. The
 // first two cross-sections use the exact ends of the B04 carriageways.
 import clip from 'polygon-clipping';
-import {west,footpath,gymFace as gym,outline,streetSections,works,gateTrees} from './west-layout.js';
+import {west,footpath,gymFace as gym,outline,streetSections,works,gateTrees,bridgeTreePit} from './west-layout.js';
 import {lookoutRoads} from './xin-layout.js';
 import {trees} from './trees.js';
 import {xinSurfaces} from './xin-surface-plan.js';
@@ -14,11 +14,11 @@ for(const {face,from,to,radius} of lookoutRoads)for(const t of [from,to]){
 ends.sort((a,b)=>west.local(a)[1]-west.local(b)[1]);
 const line=i=>[ends[i],...streetSections.slice(1).map(([x,a,m,b])=>west.at(x,[a,m-.914,m+.914,b][i]))];
 const band=(a,b)=>[...line(a),...line(b).reverse()];
-const grid=[[ -37.29,14.97],[-9.19,3.15],[-8.73,1.21],[23.59,1.21],[23.61,5.719],
- [15,7.215],[0,9.81],[-9,11.93],[-23,15.98],[-36.18,21.01]];
+const grid=[[-36.8,17.21],[-33.54,18.72],[-30.92,18.31],[-21.54,8.36],[-9.19,3.15],
+ [-8.73,1.21],[23.59,1.21],[23.61,5.719],[15,7.215],[0,9.81],[-9,11.93],[-23,15.98],[-36.18,21.01]];
 const drive=[[2.95,2.46],[2.95,-5.84],[1.458,-14.4],[-3.45,-29.3],[-3.52,-49.04],
  [3.54,-49.04],[3.63,-30.45],[5.65,-25.02],[7.95,-17.94],[8.04,2.44]];
-const outer=[[135,-16.92],[58.41,-17.95],[58.31,-6.331],[54.12,-4.37],
+const outer=[[135,-16.92],[58.41,-17.95],[54.14,-17.95],[54.14,-4.37],
  [23.43,-2.62],[22.91,-5.79],[-5.93,-5.79],[-9.65,-3.67],[-40.07,11.02],
  [-47.32,16.08],[-47.17,26.51]];
 const street=[...line(0),...footpath(outer)];
@@ -38,7 +38,7 @@ const paths=union([street,footpath([[-24,2.91],[-17.69,-17.1],[-5.49,-29.3],[-3.
 const road=union(base);
 const frontageTrees=trees.map(t=>west.local(t)).filter(([x,z])=>x>115&&x<134&&z>-16.4&&z<3.65);
 const pits=gateTrees.map(p=>west.local(p)).filter(([x,z])=>x< -40||x>24&&z<0);
-const beds=union([...[...frontageTrees,...pits].map(([x,z])=>outline(west,x-.92,z-.92,x+.92,z+.92)),band(1,2),outline(west,26.9,4.431,28.74,5.633),
+const beds=union([...[...frontageTrees,...pits].map(([x,z])=>outline(west,x-.92,z-.92,x+.92,z+.92)),band(1,2),bridgeTreePit,
   outline(west,-27.417,3.621,-24.63,5.79),outline(west,-10.06,-25.37,-6.18,-8.76),outline(west,-15.87,-6.78,-12.31,-4.04),outline(gym,-12.64,18.78,-4.191,22.64)]);
 const residence=clip.union(...Object.values(xinSurfaces).filter(s=>s.length));
 const reserved=clip.union(residence,[footpath(works)]);

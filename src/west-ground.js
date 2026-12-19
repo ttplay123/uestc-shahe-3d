@@ -3,7 +3,7 @@ import {prng} from './architecture.js';
 import {surface} from './xin-ground.js';
 import {surfaceSheet} from './gui-surfaces.js';
 import {westSurfaces,yellowGrid} from './west-surface-plan.js';
-import {west,gateTrees,run,streetLine,streetSections,footpath,gymFace,bollards,forecourtPosts,nameWall,gatePlan,lampSites} from './west-layout.js';
+import {west,gateTrees,run,streetLine,streetSections,footpath,gymFace,bollards,forecourtPosts,monument,gatePlan,lampSites,gateBikes} from './west-layout.js';
 import {d2,lerpXY} from './places.js';
 
 const white='#e4e0d6',yellow='#e1bc73',green='#30534d',black='#343a3c';
@@ -31,8 +31,8 @@ function contact(){
  }
  shade(at(51.8,-.3),west.az,36,3.54,.5);
  shade(at(49.4,16.4),west.az+1.46,31,4.46,.41);
- shade(at(29.6,4.59),west.az,1.78,.95,.71);
- shade(nameWall.at(-6,1.29),nameWall.az,15.6,2.22,.61);
+ for(const {p,az} of gateBikes)shade(p,az,1.38,.56,.71);
+ shade(monument.at(0,1.37),monument.az,monument.len*.86,2.22,.61);
  shade(gymFace.at(0,0),gymFace.az,46,3.14,.49);
  const map=new T.CanvasTexture(c.canvas);map.channel=1;map.userData.origin=[365,237];return map
 }

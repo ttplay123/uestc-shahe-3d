@@ -23,8 +23,8 @@ import {gui,guiZone,guiNotice,guiSeats,guiPillars,fixtures,alongGui} from './gui
 import {tunnelLocal,tunnel} from './passage.js';
 import {site,sitePoint,siteLocation,siteRect,bypass,corners,osmanthus} from './worksite.js';
 import {entryAt} from './porticos.js';
-import {west,sideGate,nameWall,gatePlan,footpath,works,westSites,westNotice} from './west-layout.js';
-import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates,xinApron,apronStrips} from './crossings.js';
+import {west,sideGate,nameWall,gatePlan,footpath,works,westSites,westNotice,pavementRails,forecourtGarden,glassLine,monument} from './west-layout.js';
+import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates,xinApron,apronStrips,pavementLayer} from './crossings.js';
 export const narrow=()=>matchMedia('(max-width:720px) and (orientation:portrait)').matches;
 const rad=(a)=>a*Math.PI/180;
 const clamp=T.MathUtils.clamp;
@@ -511,9 +511,12 @@ export async function makeCamera(ui){
       ctx.lineWidth=1.1/s;ctx.strokeStyle='#cd833955';ctx.stroke();ctx.restore()
     }
     for(const ring of gatePlan)polygon([ring],'#b8af9e','#695e52',.73/s);
-    polygon([[nameWall.at(-nameWall.len/2,0),nameWall.at(nameWall.len/2,0)]],null,'#547858',1.6+.5/s);
     for(const line of westPath)polygon([line],null,'#f9f6eb',3.13);
+    polygon([forecourtGarden],'#779267','#547858',.5/s);
+    polygon([glassLine],null,'#50635b',.16+.45/s);
+    polygon([[monument.at(-monument.len/2,.33),monument.at(monument.len/2,.33)]],null,'#d1c7b4',.86+.26/s);
     if(!small&&s>1.74){
+      for(const {a,b} of pavementRails)polygon([[a,b]],null,'#53665e',.41+.51/s);
       for(const [x,X,z] of [[3.67,7.74,-.89],[8.18,12.04,-1.86],[14.03,17.43,-.66]])
         polygon([[west.at(x,z),west.at(X,z)]],null,'#9a5639',.45+.69/s)
     }
@@ -666,6 +669,7 @@ export async function makeCamera(ui){
  }
  let avatar=null,third=false,running=false,arm=reach,actorYaw=0,nearby='';
  function placeAt(p){
+   if(p[2]===pavementLayer)return '天桥下人行道';
    if(p[0]<-295){
      const market=marketPart(...xin.store.local(p));
      if(market)return market
@@ -792,7 +796,7 @@ export async function makeCamera(ui){
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
    const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0,joy[0]!==0||joy[1]!==0);
    position=control.point;theta=control.yaw;
-   const closed=westNotice(position,control.heading)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
+   const closed=(groundLevel(position)===0?westNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    if(d2(position,places.G02.entry)>6.2)exitReady=true;
@@ -1011,7 +1015,7 @@ export async function makeCamera(ui){
  }dirty()});
  function state(){
    if(plan)return ['m',...mapCenter,scale];
-   if(active==='walk'||active==='journey')return ['w',position[0],position[1],theta,pitch,Number(third),Number(running),...(position[2]===1?[1]:[])];
+   if(active==='walk'||active==='journey')return ['w',position[0],position[1],theta,pitch,Number(third),Number(running),...(position[2]?[position[2]]:[])];
    return ['b',...camera.position.toArray(),...controls.target.toArray()]
  }
  function restore(arr){
@@ -1020,8 +1024,9 @@ export async function makeCamera(ui){
    if(type==='b'&&number.length===6&&number[1]>0&&engine){
      const pos=new T.Vector3(...number.slice(0,3)),target=new T.Vector3(...number.slice(3));transition=null;setOrbit(pos,target);return true
    }
-   const saved=number[6]===1?surface(number.slice(0,2)):number.slice(0,2);
-   if(type==='w'&&[4,6,7].includes(number.length)&&number.slice(4).every(n=>n===1||n===0)&&canWalk(saved)&&engine){
+   const saved=number[6]===1?surface(number.slice(0,2)):number[6]===pavementLayer?[number[0],number[1],pavementLayer]:number.slice(0,2);
+   if(type==='w'&&[4,6,7].includes(number.length)&&number.slice(4,6).every(n=>n===1||n===0)&&
+      (number.length<7||[0,1,pavementLayer].includes(number[6]))&&canWalk(saved)&&engine){
      third=!!number[4];running=!!number[5];
      ui.resumeWalk();position=saved;theta=number[2];pitch=clamp(number[3],-1.19,1.09);arm=reach;aimWalk();dirty();return true
    }

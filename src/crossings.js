@@ -1,6 +1,7 @@
-import {westernGround,clearWest} from './west-layout.js';
+import {westernGround,clearWest,bySchoolBridge} from './west-layout.js';
 import {data,basis,d2,xin} from './places.js';
 import {tunnelLocal,tunnel} from './passage.js';
+import {spatialIndex} from './solids.js';
 
 const {nodes,edges}=data.network;
 export const bridge=data.edits.bridge;
@@ -90,6 +91,99 @@ export function stepZ(leg,t,feet=false){
  }
  return rise*(n-z)/n
 }
+// The same point can be in the tunnel, on the school pavement, or on
+// the upper stair. Preserve old saved views (untagged and 1) and use
+// a separate tag only for ground travel in the school-side overlap.
+export const pavementLayer=2;
+const schoolSteps=flights.filter(f=>f.a===east);
+const approach=schoolSteps.find(f=>f.b!==bridge.mainFoot);
+export const pierStations=leg=>Array.from({length:leg.n-1},(_,i)=>leg.top+leg.run+(leg.run+leg.gap)*i+leg.gap/2);
+const supports=pierStations(approach);
+// A shallow bow across each low end turns a headroom limit into a
+// visible edge. Derive its position from the actual slope. The metal
+// underneath a flight must never affect its treads or the tunnel.
+const guards=spatialIndex();
+const postOffset=half-.084,postEnd=.31;
+export const stairGuards=schoolSteps.map(leg=>{
+ let a=leg.top,b=leg.end;
+ for(let i=0;i<18;i++){
+   const t=(a+b)*.5;
+   if(stepZ(leg,t)>2.54)a=t;else b=t
+ }
+ const path=[[a,-half+.055],[a-.984,-.642],[a-1.169,0],[a-.984,.642],[a,half-.055]];
+ for(let i=1;i<path.length;i++){
+   const p=leg.at(...path[i-1]),q=leg.at(...path[i]);
+   guards.box([(p[0]+q[0])/2,(p[1]+q[1])/2],Math.atan2(q[1]-p[1],q[0]-p[0]),d2(p,q)+.045,.099)
+ }
+ // End posts extend beyond the last tread. Use rounded disk-to-metal
+ // contacts so walkers can curve around them in either direction.
+ for(const sign of [-1,1]){
+   guards.box(leg.at(leg.end+postEnd/2,sign*postOffset),leg.az,postEnd+.15,.15)
+ }
+ return {leg,path}
+});
+export function travelSurface(p,level){
+ if(level<-.1)return p;
+ if(level<=0&&bySchoolBridge(p)){
+   // Only the opening between the handrails leads onto the first step.
+   for(const leg of schoolSteps){
+     const [u,v]=local(leg,p);
+     if(u>=leg.end-.35&&u<leg.end&&Math.abs(v)<half-.12)return surface(p)
+   }
+   return [p[0],p[1],pavementLayer]
+ }
+ return surface(p)
+}
+// Use the underside of the slabs, not just the walking height above.
+// The disk is tested at its downhill edge, including the exposed rail
+// feet. The same clearance also caps the third-person camera arm.
+export function underside(p,r=.16){
+ let limit=Infinity;
+ const [d,v]=local(deck,p);
+ if(d>=-r&&d<deck.len&&Math.abs(v)<half+r)limit=rise-1.068;
+ for(const leg of schoolSteps){
+   const [u,w]=local(leg,p);
+   if(u< -r||u>=leg.end||Math.abs(w)>half+r)continue;
+   let bottom=stepZ(leg,u+r)-.43;
+   if(leg===approach)for(const t of supports){
+     if(Math.abs(t-u)<.44+r)bottom=Math.min(bottom,stepZ(leg,t)-.665)
+   }
+   limit=Math.min(limit,bottom)
+ }
+ return limit
+}
+function pavementClear(p,r){
+ const [u,v]=local(approach,p);
+ if(guards.blocked(p,r)||Math.hypot(u,v)<.667+r||supports.some(t=>Math.hypot(u-t,v)<.35+r))return false;
+ return underside(p,r)>=1.96
+}
+
+// At the very end of a sloping stringer a sampled collision normal can
+// pick the return of the handrail. Keep a glancing step parallel to the
+// side until the character has cleared the post.
+export function pavementSlide(p,q){
+ if(p[2]!==pavementLayer)return;
+ for(const {leg,path} of stairGuards){
+   const [x,v]=local(leg,p);
+   if(x<path[0][0]-.4||x>leg.end+1||Math.abs(v)>half+.69)continue;
+   const [next,across]=local(leg,q);
+   const dx=next-x,dv=across-v,len=Math.hypot(dx,dv);
+   if(x>=leg.end+postEnd){
+     const a=x-leg.end-postEnd,b=v-Math.sign(v)*postOffset,r=Math.hypot(a,b);
+     if(r<.69&&a*dx+b*dv<0){
+       const tangent=(a*dv-b*dx)/r;
+       if(Math.abs(tangent)>.24*len)return leg.at(x-tangent*b/r,v+tangent*a/r)
+     }
+   }
+   if(Math.abs(v)<half+.31)continue;
+   if(Math.abs(next-x)<1.4*Math.abs(v-across))continue;
+   // Never displace the foot by more than one substep, even on a
+   // barely deflected joystick. Ease out only as far as the post needs.
+   const out=Math.min(len*.45,Math.max(0,half+.44-Math.abs(v)));
+   const step=Math.min(Math.abs(next-x),Math.sqrt(len*len-out*out));
+   return leg.at(x+Math.sign(next-x)*step,v+Math.sign(v)*out)
+ }
+}
 export function onBridge(p,padding=0){
  if(!inArea(p))return null;
  for(const leg of ramps){
@@ -115,10 +209,11 @@ export function surface(p){
  return p
 }
 export function bridgeAt(p,padding=0){
- if(!inArea(p)||p[2]!==1&&Math.abs(tunnelLocal(p)[1])<tunnel.halfWidth+.18)return null;
+ if(p[2]===pavementLayer||!inArea(p)||p[2]!==1&&Math.abs(tunnelLocal(p)[1])<tunnel.halfWidth+.18)return null;
  return onBridge(p,padding)
 }
 export function bridgeZ(p,feet=false){
+ if(p[2]===pavementLayer)return 0;
  const hit=bridgeAt(p);
  return hit?stepZ(hit.leg,hit.u,feet):undefined
 }
@@ -148,6 +243,13 @@ export function xinStreet(p,r=0){
  return true
 }
 export function gateAt(p,r=0){
+ if(p[2]===pavementLayer)return bySchoolBridge(p)&&westernGround(p,r)===true&&pavementClear(p,r);
+ // Kerb rail and bridge piers affect ground travel only. The narrow
+ // upper walkway keeps its own inset against the orange handrails.
+ if(inArea(p)){
+   const hit=bridgeAt(p);
+   if(hit&&stepZ(hit.leg,hit.u)>0)return
+ }
  // Surface furniture must not narrow the underpass directly beneath
  // the median. The layer bit distinguishes an upper stair/bridge view.
  if(p[2]===1||Math.abs(tunnelLocal(p)[1])>=tunnel.halfWidth+.18){

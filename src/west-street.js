@@ -1,13 +1,39 @@
-import {west,run,forecourtPosts} from './west-layout.js';
+import {west,run,forecourtPosts,forecourtBeds,forecourtBins,forecourtLights,admissionsFace,pavementRails} from './west-layout.js';
 import {data,xin} from './places.js';
 
-// Only the visible street elevations. Retain the mapped blocks behind
-// them and the existing limits of the walkable area.
+// A low guard follows the kerb under the bridge. The two returns
+// mark the ends of the modelled frontage, clear of the stair mouths.
+function guards({draw,low,posts,signs}){
+ for(const {face,kind} of pavementRails){
+   const f=draw(face),n=Math.ceil(face.len/2.18),step=face.len/n,half=face.len/2;
+   // The outer returns stay in sight even from the 1.68 m eye point
+   // right up against the fence. Keep the view across the road open.
+   const road=kind==='road',metal=road?'#657779':'#415656',top=road?1.054:1.713;
+   for(const y of [.262,top-.176,top])f(0,0,y,face.len,.051,.064,metal);
+   for(let i=0;i<=n;i++){
+     const x=i*step-half;
+     f(x,0,top*.5+.044,.083,top+.046,.083,metal,posts);
+     f(x,0,.115,.154,.15,.154,'#4a5251');
+     f(x,0,top+.066,.105,.074,.105,'#b7c0bc',posts);
+     f(x,0,top-.092,.087,.087,.087,'#e9ba5b',posts);
+     if(i===n)continue;
+     const count=Math.round(step/(low?.238:.158));
+     for(let j=1;j<count;j++)f(x+j*step/count,0,top*.5+.043,.031,top-.435,.031,metal)
+   }
+   if(!road){
+     // On the short return the lamp is in front of the centre post.
+     const x=kind==='end'?half-step*2.5:face.len*.26;
+     f(x,.058,1.28,1.43,.461,.06,metal);
+     signs.put(face,x,.092,1.28,1.38,.415,'limit')
+   }
+ }
+}
+// Only the visible street elevations. Retain the mapped blocks behind them.
 export function westStreet(kit){
  const {draw,signs,stone,glass,rod,low}=kit;
+ guards(kit);
  const byId=id=>data.context.blocks.find(b=>b[2]===id)[1][0];
- const wing=byId(156130929);
- const facade=run(wing[3],wing[2]),q=draw(facade),L=facade.len;
+ const facade=admissionsFace,q=draw(facade),L=facade.len;
  const grey='#514f4a',ink='#263438',white='#d9deda',pale='#e1e2d6',red='#76433b';
  const n=21,step=L/n;
  // Ivory two-storey frontage with projecting metal window bays.
@@ -59,15 +85,13 @@ export function westStreet(kit){
    forecourt(x,z,.098,.5,.115,.5,'#777875',kit.posts);
    kit.oval(west,x,z,.369,.248,.242,.248,i%3?'#bab8af':'#afa894')
  }
- for(const x of [67.31,82.64,98.26]){
-   const z=-13.71+(x-57.8)*.012;
+ for(const [x,z] of forecourtBeds){
    forecourt(x,z,.38,3.38,.701,.95,'#815f57',stone);
    forecourt(x,z,.742,3.46,.093,1.019,'#aba499',stone);
    forecourt(x,z,.796,3.21,.071,.763,'#645448');
    for(let i=-2;i<=2;i++)kit.tuft(west,x+i*.626,z,.889,.426,.229,.353,i%2?'#495735':'#4e623a')
  }
- for(const x of [72.62,88.31]){
-   const z=-12.06;
+ for(const [x,z] of forecourtBins){
    forecourt(x,z,.486,.594,.884,.61,'#354b46');
    forecourt(x,z,.836,.514,.166,.654,'#222927');
    forecourt(x,z,.967,.648,.096,.658,'#4d695b')
@@ -126,7 +150,7 @@ export function westStreet(kit){
  for(let j=0;j<13;j++)face(0,.153,13.22+j*3.397,width,j%4?.08:.572,.248,j%4?'#8d9ca5':white);
  face(8.101,-11.64,55.472,10.12,2.989,23.001,'#5c717d',glass);
  // Slim lights along the worksite and the corbel on the nearest pole.
- for(const [x,z] of [[55.99,-10.42],[94.22,-8.07]]){
+ for(const [x,z] of forecourtLights){
    const f=draw(west);
    f(x,z,4.847,.186,9.621,.181,'#838580',kit.posts);
    f(x,z,8.931,2.33,.128,.16,'#363f42');

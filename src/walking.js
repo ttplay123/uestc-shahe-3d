@@ -3,7 +3,7 @@ import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
 import {canWalk,contains,perimeterStep} from './routes.js';
 import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal,levelAt} from './passage.js';
-import {bridgeZ,surface,xinStepSlide} from './crossings.js';
+import {bridgeZ,travelSurface,pavementLayer,underside,pavementSlide,xinStepSlide} from './crossings.js';
 import {insideMarket} from './market-plan.js';
 import {data,height,xin} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
@@ -94,12 +94,12 @@ export function advance(start,theta,forward,side,dt,running){
  let p=start;
  for(let i=0;i<n;i++){
    const height=groundLevel(p);
-   const next=q=>height<-.1?q:surface(q);
+   const next=q=>travelSurface(q,height);
    const legal=q=>canWalk(q)&&Math.abs(height-groundLevel(q))<.24;
    const q=next([p[0]+x,p[1]+y]);
    if(legal(q))p=q;
    else {
-     const across=height===0&&(xinStepSlide(p,q)??gateSlide(p,q,legal));
+     const across=height===0&&(pavementSlide(p,q)??xinStepSlide(p,q)??gateSlide(p,q,legal));
      if(across){
        const alongTread=next(across);
        if(legal(alongTread)){p=alongTread;continue}
@@ -134,6 +134,7 @@ const roofs=data.buildings.filter(b=>b.kind==='roof'&&b.id!=='A55').map(b=>({
  bounds:b.rings.map(r=>r[0]),limit:height(b)-.68
 }));
 export function cameraCeiling(p){
+ if(p[2]===pavementLayer)return underside(p);
  if(inCovered(p))return 2.91;
  const [sx,sv]=localStair(p);
  if(Math.abs(sx)<stair.width/2&&sv>=0&&sv<stair.glass+.45)return sv>stair.foot+.74?2.69:stair.rise+2.65;
@@ -159,7 +160,7 @@ export function followCamera(position,theta,pitch,desired=reach){
  // A swept arm clips against the first obstacle. It cannot jump through a thin window frame.
  const test=d=>{
    const q=[position[0]-s*d,position[1]-c*d];
-   return level<-.1?q:surface(q)
+   return travelSurface(q,prior)
  };
  const n=Math.ceil(desired/.15);
  for(let i=1;i<=n;i++){

@@ -76,9 +76,11 @@
 
 [站在欣苑桥头看西门](https://ttplay123.github.io/uestc-shahe-3d/#place=T02&labels=0&view=w,-237.73961,-168.68957,1.12706,-0.074,0,0) · [下桥回望桂苑](https://ttplay123.github.io/uestc-shahe-3d/#place=T02&labels=0&view=w,-211.13126,-150.49263,-1.56242,-0.063,0,0) · [从欣苑大门走到西门侧门](https://ttplay123.github.io/uestc-shahe-3d/#from=G04&to=G05)
 
-从欣苑过桥，左转沿花藤旁的楼梯下到一环路人行道。施工期间，[西门门楼](https://ttplay123.github.io/uestc-shahe-3d/#place=G03&labels=0)靠体育馆的人行口可双向通行。继续沿红花花坛往前走，校名墙左侧的[小路](https://ttplay123.github.io/uestc-shahe-3d/#place=G05&labels=0)也可以进出。中间车道和工地专用通道不供行人通行。返回欣苑时，在桥头右转去桂苑，左转去公寓大门。
+从欣苑过桥，左转沿花藤旁的短梯下到一环路人行道。右转下长梯到招生咨询处，也能从[桥下人行道走到西门](https://ttplay123.github.io/uestc-shahe-3d/#place=T02&labels=0&view=w,-198.18834,-186.07323,-0.42125,-0.062,0,1,2)。沿街一侧可直行，靠围挡一侧需在门楼前向左绕过墙角。桥墩旁净空足够处可以横穿到另一侧。临街护栏和尽头的提示牌标出漫游范围。
 
-[![欣苑桥头、回看桂苑、西门门楼和体育馆前的校名墙](preview/west-gate.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=T02&labels=0)
+施工期间，[西门门楼](https://ttplay123.github.io/uestc-shahe-3d/#place=G03&labels=0)靠体育馆的人行口可双向通行。沿花坛经过[斜置的校名石碑](https://ttplay123.github.io/uestc-shahe-3d/#place=G05&labels=0&view=w,-237.86943,-99.81873,-0.47601,0.025,0,0)，石碑左侧的[小路](https://ttplay123.github.io/uestc-shahe-3d/#place=G05&labels=0)也可以进出。中间车道和工地专用通道不供行人通行。返回欣苑时，在桥头右转去桂苑，左转去公寓大门。
+
+[![欣苑桥头、回看桂苑、桥下人行道、西门门楼和体育馆前的校名石碑](preview/west-gate.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=T02&labels=0)
 
 从体育馆旁的[西门](https://ttplay123.github.io/uestc-shahe-3d/#place=G03)到[欣苑学生公寓](https://ttplay123.github.io/uestc-shahe-3d/#place=B00)，可在路线面板切换三种走法，也可以交换起终点。
 
@@ -173,10 +175,12 @@
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 校准后的路网含 522 个节点、565 条边。默认允许部分推定广场通路、西门校名墙外侧步道、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 校准后的路网含 524 个节点、567 条边。默认允许部分推定广场通路、西门校名墙外侧步道、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
+
+天桥和隧道投影重合处，分享链接保留人物所在层。调整主区梯口、桥下人行道或西门石碑后，运行 `node --test test/bridge-pass.test.js test/crossings.test.js test/west-gate.test.js` 检查通行、净空、镜头、铺装和刻字。
 
 超市的门中心为局部坐标原点，面向店内时右手为正 x，往里走为负 v。调整货架时先改 `src/market-plan.js`，保持店内图、模型、人物与镜头碰撞一致。用 `node --test test/market.test.js test/xin-refine.test.js` 快速检查四条走道、绕行、门窗、车棚和欣苑边界。改动地面、墙体或公用移动逻辑后再运行全量测试。
 
@@ -222,7 +226,8 @@ npm run build
 | `src/xin-signs.js`、`src/art/*-signs.webp`、`src/art/*-signs.json` | 招牌图集与像素坐标，原片不参与运行或构建 |
 | `src/crossings.js`、`src/overpass.js`、`src/bridge-structure.js` | 天桥高程、四段楼梯、桥面与栏杆、东门岗亭 |
 | `src/west-layout.js`、`src/west-entrance.js`、`src/west-signs.js` | 西门两处行人通道、门楼、施工围挡、现场标牌和通行提示 |
-| `src/west-gym.js`、`src/art/gym-letters.json`、`src/west-street.js` | 体育馆临街面、校名墙、题字轮廓与街边建筑 |
+| `src/west-gym.js`、`src/art/gym-letters.json`、`src/west-street.js` | 体育馆临街面、金色题字、桥下沿街建筑与护栏 |
+| `src/west-monument.js`、`src/art/west-letters.json` | 西门斜面石碑、花岗岩材质与凹刻校名 |
 | `src/west-ground.js`、`src/west-surface-plan.js`、`src/west-garden.js`、`src/west-kit.js` | 西门铺装、路面标线、灯具、绿化与共用材质 |
 | `src/west-sight.js`、`src/xin-occlusion.js` | 西门、体育馆与欣苑的静态遮挡判断，保留玻璃和通道的视线 |
 | `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋、校园文创店及文印中心 |

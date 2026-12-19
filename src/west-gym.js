@@ -1,7 +1,9 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
-import {gymFace as gym,nameWall as wall,sideGate,gardenWall,gardenStart,gardenEnd} from './west-layout.js';
+import {gymFace as gym,monument,sideGate,gardenWall,glassLine,run} from './west-layout.js';
+import {buildInscription} from './west-monument.js';
 import letters from './art/gym-letters.json' with {type:'json'};
+import inscription from './art/west-letters.json' with {type:'json'};
 
 const name=letters.slice(0,6),sport=letters.slice(6),white='#e3e4e0',charcoal='#222727',aluminium='#adb5b5';
 const pair=[-1,1];
@@ -28,55 +30,31 @@ function place(scene,f,x,z,h,mesh){
 }
 function lettering(scene,f,x,z,h,shapes,depth,color,rim){
  const mesh=new T.ExtrudeGeometry(shapes,{depth,bevelEnabled:false});
- const colors=[],p=mesh.attributes.position;
- for(let i=0;i<p.count;i++){
-   const t=f===wall?Math.max(0,Math.min(1,.53-p.getY(i)*.84)):.49;
-   const c=new T.Color(color).multiplyScalar(f===wall?.29+1.36*t:1.05);
-   colors.push(c.r,c.g,c.b)
- }
- mesh.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- place(scene,f,x,z,h,new T.Mesh(mesh,[new T.MeshPhongMaterial({vertexColors:true,shininess:32,specular:f===wall?'#2a4953':'#928371'}),
+ place(scene,f,x,z,h,new T.Mesh(mesh,[new T.MeshPhongMaterial({color:new T.Color(color).multiplyScalar(1.05),shininess:32,specular:'#928371'}),
    new T.MeshLambertMaterial({color:rim})]))
 }
-function schoolWall(kit){
- const {draw,signs,stone,glass,tuft,clear,scene,hitBox,posts}=kit;
- const f=draw(wall),start=gardenStart,end=gardenEnd,mid=(start+end)/2,w=end-start;
- // Deep blue cut lettering with a second, offset face for the dark edge.
- f(mid,-.062,1.238,w,2.438,.536,'#ded7c9',stone);
- f(mid,-.074,2.462,w+.027,.042,.543,'#bdbeba');
- const shapes=contours(name,1.864,1.224,0);
- lettering(scene,wall,mid,.212,1.523,shapes,.064,'#286579','#162e36');
- // A stepped side profile, coping stones, azaleas and clipped evergreen balls.
- f(mid,1.041,.209,w+.06,.346,1.64,'#695842');
- for(let i=0;i<39;i++){
-   const x=start+(i+.5)*w/39;
-   f(x,1.778,.253,w/39-.012,.392,.176,'#c6c0af',stone);
-   f(x,1.771,.456,w/39-.007,.033,.189,'#ddd9c9',stone);
-   for(let j=0;j<2;j++)tuft(wall,x,.58+.663*j,.613+.043*Math.sin(x*2),.394,.333,.462,
-    j?'#294633':'#345738',['#c41d31','#e12930','#f54331','#c52d52'])
- }
- for(const x of [start+.756,end-.882,end-2.24]){
-   const r=x<end-1.2&&x>start+2?.72:.943;
-   tuft(wall,x,.94,.957,r,r*1.18,.872,'#213d2b')
- }
- for(const s of pair)f(mid+s*(w/2+.024),.99,.24,.129,.421,1.712,'#ccc8bb',stone);
- // The wall ends at the pedestrian opening. Fence and glass behind
- // it extend towards the gatehouse, never across the path.
- const length=wall.len-.13,n=Math.floor(length/3.82),step=length/n;
- for(let i=0;i<=n;i++){
+// The carved name and the gilded lettering on the glass are separate tracings.
+export const schoolName=()=>contours(inscription,monument.len*.097,1.103,1.397);
+function glassRun({draw,stone,clear,signs},wall){
+ const f=draw(wall),length=wall.len,start=-length/2,n=Math.max(1,Math.round(length/3.59)),step=length/n;
+ for(let i=0;i<n;i++){
    const x=start+step*i;
    for(const s of pair){
-     f(x+s*.226,-.239,1.732,.156,3.409,.42,'#252d2d');
-     for(const y of [2.441,2.677,2.913])f(x+s*.172,-.037,y,.25,.041,.061,aluminium)
+     f(x+s*.226,-.048,1.599,.136,3.15,.339,'#252d2d');
+     for(const y of [2.49,2.694])f(x+s*.172,.154,y,.25,.041,.061,aluminium)
    }
-   f(x,-.191,1.779,.391,3.494,.354,'#9da3a1',stone);
-   f(x,-.116,3.527,.32,.195,.373,'#747d7c');
-   signs.put(wall,x,.012,3.134,.329,.344,'post');
-   if(i===n)break;
-   f(x+step/2,-.158,1.522,step-.533,2.732,.047,'#9aaead',clear);
-   for(const y of [.24,2.898])f(x+step/2,-.16,y,step-.53,.074,.086,'#4a5558');
-   if(x+step>end)f(x+step/2,-.156,.236,step-.51,.42,.386,'#c5c0b4',stone)
+   f(x,0,1.59,.324,3.15,.326,'#818b8e',stone);
+   f(x,.09,3.147,.273,.21,.307,'#747d7c');
+   signs.put(wall,x,.169,2.885,.276,.263,'post');
+   f(x+step/2,.033,1.729,step-.53,2.518,.047,'#9aaead',clear);
+   for(const y of [.46,3.004])f(x+step/2,.034,y,step-.53,.047,.069,'#515e60');
+   f(x+step/2,.031,.236,step-.51,.42,.31,'#c5c0b4',stone)
  }
+}
+function schoolWall(kit){
+ const {draw,stone,glass,hitBox,posts}=kit;
+ buildInscription(kit,schoolName());
+ for(let i=1;i<glassLine.length;i++)glassRun(kit,run(glassLine[i-1],glassLine[i]));
  const gate=draw(sideGate);
  for(const sign of pair){
    gate(sign*2.39,0,1.637,.588,3.25,.89,'#c8c6b9',stone);
@@ -93,7 +71,6 @@ function schoolWall(kit){
    for(let i=.15;i<w;i+=.156)back(x+i,0,1.483,.036,1.903,.039,'#3c4846');
    for(const y of [.69,2.27])back(x+w/2,0,y,w,.07,.06,charcoal)
  }
- hitBox('G05',wall.at(mid,0),wall.az,w,2.45,.54,1.25);
  for(const s of pair)hitBox('G05',sideGate.at(s*2.39,0),sideGate.az,.635,3.26,.911,1.63)
 }
 

@@ -1,5 +1,5 @@
 import dijkstra from 'dijkstrajs';
-import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface} from './crossings.js';
+import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface,pavementLayer} from './crossings.js';
 import {data,places,d2,lerpXY,xin} from './places.js';
 import {tunnelSpace} from './passage.js';
 import {shopSpace} from './market-plan.js';
@@ -301,7 +301,7 @@ export function canWalk(p,camera=false){
    const apron=gui===true&&rim&&(rim.leg.kind==='footway'||rim.u>=rim.leg.end);
    if(p[2]===1||rim&&!apron)return false
  }
- const passage=path?undefined:tunnelSpace(p,r);
+ const passage=path||p[2]===pavementLayer?undefined:tunnelSpace(p,r);
  if(passage!==undefined)return passage;
  if(gui!==undefined)return gui;
  if(!path&&!gate&&d2(p,places.G00.entry)>.64&&!onCampus(p)){

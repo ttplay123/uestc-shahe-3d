@@ -1,5 +1,5 @@
 import {wallVolume} from './xin-occlusion.js';
-import {west,gymFace,nameWall,gardenStart,gardenEnd,run} from './west-layout.js';
+import {west,gymFace,monument,stoneProfile,run} from './west-layout.js';
 
 // Conservative opaque sections inside the buildings as seen from the
 // bridge. Stop below the eaves and before openings, especially the two
@@ -11,7 +11,7 @@ function screen(f,x,z,X,Z,h){
 }
 screen(gymFace,-31,-2.84,31,-2.84,15.6);
 screen(gymFace,30.95,-2.85,30.95,-49,15.6);
-screen(nameWall,gardenStart+.08,0,gardenEnd-.08,0,2.37);
+screen(monument,-monument.len/2+.07,0,monument.len/2-.07,0,stoneProfile.top-.05);
 for(const [x,X] of [[-9.03,-2.76],[17.76,23.26]]){
  screen(west,x,-1.95,X,-1.95,3.91);
  screen(west,(x+X)/2,-5.39,(x+X)/2,.5,3.91)
