@@ -15,10 +15,30 @@ export function spatialIndex(size=8) {
    const c=Math.cos(a),s=Math.sin(a);
    put(x,y,(Math.abs(c*w)+Math.abs(s*d))/2,(Math.abs(s*w)+Math.abs(c*d))/2,{x,y,c,s,u:w/2,v:d/2})
  }
+ // A raised planting bed blocks its whole footprint, including points
+ // restored from old shared links. Check the individual kerbs for disk contact.
+ function polygon(ring){
+   let l=Infinity,b=Infinity,h=-Infinity,t=-Infinity;
+   for(let i=0;i<ring.length;i++){
+     const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length];
+     l=Math.min(l,x);b=Math.min(b,y);h=Math.max(h,x);t=Math.max(t,y);
+     box([(x+u)/2,(y+v)/2],Math.atan2(v-y,u-x),Math.hypot(u-x,v-y),.133)
+   }
+   put((l+h)/2,(b+t)/2,(h-l)/2,(t-b)/2,{ring})
+ }
  function blocked([x,y],r){
    const cell=cells.get(hash(Math.floor(x/size),Math.floor(y/size)));
    if(!cell)return false;
    for(const b of cell){
+     if(b.ring){
+       let inside=false;
+       for(let i=0,j=b.ring.length-1;i<b.ring.length;j=i++){
+         const [s,t]=b.ring[i],[u,v]=b.ring[j];
+         if((t>y)!==(v>y)&&x<s+(u-s)*(y-t)/(v-t))inside=!inside
+       }
+       if(inside)return true;
+       continue
+     }
      const dx=x-b.x,dy=y-b.y;
      if(b.radius){
        if(dx*dx+dy*dy<(b.radius+r)**2)return true
@@ -29,5 +49,5 @@ export function spatialIndex(size=8) {
    }
    return false
  }
- return {disc,box,blocked}
+ return {disc,box,polygon,blocked}
 }

@@ -9,8 +9,10 @@ const forward=Math.PI/2-site.az,alley=forward+Math.PI/2;
 const diff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const near=(a,b,tol=.001)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
 
-test('Turning away from either campus perimeter keeps the camera at full reach and the walker inside',()=>{
- for(const [zone,i] of [[0,25],[0,28],[1,17]]){
+test('Turning away from a survey edge keeps the camera at full reach and the walker inside',()=>{
+ // Xin 6 now has a physical wall behind the cars. Test its different
+ // clearance and camera sweep separately from these unbuilt edges.
+ for(const [zone,i] of [[0,25],[0,28]]){
    const [ring]=data.campus[zone],a=ring[i-1],b=ring[i];
    const f=xin.frame(lerpXY(a,b,.5),Math.atan2(b[1]-a[1],b[0]-a[0]));
    const s=onCampus(f.at(0,1))?1:-1,yaw=-f.az+(s<0?Math.PI:0);
@@ -35,6 +37,36 @@ test('Turning away from either campus perimeter keeps the camera at full reach a
    }
  }
 })
+
+test('At a physical Xin wall or railing the body slides, the lens stays on this side and can turn away',()=>{
+ const ring=data.campus[1][0];
+ for(const i of [9,10,12,17]){
+   const a=ring[i-1],b=ring[i];
+   const f=xin.frame(lerpXY(a,b,.5),Math.atan2(b[1]-a[1],b[0]-a[0]));
+   const s=onCampus(f.at(0,1))?1:-1,yaw=-f.az+(s<0?Math.PI:0);
+   const hit=advance(f.at(0,2*s),yaw,1,0,1,true);
+   const gap=f.local(hit)[1]*s;
+   assert.ok(gap>.45&&gap<.72&&onCampus(hit)&&canWalk(hit));
+   assert.ok(!canWalk(f.center)&&!canWalk(f.center,true));
+   const slid=advance(hit,yaw,1,.7,.63,true);
+   assert.ok(onCampus(slid)&&Math.abs(f.local(slid)[0])>2.5);
+   for(const stick of [false,true])for(const fps of [15,60]){
+     let p=hit,lens=yaw;
+     const controls=steering();
+     for(let j=0;j<fps;j++){
+       const state=controls.drive(p,lens,-1,0,1/fps,false,false,stick);
+       assert.ok(Math.abs(state.yaw-lens)<=5.7/fps+.00001);
+       p=state.point;lens=state.yaw;
+       const arm=followCamera(p,lens,.04);
+       assert.ok(arm.dist>.24&&arm.dist<=reach);
+       assert.ok(f.local(arm.pt)[1]*s>.16&&canWalk(arm.pt,true));
+       assert.ok(canWalk(p)&&onCampus(p))
+     }
+     near(d2(hit,p),walkingSpeed);near(Math.cos(lens-yaw),-1);
+     assert.ok(followCamera(p,lens,.04).dist>3.71)
+   }
+ }
+});
 
 test('The circular stick rejects thumb drift while preserving slow movement and deliberate diagonals',()=>{
  for(const radius of [27,31.5,38]){

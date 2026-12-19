@@ -1,5 +1,5 @@
 import {xin} from './places.js';
-import {lockers,gatePosts} from './xin-layout.js';
+import {gatePosts} from './xin-layout.js';
 import {pavement} from './paving.js';
 import * as T from 'three';
 
@@ -49,23 +49,6 @@ export function xinEntrance({draw,rod,posts,glowing,pitch,segment,crest,label,hi
    if(b>a)segment(at(a,-5.847+s*(a-k*1.4)),at(b,-5.847+s*(b-k*1.4)),.073,.089,.013,'#d3ac60')
  }
  hitBox('G04',gate.center,gate.az,11.53,3.08,3.93,1.54);
- for(const [f,w,color] of lockers){
-   const c=draw(f),n=Math.round(w/.39);
-   c(0,-.346,1.177,w,2.053,.706,color);
-   c(0,-.274,2.248,w+.086,.088,1.007,'#50565a');
-   c(0,.044,2.094,w-.051,.195,.082,color===gold?gold:'#936b2f');
-   label(color==='#f5f3e8'?'淘宝闪购  取餐柜':'美团外卖  取餐柜',f.at(0,.107),f.az,Math.min(w-.08,1.64),.162,2.093,cream,null,'sans','G04');
-   for(let j=0;j<n;j++){
-     const x=(j+.5-n/2)*(w-.134)/n;
-     for(let i=0;i<6;i++){
-       const z=.333+i*.301;
-       c(x,.02,z,(w-.134)/n-.024,.281,.047,'#ecece3');
-       c(x,.054,z,.171,.109,.018,dark);
-       if(!low)c(x,.067,z+.091,.063,.018,.015,steel)
-     }
-     if(j%2===0)c(x,-.301,.089,.079,.18,.079,steel)
-   }
- }
  q(7.66,-.3,1.585,3.97,3.125,.34,'#948974');
  // Right turn on the sidewalk. Number 238 is the address visible at the corner.
  const street=frame(at(0,-4.69),gate.az+Math.PI),shop=draw(street);

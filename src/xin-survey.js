@@ -1,3 +1,5 @@
+import {market,marketRing} from './market-plan.js';
+
 // December walk-through. Keep the imported map intact on disk; all consumers
 // (including the building catalogue and 2D fallback) see the same corrections.
 export function survey(data,basis,lerp){
@@ -127,9 +129,11 @@ export function survey(data,basis,lerp){
  const platform=wall('B18',3,.47,nodes[77]);
  const college=wall('B13',0,.555,nodes[82]);
  const reform=wall('B12',0,.48,nodes[78]);
- const store=wall('B05',4,.48,nodes[78]);
+ const storefront=wall('B05',4,.48,nodes[78]);
+ const store=frame(storefront.at(market.offset,0),storefront.az);
  const tea=wall('B05',12,.52,nodes[132]);
  const sign=wall('B05',3,.835,nodes[87]);
+ const marketFacade=(a,b)=>[store,sign].some(f=>Math.abs(f.local(a)[1])<.025&&Math.abs(f.local(b)[1])<.025);
  const screen=wall('B05',11,.81,nodes[91]);
  const courtyardStore=wall('B05',5,.173,nodes[91]);
  const dorms={B06:home,B05:yard,B18:six,B13:college,B12:reform,B10:one,B07:two};
@@ -139,7 +143,8 @@ export function survey(data,basis,lerp){
    Object.assign(shops.find(s=>s.id===id),{center,az,width,depth,ring:ring(at,width,depth),doorway:detail});
    data.landmarks[id][1]=center
  }
- updateShop('L02',frame(store.at(0,-5.4),store.az),15.6,10.8,'欣5靠桂苑一翼的底层，蓝棚朝院内道路。');
+ updateShop('L02',frame(store.at((market.left+market.right)/2,market.back/2),store.az),market.right-market.left,-market.back,'欣5靠桂苑一翼的底层，蓝棚朝院内道路。');
+ shops.find(s=>s.id==='L02').ring=marketRing(store);
  const parcel=frame([-344,-227.92],Math.atan2(18.26,72.51)+Math.PI);
  updateShop('L06',parcel,6.06,2.44,'从大门沿欣6走到底，右转前左手靠围墙。服务窗朝向暂估。');
  const south=split(432,300,project(parcel.center,432,300));
@@ -151,7 +156,7 @@ export function survey(data,basis,lerp){
  anchors.L02=entrance;
  // Follow the orange sign, round the corner of Xin 5 and approach the blue
  // canopy from the side. A straight line here would enter the shop wall.
- const marketPath=[walkOut,point(sign.at(-3,4)),point(store.at(10.76,5.44)),point(store.at(5.4,8.24)),landing];
+ const marketPath=[walkOut,point(sign.at(-3,4)),point(storefront.at(10.76,5.44)),point(store.at(2.86,8.24)),landing];
  for(let i=1;i<marketPath.length;i++)join(marketPath[i-1],marketPath[i]);
  food.marketPath=marketPath;
  const facultyJunction=split(82,83,project(college.center,82,83));
@@ -169,6 +174,12 @@ export function survey(data,basis,lerp){
  join(286,anchors.B04);
  // A gate viewed from inside: u increases towards the outbound lane.
  const gateData=data.edits.gates.find(g=>g.id==='G04'),gate=frame(gateData.center,gateData.az);
+ // The parking lane is inside the wall behind the planted strip. The
+ // old parcel polygon traced the kerb in front of the parking bays.
+ const gardenEdge=frame(gate.at(9.46,2.2),gate.az-Math.PI/2-.016);
+ const boundary=data.campus[1][0];
+ boundary.splice(16,1,gardenEdge.at(65.15,.076),gardenEdge.at(62,-5.03),
+   gardenEdge.at(0,-5.03),gardenEdge.at(-1.46,-5.03));
  gateData.width=11.72;gateData.ring=ring(gate.at,11.72,3.6);
  const outside=447,inside=anchors.G04;
  nodes[inside]=gate.at(0,5.9);
@@ -181,5 +192,5 @@ export function survey(data,basis,lerp){
    const path=side<0?[apron,a,b,inside]:[inside,b,a,apron];
    for(let i=1;i<path.length;i++)join(path[i-1],path[i],side<0?'gateIn':'gateOut',543815810)
  }
- return {frame,wall,home,one,two,ends,backs,club,clubRing,staffParts,customClubWall,clubJunction,courtEntries,court,yard,dorms,six,platform,college,reform,store,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,skyline,guiFront,lookout}
+ return {frame,wall,gardenEdge,home,one,two,ends,backs,club,clubRing,staffParts,customClubWall,clubJunction,courtEntries,court,yard,dorms,six,platform,college,reform,store,marketFacade,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,skyline,guiFront,lookout}
 }

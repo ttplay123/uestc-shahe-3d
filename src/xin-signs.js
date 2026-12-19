@@ -2,13 +2,15 @@ import * as T from 'three';
 import exterior from './art/xin-signs.json' with {type:'json'};
 import dining from './art/gui-signs.json' with {type:'json'};
 
+import dorm from './art/dorm-signs.json' with {type:'json'};
+
 // Only perspective-corrected shop faces and isolated letters are embedded.
 // No original photos, remote fonts or per-label network requests.
 export function signage(scene,maps){
  const batches=new Map();
  function sign(f,u,v,y,w,h,key,lit=false){
-   const sheet=Object.hasOwn(dining,key)?1:0;
-   const [x,z,width,height]=(sheet?dining:exterior)[key];
+   const sheet=Object.hasOwn(dorm,key)?3:Object.hasOwn(dining,key)?1:0;
+   const [x,z,width,height]=(sheet===3?dorm:sheet===1?dining:exterior)[key];
    const map=maps[sheet],tw=map.image.width,th=map.image.height;
    const id=sheet*2+Number(lit);
    if(!batches.has(id))batches.set(id,{position:[],uv:[],index:[],map,lit});

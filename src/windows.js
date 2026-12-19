@@ -40,6 +40,7 @@ function facade(b,poly,part){
      if(b.id==='B09'&&isCourtWall(a,p))continue;
      if(b.id==='B16'&&xin.customClubWall(part,a,p))continue;
      if(b.id==='B12'&&Math.abs(xin.reform.local(a)[1])<.11&&Math.abs(xin.reform.local(p)[1])<.11)continue;
+     if(b.id==='B05'&&xin.marketFacade(a,p))continue;
      if(len<w)continue;
      const az=Math.atan2(p[1]-a[1],p[0]-a[0]),point=basis(a,az);
      // Match the old UV projection on each wall, including interior courtyard rings.
@@ -52,7 +53,11 @@ function facade(b,poly,part){
            const [x,v]=lookout.local(center);
            if(Math.abs(x)<4&&v>-6)continue
          }
-         if(i===0&&xin.ends.some(f=>Math.abs(f.local(center)[1])<.16&&Math.abs(f.local(center)[0])<9.63))continue;
+         // The end walls and the recessed balconies now have their own
+         // sash geometry. Keep the upper windows above the surveyed bays.
+         if(i<=2&&xin.ends.some(f=>Math.abs(f.local(center)[1])<.16&&Math.abs(f.local(center)[0])<9.63))continue;
+         if(i>0&&i<=5&&['B06','B07','B10'].includes(b.id)&&
+           [xin.home,xin.one,xin.two,xin.backs[0]].some(f=>Math.abs(f.local(center)[1])<.16&&Math.abs(f.local(center)[0])<29.4))continue;
          if(i===0&&[xin.one,xin.two,...xin.backs].some(f=>Math.abs(f.local(center)[1])<.16&&Math.abs(f.local(center)[0])<34.16))continue;
          if(xin.dorms[b.id]&&i===0){
            const faces=b.id==='B05'?[...xin.court,xin.tea,xin.store,xin.sign]:b.id==='B18'?[xin.six,xin.platform]:[xin.dorms[b.id]];

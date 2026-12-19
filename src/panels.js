@@ -87,7 +87,7 @@ export function panels(app){
    const food={A12:'风华餐厅',L13:'万友餐厅',A14:'新疆菜',L12:'校园文创店',L10:'文印中心',G02:'东门'};
    const crossing={A38:'体育馆',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
    const guiDoors={B09:'桂苑正门',L21:'桂苑侧门',L11:'桂苑临街门',L02:'校园超市',G04:'欣苑大门',T02:'过街天桥',B13:'继续教育学院'};
-   const shortcut={L11:['G04','沿街到欣苑大门'],G04:['L11','沿街到桂苑'],L21:['L02','经过热泵到超市'],L02:['L21','从超市到桂苑侧门']}[p.id];
+   const shortcut={L11:['G04','沿街到欣苑大门'],G04:['L11','沿街到桂苑'],L21:['L02','经过热泵到超市'],L02:['L21','去桂苑侧门']}[p.id];
    const cluster=library[p.id]?library:neighbours[p.id]?neighbours:food[p.id]?food:
      ['A38','G03','T02','G04'].includes(p.id)?crossing:
      ['B09','L21','L11','B13'].includes(p.id)?guiDoors:
@@ -97,15 +97,18 @@ export function panels(app){
      ['B18','L06'].includes(p.id)?{B18:'欣苑 6 栋',L06:'顺丰驿站',L20:'欣苑活动室',G04:'欣苑大门',T01:'隧道口'}:
      ['A06','L01'].includes(p.id)?{A06:'学生宿舍 14 栋',L01:'菜鸟驿站'}:
      p.id==='B00'?{T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑餐厅',L21:'桂苑侧门',L02:'校园超市',L20:'欣苑活动室',L06:'顺丰驿站'}:p.id==='A17'?{L04:'好邻居校园超市'}:null;
+   const canShop=p.id==='L02'&&app.can3D();
+   const paired=shortcut&&(crossing[p.id]||canShop);
    const shortcuts=cluster?'<div class="dormList" aria-label="附近地点">'+Object.entries(cluster).filter(([id])=>id!==p.id).map(([id,text])=>
      '<button data-neighbour="'+id+'" title="'+esc(places[id].name)+'">'+text+'</button>').join('')+
      (library[p.id]?'<button id="libraryRoute">'+icon('Route',14)+'地道到图书馆</button>':'')+
      (app.can3D()&&library[p.id]?'<button id="libraryWindow">'+icon('Camera',14)+(p.id==='A58'||construction?'四楼窗边':'停车场与便道')+'</button>':'')+
      (['A15','A58','L08','L14'].includes(p.id)?'<button id="mealRoute">'+icon('Route',15)+'图书馆往返阳光餐厅</button>':'')+
-     (shortcut&&crossing[p.id]?'<div class="routePair">':'')+
+     (paired?'<div class="routePair">':'')+
+     (canShop?'<button id="enterMarket">'+icon('ShoppingBasket',15)+'进店逛逛</button>':'')+
      (shortcut?'<button id="guiRoute">'+icon('Route',14)+shortcut[1]+'</button>':'')+
      (crossing[p.id]?'<button id="crossRoute">'+icon('Route',14)+(p.id==='L11'||p.id==='B09'?'穿过桂苑餐厅':p.id==='B00'?'欣苑进出路线':'过桥路线')+'</button>':'')+
-     (shortcut&&crossing[p.id]?'</div>':'')+'</div>':'';
+     (paired?'</div>':'')+'</div>':'';
    const pitch=data.edits.pitches.find(s=>s.id===p.id);
    if(pitch)refs.push(links('https://www.openstreetmap.org/way/'+pitch.osm,'场地轮廓','ExternalLink'));
    const pitchLinks=p.id.startsWith('S05')?'<div class="dormList pitchList" aria-label="从西向东">'+
@@ -131,6 +134,7 @@ export function panels(app){
      return p.id==='G04'?app.plan('G04','G03',false,true,'gate'):app.plan('G03','G04',false,true,'gate')
    };
    $('#routeHere').onclick=()=>app.plan(p.id==='G00'?'A51':'G00',p.id);
+   if($('#enterMarket'))$('#enterMarket').onclick=()=>app.walk('L02',false,0,'shop');
    if($('#walkHere'))$('#walkHere').onclick=()=>app.walk(p.id)
  }
  function route({a,b,mapped,via},trip){

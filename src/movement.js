@@ -70,11 +70,11 @@ export function movement(rig,app){
    if(finished){finished=false;$('#stationTitle').textContent='沿路漫游'}
    setIcon($('#pauseWalk'),paused?'Play':'Pause',paused?'继续':'暂停')
  }
- function walk(id,journey=false,leg=0){
+ function walk(id,journey=false,leg=0,entry=''){
    if(!rig.can3D)return;
    stop(false);
    app.clearForMotion(journey);
-   if(!rig.walk(id,journey,leg)){app.resumeRoute();return}
+   if(!rig.walk(id,journey,leg,entry)){app.resumeRoute();return}
    document.body.dataset.active=rig.active;
    wasJourney=journey;speed=6;playing=true;finished=false;
    pad.hidden=journey||!matchMedia('(any-pointer:coarse)').matches&&innerWidth>900;
@@ -91,7 +91,7 @@ export function movement(rig,app){
    if(journey){
     $('#pauseWalk').onclick=resume;
     $('#pace').onclick=()=>{speed=speed===6?12:speed===12?24:speed===24?3:6;rig.speed(speed);$('#pace').textContent=speed/6+'×'}
-   }else $('#returnSpot').onclick=()=>walk(id);
+   }else $('#returnSpot').onclick=()=>walk(id,false,0,entry);
    app.layout()
  }
  function journeyProgress(dist,total,segment,room){

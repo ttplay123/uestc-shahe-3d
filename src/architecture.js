@@ -29,8 +29,8 @@ export const v3=(xy,y=0)=>new T.Vector3(xy[0],y,-xy[1]);
 export function prng(seed){
  return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
 }
-function drawing(w,h){
- const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');
+function drawing(w,h,grain=false){
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',grain?{willReadFrequently:true}:undefined);
 }
 function texture(ctx,repeat=true){
  const t=new T.CanvasTexture(ctx.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
@@ -45,7 +45,7 @@ function speckle(ctx,seed,amp=15){
 }
 function facade(style){
  const rand=prng(11223+style.charCodeAt(0));
- const c=drawing(768,384),lit=drawing(384,192),bu=192;
+ const c=drawing(768,384,true),lit=drawing(384,192),bu=192;
  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
  const plaster={main:'#eee8db',dorm:'#cfccbc',sand:'#dfd0af',flat:'#c6baaa',hall:'#e8e2d2',atrium:'#d3c9ba',library:'#d9c8ac',cafe:'#e5bc60',office:'#d7c8ae',city:'#b3afa5',gym:'#e0dfd9'}[style]||'#cfc2ad';
  const glass=style==='atrium',school=style==='main',dorm=style==='dorm',big=style==='cafe'||style==='hall'||style==='library';
@@ -106,7 +106,7 @@ function facade(style){
  return new T.MeshLambertMaterial({map:texture(c),emissiveMap:texture(lit),emissive:0xffdfb1,emissiveIntensity:0})
 }
 function roofTexture(){
- const c=drawing(512,512);c.fillStyle='#dddacf';c.fillRect(0,0,512,512);
+ const c=drawing(512,512,true);c.fillStyle='#dddacf';c.fillRect(0,0,512,512);
  const ran=prng(311);
  for(let i=0;i<16;i++)for(let j=0;j<16;j++){
   c.fillStyle='rgba(94,83,69,'+ran()*.095+')';c.fillRect(32*i,32*j,32,32)
@@ -114,21 +114,24 @@ function roofTexture(){
  for(let j=0;j<=512;j+=128){c.fillStyle='#bdbdb1';c.fillRect(0,j,512,2);c.fillRect(j,0,2,512)}
  speckle(c,398,21);return texture(c)
 }
+const onStorefront=p=>{const [u,v]=xin.store.local(p);return Math.abs(v)<.002&&u>=-12.5&&u<4.17};
+const marketFace=(a,b)=>onStorefront(a)&&onStorefront(b);
 function shapeFor(poly){
  const v=p=>new T.Vector2(p[0],p[1]);
  const shape=new T.Shape(poly[0].map(v));
  for(const h of poly.slice(1))shape.holes.push(new T.Path(h.map(v)));
  return shape
 }
-function blockGeo(rings,h,base,n,width,door=false){
+function blockGeo(rings,h,base,n,width,door=false,market=false){
  const geo=new T.ExtrudeGeometry(shapeFor(rings),{depth:h-base,bevelEnabled:false,curveSegments:1});
  const p=geo.attributes.position,uv=geo.attributes.uv,norm=geo.attributes.normal;
- if(door){
+ if(door||market){
    const xy=i=>[p.getX(i),p.getY(i)];
    for(let i=0;i<p.count;i+=3){
      if(Math.abs(norm.getZ(i))>.85)continue;
      const a=xy(i),b=xy(i+1);
-     const lift=partitionHeight(a,d2(a,b)<.001?xy(i+2):b);
+     const end=d2(a,b)<.001?xy(i+2):b;
+     const lift=market?(marketFace(a,end)?3.51:0):partitionHeight(a,end);
      if(lift)for(let j=i;j<i+3;j++)if(p.getZ(j)<.01)p.setZ(j,lift)
    }
  }
@@ -140,7 +143,7 @@ function blockGeo(rings,h,base,n,width,door=false){
  geo.rotateX(-Math.PI/2);geo.translate(0,base,0);
  return geo;
 }
-export function architecture(scene,low,reflection,signs){
+export function architecture(scene,low,reflection,signs,leaf){
  const glazingLOD=glazing(scene,low);
  const palette={},lit=[],pick=[],factory={},caps=roofTexture();
  const roofColors=['#ded8cc','#e8e6dc','#ccc3ad','#d9d9d4','#e1ddd3','#cac8c2'];
@@ -192,6 +195,21 @@ export function architecture(scene,low,reflection,signs){
    list.length=0;
    mesh.castShadow=cast;mesh.receiveShadow=true;scene.add(mesh);return mesh
  }
+ // Instances in a campus-wide mesh share one bounding sphere. Split
+ // the largest opaque runs so an eye-level view can reject entire blocks.
+ // All cells share geometry and material, including in the shadow pass.
+ function localBatches(list,geometry,mat,cast=true,size=112){
+   const chunks=new Map();
+   for(const item of list){
+     const e=item[0].elements;
+     const u=Math.floor(e[12]/size),v=Math.floor(e[14]/size),key=u+','+v;
+     let cell=chunks.get(key);
+     if(!cell){cell=[];chunks.set(key,cell)}
+     cell.push(item)
+   }
+   list.length=0;
+   for(const cell of chunks.values())finishBatch(cell,geometry,mat,cast)
+ }
  const rng=prng(2010);
  function addBlock(b,part,poly){
    if(omitted.includes(b.id))return;
@@ -201,7 +219,7 @@ export function architecture(scene,low,reflection,signs){
    const style=styleFor(b);
    const isDining=b.id==='A15'||b.id==='B09';
    if(isDining)poly=openWalls(poly);
-   const geo=blockGeo(poly,h,z0,n,windowPitch(style),isDining);
+   const geo=blockGeo(poly,h,z0,n,windowPitch(style),isDining,b.id==='B05');
    const top=roofMats[b.id==='A51'?1:Math.floor(rng()*roofMats.length)];
    const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):fac(style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id==='B16'&&part===1?'L20':b.id;
@@ -212,6 +230,7 @@ export function architecture(scene,low,reflection,signs){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
      if(l<.5)continue;
      if(b.id==='B09'&&isCourtWall(p,q))continue;
+     if(b.id==='B05'&&xin.marketFacade(p,q))continue;
      if(b.id==='B16'&&xin.customClubWall(part,p,q))continue;
      if(b.id==='B12'&&Math.abs(xin.reform.local(p)[1])<.1&&Math.abs(xin.reform.local(q)[1])<.1)continue;
      if(['B06','B07','B10','B08','B11'].includes(b.id)&&
@@ -562,9 +581,9 @@ export function architecture(scene,low,reflection,signs){
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
  const diningKit={...localKit,low,lights,finishBatch,reflection};
- const guiDoors=buildXinyuan(scene,{...diningKit,subway,inside:guiInside,sign:atlas.sign});
+ const housing=buildXinyuan(scene,{...diningKit,localBatches,leaf,marketMap:signs[2],subway,inside:guiInside,sign:atlas.sign});
  atlas.finish();
- const doorway=(p,eye)=>{sunDoors(p,eye);guiDoors(p,eye)};
+ const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye)};
  loopStreet(scene,diningKit);
  mealFronts(scene,diningKit);
  const libraryTime=buildLibrary(scene,{...localKit,low,lights,litPanes,finishBatch,reflection});
@@ -584,7 +603,8 @@ export function architecture(scene,low,reflection,signs){
   const p=main(24*s,d);
   box(p,3.1,.13,6.2,.13,0,'#75695d',posts);box(p,6.24,.43,.69,.43,0,'#fff1d1',streetlamps);lights.push(p)
  }
- const unit=new T.BoxGeometry(),details=finishBatch(boxes,unit,new T.MeshLambertMaterial());
+ const unit=new T.BoxGeometry();
+ localBatches(boxes,unit,new T.MeshLambertMaterial());
  finishBatch(subway,unit,new T.MeshBasicMaterial(),false);
  const interior=new T.MeshBasicMaterial();
  // Bake the footprints once in rear-door coordinates, including the inside of the L.
@@ -647,7 +667,7 @@ export function architecture(scene,low,reflection,signs){
  const doorGlass=new T.MeshLambertMaterial({emissive:0xffd08f,emissiveIntensity:0});
  finishBatch(litPanes,unit,eveningGlass,false);finishBatch(lobby,unit,doorGlass,false);
  finishBatch(roofPieces,unit,new T.MeshLambertMaterial(),false);
- finishBatch(posts,new T.CylinderGeometry(.5,.54,1,10),new T.MeshLambertMaterial(),true);
+ localBatches(posts,new T.CylinderGeometry(.5,.54,1,10),new T.MeshLambertMaterial(),true,180);
  const lampMat=new T.MeshBasicMaterial({color:'#fff9eb'});
  finishBatch(streetlamps,unit,lampMat,false);
  const spr=drawing(64,64);const gl=spr.createRadialGradient(32,32,0,32,32,32);
@@ -655,7 +675,7 @@ export function architecture(scene,low,reflection,signs){
  spr.fillStyle=gl;spr.fillRect(0,0,64,64);
  const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
- return{pick,lights,doorway,update:glazingLOD.update,apply(night){
+ return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera)},apply(night){
     glazingLOD.light(night);
     siteTime(night);libraryTime(night);
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;

@@ -6,6 +6,11 @@ import {v3,architecture,prng} from './architecture.js';
 import {places,topOf,height,data,xin} from './places.js';
 import streetURL from './art/xin-signs.webp';
 import diningURL from './art/gui-signs.webp';
+import {xinyuanOcclusion} from './xin-occlusion.js';
+import {marketVisibility,shopLayer} from './market-view.js';
+import dormURL from './art/dorm-signs.webp';
+import marketURL from './art/market.webp';
+import leafURL from './art/xin-leaves.webp';
 import {cutawayShader} from './passage.js';
 import {pitShader} from './construction.js';
 import {plantOsmanthus} from './osmanthus.js';
@@ -96,7 +101,11 @@ export async function world(canvas,low,images){
    const t=new T.Texture(image);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;
    return t
  };
- const [[ground,detail],day,dusk,signs]=await Promise.all([Promise.all(images.map(mapTexture)),load(dayURL),load(duskURL),Promise.all([streetURL,diningURL].map(load))]);
+ const [[ground,detail],day,dusk,signs,leaf]=await Promise.all([
+   Promise.all(images.map(mapTexture)),load(dayURL),load(duskURL),
+   Promise.all([streetURL,diningURL,marketURL,dormURL].map(load)),load(leafURL)
+ ]);
+ leaf.colorSpace=T.NoColorSpace;leaf.wrapS=leaf.wrapT=T.RepeatWrapping;leaf.anisotropy=2;
  ground.anisotropy=low?2:4;detail.anisotropy=low?4:8;
  day.wrapS=dusk.wrapS=T.RepeatWrapping;
  const uni={dayTex:{value:day},duskTex:{value:dusk},amber:{value:0},night:{value:0},haze:{value:scene.fog.color}};
@@ -130,9 +139,9 @@ export async function world(canvas,low,images){
  probe.position.copy(v3(libraryPoint(0,6.5),8.6));
  const libraryFocus=v3(libraryPoint(0,-5),0);
  let capture=true,focused=false;
- const built=architecture(scene,low,reflection.texture,signs);
+ const built=architecture(scene,low,reflection.texture,signs,leaf);
  plantOsmanthus(scene,low);
- const urban=woodland(scene,streetTrees,false,low),ginkgo=woodland(scene,golden,true,low);
+ const urban=woodland(scene,streetTrees,false,low,leaf),ginkgo=woodland(scene,golden,true,low);
  const litter=fallenLeaves(scene);
  // An emissive pool at the base of each symbolic street light.
  const poolGeom=new T.PlaneGeometry(13,13);
@@ -161,6 +170,8 @@ export async function world(canvas,low,images){
    litGround.value=s.emissive;glows.visible=!!s.emissive;renderer.shadowMap.needsUpdate=true
  }
  setTime(0);
+ const isolated=marketVisibility(),housing=xinyuanOcclusion(scene);
+ for(const light of [hemi,sun])light.layers.enable(shopLayer);
  function render(camera){
    camera.layers.enable(1);
    urban(camera);ginkgo(camera);built.update?.(camera);
@@ -189,7 +200,19 @@ export async function world(canvas,low,images){
      probe.update(renderer,scene);
      pathway.visible=path
    }
-   sky.position.copy(camera.position);renderer.render(scene,camera)
+   sky.position.copy(camera.position);
+   // A changed time of day must still repopulate the outdoor shadow map.
+   const normal=camera.layers.mask;
+   try{
+     if(!renderer.shadowMap.needsUpdate){
+       if(isolated(camera))camera.layers.set(shopLayer);
+       else housing.conceal(camera.position)
+     }
+     renderer.render(scene,camera)
+   }finally{
+     camera.layers.mask=normal;
+     housing.restore()
+   }
  }
  function pick(camera,x,y){
    ray.setFromCamera({x,y},camera);for(const hit of ray.intersectObjects(built.pick,false)){

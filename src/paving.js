@@ -1,13 +1,39 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
 
-const facings={asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
+const facings={court:[3.2,'#403934'],asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
 function pavingMap(type){
  const [size,bg]=facings[type],rand=prng(5395+type.length);
- const c=document.createElement('canvas').getContext('2d');
+ const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
  c.canvas.width=c.canvas.height=type==='concrete'?1024:768;
  const k=c.canvas.width/size;c.scale(k,k);c.fillStyle=bg;c.fillRect(0,0,size,size);
- if(type==='brick'){
+ if(type==='court'){
+   // Worn interlocking blocks run in long rows between the dorms. A
+   // shared edge across offsets keeps the joints seamless at tile borders.
+   for(let j=-1;j<=20;j++)for(let i=-1;i<=16;i++){
+     const x=i*.2,z=j*.16;
+     const top=(j%2===0?.012:-.012),bottom=-top;
+     c.beginPath();
+     for(const [a,b] of [[0,0],[.052,0],[.065,top],[.135,top],[.148,0],[.2,0],
+       [.2,.16],[.148,.16],[.135,.16+bottom],[.065,.16+bottom],[.052,.16],[0,.16]])
+       c.lineTo(x+a,z+b);
+     c.closePath();
+     const v=rand();
+     c.fillStyle=v<.09?'#756f60':v<.3?'#73625c':v<.56?'#886b61':v<.75?'#845f53':v<.93?'#856057':'#9b7362';
+     c.fill();c.lineWidth=.008;c.strokeStyle='#c9b99d59';c.stroke();
+     c.strokeStyle='#413734';c.lineWidth=.0037;c.stroke()
+   }
+   for(let j=0;j<130;j++){
+     const x=rand()*size,y=rand()*size,r=.015+rand()**3*.391;
+     const cloud=c.createRadialGradient(x,y,0,x,y,r);
+     cloud.addColorStop(0,j%3?'#18191232':'#cfba8b44');cloud.addColorStop(1,'#91827a00');
+     c.fillStyle=cloud;c.fillRect(x-r,y-r,r*2,r*2)
+   }
+   for(let i=0;i<1190;i++){
+     c.fillStyle=i%2?'#ba9c7780':'#1b180e63';
+     c.fillRect(rand()*size,rand()*size,.004+rand()*.014,.007)
+   }
+ }else if(type==='brick'){
    for(let i=0;i<16;i++)for(let j=0;j<16;j++){
      c.save();c.translate(i*.2+.1,j*.2+.1);if((i+j)%2)c.rotate(Math.PI/2);
      for(const offset of [-.05,.05]){
@@ -68,7 +94,7 @@ function pavingMap(type){
    c.fillStyle='#56544a7b';c.fillRect(0,0,.021,size);c.fillRect(0,0,size,.021)
  }
  const image=c.getImageData(0,0,c.canvas.width,c.canvas.height);
- const amp=type==='asphalt'?61:32;
+ const amp=type==='asphalt'?61:type==='court'?54:32;
  for(let i=0;i<image.data.length;i+=4){
    const d=(rand()-.5)*amp;
    for(let j=0;j<3;j++)image.data[i+j]+=d

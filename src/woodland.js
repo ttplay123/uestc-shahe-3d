@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {foliage} from './xin-leaves.js';
 import {trunkRadius} from './trees.js';
 import {prng} from './architecture.js';
 
@@ -91,16 +92,18 @@ function leaves(autumn){
    '#include <normal_fragment_maps>\nnormal=normalize(.55*normal+mat3(viewMatrix)*vec3(0.,.82,0.));')};
  return mat
 }
-export function woodland(scene,trees,autumn,low){
+export function woodland(scene,trees,autumn,low,leaf){
  const rng=prng(autumn?457:981),o=new T.Object3D(),wood=new T.MeshLambertMaterial();
  const total=trees.length,stem=new T.InstancedMesh(new T.CylinderGeometry(.41,1,1,7),wood,total);
  const wash=new T.InstancedMesh(new T.CylinderGeometry(.93,1,1,7),wood,total);
  const bark=new T.MeshLambertMaterial({vertexColors:true}),spray=leaves(autumn);
+ const canopy=leaf?foliage(leaf,true):bark;
  const batches=[0,1,2].map(level=>{
    const parts=specimen(autumn?31:23,level,autumn),list=[];
    for(const [name,geo] of Object.entries(parts)){
      if(!geo)continue;
-     const m=new T.InstancedMesh(geo,name==='sprays'?spray:bark,total);
+     const material=name==='sprays'?spray:name==='crown'&&level?canopy:bark;
+     const m=new T.InstancedMesh(geo,material,total);
      m.name='grove-'+name+'-'+level;m.castShadow=name==='crown';m.receiveShadow=true;
      m.frustumCulled=false;m.userData.wood=name==='branches';m.count=0;scene.add(m);list.push(m)
    }

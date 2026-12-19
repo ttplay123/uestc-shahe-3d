@@ -77,9 +77,9 @@ export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment,posts
      const x=lo+len*i/pickets,wide=i%6===0;
      q(x,depth-.108,height+(wide?.546:.518),wide?.044:.021,wide?1.079:.701,wide?.055:.029,wide?silver:iron)
    }
-   // The two short ends connect to the wall, so the raised path cannot be
-   // entered from a sheer side with no steps.
-   const cap=face===wing?start:end;
+   // Only the opposite (stir-fry) end has a transverse rail.
+   if(face===wing)continue;
+   const cap=end;
    for(const h of [.16,1.045])q(cap,depth*.481,height+h,.077,.057,depth*.972,iron);
    for(let j=0;j<16;j++)q(cap,j*.243,height+.567,.036,1.031,.037,iron)
  }

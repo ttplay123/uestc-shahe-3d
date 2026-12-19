@@ -2,6 +2,7 @@ import dijkstra from 'dijkstrajs';
 import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface} from './crossings.js';
 import {data,places,d2,lerpXY,xin} from './places.js';
 import {tunnelSpace} from './passage.js';
+import {shopSpace} from './market-plan.js';
 import {guiSpace} from './gui.js';
 import {inCovered} from './covered.js';
 import {stairSpace,stair,wanyou,wanSpace} from './activity.js';
@@ -263,6 +264,10 @@ export function canWalk(p,camera=false){
  const[x,y]=p;
  const eye=camera===true,r=eye?.16:.42;
  if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
+ if(x< -298&&x> -350&&y> -155&&y< -105){
+   const interior=shopSpace(...xin.store.local(p),r);
+   if(interior!==undefined)return interior
+ }
  if(siteBlocked(p,r,contains,touches))return false;
  const yellow=wanSpace(p,r);
  if(yellow!==undefined)return yellow;
@@ -272,7 +277,7 @@ export function canWalk(p,camera=false){
  const room=hallSpace(p,eye);
  if(room!==undefined)return room;
  if(contains(p,data.edits.station.ring)||touches(p,data.edits.station.ring,r+.46))return false;
- if(data.edits.shops.some(s=>contains(p,s.ring)||touches(p,s.ring,r+(s.id==='L03'||s.id==='L07'?.89:.38))))return false;
+ if(data.edits.shops.some(s=>s.id!=='L02'&&(contains(p,s.ring)||touches(p,s.ring,r+(s.id==='L03'||s.id==='L07'?.89:.38)))))return false;
  for(const {center,az} of data.edits.courts){
    const dx=x-center[0],dy=y-center[1];
    if(Math.abs(dx)>13||Math.abs(dy)>13)continue;

@@ -22,6 +22,19 @@ export function rearExtent(x){
  const [t1,x1]=footprint[i],[t2,x2]=footprint[i+1];
  return t1+(t2-t1)*(x-x1)/(x2-x1)
 }
+// In plan the end of the dining terrace cuts across the return path
+// obliquely. Fill that triangle at the same level as the tables, then
+// roll down to courtyard grade. The opening beside the tanks ends at bikes.
+const endA=guiLocal(apron.wing.at(apron.start,0)),endB=guiLocal(apron.wing.at(apron.start,apron.depth));
+export const joinEdge={a:endA,b:endB,base:-11.72};
+export const spur={lo:-7.82,hi:-5.54,far:-29.05,back:-32.39};
+export const grade=t=>Math.min(1,Math.max(0,(t-joinEdge.base)/(endB[0]-joinEdge.base)));
+export const spurGrade=x=>Math.min(1,Math.max(0,(x-spur.far)/(gui.alleyWall-spur.far)));
+export function atLanding(t,x){
+ if(t<joinEdge.base||t>endA[0]||x<gui.alleyWall||x>endB[1])return false;
+ const fraction=t>endB[0]?(t-endA[0])/(endB[0]-endA[0]):grade(t);
+ return x<=gui.sideX+fraction*(endB[1]-gui.sideX)+.001
+}
 // Paving fans out from the head of the side ramp, meeting the building
 // corner and the landing in front of the market without covering the steps.
 export const marketCourt=[[-11.72,-20.15],[-11.81,-15.37],[-20.81,-12.96],
@@ -94,8 +107,8 @@ solid(-15.08,bakery.wall,11.24,.25);
 solid(buffetPier.x,buffetPier.t,buffetPier.w,buffetPier.d);
 for(const [x,t,w,d] of [[-24.2,7.06,.32,11.07],[-22.25,12.47,4.32,.19],
  [-23.82,5.27,.87,3.83],[-23.73,2.25,.96,1.92],[-23.25,11.93,1.84,.92],
- [-20.74,11.91,.96,1.1],[-26.58,-2.31,5.06,7.28],[-25.27,-8.45,2.11,4.81],
- [-30.76,-4.93,2.52,5.73],[-24.21,-9.01,.17,.17],[-20.204,-8.973,.72,1.198],[-24.12,-6.21,.19,.19],[-20.18,-6.21,.19,.19]]){
+ [-20.74,11.91,.96,1.1],[-26.58,-2.31,5.06,7.28],[-26.566,-8.232,4.47,.821],
+ [-30.76,-4.93,2.52,5.73],[-24.21,-9.01,.17,.17],[-20.204,-8.973,.72,1.198],[-24.12,-5.42,.19,.19],[-20.18,-4.44,.19,.19]]){
  solid(x,t,w,d)
 }
 // A metal cabinet and a small seat stand between the plant rack and the
@@ -148,6 +161,8 @@ export function guiNotice(p,heading){
 }
 export function guiZone(p){
  if(!near(p))return;
+ const [u,z]=guiLocal(p);
+ if(u>=spur.lo&&u<=spur.hi&&z<gui.alleyWall&&z>spur.back)return '桂苑 · 电动车棚';
  if(inAlley(p)){
    const [t]=guiLocal(p);
    return t>gui.sideT+1.84?'桂苑侧巷 · 此处不通':t>5.58?'桂苑餐厅侧门':t>1.07?'桂苑侧巷 · 花架与洗手池':'桂苑侧巷 · 热泵机组'
@@ -178,6 +193,10 @@ export function guiSpace(p,eye){
    // level and open all the way from the tactile strip to the stair axis.
    if(v<7.32||u> -4.39&&v<11.64-r)return true
  }
+ if(t>=spur.lo&&t<=spur.hi&&x<=gui.alleyWall+r&&x>spur.far-1){
+   return t>=spur.lo+r&&t<=spur.hi-r
+ }
+ if(atLanding(t,x)&&x>sideX)return true;
  if(inAlley(p)){
    if(t>=gui.deadEnd-r||x<=gui.alleyWall+r)return false;
    if(t>footprint[0][0]-.33&&x>sideX-.27-r)return false;
@@ -196,10 +215,9 @@ export function guiLevel(p,feet=false){
  if(inGui(p))return gui.level;
  const [u,v]=road.local(p);
  if(v>=0&&v<=3.96&&Math.abs(u)<4.4)return gui.level*Math.max(0,1-v/3.96);
- if(inAlley(p)){
-   const [t]=guiLocal(p);
-   return gui.level*Math.min(1,Math.max(0,(t+11.72)/7.02))
- }
+ const [t,x]=guiLocal(p);
+ if(t>=spur.lo&&t<=spur.hi&&x<=gui.alleyWall&&x>=spur.far)return gui.level*spurGrade(x);
+ if(inAlley(p)||atLanding(t,x))return gui.level*grade(t);
  return 0
 }
 export function guiCeiling(p){

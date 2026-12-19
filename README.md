@@ -29,15 +29,26 @@
 
 ### 在欣苑走一圈
 
-[从欣3走到隧道口](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=T01)。出门左拐沿红砖院道走，到丁字路口右转。欣5内院三面各有一组宿舍门，靠欣3的一翼是茶室玻璃窗，靠桂苑的一翼是[校园超市三分店](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。
+[从欣3走到隧道口](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=T01)。门口有蓝色楼牌和红色自动售货机。出门左拐沿两排停车架之间的铺砖院道走，到丁字路口右转。欣5内院三面各有一组宿舍门，靠欣3的一翼是茶室玻璃窗，靠桂苑的一翼是[校园超市三分店](https://ttplay123.github.io/uestc-shahe-3d/#place=L02)。
 
-也可以在丁字路口左转，[上观景台](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=B04)，走到[护栏边看一环路](https://ttplay123.github.io/uestc-shahe-3d/#place=B04&labels=0&view=w,-333.4884,-60.82913,0.85778,-0.156,0,0)，再原路下楼。[欣1与欣2的入口隔路相对](https://ttplay123.github.io/uestc-shahe-3d/#place=B10&labels=0&view=w,-365.80576,-135.02398,-2.09379,0.12,0,0)，和欣3门前一样铺了红砖。
+也可以在丁字路口左转，[上观景台](https://ttplay123.github.io/uestc-shahe-3d/#from=B06&to=B04)，走到[护栏边看一环路](https://ttplay123.github.io/uestc-shahe-3d/#place=B04&labels=0&view=w,-333.4884,-60.82913,0.85778,-0.156,0,0)，再原路下楼。[欣1与欣2的入口隔路相对](https://ttplay123.github.io/uestc-shahe-3d/#place=B10&labels=0&view=w,-365.80576,-135.02398,-2.09379,0.12,0,0)，和欣3门前一样铺了灰褐、砖红相间的联锁砖。
 
 [从隧道往欣3走](https://ttplay123.github.io/uestc-shahe-3d/#from=T01&to=B06)。右拐前看到的是欣6平台。右拐后，左手是[继续教育学院](https://ttplay123.github.io/uestc-shahe-3d/#place=B13)，右手是桂苑餐厅。前方能看到超市橙色侧招，转弯后可以从蓝棚下走到玻璃门。
 
 [从大门去顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=G04&to=L06)。欣6的宿舍入口在这条路上，走到尽头右转前，左手靠墙就是顺丰。面向苑外，左侧蓝棚进苑，右侧蓝棚出苑。出门左转可以上天桥，右转是沿街小店。
 
 从超市对面，经过[教改楼](https://ttplay123.github.io/uestc-shahe-3d/#place=B12)门前草坪，可走到[欣苑活动室](https://ttplay123.github.io/uestc-shahe-3d/#place=L20)。圆弧墙旁的门上有两块铭牌，后方带走廊的楼属于[员工公寓](https://ttplay123.github.io/uestc-shahe-3d/#place=B16)。还可以[沿棕榈树走到顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=L20&to=L06)。
+
+### 走进欣苑校园超市
+
+[![从欣5蓝棚走进校园超市，经过货架、冰柜和泡面区，再走到桂苑侧巷和欣苑外卖柜](preview/xinyuan-market.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=L02&labels=0&view=w,-322.25624,-131.96382,0.06448,-0.11,0,0)
+
+从[蓝色雨棚](https://ttplay123.github.io/uestc-shahe-3d/#place=L02&labels=0&view=w,-331.32278,-140.86761,0.81076,0.117,0,0)上台阶，走过两扇敞开的玻璃门，透明软帘会向两侧折起。也可以搜索“欣苑小卖部”，点 **进店逛逛**。店内点小地图能看到走道、分区、蓝点和朝向，点 **继续漫游** 回到原位。
+
+- [进门看向货架](https://ttplay123.github.io/uestc-shahe-3d/#place=L02&labels=0&view=w,-322.25624,-131.96382,0.06448,-0.11,0,0)。右侧是两处收银台，左边五列货架之间有四条走道。第三条走道尽头的木架陈列真空包装的卤蛋、鸡腿等，两端都能绕行。
+- 走到员工门前右转，靠墙放大桶水，旁边是 L 形面包架。回身沿第四条走道走，右手经过冷藏冰柜后转入泡面区。三列泡面架之间有两条走道，绕过中间货架后可沿第二条走道返回收银区。
+- [从桂苑外摆区走向藤架](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-293.54543,-139.95888,-0.58861,-0.083,0,0)，可沿花坛去超市，也可从热泵机组旁下短坡到[电动车棚](https://ttplay123.github.io/uestc-shahe-3d/#place=B09&labels=0&view=w,-298.34084,-131.13285,-0.20724,-0.125,0,0)。车棚处需原路返回。
+- [欣苑大门外卖柜](https://ttplay123.github.io/uestc-shahe-3d/#place=G04&labels=0&view=w,-248.01617,-196.26892,0.28795,-0.088,0,0)从进门方向依次是美团和淘宝闪购。停车位留在院内，围墙沿车后绿篱布置。朝向欣苑边缘的围栏走近时会提示边界。
 
 ## 图书馆旁施工便道
 
@@ -157,6 +168,10 @@
 
 ## 构建与测试
 
+超市的门中心为局部坐标原点，面向店内时右手为正 x，往里走为负 v。调整货架时先改 `src/market-plan.js`，保持店内图、模型、人物与镜头碰撞一致。用 `node --test test/market.test.js test/xin-refine.test.js` 快速检查四条走道、绕行、门窗、车棚和欣苑边界。改动地面、墙体或公用移动逻辑后再运行全量测试。
+
+在欣苑近地行走时，渲染器会跳过被宿舍墙面完全挡住的远处静态物体。超市室内模型在镜头靠近时创建，离远后停止绘制。店内只有整扇门和两侧固定玻璃都在视野外时，才会跳过室外场景。更新日照阴影时仍保留完整场景。手机采用较少的包装分面，货架位置和可通行宽度与电脑一致。
+
 使用 Node.js 22.12 或更新版本和 npm。在项目根目录运行以下命令。
 
 ```sh
@@ -186,7 +201,11 @@ npm run build
 | `src/gui-surfaces.js`、`src/gui-counters.js`、`src/gui-street.js` | 桂苑顶棚与地面、档口和桌椅、临街立面与侧巷 |
 | `src/xin-survey.js`、`src/xin-layout.js` | 欣苑实拍修正、入口和分层路线、通行范围 |
 | `src/xin-community.js`、`src/xin-fronts.js`、`src/xin-neighbours.js` | 活动室、教改楼、宿舍门廊和大门外建筑 |
-| `src/xin-garden.js`、`src/xin-parking.js`、`src/xin-plant.js` | 绿地、车辆、设备和水箱 |
+| `src/xin-garden.js`、`src/xin-leaves.js`、`src/xin-parking.js`、`src/xin-plant.js` | 花坛、藤架、车辆、设备和水箱 |
+| `src/xin-boundary.js`、`src/xin-lockers.js`、`src/xin-five.js` | 欣苑边缘的栏杆、提示与碰撞，外卖柜和欣5临街立面 |
+| `src/xin-details.js`、`src/xin-occlusion.js` | 售货机、院内停车架和车辆，宿舍墙面遮挡判断 |
+| `src/market-plan.js`、`src/market-view.js` | 店内局部坐标、货架与通道、碰撞、分区名、店内图和门窗视野判断 |
+| `src/market-room.js`、`src/market-kit.js`、`src/market-stock.js`、`src/market-checkouts.js` | 进店时按需创建的模型、包装图集坐标、货架、冰柜及收银区 |
 | `src/xin-signs.js`、`src/art/*-signs.webp`、`src/art/*-signs.json` | 招牌图集与像素坐标，原片不参与运行或构建 |
 | `src/crossings.js`、`src/overpass.js` | 天桥高度、校门碰撞、楼梯和岗亭模型 |
 | `src/neighbourhood.js` | 新疆菜小餐厅、西北美食屋、校园文创店及文印中心 |

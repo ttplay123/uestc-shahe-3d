@@ -45,6 +45,9 @@ export function parking({draw,rod,posts,disc,rims,finishBatch,glowing,low}){
      const b=L*.5*s;
      a(b,0,.444,.045,.126,1.549,black);
      a(b*.994,0,.615,.066,.219,.834,s<0?color:trim);
+     a(s*L*.505,0,.582,.045,.137,.406,'#2c507d');
+     a(s*L*.507,0,.414,.049,.058,1.364,'#575958');
+     for(const sign of sides)a(s*L*.506,sign*.618,.749,.041,.098,.327,s<0?'#d3433d':'#f5e6d6');
      a(b,.583*s,.767,.071,.14,.51,s<0?'#aa2e29':'#dce1d7');
      a(b,-.583*s,.767,.071,.14,.51,s<0?'#aa2e29':'#dce1d7');
      for(const sign of sides){

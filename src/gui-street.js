@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {gui,marketCourt,alleyCabinet} from './gui.js';
+import {gui,marketCourt,alleyCabinet,joinEdge,grade,spur,spurGrade} from './gui.js';
 import {xin} from './places.js';
 import {surfaceSheet} from './gui-surfaces.js';
 import {pavementMaterial} from './paving.js';
@@ -176,8 +176,12 @@ function alley(scene,{draw,bricks,posts,rod,glowing,low,plant,mirrors,label}){
  const mid=x-2.105;
  const floor=alleyStone();
  const t=p=>hall.local(p)[0];
- surfaceSheet(scene,panel(hall,-4.7,wall,12.52,x),y+.005,floor,uv(hall,4.8));
- surfaceSheet(scene,panel(hall,-11.72,wall,-4.7,x),p=>.036+(y-.031)*(t(p)+11.72)/7.02,floor,uv(hall,4.8));
+ const {a:corner,b,base}=joinEdge;
+ const points=list=>list.map(p=>hall.at(...p));
+ surfaceSheet(scene,points([[b[0],wall],[12.52,wall],[12.52,x],corner,b]),y+.005,floor,uv(hall,4.8));
+ surfaceSheet(scene,points([[base,wall],[b[0],wall],b,[base,x]]),p=>.036+(y-.031)*grade(t(p)),floor,uv(hall,4.8));
+ surfaceSheet(scene,panel(hall,spur.lo,spur.far,spur.hi,wall),
+   p=>.037+(y-.032)*spurGrade(hall.local(p)[1]),floor,uv(hall,4.8));
  surfaceSheet(scene,marketCourt,.033,pavementMaterial('concrete'),uv(hall,9));
  for(const [start,end] of [[-11.49,-1.763],[1.768,12.1]]){
    const w=end-start,u=(end+start)/2;
@@ -242,14 +246,33 @@ function alley(scene,{draw,bricks,posts,rod,glowing,low,plant,mirrors,label}){
  q(2.834,wall+.185,y+1.79,.462,.19,.022,'#405576');
  label('节约用水',hall.at(2.834,wall+.205),hall.az,.41,.123,y+1.79,white,null,'sans','L21');
  for(const z of [x-.059,wall+.154]){
-   for(const u of [-9.01,-6.21,-2.52,1.08])q(u,z,1.81,.088,3.592,.084,metal);
+   for(const u of [-9.01,z===x-.059?-4.44:-5.42,-2.52,1.08])q(u,z,1.81,.088,3.592,.084,metal);
    q(-3.962,z,3.584,10.257,.127,.134,ink)
  }
  for(let i=0;i<28;i++)q(-9.01+i*.372,mid,3.646,.038,.072,4.252,metal);
  for(let i=0;i<6;i++)q(-3.962,wall+.21+i*.727,3.72,10.257,.048,.052,metal);
  q(-8.973,-20.204,.199,1.198,.359,.72,'#786c5c',bricks);
  plant.tank(xin.frame(hall.at(-2.39,-26.71),hall.az),6,3,4.62,.19);
- q(-8.154,-25.676,.178,.871,.296,4.598,'#6c6863');
+ // The yellow sign is fixed to the heat-pump cage. It never spans
+ // the walkway from the restaurant tables.
+ q(-4.12,-24.257,1.316,.541,.451,.035,'#f2cd19');
+ label('斜坡路面',hall.at(-4.12,-24.229),hall.az,.512,.134,1.391,'#221f1d');
+ label('小心地滑',hall.at(-4.12,-24.229),hall.az,.512,.134,1.238,'#221f1d');
+ for(const sign of pair)for(let j=-5;j<=5;j++)q(-4.124+.046*j,-24.232,1.316+sign*.209,.017,.02,.022,ink);
+ q(-3.511,-24.25,1.223,.58,.692,.036,metal);
+ q(-3.511,-24.222,1.223,.516,.623,.019,'#e6ded1');
+ for(const d of pair){
+   const a=[-5.393,-24.28,1.72+.61*d],b=[-2.89,-24.28,1.72-.61*d];
+   rod(hall,a,b,.023,'#8e9690')
+ }
+ q(-8.232,-26.566,.318,.821,.641,4.47,'#7c7767',bricks);
+ q(-8.232,-26.566,.643,.897,.074,4.49,'#a4a290');
+ for(const u of [spur.lo,spur.hi])rod(hall,[u,wall,y-.053],[u,spur.far,.034],.11,'#998d65');
+ // A low retaining curb under the ivy, beside the open end of the terrace.
+ for(let j=0;j<20;j++){
+   const u=(j+.5)/20,s=b[0]+(base-b[0])*u,v=b[1]+(x-b[1])*u,h=.044+grade(s)*y;
+   q(s,v,h/2,.186,h,.137,'#877662',bricks)
+ }
  q(-6.19,-30.78,2.431,6.31,.093,3.28,'#85958a',mirrors);
  for(const s of pair){
    q(-6.19,-30.78+s*1.561,2.42,6.33,.078,.078,ink);

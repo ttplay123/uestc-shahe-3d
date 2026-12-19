@@ -3,7 +3,8 @@ import {canWalk,contains,perimeterStep} from './routes.js';
 import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal,levelAt} from './passage.js';
 import {bridgeZ,surface,xinStepSlide} from './crossings.js';
-import {data,height} from './places.js';
+import {insideMarket} from './market-plan.js';
+import {data,height,xin} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
 import {guiLevel,guiCeiling} from './gui.js';
 import {inCovered} from './covered.js';
@@ -82,7 +83,9 @@ export const groundLevel=p=>xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||entr
 
 // Bound substeps even on slow devices, so a sprint cannot skip over a rail or a thin wall.
 export function advance(start,theta,forward,side,dt,running){
- const stride=dt*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
+ // Give the thumb room to turn between the 1.1–1.5 m shelf aisles.
+ const inShop=start[0]<-297&&start[0]>-351&&insideMarket(...xin.store.local(start));
+ const stride=dt*(inShop?.55:1)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
  const n=Math.ceil(Math.hypot(forward,side)*stride/.12);
  if(!n)return start;
  const x=(Math.sin(theta)*forward+Math.cos(theta)*side)*stride/n;

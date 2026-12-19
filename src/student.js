@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {shopLayer} from './market-view.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -95,6 +96,7 @@ export function student(scene){
    fragmentShader:'varying vec2 v; void main(){float d=length(v); gl_FragColor=vec4(.025,.022,.015,.42*(1.-smoothstep(.04,.5,d)));}'
  }));
  contact.rotation.x=-Math.PI/2;contact.position.y=.008;root.add(contact);
+ root.traverse(o=>o.layers.enable(shopLayer));
  root.visible=false;
  let phase=0,swing=0,facing=0;
  function pose({point,height,yaw,distance,dt,running,visible}){

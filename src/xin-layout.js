@@ -1,4 +1,6 @@
 import {xin,data,d2,lerpXY} from './places.js';
+import {placeBoundary,backFence} from './xin-boundary.js';
+import {market,insideMarket} from './market-plan.js';
 import {spatialIndex} from './solids.js';
 
 const {home,one,two,yard,store,court,six,college,reform,gate,platform,frame,club}=xin;
@@ -28,7 +30,7 @@ export const xinDoors=[
  ['L20',club,2.01,.31],
  ...court.map(f=>['B05',f,2.28,.81]),
  ['B18',six,2.5,.48],['B12',reform,2.4,.16],
- ['B13',college,3.12,.48],['L02',store,2.45,.64]
+ ['B13',college,3.12,.48]
 ].map(([id,face,width,base])=>({id,face,width,base}));
 
 const solids=spatialIndex(),reserved=spatialIndex();
@@ -46,7 +48,7 @@ export const stoops=[
  [reform,7.04,2.714,1,.36,.16],
  [college,9.6,2.15,3,.36,.48],
  [platform,5.84,2.57,3,.36,.48],
- [store,3.58,5.48,4,.36,.64],
+ [store,3.58,5.48,4,.36,market.level],
  [yard,6,20.48,5,.36,.81],
  [lookout,5.12,1.75,24,.335,terrace.h]
 ].map(([face,w,d,n,t,h])=>({face,w,d,n,t,h,foot:d+n*t,back:face===lookout?terrace.front:0}));
@@ -77,11 +79,15 @@ export const corridor=frame(club.at(1.97,-17.04),club.az-Math.PI/2);
 box(corridor,0,.732,16.26,1.506);
 // Only the small service spur ends here. The asphalt road behind the palm
 // bed stays open all the way to the staff apartments and SF.
-export const backFence=[[14.38,.29,14.38,11.68],[14.38,11.68,22.92,11.68],[22.92,11.68,22.95,-27.95]];
+export {backFence};
 for(const [x,z,X,Z] of backFence)box(club,(x+X)*.5,(z+Z)*.5,Math.abs(x-X)+.159,Math.abs(z-Z)+.159);
 clear(club,3.4,1.79,24,9.86);
 clear(reform,1.4,6.47,22,16.1);
-for(const f of [xin.tea,xin.screen,xin.courtyardStore,store])box(f,0,.17,f===store?16.4:f===xin.tea?17.8:9.65,.34);
+for(const f of [xin.tea,xin.screen,xin.courtyardStore])box(f,0,.17,f===xin.tea?17.8:9.65,.34);
+// The outer glass doors stand open parallel to the walkway.
+for(const s of [-1,1])box(store,s*(market.halfDoor+.089),(.32+market.openLeaf)/2,.178,market.openLeaf-.32);
+for(const [a,b] of [[-12.46,-market.halfDoor],[market.halfDoor,4.14]])box(store,(a+b)/2,.17,b-a,.34);
+clear(store,-4,-7.14,16.6,15.32);
 export const shelters=[
  ...residenceEntries.map(f=>[f,10.6,2.94,3.41]),
  ...xin.ends.map(f=>[f,4.83,1.077,2.98]),
@@ -93,6 +99,7 @@ const near=([x,y])=>x< -220&&x> -450&&y< -47&&y> -244;
 export function xinLevel(p,feet=false){
  if(!near(p))return 0;
  if(onLookout(p))return terrace.h;
+ if(insideMarket(...store.local(p)))return market.level;
  for(const {face,w,d,n,t,h,foot,back} of stoops){
    const [u,v]=face.local(p);
    if(v<back||v>=foot)continue;
@@ -112,6 +119,8 @@ export function xinLevel(p,feet=false){
 }
 export function xinCeiling(p){
  if(!near(p))return Infinity;
+ const [a,b]=store.local(p);
+ if(insideMarket(a,b))return b>-.6?market.lintel-.29:market.ceiling-.63;
  for(const [face,w,d,h] of shelters){
    const [u,v]=face.local(p);
    if(Math.abs(u)<w/2+.2&&v>=-.2&&v<=d+.2)return h-.17
@@ -158,9 +167,9 @@ for(const [kind,points] of data.context.roads){
  }
 }
 // Low curb along the parcel, high wall and trees behind the camera's turning radius.
-export const gardenEdge=frame(gate.at(9.46,2.2),gate.az-Math.PI/2-.016);
-clear(gardenEdge,31,-2.7,62,5.6);
-box(gardenEdge,31,-5.03,62,.32);
+export const {gardenEdge}=xin;
+clear(gardenEdge,62,-.21,125,10.17);
+placeBoundary(solids);
 // Parking lies *outside* the walkable lane. Keep the existing break in
 // the row by the turning point, including room to swing a chase camera.
 export const parkedCars=[
@@ -181,13 +190,14 @@ clear(gate,0,12.2,16,42);
 clear(platform,0,6.4,19,15);
 clear(promenade,1.4,7.6,49,16);
 clear(xin.guiFront.hall,1,-23.79,31,16.4);
+clear(xin.guiFront.hall,-11.7,-31.19,24,8.43);
 clear(xin.guiFront.roadside,-24.3,4.58,64.9,10);
 clear(xin.parcel,0,1.5,10.5,7.5);
 clear(xin.sign,-4.45,12.26,24.32,26.77);
 export const lockers=[
- [frame(gate.at(-4.79,8.45),gate.az+Math.PI/2),4.85,'#f5f3e8'],
- [frame(gate.at(-4.79,4.84),gate.az+Math.PI/2),2.26,'#e8af29'],
- [frame(gate.at(-5.43,3.46),gate.az),1.01,'#eab727']
+ [frame(gate.at(-4.79,11.276),gate.az+Math.PI/2),3.36,'taobao'],
+ [frame(gate.at(-4.79,7.761),gate.az+Math.PI/2),3.47,'meituan'],
+ [frame(gate.at(-4.115,6.003),gate.az),1.32,'meituan']
 ];
 for(const [f,w] of lockers)box(f,0,-.34,w,.72);
 export const gatePosts=[];
@@ -204,12 +214,17 @@ box(gate,7.66,-.3,3.87,.34);
 box(gate,12.2,-1.8,10.6,5.72);
 box(gate,29,-2,23.2,6.27);
 box(gate,23.7,-9.28,3.02,1.47);
-box(xin.parcel,-30,-1.76,83.8,.32);
 export const furnishings=[
- [xin.guiFront.hall,-5.96,-30.81,5.48,2.31,'bikes'],
+ [xin.guiFront.hall,-5.96,-30.81,5.48,2.31,'scooters'],
  [xin.guiFront.roadside,-7.13,1.1,1.66,1.32,'bikes'],
  [home,3.81,1.11,1.53,1.15,'vending'],
  [home,-7.22,1.68,3.02,1.25,'bins'],
+ [home,.11,12.073,10.9,1.764,'bikes'],
+ [home,16.78,4.16,12.48,1.892,'bikes'],
+ [home,26.4,4.16,2.394,1.882,'bikes'],
+ [home,-18.89,35.262,12.78,1.834,'bikes'],
+ [home,21.1,34.061,14.26,.137,'rack'],
+ [home,-.02,13.067,13.27,.141,'rack'],
  [home,-16.21,2.03,8.58,3.22,'bikes'],
  [home,-23.48,2.62,5.67,1.45,'bikes'],[home,-22.26,3.42,10.89,.139,'rack'],
  [home,-19.554,13.09,16.06,.142,'rack'],[home,-20.19,12.12,12.46,1.754,'bikes'],
@@ -222,12 +237,17 @@ export const furnishings=[
  [home,-14.88,43.66,14.57,.18,'rack'],
  [yard,-5.63,24.44,6.8,1.78,'bikes'],
  [yard,5.42,24.25,5.9,1.78,'bikes'],
- [store,-1.12,3.13,.71,3.6,'baskets'],
+ // Five stacks against the left kerb start just behind the top step.
+ // Match the red rims (0.605 m) instead of extending over the door mat.
+ [store,-1.042,3.887,.606,3.086,'baskets'],
  [college,-6.33,1.54,1.83,.72,'bins'],
  [gate,-10.38,43.18,2.4,1.7,'stone']
 ];
 for(const [f,u,v,w,d] of furnishings){box(f,u,v,w,d);clear(f,u,v,w+1.3,d+1.3)}
+box(home,-1.83,1.217,.721,.549);
+box(home,1.64,.98,.307,.445);
 for(const s of [-1,1]){
+ box(store,s*1.575,2.753,.44,5.51);
  box(platform,s*2.73,2.53,.19,.19);
  box(yard,s*5.43,15.24,3.82,3.93)
 }
@@ -250,6 +270,29 @@ box(reform,14.54,7.311,.171,.171);
 for(const u of [-28,-21.65,-15.06,-8.46,-2.34,4.22,10.66,17.82,23.21,28.2]){
  grove(home,u,61.35,4.235,11.36+Math.sin(u)*.881,true,2.76)
 }
+// Two distinct beds: the tree island at the T junction, and the long
+// clipped hedge separating the shop windows from the Guiyuan service spur.
+export const marketBeds=[
+ [[-32.25,-19.31],[-31.81,-20.12],[-30.78,-20.47],[-24.16,-21.41],[-18.36,-20.30],[-17.51,-19.69],
+  [-17.11,-18.71],[-18.27,-11.18],[-18.94,-10.42],[-19.96,-10.07],[-31.73,-11.01],[-32.41,-11.65],[-32.77,-12.62]],
+ [[-22.57,-26.98],[-22.04,-26.54],[-10.02,-24.55],[-7.91,-24.53],[-7.91,-28.74],
+  [-9.62,-29.31],[-10.34,-32.39],[-11.75,-32.88],[-13.44,-32.22],[-21.96,-28.37],[-22.65,-27.69]]
+];
+export const awningBeds=[
+ [[-11.86,.73],[-2.29,.73],[-2.21,4.932],[-2.754,5.63],[-10.26,5.19],[-11.79,4.51]],
+ [[2.173,.71],[4.21,.71],[5.49,1.161],[5.392,4.98],[3.986,5.566],[2.169,5.337]]
+];
+for(const ring of awningBeds)solids.polygon(ring.map(p=>store.at(...p)));
+const H=xin.guiFront.hall;
+for(const ring of marketBeds)solids.polygon(ring.map(p=>H.at(...p)));
+export const bikeScreen=[[-11.35,-35.41],[-11.35,-32.36],[-2.21,-32.36],[-2.21,-28.86]];
+for(let i=1;i<bikeScreen.length;i++){
+ const [u,v]=bikeScreen[i-1],[x,z]=bikeScreen[i];
+ box(H,(u+x)/2,(v+z)/2,Math.abs(x-u)+.114,Math.abs(z-v)+.114)
+}
+// The two large crowns are on the road island. The bed across from
+// the orange sign has a low hedge and cycads, not a second row of trees.
+for(const [u,z,r,h] of [[-28.62,-14.74,4.67,11.23],[-21.78,-17.12,3.93,9.68]])grove(H,u,z,r,h,true,2.47);
 export const palms=[[-8.64,-1.23],[-8.17,-5.61],[-6.6,-10.25],[-5.33,-15.11],[-4.08,-19.39],[-2.98,-23.48]];
 for(const [x,z] of palms)solids.disc(club.at(x,z),.25);
 for(let j=0;j<62;j+=2)solids.disc(club.at(-8.93+j*.109,-j*.436),.52);
@@ -266,16 +309,20 @@ clear(plantFront,0,.11,14,8.04);
 box(club,-22.39,-.261,6.91,.206);
 box(club,-17.49,-2.58,.174,3.53);
 for(const s of [-1,1])grove(yard,5.43*s,15.24,5.28,14.17);
-for(const u of [-25,-18.8,-11,-4,3,10,17.5,24,30.4])grove(home,u,15.32,2.9,8.43,u%2!==0);
-for(const u of [-26.3,-11.02,8,14.3,21.7,27.6])grove(home,u,2.28,3.26,10.2,u<10||u>24);
+for(const u of [-25,-18.8,-11,-4,3,10,17.5,24,30.4])grove(home,u,15.32,3.41,9.38,u%2!==0,2.46);
+for(const u of [-26.3,-11.02,8,14.3,21.7,27.6])grove(home,u,2.28,4.32,11.26,true,2.91);
 for(const u of [-26.08,-19.2,-12.6,-5.35,1.1,7.29,14.8,21.1,27.9,32.84]){
  if(u<32&&Math.abs(u+.6)>5.21)grove(home,u,45.17,4.35,11.48,u!==7.29);
  if(Math.abs(u-.26)>5.98)grove(home,u-.75,32.65,u===32.84?5.13:4.71,11.86)
 }
-for(const [u,v] of [[-27,25.5],[-21,26],[-14,26.84],[-8,28.8],[6,31.35],[12.56,33.54],[23.32,33.75]])grove(yard,u,v,3.88,9.95);
+for(const [u,v] of [[-27,25.5],[-21,26],[-14,26.84],[-8,28.8],[6,31.35],[12.56,33.54]])grove(yard,u,v,3.88,9.95);
+// Keep the shifted blue awning clear even from the trailing camera.
+grove(store,3.57,3.12,3.38,10.04,true,3.25);
+grove(store,-3.68,3.59,3.662,10.98,true,3.01);
 for(const [u,v] of [[-13.8,32],[-13.63,40.23],[-11.47,46.12]])grove(gate,u,v,4.46,11.9);
 // The canopy starts above eye and chase-camera height. A trunk alone
 // doesn't describe the sightline when the camera swings over the verge.
 for(let i=0;i<13;i++)grove(gardenEdge,2.57+i*4.74,-4.23,2.637+(i%3)*.23,6.78+Math.cos(i*8)*.57,true,2.98);
+for(const x of [67.31,73.8,80.16,88.51,97.11])grove(gardenEdge,x,.881,2.749,8.32,true,2.92);
 for(const u of [-17.3,-9.78,8.84,15])grove(college,u,1.1,2.73,8.9);
 for(const u of [-22.75,-12.03,-7.12,8.61,17.7,25.45])grove(six,u,1.52,2.68,8.88,u<8);

@@ -22,7 +22,7 @@ export function surfaceSheet(scene,points,level,material,uv,down=false,holes=[])
 }
 function texture(w,h,draw,repeat=false){
  const surface=document.createElement('canvas');
- surface.width=w;surface.height=h;draw(surface.getContext('2d'));
+ surface.width=w;surface.height=h;draw(surface.getContext('2d',{willReadFrequently:true}));
  const map=new T.CanvasTexture(surface);map.colorSpace=T.SRGBColorSpace;
  if(repeat)map.wrapS=map.wrapT=T.RepeatWrapping;
  map.anisotropy=4;return map

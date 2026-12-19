@@ -9,7 +9,7 @@ import {fronts} from './porticos.js';
 const {nodes}=data.network;
 const {gate,yard,store,home,frame,six,college,platform}=xin;
 const ink='#393d39',tile='#c9c4b8',brass='#dfbd6a',cream='#eee9d9';
-export function xinPaths(scene,{draw,rod,posts,segment,low}){
+export function xinPaths(scene,{draw,rod,posts,segment,low,sign}){
  const area=(face,kind,x0,v0,x1,v1,y)=>{
    const g=new T.Group();g.position.set(face.center[0],0,-face.center[1]);g.rotation.y=face.az;
    pavement(g,kind,x0,v0,x1,v1,y);scene.add(g)
@@ -111,7 +111,7 @@ export function xinPaths(scene,{draw,rod,posts,segment,low}){
  };
  arrow(yard,9,36.48,true,true);arrow(yard,-17,30.98,true,true);
  const h=draw(home);
- for(const lane of brickLanes)area(home,'brick',...lane,.055);
+ for(const lane of brickLanes)area(home,'court',...lane,.055);
  area(home,'slabs',-6.14,0,6.15,4.67,.058);
  area(home,'slabs',-21.3,.05,-5.32,4.54,.06);
  for(const [,a,,b] of brickLanes)for(const u of [32.46,-28.38]){
@@ -164,15 +164,27 @@ export function xinPaths(scene,{draw,rod,posts,segment,low}){
    if(face!==yard&&face!==lookout)area(face,'slabs',-w/2,back,w/2,d,h+.005);
    for(let j=0;j<n;j++){
      const v=foot-(j+.5)*t,z=h*(j+1)/n;
-     q(0,v,z/2,w,z,t+.002,light?'#ded3b6':'#aca79b');
+     q(0,v,z/2,w,z,t+.002,light?'#ded3b6':face===store?'#908f8a':'#aca79b');
+     if(light){
+       for(const s of [-1,1])sign(face,2.202*s,v+t*.5+.006,z-.081,.361,.113,'stepNotice');
+       q(0,v+t*.218,z+.006,w,.011,.014,'#897761');
+       if(!low)for(let k=-8;k<=8;k++)q(k*.586,v+t*.5+.002,z-.08,.004,.156,.003,'#aba89a')
+     }
      q(0,v+t*.34,z+.004,w,.011,.029,light?'#887350':'#585a54')
+   }
+   if(face===store){
+     for(let i=0;i<n;i++){
+       q(0,d+t*i+.361,h*(1-i/n)-.024,w+.029,.039,.048,'#777570');
+       for(let j=1;j<3;j++)q((j/3-.5)*w,d+t*(i+.5),h*(1-i/n)+.002,.011,.005,t-.047,'#676968')
+     }
+     for(const s of [-1,1])q(s*1.589,5.319,.653,.231,.013,.034,'#e6c636')
    }
    if(light)for(const s of [-1,1]){
      q(s*5.07,1.26,.716,.21,1.43,2.54,'#d5d6c5');
      for(let i=0;i<4;i++)q(s*5.07,d+t*(i+.5),.67-i*.063,.21,1.34-.126*i,t,'#d5d6c5');
      rod(face,[s*5.07,d,1.44],[s*5.07,foot,.92],.19,'#d8d4c5')
    }
-   if(face===lookout||face===store){
+   if(face===lookout){
      for(const s of [-1,1]){
        const x=(w/2-.09)*s;
        for(const k of [.56,1.04]){
@@ -204,10 +216,4 @@ export function xinPaths(scene,{draw,rod,posts,segment,low}){
      rod(f,[0,0,2.11],[Math.cos(t)*.69,Math.sin(t)*.69,1.06],.19,'#eee7d9')
    }
  }
- // The parcel counter is on the inside of the boundary, not on the carriageway.
- const wall=frame(xin.parcel.at(0,-1.76),xin.parcel.az),f=draw(wall);
- f(-30,0,1.27,83.8,2.54,.32,'#a9937f');
- f(-30,.02,2.58,84,.14,.52,'#675e53');
- for(let i=-70;i<=11;i+=3.36)f(i,0,1.32,.42,2.65,.48,'#ae9986');
- for(let i=0;i<6;i++)f(-30,.17,.47+i*.32,83.8,.017,.027,'#7b6859')
 }

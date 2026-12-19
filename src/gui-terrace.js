@@ -39,7 +39,7 @@ for(const [f,x,z] of outdoorSeats)box(f,x,z,1.544,1.729);
 for(const x of pots)box(facade,x,depth+.376,1.35,.53);
 for(const x of cycads)solids.disc(facade.at(x,depth+.66),.428);
 for(const {face,lo,hi,reach} of shopfronts)box(face,(lo+hi)/2,reach/2,hi-lo,reach);
-box(wing,start,depth*.5,.17,depth);
+// The wing opens directly onto the covered return path by the heat pumps.
 box(facade,end,depth*.5,.17,depth);
 box(facade,6.214,.235,6.61,.47);
 box(facade,12.41,.24,5.84,.48);

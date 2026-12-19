@@ -14,7 +14,7 @@
  <canvas id="campus" aria-label="沙河校区三维场景" tabindex="0"></canvas>
  <canvas id="flat" aria-label="沙河校区平面图" tabindex="0" hidden></canvas>
  <div id="markers"></div>
- <div id="progress"><strong>沙河漫游</strong><span>电子科技大学沙河校区</span><i></i></div>
+ <div id="progress" role="status"><strong>沙河漫游</strong><span>正在载入电子科技大学沙河校区…</span><i></i></div>
 </main>
 <div id="glWait" class="surface" role="status" hidden><span>正在恢复三维画面…</span><button id="stayOnMap" type="button">继续用平面图</button></div>
 <header id="head">
@@ -69,6 +69,14 @@
 <button id="restore" class="surface square" title="返回初始视角" aria-label="返回初始视角" hidden><i data-icon="Undo2"></i></button>
 <footer id="credit"><span>非官方复原</span><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a target="_blank" rel="noopener" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></footer>
 <div id="toast" role="status" hidden></div>
+<dialog id="shopGuide" aria-labelledby="shopTitle">
+ <div class="dialogtop"><h2 id="shopTitle">校园超市三分店</h2><button class="icon" data-close title="关闭" aria-label="关闭"><i data-icon="X"></i></button></div>
+ <div id="marketMap"></div>
+ <div class="dialoglinks">
+  <button id="campusPlan"><i data-icon="Map" data-size="17"></i>校园平面图</button>
+  <button class="primary" data-close autofocus><i data-icon="Footprints" data-size="17"></i>继续漫游</button>
+ </div>
+</dialog>
 <dialog id="exitCampus" aria-labelledby="exitTitle" aria-describedby="exitDescription">
  <div class="dialogtop"><h2 id="exitTitle">是否离开电子科技大学？</h2><button class="icon" data-close title="关闭" aria-label="关闭"><i data-icon="X"></i></button></div>
  <div class="reader">
@@ -89,6 +97,7 @@
   <p>一教和菜鸟驿站的位置参考学校沙河校区地图。西操场南侧四片小足球场保留公开地图轮廓。五人制场线、北侧板式网球场配置以及驿站外观为示意。</p>
   <p>欣苑 6 栋附近的集装箱驿站参考<a href="https://www.sf-express.com/chn/sc/outlets-query" target="_blank" rel="noopener">顺丰网点查询</a>。阳光餐厅二楼的学生活动中心参考学校全景。篮球场颜色、店面与楼梯按校内使用者描述和公开资料近似复原。</p>
   <p>东门、西门、欣苑学生公寓大门与过街天桥的位置参考公开路网。桂苑一楼的三个门、就餐区及侧巷按现场照片和拍摄者描述复原，尺寸为估计，二楼暂未开放。天桥高度、门岗样式和文印中心范围为估计。新疆菜餐厅、西北美食屋和补卡服务信息由校内使用者补充。</p>
+  <p>欣苑 5 栋的校园超市三分店按实拍与拍摄者核对的平面图复原。货架、通道和商品分区为近似布局，走进超市后点小地图可以查看位置和朝向。</p>
   <p>校园内以黄叶银杏表现初冬景色。树位、楼高、欣苑阳台、路灯和周边街区参考实拍与公开资料。校园全景来自外部链接，年代与现状可能不同。</p>
   <h3>路线说明</h3>
   <p>路线距离沿参考路网计算，默认允许穿过部分推定广场通路，终点取建筑附近的步道。路线不反映开放时段、施工与无障碍条件。请以现场标识为准。</p>

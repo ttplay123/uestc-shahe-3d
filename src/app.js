@@ -3,6 +3,7 @@ import {routeFrom} from './routes.js';
 import {makeCamera,shots,titleFor,narrow,libraryView} from './camera.js';
 import {$,all,icon,mount,escapeText as esc,toast,download,setIcon,makeLabels,symbol} from './ui.js';
 import {panels} from './panels.js';
+import {marketDiagram} from './market-view.js';
 import {movement} from './movement.js';
 
 const body=document.body,left=$('#left'),query=$('#query'),presets=$('#presets');
@@ -80,12 +81,15 @@ function clock(i){
 function tag(on){
  pins=on;press($('#tagView'),on);rig.pins(on)
 }
-function planChanged(flat){
- body.dataset.plan=flat;
- $('#switchText').textContent=flat?'三维视图':'平面图';
- $('#mapSwitch').ariaLabel=$('#mapSwitch').title='切换至'+$('#switchText').textContent;
+function locatorChanged(flat,shop=false){
+ $('#switchText').textContent=shop?'店内图':flat?'三维视图':'平面图';
+ $('#mapSwitch').ariaLabel=$('#mapSwitch').title=shop?'查看超市平面图':'切换至'+$('#switchText').textContent;
  $('#mapSwitch [data-icon]').dataset.icon=flat?'Box':'Map';
  $('#mapSwitch [data-icon]').replaceChildren();mount($('#mapSwitch'));
+}
+function planChanged(flat){
+ body.dataset.plan=flat;
+ locatorChanged(flat);
  for(const b of all('[data-sun]'))b.disabled=flat;
  if(flat)title(current?.id||'wide');
  else if(rig)title(rig.pose)
@@ -148,7 +152,18 @@ function connect(){
  $('#zoomIn').onclick=()=>rig.zoom(1.37);$('#zoomOut').onclick=()=>rig.zoom(.73);
  $('#compass').onclick=()=>rig.orient();$('#tagView').onclick=()=>tag(!pins);
  $('#mapSwitch').onclick=()=>{
+    if(body.dataset.active==='walk'){
+      const [,x,z,yaw]=rig.state();
+      const plan=marketDiagram([x,z],yaw);
+      if(plan){
+        $('#marketMap').innerHTML=plan;
+        openDialog($('#shopGuide'));return
+      }
+    }
     travel.stop();rig.togglePlan()
+ };
+ $('#campusPlan').onclick=()=>{
+    $('#shopGuide').close();travel.stop();rig.togglePlan(true)
  };
  for(const b of all('[data-sun]'))b.onclick=()=>clock(Number(b.dataset.sun));
  if(!document.fullscreenEnabled)$('#fs').hidden=true;
@@ -214,12 +229,21 @@ function connect(){
  window.addEventListener('resize',()=>{if(route&&lastPanel==='route')rig.fitRoute(route,true)})
 }
 
+// Give the browser a paint between geometry generation and the first GL
+// draw. A static file can still take a few seconds to start on a cold GPU.
+function loading(note){
+ $('#progress span').textContent=note;
+ if(document.hidden)return;
+ return new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+}
 async function init(){
+ const shop=new URLSearchParams(location.hash.slice(1)).get('place')==='L02';
+ await loading(shop?'正在准备欣苑和校园超市…':'正在准备校园建筑和道路…');
  mount();
  const renderTicks=makeLabels(select);
  rig=await makeCamera({
    canvas:$('#campus'),flat:$('#flat'),mini:$('#locator'),pad:$('#pad'),
-   overlay,noGL,planChanged,select,recovering,
+   overlay,noGL,planChanged,locatorChanged,select,recovering,loading,
    renderTicks(args){
      renderTicks(args);
      if(!ready&&rig){

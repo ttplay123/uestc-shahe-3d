@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Group} from 'three';
 import {xin} from '../src/places.js';
 import {xinFronts} from '../src/xin-fronts.js';
 import {portalShell} from '../src/xin-portal.js';
@@ -29,8 +30,17 @@ test('Dorm entrance soffits, fascia and lamp faces have separate depths',()=>{
  const shots=entrances.map(()=>[]),draw=f=>(...b)=>{
    if(entrances.includes(f)&&b[1]>.7&&b[2]>3)shots[entrances.indexOf(f)].push(faceBox(b))
  };
- const setup=kit();
- xinFronts({...setup,draw});
+ const setup=kit(),scene=new Group();
+ xinFronts({...setup,draw},scene);
+ const fascias=scene.children.filter(obj=>obj.geometry?.type==='ExtrudeGeometry');
+ assert.equal(fascias.length,2);
+ for(const mesh of fascias){
+   mesh.geometry.computeBoundingBox();
+   const bounds=mesh.geometry.boundingBox;
+   assert.ok(bounds.min.y>3&&bounds.max.y<4&&bounds.max.x-bounds.min.x>3);
+   const [u,v]=xin.store.local([mesh.position.x,-mesh.position.z]);
+   assert.ok(Math.abs(u)<.001&&v>.35&&v<5.77)
+ }
  for(const canopy of shots){
    assert.equal(canopy.filter(b=>b[7]===setup.glowing).length,2);
    checkFaces(canopy,1,1);

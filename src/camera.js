@@ -1,7 +1,10 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
-import {xinDoors,lookout,onLookout,terrace,brickLanes,roadLines,lockers,stoops,lawn,backFence} from './xin-layout.js';
+import {miniMarket,shelfColour} from './market-view.js';
+import {boundaryNotice,boundarySpans} from './xin-boundary.js';
+import {marketRing,marketFixtures,marketPart,marketNotice} from './market-plan.js';
+import {xinDoors,lookout,onLookout,terrace,brickLanes,roadLines,lockers,stoops,lawn,awningBeds,marketBeds,bikeScreen} from './xin-layout.js';
 import {apron as guiApron,outdoorSeats,outline,forecourt,gallery,shopfronts} from './gui-terrace.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
 import {v3} from './architecture.js';
@@ -182,6 +185,7 @@ export async function makeCamera(ui){
  try{engine=await world(canvas,isLow,maps)}
  catch(e){console.warn('二维渲染回退',e.message);plan=true;ui.noGL()}
  if(!engine)await Promise.allSettled(maps.map(image=>image.decode()));
+ else await ui.loading?.('正在生成光影和首个视角…');
  let shiftX=0,shiftY=0,transTime=680;
  const cssShift=()=>{
    const side=ui.overlay();
@@ -456,7 +460,10 @@ export async function makeCamera(ui){
     if(s>1){
       polygon([marketCourt],'#e9e6dc');
       polygon([lawn.map(a=>xin.reform.at(...a))],'#9aba73','#85a275',.57/s);
-      for(const [x,z,X,Z] of backFence)polygon([[xin.club.at(x,z),xin.club.at(X,Z)]],null,'#56645c',1.06/s)
+      for(const bed of awningBeds)polygon([bed.map(p=>xin.store.at(...p))],'#8fae71','#728d61',.53/s);
+      for(const bed of marketBeds)polygon([bed.map(p=>xin.guiFront.hall.at(...p))],'#8fae71','#728d61',.53/s);
+      polygon([bikeScreen.map(p=>xin.guiFront.hall.at(...p))],null,'#56645c',1.02/s);
+      for(const {a,b} of boundarySpans)polygon([[a,b]],null,'#56645c',1.06/s)
     }
     for(const b of data.buildings){
       if(b.id==='B16'){
@@ -491,7 +498,16 @@ export async function makeCamera(ui){
         const {at}=face;
         polygon([[at(-w/2,back),at(w/2,back),at(w/2,foot),at(-w/2,foot)]],face===xin.store?'#699bb9':'#cfc6b7','#faf9ef',.69/s)
       }
-      for(const [f,w] of lockers)polygon([[f.at(-w/2,0),f.at(w/2,0)]],null,'#d4a23e',1.12);
+      if(s>2.32){
+        const {at}=xin.store;
+        polygon([marketRing(xin.store)],'#fff5dc',selection?.id==='L02'?'#006c59':'#ac805a',1.34/s);
+        for(const {x,v,w,d,kind} of marketFixtures){
+          const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>at(x+i*w/2,v+j*d/2));
+          polygon([corners],shelfColour(kind))
+        }
+        polygon([[at(-1.13,0),at(1.13,0),at(0,1.83)]],'#0f635d','#fff',.82/s)
+      }
+      for(const [f,w,brand] of lockers)polygon([[f.at(-w/2,0),f.at(w/2,0)]],null,brand==='taobao'?'#e97025':'#d4a23e',1.12);
       for(const {face:{at},width:w} of xinDoors){
         polygon([[at(-w*.57,.37),at(w*.57,.37),at(0,2.62)]],'#0f635d','#fff',.82/s)
       }
@@ -573,11 +589,15 @@ export async function makeCamera(ui){
     }
     ctx.restore()
  }
+ let indoorLocator=false;
  function tinyMap(){
   const w=mini.clientWidth,h=mini.clientHeight;
   if(!w||!h)return;
   const d=2;if(mini.width!==Math.round(w*d)||mini.height!==Math.round(h*d)){mini.width=Math.round(w*d);mini.height=Math.round(h*d)}
   tiny.setTransform(d,0,0,d,0,0);
+  const shop=active==='walk'&&position[0]<-294&&miniMarket(tiny,w,h,position,theta);
+  if(shop!==indoorLocator){indoorLocator=shop;ui.locatorChanged(plan,shop)}
+  if(shop)return;
   const mid=[-12,19],s=Math.min((w-8)/855,(h-7)/699);
   paintMap(tiny,w,h,mid,s,true);
   const q=plan?mapCenter:active==='walk'||active==='journey'?position:[controls.target.x,-controls.target.z];
@@ -593,6 +613,10 @@ export async function makeCamera(ui){
  }
  let avatar=null,third=false,running=false,arm=reach,actorYaw=0,nearby='';
  function placeAt(p){
+   if(p[0]<-295){
+     const market=marketPart(...xin.store.local(p));
+     if(market)return market
+   }
    const detour=siteLocation(p);
    if(detour)return detour;
    const room=hallZone(p);
@@ -713,7 +737,8 @@ export async function makeCamera(ui){
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
    const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0,joy[0]!==0||joy[1]!==0);
    position=control.point;theta=control.yaw;
-   const closed=guiNotice(position,control.heading)??(control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
+   const closed=guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
+     (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    if(d2(position,places.G02.entry)>6.2)exitReady=true;
    if(exitReady&&leaving(previous,position)){
@@ -757,7 +782,7 @@ export async function makeCamera(ui){
      angle:plan?0:active==='walk'||active==='journey'?-theta:controls.getAzimuthalAngle(),busy:!!transition});
  }
  let before=null;
- function walk(id,journey=false,leg=0){
+ function walk(id,journey=false,leg=0,entry=''){
    if(!engine||journey&&!trip?.segments.length)return false;
    if(plan)togglePlan(false);
    transition=null;before={pos:camera.position.clone(),target:controls.target.clone()};
@@ -766,6 +791,9 @@ export async function makeCamera(ui){
      const start=trip.segments[leg]||trip.segments[0];
      run=start.start;position=[...start.from];theta=start.yaw;pitch=-.09;
      autowalk={paused:false,speed:6}
+   }else if(id==='L02'&&entry==='shop'){
+     position=xin.store.at(.04,-.64);
+     theta=-xin.store.az;pitch=-.136;third=false
    }else{
      const p=places[id]||places.Y00;
      const ready={G00:[141,-237],Y00:[138.2,-231.7],A51:[137,-228],A58:[-34,-193],A12:[91,155],A15:[9,128],B00:[-350,-108],Y01:[96,-111],S01:[-203,91],S02:[-58,70]};

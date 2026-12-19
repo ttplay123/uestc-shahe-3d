@@ -1,3 +1,4 @@
+import * as T from 'three';
 import {reformFront} from './xin-community.js';
 import {xin} from './places.js';
 import {xinDoors,residenceEntries,endEntries} from './xin-layout.js';
@@ -5,8 +6,8 @@ import {xinDoors,residenceEntries,endEntries} from './xin-layout.js';
 const {home,six,yard,store,tea,sign,court,screen,courtyardStore,platform,college,reform}=xin;
 const dark='#303f45',cream='#e9e5d7',navy='#183c66',steel='#818f91',blue='#477f91',grey='#a5a097';
 const pair=[-1,1];
-export function xinFronts(kit){
- const {draw,rod,label,lobby,glowing,crest,hitBox,posts,low,mirrors}=kit;
+export function xinFronts(kit,scene){
+ const {draw,rod,label,lobby,glowing,crest,hitBox,posts,low,mirrors,rough}=kit;
  function panel(f,x,v,y,w,h,text,ink,bg,id,kind='sans'){
    const q=draw(f);
    q(x,v,y,w,h,.084,bg);
@@ -33,8 +34,8 @@ export function xinFronts(kit){
  // The back of Xin 2 faces Xin 3. The actual front of Xin 2 faces Xin 1.
  for(const [f,w,x] of [[home,60.1,-.92],[xin.backs[0],59.54,0],[xin.one,59.24,-.23],[xin.two,58.75,-.24],[xin.backs[1],66.81,0]]){
    const q=draw(f);
-   q(x,.068,1.643,w,3.31,.183,'#aba89e');
-   q(x,.167,.258,w,.52,.09,'#675f56');
+   q(x,.068,1.643,w,3.31,.183,'#bbb9af',rough);
+   q(x,.167,.322,w,.644,.09,'#686762',rough);
    if(residenceEntries.includes(f)){
      windows(f,x-w/2+.24,-1.79,18);windows(f,1.8,x+w/2-.2,18)
    }else windows(f,x-w/2+.21,x+w/2-.22,40);
@@ -65,15 +66,19 @@ export function xinFronts(kit){
      for(let k=1;k<6;k++){
        const y=k*3.214;
        q(u,.45,y+.105,3.49,.167,1.03,'#928d82');
-       q(u,.879,y+.61,3.482,.941,.14,(k+j)%4===1?'#aca99b':'#bcb8aa');
+       q(u,.879,y+.61,3.482,1.044,.14,(k+j)%4===1?'#c4c2b2':'#d2d0c2',rough);
        q(u,.899,y+1.13,3.5,.08,.199,'#d6d3c6');
-       q(u-1.71,.484,y+1.75,.125,2.96,.975,'#ccc9b9');
+       q(u-1.71,.484,y+1.75,.125,2.96,.975,'#ccc9b9',rough);
        q(u,.653,y+2.72,3.42,.047,.05,steel);
+       q(u,.282,y+1.819,2.941,1.406,.052,'#55595a',lobby);
+       for(const t of [-1,0,1])q(u+t*1.429,.326,y+1.811,.056,1.395,.044,cream);
+       q(u,.341,y+2.162,2.949,.054,.042,cream);
        if((j+k)%3===0){
          q(u-1.04,.467,y+2.31,.778,.511,.446,'#d4d4bd');
-         q(u-1.15,.702,y+2.31,.407,.372,.034,'#5e6965')
+         q(u-1.15,.702,y+2.31,.407,.372,.034,'#5e6965');
+         if(!low)for(let t=-2;t<=2;t++)q(u-1.15,.723,y+2.31+t*.059,.378,.019,.014,'#c6c6bd')
        }
-       if(!low&&(7*j+5*k)%4<2)for(let a=0;a<3;a++){
+       if(f!==xin.backs[0]&&!low&&(7*j+5*k)%4<2)for(let a=0;a<3;a++){
          const u0=u+a*.54-.53,color=['#30425b','#63696d','#d0cfc5','#656066','#756f80'][(a+j+3*k)%5];
          q(u0,.65,y+2.26,.396,.716+.077*a,.091,color);
          q(u0,.65,y+2.537,.534,.219,.119,color)
@@ -87,9 +92,21 @@ export function xinFronts(kit){
    q(0,.204,.239,18.33,.477,.105,'#716f65');
    for(const s of pair){
      windows(f,s<0?-8.97:2.06,s<0?-2.06:8.97,5);
+     for(let i=0;i<4;i++){
+       const u=s*(1.126+2.249*i);
+       q(u+s*1.103,.235,5.09,.128,6.181,.141,'#b2aea3',rough);
+       for(let j=0;j<2;j++){
+         const y=4.675+j*3.012;
+         q(u,.163,y,1.961,1.967,.105,i===2?'#53636a':'#435557',lobby);
+         for(const t of [-1,0,1])q(u+t*.942,.251,y,.055,1.967,.067,cream);
+         for(const t of [-.981,.426,.981])q(u,.271,y+t,1.979,.047,.077,cream);
+         if((i+j+s)%3===0)q(u+s*.508,.225,y,.767,1.848,.016,'#98a4a6',lobby)
+       }
+     }
      q(s*1.72,.298,1.583,.397,3.061,.305,'#8b7260')
    }
-   q(0,.585,3.007,4.683,.49,1.152,'#805f4b');
+   q(0,.124,5.979,18.33,5.887,.097,'#bcbab2',rough);
+   q(0,.585,3.007,4.683,.49,1.152,'#876e5b',rough);
    q(0,.91,2.763,3.273,.058,.408,'#615949');
    q(0,.212,1.491,2.983,2.726,.126,'#484d50');
    for(let i=0;i<3;i++){
@@ -106,47 +123,55 @@ export function xinFronts(kit){
  }
  for(const {id,face:f,width:w,base:y} of xinDoors){
    if(f===xin.club)continue;
-   const q=draw(f),isStore=f===store,office=f===college;
-   const trim=residenceEntries.includes(f)||office||isStore?steel:cream;
+   const q=draw(f),office=f===college;
+   const trim=residenceEntries.includes(f)||office?steel:cream;
    q(0,.182,y+1.32,w+.57,2.66,.312,dark);
    for(const s of pair){
      q(s*(w/2+.09),.372,y+1.273,.156,2.55,.175,trim);
-     q(s*w/4,.352,y+1.124,w/2-.09,2.16,.052,isStore?'#759a9c':'#38535a',lobby);
-     q(s*w/4,.388,y+1.124,w/2-.093,2.15,.014,isStore?'#8cb7bc':'#4c7279',mirrors);
+     q(s*w/4,.352,y+1.124,w/2-.09,2.16,.052,'#38535a',lobby);
+     q(s*w/4,.388,y+1.124,w/2-.093,2.15,.014,'#4c7279',mirrors);
      q(s*w/4,.39,y+2.378,w/2-.062,.258,.067,'#759299',lobby);
      q(s*.031,.402,y+1.253,.046,2.504,.062,trim);
      q(s*.152,.476,y+1.148,.036,.547,.051,'#eee8d7');
-     q(s*w/4,.4,y+.964,w/2-.045,.075,.035,isStore?'#c45d32':trim);
-     if(isStore){
-       q(s*w/4,.401,y+1.421,w/2-.08,.081,.026,'#1a6680');
-       label('校园超市',f.at(s*w/4,.424),f.az,.465,.069,y+1.424,cream,null,'sans','L02');
-       q(s*.355,.402,y+1.612,.128,.144,.022,'#b74931');
-       label(s<0?'‹':'›',f.at(s*.355,.42),f.az,.104,.12,y+1.617,cream,null,'latin','L02')
-     }
+     q(s*w/4,.4,y+.964,w/2-.045,.075,.035,trim);
    }
    for(const z of [.064,2.214,2.579])q(0,.402,y+z,w+.237,.076,.127,trim);
    hitBox(id,f.at(0,.19),f.az,w+.43,2.73,.48,y+1.33);
-   if(isStore||office||f===reform)continue;
+   if(office||f===reform)continue;
    const main=residenceEntries.includes(f),inner=id==='B05',a=inner?4.97:main?10.5:7.28,d=inner?1.62:main?2.89:2.39;
    const z=inner?3.69:main?3.52:3.26;
    // The soffit stops inside the fascia. Two faces on v=d produced a
    // travelling bright band even with the static porch lights switched off.
    q(0,(d-.143)/2,z,a-.044,.19,d-.143,main?'#dbd4bd':'#bcb8ac');
-   q(0,d-.092,z+.175,a,.536,.184,main?'#87705e':inner?'#b38d6c':'#978e7d');
+   q(0,d-.092,z+.175,a,main?.652:.536,.184,main?'#826959':inner?'#b38d6c':'#978e7d',main?rough:undefined);
    q(0,d-.01,z-.069,a,.079,.12,grey);
    for(const k of pair){
      q(k*a*.31,d*.76,z-.109,.405,.044,.405,'#655f50');
      q(k*a*.31,d*.76,z-.143,.338,.031,.338,'#fff5cb',glowing)
    }
-   const text=main?['欣3','欣1','欣2'][residenceEntries.indexOf(f)]:inner?'欣5':'欣6';
-   const signWidth=main?.884:1.34;
-   panel(f,0,d+.045,z+.183,signWidth,.694,text,'#f6f4e9',navy,id);
+   const text=inner?'欣5':'欣6';
+   if(!main)panel(f,0,d+.045,z+.183,1.34,.694,text,'#f6f4e9',navy,id);
    if(main){
-     q(-.501,d+.042,z+.183,.189,.694,.081,navy);
-     const face=xin.frame(f.at(-.506,d+.108),f.az);
-     for(let j=0;j<5;j++)label('UESTC'[j],face.center,face.az,.092,.095,z+.403-j*.108,cream,null,'latin',id);
-     q(.031,.505,2.994,1.364,.302,.051,navy);
-     label('电子科技大学',f.at(.031,.542),f.az,1.194,.195,2.993,cream,null,'sans',id)
+     q(0,d+.048,z+.183,1.123,.697,.082,'#625d55');
+     kit.sign(f,0,d+.094,z+.183,1.105,.69,'dorm'+[3,1,2][residenceEntries.indexOf(f)]);
+     hitBox(id,f.at(0,d+.045),f.az,1.12,.714,.12,z+.18);
+     q(-1.302,.523,3.007,.598,.316,.051,'#182735');
+     kit.sign(f,-1.302,.557,3.007,.483,.297,'dorm'+[3,1,2][residenceEntries.indexOf(f)]);
+     q(1.314,.525,3.005,.693,.412,.047,navy);
+     kit.sign(f,1.314,.558,3.005,.68,.395,'roomNotice');
+     if(f===home){
+       // A freestanding sorting notice on the left and a folding
+       // caution marker on the right leave the centre of the steps open.
+       for(const s of pair){
+         q(-1.83+s*.334,1.21,1.219,.025,1.143,.04,steel);
+         q(-1.83+s*.334,1.21,.676,.049,.055,.531,steel);
+         rod(f,[1.637,.966,1.224],[1.637,.977+.186*s,.65],.288,'#e6b820',.043)
+       }
+       q(-1.831,1.21,1.476,.712,.931,.054,steel);
+       kit.sign(f,-1.831,1.244,1.476,.668,.878,'sorting');
+       q(1.637,1.077,.954,.263,.164,.035,'#f2c83a');
+       kit.sign(f,1.637,1.103,.954,.252,.137,'caution')
+     }
    }
    q(-w/2-.624,.401,y+1.57,.62,.91,.112,cream);
    q(-w/2-.624,.463,y+1.81,.52,.15,.02,navy);
@@ -155,6 +180,7 @@ export function xinFronts(kit){
    q(w/2+.381,.533,y+1.395,.138,.111,.019,'#56caac',glowing);
    if(f===home){
      q(-2.54,.733,2.972,.824,.578,.696,'#d5d4bd');
+     rod(f,[-2.91,.664,2.99],[-3.25,.534,1.193],.037,'#d1bb99');
      q(-2.61,1.1,2.994,.425,.418,.044,'#767a75')
    }
  }
@@ -166,9 +192,8 @@ export function xinFronts(kit){
  }
  const s=draw(store);
  // This is the ground floor of the southern wing. The orange fascia wraps its outer face.
- s(-.331,.091,1.935,16.56,3.87,.164,'#cda986');
- for(const f of [tea,screen,courtyardStore,sign]){
-   const q=draw(f),w=f===tea?17.89:f===sign?13.74:9.53;
+ for(const f of [tea,screen,courtyardStore]){
+   const q=draw(f),w=f===tea?17.89:9.53;
    q(0,.061,1.833,w,3.675,.174,'#ddbb99');
    strip(f,-w*.462,w*.462,1.94,2.46,f===tea?11:7,['#516d73','#466169','#658389'],dark,.187);
    q(0,.35,2.619,w*.934,.061,.067,dark);
@@ -179,38 +204,48 @@ export function xinFronts(kit){
  panel(sign,0,.72,3.12,13.79,.947,'校 园 超 市','#fffaed','#dd701d','L02');
  hitBox('L02',sign.at(0,.71),sign.az,13.79,.947,.16,3.12);
  for(const side of pair){
-   strip(store,side<0?-7.98:1.77,side<0?-1.77:7.48,2.123,2.84,4,['#80a5a6','#9db1a3','#7d979a'],steel,.184);
-   for(let j=0;j<3;j++){
-     const x=side*(2.51+1.465*j);
-     s(x,.215,2.898,1.296,.061,.015,'#fff8d9',glowing);
-     for(let row=0;row<4;row++){
-       const z=1.172+row*.315;
-       s(x,.214,z,1.29,.067,.017,'#dad7c9');
-       for(let k=0;k<6;k++){
-         const h=.12+.036*((k+j+row)%4);
-         s(x+(k-2.5)*.193,.214,z+.031+h/2,.141,h,.017,['#b48c47','#ac4d34','#e7deb9','#5c933a','#2d7385'][(j*3+k+row*2)%5])
-       }
-     }
-   }
    s(side*1.745,2.91,3.311,.109,.113,5.21,dark);
    for(const v of [.51,2.95,5.49])s(side*1.746,v,1.994,.069,2.751,.072,'#9ea9a7',posts);
-   for(const y of [1.08,1.53])s(side*1.61,2.91,y,.067,.065,5.11,steel)
+   for(const v of [.53,2.95,5.49])s(side*1.741,v,1.167,.106,.067,.115,dark)
  }
  const crown=u=>3.368+.53*(1-(u/1.856)**2);
+ // A continuous bowed fascia and bent metal ribs. The inside of the blue
+ // awning is pale fabric with three narrow strips, as seen on the walk in.
+ function fascia(v,base){
+   const shape=new T.Shape();
+   const half=Math.min(1.85,1.856*Math.sqrt((crown(0)+.01-base)/.53));
+   shape.moveTo(-half,base);shape.lineTo(half,base);
+   for(let j=0;j<=32;j++){
+     const u=half*(1-j/16);shape.lineTo(u,crown(u)+.012)
+   }
+   shape.closePath();
+   const geom=new T.ExtrudeGeometry(shape,{depth:.062,bevelEnabled:false,curveSegments:2});
+   const m=new T.Mesh(geom,new T.MeshLambertMaterial({color:'#113963'}));
+   const p=store.at(0,v);
+   m.position.set(p[0],0,-p[1]);m.rotation.y=store.az;m.receiveShadow=m.castShadow=true;
+   scene.add(m);s(0,v+.035,base,3.743,.042,.089,'#253038')
+ }
+ fascia(5.704,3.13);fascia(.405,3.476);
+ label('欢迎光临',store.at(0,.472),store.az,1.308,.251,3.627,'#edede8');
+ for(const sign of [-1,1]){
+   rod(store,[0,3.968,3.77],[1.65*sign,5.47,3.327],.034,dark);
+   rod(store,[0,1.919,3.78],[1.65*sign,.52,3.327],.034,dark)
+ }
  for(let i=0;i<16;i++){
    const a=-1.85+i*3.7/16,b=a+3.7/16,u=(a+b)*.5;
    // Each thin strip follows the elliptical fabric profile.
    const slope=(crown(b)-crown(a))/(b-a);
-   kit.pitch(store,u,2.975,crown(u),Math.hypot(b-a,crown(b)-crown(a))+.018,.078,5.43,Math.atan(slope),'#446889');
-   const h=crown(u)-3.073;
-   s(u,5.724,3.074+h/2,b-a+.005,h,.095,'#154369');
+   kit.pitch(store,u,2.975,crown(u),Math.hypot(b-a,crown(b)-crown(a))+.016,.071,5.43,Math.atan(slope),'#b1ada2');
+   rod(store,[a,5.764,crown(a)+.008],[b,5.764,crown(b)+.008],.045,'#29363e');
    for(let j=0;j<6;j++){
      const v=.398+j*1.047;
      rod(store,[a,v,crown(a)-.071],[b,v,crown(b)-.071],.048,'#374948')
    }
  }
- for(const u of [-.99,0,.99])s(u,2.9,crown(u)-.056,.047,.039,5.22,'#fff2c7',glowing);
- label('校园超市',store.at(-.39,5.785),store.az,1.989,.419,3.431,'#f9f7ee',null,'sans','L02');
+ for(const u of [-.99,0,.99]){
+   for(let j=0;j<5;j++)s(u,.91+1.043*j,crown(u)-.093,.049,.023,.954,'#fff6df',glowing)
+ }
+ label('校园超市',store.at(-.39,5.782),store.az,1.989,.419,3.431,'#f9f7ee',null,'sans','L02');
  label('三分店',store.at(1.021,5.785),store.az,.754,.227,3.388,'#f8f3e7',null,'sans','L02');
  hitBox('L02',store.at(0,2.96),store.az,3.73,.83,5.72,3.55);
  faculty();
