@@ -165,7 +165,7 @@ test('The library door stops a sprint, permits sliding and never loses a third-p
    for(const side of [-1,1])assert.ok(!canWalk(f(side*entry.post,entry.row)),entry.id);
  }
 });
-test('Sideways and reverse travel never move the lens. Releasing the keys stops on the same spot',()=>{
+test('Stick travel with follow off keeps the lens fixed and stops on release',()=>{
  const start=standing.A58.pos;
  for(const [forward,side] of [[0,1],[0,-1],[-1,0],[1,-1],[1,1]]){
    const controller=steering();

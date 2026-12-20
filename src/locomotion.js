@@ -198,13 +198,13 @@ export function locomotion({root,mixer,actions}){
  const legs=[foot(root,1),foot(root,-1)]
  const prior=[]
  root.traverse(b=>{if(b.isBone)prior.push({b,p:b.position.clone(),r:b.quaternion.clone()})})
- let t=.14,gait=0,run=0,clock=0,lastSpeed=0,accel=0,lastYaw=0,turn=0,pivot=0,anticipate=0,drop=0
+ let t=.14,direction=1,gait=0,run=0,clock=0,lastSpeed=0,accel=0,lastYaw=0,turn=0,pivot=0,anticipate=0,drop=0
  const reset=(yaw=0)=>{
-  t=.14;gait=0;run=0;lastSpeed=accel=turn=pivot=anticipate=drop=0
+  t=.14;direction=1;gait=0;run=0;lastSpeed=accel=turn=pivot=anticipate=drop=0
   lastYaw=yaw
   for(const leg of legs)leg.reset()
  }
- function update({dt,x=0,y=0,yaw=0,speed=0,lead=0,slope=null,stance=null}){
+ function update({dt,x=0,y=0,yaw=0,speed=0,reverse=false,lead=0,slope=null,stance=null}){
    // Restore the unclamped pose, since AnimationMixer can elide unchanged tracks.
    for(const {b,p,r} of prior){b.position.copy(p);b.quaternion.copy(r)}
    const h=clamp(dt,0,.1),actual=clamp(speed,0,5.60)
@@ -214,6 +214,7 @@ export function locomotion({root,mixer,actions}){
    turn=lerp(turn,omega,damping(17,h))
    anticipate=lerp(anticipate,clamp(lead*.41+omega*.041,-.66,.66),damping(12,h))
    const moving=actual>.027
+   if(moving)direction=reverse?-1:1
    if(!lastSpeed&&moving&&gait<.061)t=t<.5?.17:.67
    const slow=smooth(.016,.86,actual)
    const drive=moving?.255+.745*slow:0
@@ -229,7 +230,10 @@ export function locomotion({root,mixer,actions}){
    const ratio=clamp(actual/Math.max(.001,stride*cadence),0,1.18)
    // Time is locked to distance once in full swing. Finish a partial step
    // on release, retaining the previous leg order at walk/run crossfades.
-   t=(t+h*cadence*(moving?1:gait*.97))%1
+   // Backpedal through the same planted contacts in reverse order,
+   // retaining the step direction until both feet come to rest.
+   t=(t+direction*h*cadence*(moving?1:gait*.97))%1
+   if(t<0)t+=1
    pivot=(pivot+Math.abs(omega)*h/2.50)%1
    clock+=h
    const weights=[1-gait,gait*(1-run),gait*run]
@@ -245,7 +249,7 @@ export function locomotion({root,mixer,actions}){
    for(let i=0;i<eyelids.length;i++)eyelids[i].position.y=idleZ[i]+(i===0?-1:1)*.01487*blink
    const air=stance?.air||0,bend=stance?.amount||0,compress=stance?.load||0
    const back=bend*.126+compress*.28
-   const lean=clamp(accel*.0063,-.058,.078)+bend*.46+compress*.97+air*.117
+   const lean=clamp(direction*accel*.0063,-.058,.078)+bend*.46+compress*.97+air*.117
    // Move the hands clear of flexing knees and lift the arms on take-off.
    if(bend||air||compress){
      for(let i=0;i<arms.length;i++){

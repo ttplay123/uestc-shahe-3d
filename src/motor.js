@@ -21,7 +21,7 @@ function turnStep(delta,dt){
  const remaining=Math.sqrt(Math.min(distance,brake))-rate*(dt-cruise)/(2*Math.sqrt(brake));
  return remaining>0?Math.sign(delta)*(distance-remaining*remaining):delta
 }
-// Steering is sampled in the visible frame. The turn itself has a fixed
+// Joystick steering is sampled in the visible frame and has a fixed
 // world-space destination. Never feed the camera's own rotation back into
 // a held direction: holding Right turns the corner once, not in circles.
 export function makeMotor(advance){
@@ -36,10 +36,33 @@ export function makeMotor(advance){
  function manualTurn(){
    aim=base=travel=null;age=0;override=true
  }
+ function moveFeet(p,heading,target,dt){
+   const prevSpeed=speed
+   speed=heading===null?0:accelerate(speed,target,dt)
+   const avg=.5*(prevSpeed+speed)
+   const point=heading!==null&&avg>0&&dt>0?advance(p,heading,1,0,dt*avg/WALK,false):p
+   const dx=point[0]-p[0],dy=point[1]-p[1]
+   const real=Math.hypot(dx,dy)/Math.max(1e-6,dt)
+   if(real<.001&&dt>.001&&avg>.04)speed=0
+   return {point,dx,dy,real}
+ }
+ // Physical keys turn the student and lens together. Only W/S move the
+ // feet. Integrating along the middle of a turning step keeps the arc
+ // consistent at different frame rates, including when walking backwards.
+ function keyboard(p,theta,{forward,turn},dt,running,pace=1){
+   base=aim=travel=null;previous=age=0;override=false
+   body=theta+turn
+   const reverse=forward<0
+   const heading=forward?body+(reverse?Math.PI:0):null
+   const bearing=heading===null?null:heading-turn*.5
+   const {point,real}=moveFeet(p,bearing,pace*(running?RUN:WALK),dt)
+   receipt={yaw:body,lead:0,speed,real,reverse,keyed:true}
+   return {point,yaw:body,settling:!!forward,heading,receipt}
+ }
  function drive(p,theta,forward,side,dt,running,manual=false,stick=false,pace=1){
    const k=clamp(Math.hypot(forward,side),0,1),held=k>.0001
    if(!Number.isFinite(body))body=theta
-   let point=p,heading=null
+   let heading=null
    if(manual)manualTurn()
    if(!held)release()
    else{
@@ -52,7 +75,7 @@ export function makeMotor(advance){
        if(base===null||Math.abs(turn)>1.75){
          base=theta;age=0;aim=null
        }else if(input*previous>0&&Math.abs(input)<Math.abs(previous)){
-         // Rolling back to Up (including a brief W+D overlap) consumes
+         // Rolling the thumb back to Up consumes
          // the rotation already made, so the view does not swing back.
          const sign=Math.sign(input)
          base+=sign*clamp(sign*angle(theta-base),0,Math.abs(turn))
@@ -73,13 +96,7 @@ export function makeMotor(advance){
    // A manual look or a lateral step never imposes this speed limit.
    const bend=running&&base!==null?smooth(.12,.94,Math.abs(angle(desired-theta))):0
    const target=pace*Math.min((running?RUN:WALK)*k,RUN-(RUN-WALK)*bend)
-   const prevSpeed=speed
-   speed=held?accelerate(speed,target,dt):0
-   const avg=.5*(prevSpeed+speed)
-   if(held&&avg>0&&dt>0)point=advance(p,heading,1,0,dt*avg/WALK,false)
-   const dx=point[0]-p[0],dy=point[1]-p[1]
-   const real=Math.hypot(dx,dy)/Math.max(1e-6,dt)
-   if(real<.001&&dt>.001&&avg>.04)speed=0
+   const {point,dx,dy,real}=moveFeet(p,heading,target,dt)
    if(held&&(real>.015||aim!==null)&&!manual&&!override)travel=heading
    // Finish a deliberate look even if the feet have stopped on the
    // landing. An explicit drag or a new forward stroke cancels it.
@@ -97,7 +114,7 @@ export function makeMotor(advance){
    receipt={yaw,lead:clamp(angle(desired-body),-.92,.92),speed,real}
    return {point,yaw:theta,settling:held||aim!==null||Math.abs(angle(yaw-body))>.002,heading,receipt}
  }
- return {reset,turn:manualTurn,drive,release,
+ return {reset,turn:manualTurn,drive,keyboard,release,
    follow(on){if(follow!==on){base=aim=travel=null;age=0;override=false;follow=on}},
    // Switching to an eye view uses the direction the student chose,
    // not a third-person spring arm still catching up to the turn.

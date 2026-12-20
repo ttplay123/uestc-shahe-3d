@@ -87,7 +87,8 @@ export async function student(scene){
    const vel=h>1e-6?distance/h:0
    const speed=vel<.016?0:vel
    const aim=motor?.yaw??yaw
-   facing+=wrap(aim-facing)*(1-Math.exp(-h*31))
+   if(motor?.keyed)facing=aim
+   else facing+=wrap(aim-facing)*(1-Math.exp(-h*31))
    if(Math.abs(wrap(aim-facing))<.003)facing=aim
    const step=groundLevel(point)
    let slope=null
@@ -113,7 +114,7 @@ export async function student(scene){
    shadow.position.y=height-low-stance.lift+.0105
    shadow.scale.setScalar(1-.18*stance.air)
    finalH=height
-   const state=drive.update({x:point[0],y:point[1],speed,yaw:facing,dt:h,lead:motor?.lead||0,slope,stance})
+   const state=drive.update({x:point[0],y:point[1],speed,yaw:facing,dt:h,reverse:motor?.reverse,lead:motor?.lead||0,slope,stance})
    previous=point
    const night=hemi?.intensity<.91
    const inside=step<-.73||insideDorm(point)||inHall(point)||inGui(point)||point[0]<-297&&point[0]>-351&&insideMarket(...xin.store.local(point))

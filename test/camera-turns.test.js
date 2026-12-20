@@ -14,7 +14,7 @@ const N=-home.az,E=N+Math.PI/2,S=N+Math.PI,W=N-Math.PI/2;
 const standing=posture().update(0);
 const close=(a,b,tol=.0001)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
 
-test('One held turn, then overlapping keys or a continuous roll to Up, never turns back',()=>{
+test('A held stick turn followed by a diagonal or continuous roll to Up never turns back',()=>{
  for(const fps of [15,30,60,120])for(const stick of [false,true])for(const side of [-1,1]){
    const drive=steering();drive.follow(true);
    let p=at(0,P.axis,4),yaw=N;

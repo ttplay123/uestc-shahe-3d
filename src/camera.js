@@ -19,7 +19,8 @@ import {standing,fronts} from './entrances.js';
 import {shops} from './loop-layout.js';
 import {student} from './student.js';
 import {panelLabel,inMotion} from './xin3-panels.js';
-import {posture,outerSprint,actionKey,moveKeys,axes} from './posture.js';
+import {posture,outerSprint,actionKey,moveKeys} from './posture.js';
+import {walkKeys} from './walk-keys.js';
 import {rotated,screenAxes} from './walk-display.js';
 import {walkLens} from './walk-lens.js';
 import {steering,stickAxes,footLevel,groundLevel,cameraCeiling} from './walking.js';
@@ -194,7 +195,8 @@ export async function makeCamera(ui){
  controls.enableDamping=false;controls.screenSpacePanning=false;controls.panSpeed=1;controls.rotateSpeed=.62;
  controls.zoomSpeed=.97;controls.zoomToCursor=true;
  let mapCenter=[0,0],scale=1,base=1,poseName='main',active='',selection=null,trip=null,showPins=true,autowalk=null,run=0;
- let theta=0,pitch=.01,position=[130,-207],pressed=new Set(),clockMode=0;
+ let theta=0,pitch=.01,position=[130,-207],clockMode=0;
+ const keys=walkKeys();
  const flatctx=flat.getContext('2d'),tiny=mini.getContext('2d');
  const dirty=()=>{if(!ticket)ticket=requestAnimationFrame(tick)};
  const wake=()=>{if(!ticket&&performance.now()-last>55)last=performance.now()-8;dirty()};
@@ -756,7 +758,7 @@ export async function makeCamera(ui){
  function manualTurn(delta){
    theta+=delta;steeringInput.turn(delta)
  }
- const sprint=()=>active==='journey'?autowalk?.speed>=6:!pose.slow&&(running||stickRun||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
+ const sprint=()=>active==='journey'?autowalk?.speed>=6:!pose.slow&&(running||stickRun||keys.sprint);
  function setLens(extra=0,near=.19){
    const fov=(narrow()?63:51)+extra;
    if(camera.fov===fov&&camera.near===near)return;
@@ -806,7 +808,7 @@ export async function makeCamera(ui){
    dirty()
  }
  let joy=[0,0],yawOffset=0,wheelMotion=0,groundPitch=0,exitReady=true;
- function move(dt){
+ function move(dt,time=performance.now()){
    const previous=position;
    if(active==='journey'&&autowalk){
      if(!autowalk.paused){
@@ -835,13 +837,15 @@ export async function makeCamera(ui){
      ui.journeyProgress(run,trip.length,view.segment,hallZone(view.p)||guiZone(view.p));
      aimWalk(previous,dt);return
    }
-   const [ahead,across]=axes(pressed);
-   const f=ahead-joy[1]+wheelMotion,side=across+joy[0];
+   const input=keys.sample(time),pace=pose.slow?.52:1;
+   const f=wheelMotion-joy[1],side=joy[0];
    stickRun=outer.update(Math.hypot(...joy),dt);
    wheelMotion*=Math.pow(.001,dt);
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
    steeringInput.follow(followSwitch.checked);
-   const control=steeringInput.drive(position,theta,f,side,dt,sprint(),fingers.size>0,joy[0]!==0||joy[1]!==0,pose.slow?.52:1);
+   const control=input.active
+     ?steeringInput.keyboard(position,theta,input,dt,sprint(),pace)
+     :steeringInput.drive(position,theta,f,side,dt,sprint(),fingers.size>0,joy[0]!==0||joy[1]!==0,pace);
    position=control.point;theta=control.yaw;
    if(animateDorm(dt,position))dirty();
    const closed=insideDorm(position)?dormNotice(position,control.heading):
@@ -879,8 +883,8 @@ export async function makeCamera(ui){
      setOrbit(pos,target)
    }
    if(active==='walk'||active==='journey'){
-     move(dt);
-     if((autowalk&&!autowalk.paused)||pressed.size||joy.some(n=>n!==0)||wheelMotion)dirty()
+     move(dt,t);
+     if((autowalk&&!autowalk.paused)||keys.moving||joy.some(n=>n!==0)||wheelMotion)dirty()
    }
    if(plan){
      prepareMap();paintMap(flatctx,W,H,mapCenter,scale)
@@ -1057,16 +1061,21 @@ export async function makeCamera(ui){
     e.preventDefault();if(!e.repeat)action(kind);return
   }
   if(!moveKeys.includes(e.code)&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
-  e.preventDefault();pressed.add(e.code);wake()
+  e.preventDefault();
+  if(e.repeat)return;
+  keys.change(e.code,true,e.timeStamp);
+  if(moveKeys.includes(e.code)){wheelMotion=0;steeringInput.turn()}
+  wake()
  });
  window.addEventListener('keyup',e=>{
-   pressed.delete(e.code);
-   if(!joy.some(Boolean)&&!moveKeys.some(k=>pressed.has(k)))steeringInput.release();
+   if(!moveKeys.includes(e.code)&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
+   keys.change(e.code,false,e.timeStamp);
+   if(!joy.some(Boolean)&&!keys.moving)steeringInput.release();
    dirty()
  });
  function releaseInputs(){
    if(padPointer!=null&&pad.hasPointerCapture(padPointer))pad.releasePointerCapture(padPointer);
-   padPointer=null;pressed.clear();steeringInput.reset();outer.reset();stickRun=false;joy=[0,0];wheelMotion=0;press=null;fingers.clear();nub.style.transform='';dirty()}
+   padPointer=null;keys.reset();steeringInput.reset();outer.reset();stickRun=false;joy=[0,0];wheelMotion=0;press=null;fingers.clear();nub.style.transform='';dirty()}
  window.addEventListener('blur',releaseInputs);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseInputs()});
  controls.addEventListener('start',()=>{transition=null;if(active==='tour')ui.stopTour()});

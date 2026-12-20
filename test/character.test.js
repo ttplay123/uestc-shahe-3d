@@ -86,4 +86,20 @@ test('The shipped character keeps its shoes planted and hands clear through crou
  assert.ok(lowShoe>-.009,'sole below ground by '+(-lowShoe))
  assert.ok(peak>.34)
  assert.equal(pose.update(dt).eye,body.eyes)
+ // Backing up should reverse the contact order while the body retains
+ // the same yaw. Check the real skinned shoes across the phase wrap.
+ driver.reset()
+ let phase
+ for(let i=0;i<150;i++){
+   y-=WALK*dt
+   const current=driver.update({dt,y,speed:WALK,reverse:true,stance:pose.update(dt)})
+   if(i>2){
+     const delta=(phase-current.phase+1)%1
+     assert.ok(delta>.01&&delta<.03,'unexpected reverse cadence at '+i)
+   }
+   phase=current.phase
+   root.updateMatrixWorld(true)
+   const floor=Math.min(...shoe.map(hit))
+   assert.ok(floor>-.009&&floor<.013,'reverse step at '+i+' height '+floor)
+ }
 })

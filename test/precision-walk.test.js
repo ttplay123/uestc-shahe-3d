@@ -21,7 +21,7 @@ test('A portrait screen turned clockwise keeps both thumb axes in landscape coor
  }
 });
 
-test('Keep the stick down through four corners. Keyboard and touch travel the same closed path',()=>{
+test('Keep the stick down through four corners. Raw and filtered stick axes follow the same path',()=>{
  for(const hz of [15,30,60,120])for(const stick of [true,false])for(const fast of [true,false]){
    const motor=steering();
    const start=at(4.5,-5.56,3);

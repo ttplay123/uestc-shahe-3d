@@ -104,9 +104,12 @@
  <div class="guideContent">
   <section class="keys">
    <h3><i data-icon="Keyboard"></i>键盘与鼠标</h3>
+   <p>轻点 A 或 D 微调方向，按住逐渐加快，松开就停。</p>
    <dl>
-    <dt>移动与转向</dt><dd><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd></dd>
-    <dt>转动视角</dt><dd>拖动鼠标</dd>
+    <dt>前进 / 后退</dt><dd><kbd>W</kbd> <kbd>S</kbd> 或 <kbd>↑</kbd> <kbd>↓</kbd></dd>
+    <dt>原地左转 / 右转</dt><dd><kbd>A</kbd> <kbd>D</kbd> 或 <kbd>←</kbd> <kbd>→</kbd></dd>
+    <dt>边走边转</dt><dd><kbd>W</kbd> + <kbd>A</kbd> 或 <kbd>W</kbd> + <kbd>D</kbd></dd>
+    <dt>自由转动视角</dt><dd>拖动鼠标</dd>
     <dt>步行 / 跑步</dt><dd>按住 <kbd>Shift</kbd> 或按 <kbd>R</kbd> 切换</dd>
     <dt>开关浴帘、厕门</dt><dd><kbd>E</kbd> 或 <kbd>1</kbd></dd>
     <dt>蹲下 / 起身</dt><dd><kbd>C</kbd> 或 <kbd>2</kbd></dd>
@@ -115,15 +118,15 @@
     <dt>操作提示</dt><dd><kbd>H</kbd></dd>
     <dt>关闭弹窗或退出漫游</dt><dd><kbd>Esc</kbd></dd>
    </dl>
-   <p>W 向前。按住 A、D 转向并直走，S 掉头。小键盘请开启 Num Lock。</p>
+   <p>数字键支持键盘上排和开启 Num Lock 的小键盘。</p>
   </section>
   <section class="touchGuide">
    <h3><i data-icon="Smartphone"></i>触屏操作</h3>
    <p>点右上角「横屏」，把手机横过来。点「还原」恢复自动方向。</p>
    <p>左手向上推摇杆直行，右手拖动画面转头。持续推到外圈或点左上方的跑步键加速。</p>
    <p>蹲下时可直接跳跃。靠近隔间时，点交互键开关浴帘或厕门。</p>
-   <label id="followSetting"><input type="checkbox" id="walkFollow" checked>镜头跟随转向</label>
-   <p>两种人称均可跟随。关闭后左右横移、向后退，拖动画面转头。</p>
+   <label id="followSetting"><input type="checkbox" id="walkFollow" checked>镜头跟随摇杆转向</label>
+   <p>关闭后，左右推摇杆横移，下推后退。此设置只影响摇杆。</p>
    <button type="button" id="walkFull" class="primary"><i data-icon="Maximize" data-size="16"></i><span>全屏漫游</span></button>
   </section>
  </div>
