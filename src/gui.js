@@ -175,9 +175,9 @@ export function guiZone(p){
  if(x>2.25)return '桂苑餐厅 · 右侧就餐区';
  return '桂苑餐厅 · 一楼'
 }
-export function guiSpace(p,eye){
+export function guiSpace(p,eye,padding=0){
  if(!near(p))return;
- const r=eye?.16:inGui(p)?body.radius:body.street;
+ const r=eye?.16+padding:inGui(p)?body.radius:body.street;
  if(guiOutdoorBlocked(p,r)||guiBlocked(p,r))return false;
  const [t,x]=guiLocal(p),[u,v]=roadside.local(p);
  // Only the gap in each facade is passable, including from outside.
@@ -223,11 +223,15 @@ export function guiLevel(p,feet=false){
 }
 export function guiCeiling(p){
  if(!near(p))return Infinity;
+ let cap=Infinity;
  for(const d of guiDoors){
    const [u,v]=doorLocal(d,p);
-   if(Math.abs(u)<2.95&&Math.abs(v)<.86)return gui.level+2.4;
-   if(d===road&&v>=0&&v<3.1&&Math.abs(u)<4.5)return 3.15
+   // Start lowering the eye on approach to the lintel. The field of
+   // available headroom is continuous along the wall as well as across it.
+   const gap=Math.max(0,Math.abs(u)-2.95,Math.abs(v)-.86);
+   cap=Math.min(cap,gui.level+2.4+.76*gap);
+   if(d===road)cap=Math.min(cap,3.15+.76*Math.max(0,Math.abs(u)-4.5,v-3.1,-v))
  }
- if(inAlley(p))return 3.31;
- return gallery(p)?3.74:inGui(p)?gui.ceiling-.3:Infinity
+ if(inAlley(p))return Math.min(cap,3.31);
+ return Math.min(cap,gallery(p)?3.74:inGui(p)?gui.ceiling-.3:Infinity)
 }

@@ -781,7 +781,7 @@ export async function makeCamera(ui){
    if(third){
      if(dist>.0001)actorYaw=Math.atan2(position[0]-previous[0],position[1]-previous[1]);
      else if(!dt)actorYaw=theta;
-     if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,
+     if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,coverage:lens.coverage,
        motor:active==='walk'?steeringInput.receipt:null,redraw:dirty,continuous:active==='walk'&&!reduced(),stance}))dirty()
    }else avatar?.hide();
    if(active==='walk')nearby=placeAt(position)||nearby;
@@ -791,8 +791,13 @@ export async function makeCamera(ui){
  }
  function changeView(){
    if(!avatar){ui.hint('人物载入失败，请刷新后再试');return}
-   third=!third;steeringInput.turn();
-   if(!third)pitch=clamp(pitch,-.52,.42);
+   third=!third;
+   if(active==='walk'){
+     // A high chase angle is not a natural eye direction. Keep the
+     // held stroke intact across V, including when turning on a stair.
+     if(!third)theta=steeringInput.sight(theta);
+     pitch=third?-.126:-.044
+   }
    lastLens=null;dirty()
  }
  function changePace(){
@@ -835,7 +840,7 @@ export async function makeCamera(ui){
    stickRun=outer.update(Math.hypot(...joy),dt);
    wheelMotion*=Math.pow(.001,dt);
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
-   steeringInput.follow(third&&followSwitch.checked);
+   steeringInput.follow(followSwitch.checked);
    const control=steeringInput.drive(position,theta,f,side,dt,sprint(),fingers.size>0,joy[0]!==0||joy[1]!==0,pose.slow?.52:1);
    position=control.point;theta=control.yaw;
    if(animateDorm(dt,position))dirty();

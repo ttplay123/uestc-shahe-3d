@@ -1,10 +1,11 @@
 // Horizontal footprints for props. Keep the swept disk independent of rendering LOD.
 export function spatialIndex(size=8) {
- const cells=new Map();
+ // Include the camera's soft margin for objects in neighbouring cells.
+ const border=.9,cells=new Map();
  const hash=(x,y)=>x*65536+y;
  function put(x,y,dx,dy,value){
-   for(let i=Math.floor((x-dx-.5)/size);i<=Math.floor((x+dx+.5)/size);i++)
-     for(let j=Math.floor((y-dy-.5)/size);j<=Math.floor((y+dy+.5)/size);j++){
+   for(let i=Math.floor((x-dx-border)/size);i<=Math.floor((x+dx+border)/size);i++)
+     for(let j=Math.floor((y-dy-border)/size);j<=Math.floor((y+dy+border)/size);j++){
        const key=hash(i,j);
        if(!cells.has(key))cells.set(key,[]);
        cells.get(key).push(value)

@@ -9,32 +9,48 @@ export function accelerate(speed,wanted,dt){
  const accel=wanted>speed?(wanted>2.1?12.9:8.9):(speed>2.12?23:12.6)
  return approach(speed,wanted,dt*accel)
 }
-// Only the current lens and the current input determine the travel ray.
-// In particular neither the animated hips nor the last collision can steer it.
+// Steering is sampled in the visible frame. The turn itself has a fixed
+// world-space destination. Never feed the camera's own rotation back into
+// a held direction: holding Right turns the corner once, not in circles.
 export function makeMotor(advance){
- let body=null,speed=0,receipt=null,follow=false,base=null,override=false
+ let body=null,speed=0,receipt=null,follow=false
+ let base=null,aim=null,previous=0,age=0,override=false,travel=null
  function release(){
-   base=null;override=false;speed=0
+   base=null;previous=0;age=0;override=false;speed=0
  }
  function reset(){
-   release();body=receipt=null
+   release();body=receipt=aim=travel=null
  }
  function manualTurn(){
-   base=null;override=true
+   aim=base=travel=null;age=0;override=true
  }
  function drive(p,theta,forward,side,dt,running,manual=false,stick=false,pace=1){
    const k=clamp(Math.hypot(forward,side),0,1),held=k>.0001
    if(!Number.isFinite(body))body=theta
    let point=p,heading=null
+   if(manual)manualTurn()
    if(!held)release()
    else{
      const input=Math.atan2(side,forward)
-     // Optional third-person assist turns once during an intentional side
-     // gesture. A return to forward, even without lifting, cancels the turn.
-     if(manual)manualTurn()
-     if(Math.abs(input)<.46){base=null;override=false}
-     else if(follow&&!manual&&!override&&Math.abs(input)>.65)base??=theta
+     if(Math.abs(input)<.075){
+       // Up is always the current view, even halfway through a turn.
+       base=aim=null;age=0;override=false
+     }else if(follow&&!manual&&!override){
+       const turn=angle(input-previous)
+       if(base===null||Math.abs(turn)>1.75){
+         base=theta;age=0;aim=null
+       }else if(input*previous>0&&Math.abs(input)<Math.abs(previous)){
+         // Rolling back to Up (including a brief W+D overlap) consumes
+         // the rotation already made, so the view does not swing back.
+         const sign=Math.sign(input)
+         base+=sign*clamp(sign*angle(theta-base),0,Math.abs(turn))
+       }
+       age+=dt
+     }
      heading=(base??theta)+input
+     previous=input
+     // Short taps still allow precise lateral placement in a narrow bay.
+     if(base!==null&&age>=(stick?.078:.075))aim=heading
    }
    const desired=heading??body
    const diff=angle(desired-body)
@@ -48,9 +64,14 @@ export function makeMotor(advance){
    const dx=point[0]-p[0],dy=point[1]-p[1]
    const real=Math.hypot(dx,dy)/Math.max(1e-6,dt)
    if(real<.001&&dt>.001&&avg>.04)speed=0
-   if(base!==null&&real>.001){
-     const delta=angle(heading-theta)
-     theta+=Math.abs(delta)<.002?delta:clamp(delta*(1-Math.exp(-8.1*dt)),-dt*5.65,dt*5.65)
+   if(held&&(real>.015||aim!==null)&&!manual&&!override)travel=heading
+   // Finish a deliberate look even if the feet have stopped on the
+   // landing. An explicit drag or a new forward stroke cancels it.
+   if(aim!==null){
+     const delta=angle(aim-theta)
+     const step=clamp(delta*(1-Math.exp(-dt*14)),-dt*5.65,dt*5.65)
+     if(Math.abs(delta)<.002){theta+=delta;aim=null}
+     else theta+=step
    }
    let yaw=body
    if(real>.12&&Math.abs(angle(Math.atan2(dx,dy)-body))<1.3){
@@ -58,9 +79,12 @@ export function makeMotor(advance){
    }
    if(receipt)yaw=receipt.yaw+clamp(angle(yaw-receipt.yaw),-10.2*dt,10.2*dt)
    receipt={yaw,lead:clamp(angle(desired-body),-.92,.92),speed,real}
-   return {point,yaw:theta,settling:held||Math.abs(angle(yaw-body))>.002,heading,receipt}
+   return {point,yaw:theta,settling:held||aim!==null||Math.abs(angle(yaw-body))>.002,heading,receipt}
  }
  return {reset,turn:manualTurn,drive,release,
-   follow(on){if(follow!==on){base=null;override=false;follow=on}},
+   follow(on){if(follow!==on){base=aim=travel=null;age=0;override=false;follow=on}},
+   // Switching to an eye view uses the direction the student chose,
+   // not a third-person spring arm still catching up to the turn.
+   sight(theta){return follow?(aim??travel??theta):theta},
    get receipt(){return receipt}}
 }

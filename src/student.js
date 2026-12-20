@@ -39,13 +39,13 @@ export async function student(scene){
  avatar.name='ShaheStudent'
  scene.add(avatar)
  avatar.add(visual);visual.rotation.y=Math.PI
+ const soft={value:.04},visibility={value:1}
  const shadow=new T.Mesh(new T.PlaneGeometry(.88,.65),new T.ShaderMaterial({
-   transparent:true,depthWrite:false, vertexShader:'varying vec2 v; void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.024,.019,.012,.4*(1.-smoothstep(.03,.5,length(v))));}'
+   uniforms:{visibility},transparent:true,depthWrite:false, vertexShader:'varying vec2 v; void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform float visibility;varying vec2 v;void main(){gl_FragColor=vec4(.024,.019,.012,visibility*.4*(1.-smoothstep(.03,.5,length(v))));}'
  }))
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.011;avatar.add(shadow)
  const hemi=scene.children.find(l=>l.isHemisphereLight)
- const soft={value:.04}
  visual.traverse(x=>{
    if(!x.isMesh)return
    x.frustumCulled=false
@@ -53,7 +53,17 @@ export async function student(scene){
    // Soft bounced light keeps the student readable without brightening the campus.
    x.material.onBeforeCompile=(s)=>{
     s.uniforms.shadeLift=soft
-    s.fragmentShader='uniform float shadeLift;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight += diffuseColor.rgb * shadeLift;\n#include <opaque_fragment>')
+    s.uniforms.studentVisibility=visibility
+    // An identical fixed coverage mask on every part preserves opaque
+    // depth ordering. Alpha blending would reveal eyeballs through skin.
+    s.fragmentShader='uniform float shadeLift, studentVisibility;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+     if(studentVisibility < 1.0){
+       float threshold = fract(52.982 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056,.00583715))));
+       if(threshold >= studentVisibility)discard;
+     }
+     outgoingLight += diffuseColor.rgb * shadeLift;
+     #include <opaque_fragment>
+    `)
    }
  })
  avatar.traverse(x=>{x.layers.enable(shopLayer);x.layers.enable(dormRenderLayer)})
@@ -64,11 +74,15 @@ export async function student(scene){
    avatar.visible=false;previous=null;clearTimeout(timer)
    if(document.body.dataset.figure!=='hidden')document.body.dataset.figure='hidden'
  }
- const pose=({point,height,yaw,distance,dt,running,visible,motor,redraw,continuous,stance})=>{
+ const pose=({point,height,yaw,distance,dt,running,visible,coverage=1,motor,redraw,continuous,stance})=>{
    if(!visible){disable();return false}
    const reset=!previous||!avatar.visible||distance>1.8||Math.hypot(point[0]-previous[0],point[1]-previous[1])>1.8
    if(reset){facing=yaw;low=height;drive.reset(yaw);finalH=height;age=0}
    avatar.visible=true
+   // Keep animating while occluded; making room for the camera must not
+   // restart the gait or reset the stairs when the avatar returns.
+   visibility.value=coverage
+   visual.visible=shadow.visible=coverage>0
    let h=reset?0:Math.min(.1,Math.max(0,dt))
    const vel=h>1e-6?distance/h:0
    const speed=vel<.016?0:vel

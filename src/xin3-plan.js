@@ -66,7 +66,7 @@ export function animateDorm(dt,p){
 // A straight approach through a clear lane stays perfectly straight.
 // Help only on the short apron at the ends of the readers: there is
 // less width between the outer glass doors than between the side lanes.
-export function lobbyGuide(from,to){
+function lobbyGuide(from,to){
  if(from[2]||!nearDorm(from))return to;
  const [x,v]=home.local(from);
  if(Math.abs(x)>1.42||v>.12||v< -5.14)return to;
@@ -127,6 +127,82 @@ export const hallwayItems=rooms.map((floor,i)=>{
  }
  return out
 });
+
+// A landing starts at the rail tip. On the last tread a person may
+// already be turning: ease around the end of the rail, never through it.
+// The short dead-end flight below the lobby has no return flight.
+function landingGuide(x,v,dx,dv,n,e,to){
+ const across=x-e.stairs;
+ if(!n||v>P.landing&&(n===1&&across<0||n===P.floors&&across>0))return to;
+ const half=.059+body.radius;
+ if(Math.abs(dx)>Math.abs(dv)*1.4&&Math.abs(across)<1.46){
+   const edge=P.landing-body.radius-.045;
+   const remaining=-Math.sign(dx)*across-half;
+   if(remaining>1.04||remaining< -half*2||v+dv<=edge)return to;
+   const step=Math.abs(dx);
+   const y=Math.max(-step*.82,(edge-v)*Math.min(1,step/Math.max(.001,remaining)));
+   const shift=Math.min(dv,y);
+   const k=Math.min(1,Math.hypot(dx,dv)/Math.hypot(dx,shift));
+   return home.at(x+dx*k,v+shift*k)
+ }
+ if(dv>Math.abs(dx)*3&&Math.abs(across)>.113&&Math.abs(across)<half+.045){
+   const width=half+.045;
+   const shift=Math.sign(across)*Math.min(width-Math.abs(across),dv*.72);
+   const k=Math.min(1,Math.hypot(dx,dv)/Math.hypot(shift,dv));
+   return home.at(x+shift*k,v+dv*k)
+ }
+ return to
+}
+
+// Use the collision footprints for advance warning as well as contact.
+// Only steer parallel trips around the shallow wall furniture. A closed
+// door, rail, wall or an intentional approach to an item stays solid.
+export function dormGuide(from,to){
+ if(!nearDorm(from))return to;
+ const [x,v]=home.local(from),[u,z]=home.local(to);
+ const dx=u-x,dv=z-v,n=floorOf(from);
+ if(Math.abs(x)<1.43&&v>V-.24&&!from[2])return lobbyGuide(from,to);
+ if(v<=P.last+.02){
+   const e=stairAt(x,v);
+   return e?landingGuide(x,v,dx,dv,n,e,to):to
+ }
+ if(!n||v<U-.1||v>V+.1)return to;
+ if(Math.abs(dx)>Math.abs(dv)*.54){
+   const step=Math.abs(dx);
+   for(const item of hallwayItems[n-1]){
+     const side=item.v<P.axis?1:-1;
+     const edge=item.v+side*(item.t/2+body.radius+.024);
+     if((edge-z)*side<=0)continue;
+     const ahead=(item.x-x)*Math.sign(dx)-item.w/2-body.radius;
+     if(ahead>1.04||ahead< -item.w-2*body.radius)continue;
+     const want=(edge-v)*Math.min(1,step/Math.max(.001,ahead));
+     // Maintain the component already travelling away from the wall.
+     // A diagonal against it can still make steady forward progress.
+     const shift=side*Math.max(side*dv,Math.min(.78*step,side*want));
+     const k=Math.min(1,Math.hypot(dx,dv)/Math.hypot(dx,shift));
+     return home.at(x+dx*k,v+shift*k)
+   }
+ }else if(Math.abs(dv)>3.2*Math.abs(dx)){
+   // A slight miss at an open jamb should round the corner. This
+   // cannot choose between the flights or cross a closed partition.
+   const toward= dv<0?U:V,remaining=Math.abs(toward-v)-body.radius-.08;
+   if(remaining>1.15)return to;
+   for(const e of ends){
+     const stairs=dv<0&&Math.abs(x-e.stairs)<1.78;
+     const center=stairs?e.stairs+Math.sign(x-e.stairs)*.852:e.wash;
+     if(stairs&&(x===e.stairs||n===P.floors&&x>e.stairs))continue;
+     const gap=(stairs?.788:P.throat/2)-body.radius-.028;
+     const miss=Math.abs(u-center)-gap;
+     if(miss<=0||miss>.248)continue;
+     const desired=center+Math.sign(u-center)*gap;
+     const step=Math.abs(dv);
+     const shift=Math.max(-.67*step,Math.min(.67*step,(desired-x)*Math.min(1,step/Math.max(.001,remaining))));
+     const k=Math.hypot(dx,dv)/Math.hypot(shift,dv);
+     return home.at(x+shift*k,v+dv*k)
+   }
+ }
+ return to
+}
 
 // Rectangles are (centre x, centre v, width, depth). Low items also stop
 // the walker but can pass under the third-person boom.
@@ -288,17 +364,17 @@ export function dormSpace(p,eye=false,radius){
  const tagged=dormLayer(p[2]);
  if(!nearDorm(p))return tagged?false:undefined;
  const [x,v]=home.local(p),n=floorOf(p);
- const entry=Math.abs(x)<1.64&&v>=0&&v<1.87;
+ const entry=Math.abs(x)<1.62&&v>=0&&v<1.87;
+ const r=radius??(eye?.135:body.radius);
+ // Round the ends of the open leaves even when the *centre* of the
+ // probe is outside the porch. The edge of the query area isn't a solid.
+ const edge=Math.max(1.02-Math.abs(x),Math.abs(x)-1.62);
+ if(n===1&&squared(edge)+squared(Math.max(-v,v-1.58))<r*r)return false;
  if(!footprint(x,v)&&!entry)return tagged?false:undefined;
  if(!tagged&&p[2])return false;
- const r=radius??(eye?.135:body.radius);
  if(x<L+.134+r||x>R-.134-r||v<B+.128+r||v>P.stop-r)return false;
  if(v>0&&x<P.windows&&x<P.wing)return false;
  if(entry&&n!==1)return false;
- // Round the two ends of the glass-door throat. Without the inner
- // radius, a tiny turn across v=0 can lose half a metre of camera space.
- if(n===1&&Math.abs(x)<1.65&&v<1.58+r&&v>-r&&
-    squared(1.02-Math.abs(x))+squared(Math.max(-v,v-1.58))<r*r)return false;
  if(v>V){
    const wing=x>=P.wing&&x<=P.windows,door=n===1&&Math.abs(x)<1.62;
    if(!wing&&!door&&x>P.wing&&x<R-P.wc)return false
@@ -378,13 +454,17 @@ export function dormPace(p){
 export function stairPitch(p,theta){
  const [x,v]=home.local(p);
  const e=ends.find(e=>Math.abs(e.stairs-x)<1.63);
- if(!e||v>P.first+1.04||v<B)return 0;
- const n=floorOf(p),right=x>e.stairs;
+ if(!e||v>P.first+1.46||v<B)return 0;
+ // The landing stores the lower floor's id. Looking into the return
+ // flight from it must use the upper floor, not the basement steps.
+ const right=x>e.stairs;
+ const n=floorOf(p)+(!right&&v<=P.landing?1:0);
  if(right&&n===P.floors)return 0;
  const heading=Math.cos(theta+home.az);
  const end=!right&&n<=1?P.lowerEnd:P.last;
  const ahead=v-.84*heading;
- const weight=clamp((P.first+.49-ahead)/.92)*clamp((ahead-end+.64)/1.11);
+ const blend=clamp((P.first+1.46-v)/.62)*clamp((1.63-Math.abs(e.stairs-x))/.38)*clamp(Math.abs(x-e.stairs)/.42);
+ const weight=blend*clamp((P.first+.49-ahead)/.92)*clamp((ahead-end+.64)/1.11);
  const dir=heading*(right?1:-1);
  return weight*dir*(dir>0?.241:.417)*(!right&&n<=1?.74:1)
 }

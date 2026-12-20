@@ -169,8 +169,8 @@ export function hallZone(p){
  if(t<=link.south&&hallLocal(p)[0]>=X(785))return '美食休闲广场';
  return '阳光餐厅 · 前厅'
 }
-export function hallSpace(p,camera=false){
- const [x,v]=hallLocal(p),t=-v,r=camera?.16:body.radius;
+export function hallSpace(p,camera=false,padding=0){
+ const [x,v]=hallLocal(p),t=-v,r=camera?.16+padding:body.radius;
  if(x<hall.left-.3||x>hall.right+.3||v>1.4||t>hall.exit+1.2)return;
  if(t<.38+r){
    if(Math.abs(x)<rear.width/2+.3&&v<.45+r)return Math.abs(x)<hall.opening/2-r;

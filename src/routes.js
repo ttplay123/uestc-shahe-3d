@@ -269,11 +269,36 @@ export function perimeterStep(p,q){
    }
  }
 }
+// These footprints are static. Reject distant groups before running the
+// polygon tests on every sample of the player and camera paths.
+function bounds(ring,extra){
+ let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity;
+ for(const [x,y] of ring){
+   left=Math.min(left,x);right=Math.max(right,x);
+   low=Math.min(low,y);high=Math.max(high,y)
+ }
+ return {left,right,low,high,ring,extra}
+}
+const station=bounds(data.edits.station.ring,.46);
+const shops=data.edits.shops.filter(s=>s.id!=='L02').map(s=>bounds(s.ring,s.id==='L03'||s.id==='L07'?.89:.38));
+const services=data.edits.services.map(s=>bounds(s.ring,.24));
+const grill=bounds(data.edits.grill.ring,0);
+function blockedBy(p,b,r){
+ const d=r+b.extra;
+ return p[0]>=b.left-d&&p[0]<=b.right+d&&p[1]>=b.low-d&&p[1]<=b.high+d&&
+   (contains(p,b.ring)||touches(p,b.ring,d))
+}
 export function canWalk(p,camera=false){
+ return freeSpace(p,camera===true,0)
+}
+export function lensSpace(p,padding){
+ return freeSpace(p,true,padding)
+}
+function freeSpace(p,eye,padding){
  const[x,y]=p;
- const eye=camera===true,r=eye?.16:body.street;
- const dorm=dormSpace(p,eye);
- if(dorm!==undefined)return dorm;
+ const r=eye?.16+padding:body.street;
+ const dorm=dormSpace(p,eye,eye?.135+padding:undefined);
+ if(dorm!==undefined)return dorm&&!xinBlocked(p,r);
  if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
  if(x< -298&&x> -350&&y> -155&&y< -105){
    const interior=shopSpace(...xin.store.local(p),eye?r:body.radius);
@@ -285,10 +310,10 @@ export function canWalk(p,camera=false){
  const insideStair=stairSpace(p,r);
  if(insideStair!==undefined)return insideStair;
  if(entrySolid(entryAt(p),r))return false;
- const room=hallSpace(p,eye);
+ const room=hallSpace(p,eye,padding);
  if(room!==undefined)return room;
- if(contains(p,data.edits.station.ring)||touches(p,data.edits.station.ring,r+.46))return false;
- if(data.edits.shops.some(s=>s.id!=='L02'&&(contains(p,s.ring)||touches(p,s.ring,r+(s.id==='L03'||s.id==='L07'?.89:.38)))))return false;
+ if(blockedBy(p,station,r))return false;
+ for(const b of shops)if(blockedBy(p,b,r))return false;
  for(const {center,az} of data.edits.courts){
    const dx=x-center[0],dy=y-center[1];
    if(Math.abs(dx)>13||Math.abs(dy)>13)continue;
@@ -297,9 +322,9 @@ export function canWalk(p,camera=false){
  }
  const gate=gateAt(p,r);
  if(gate===false||onPlanter(p,r))return false;
- if(data.edits.services.some(s=>contains(p,s.ring)||touches(p,s.ring,r+.24)))return false;
- if(contains(p,data.edits.grill.ring)||touches(p,data.edits.grill.ring,r))return false;
- const gui=guiSpace(p,eye),path=bridgeAt(p,-r);
+ for(const b of services)if(blockedBy(p,b,r))return false;
+ if(blockedBy(p,grill,r))return false;
+ const gui=guiSpace(p,eye,padding),path=bridgeAt(p,-r);
  if(!gate&&!path){
    const rim=bridgeAt(p,.08);
    const apron=gui===true&&rim&&(rim.leg.kind==='footway'||rim.u>=rim.leg.end);

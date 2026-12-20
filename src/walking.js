@@ -1,11 +1,11 @@
 import {westCeiling,gateSlide} from './west-layout.js';
 import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
-import {canWalk,contains,perimeterStep} from './routes.js';
+import {canWalk,lensSpace,contains,perimeterStep} from './routes.js';
 import {hallLocal,hall,inHall,rear} from './hall.js';
 import {tunnel,tunnelLocal,levelAt} from './passage.js';
 import {bridgeZ,travelSurface,pavementLayer,underside,pavementSlide,xinStepSlide} from './crossings.js';
-import {insideMarket,shopSpace} from './market-plan.js';
-import {dormSpace,dormHeight,dormSurface,dormCeiling,insideDorm,dormPace,armLength,lobbyGuide,stairWeight} from './xin3-plan.js';
+import {insideMarket} from './market-plan.js';
+import {dormHeight,dormSurface,dormCeiling,insideDorm,dormPace,armLength,dormGuide,stairWeight} from './xin3-plan.js';
 import {data,height,xin} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
 import {guiLevel,guiCeiling,gui,inGui} from './gui.js';
@@ -103,7 +103,7 @@ export function advance(start,theta,forward,side,dt,running){
    const height=groundLevel(p);
    const next=q=>nextSurface(q,height);
    const legal=q=>canWalk(q)&&Math.abs(height-groundLevel(q))<.24;
-   const q=next(lobbyGuide(p,[p[0]+x,p[1]+y]));
+   const q=next(dormGuide(p,[p[0]+x,p[1]+y]));
    if(legal(q))p=q;
    else {
      const axis=indoorAxis(p);
@@ -154,10 +154,13 @@ export function cameraCeiling(p){
  const [sx,sv]=localStair(p);
  if(Math.abs(sx)<stair.width/2&&sv>=0&&sv<stair.glass+.45)return sv>stair.foot+.74?2.69:stair.rise+2.65;
  const [x,v]=hallLocal(p);
- if(Math.abs(x)<3.91&&v>-.74&&v<=3.15)return 2.39;
- if(Math.abs(x-hall.frontX)<2.75&&-v>=hall.length-.68&&-v<=hall.exit+1)return 2.39;
- if(Math.abs(x-hall.sideX)<2.5&&Math.abs(-v-hall.length)<1.5)return 2.39;
- if(x>hall.left&&x<hall.right&&v<0&&-v<hall.length)return 2.81;
+ const header=Math.min(
+   Math.max(Math.abs(x)-3.91,-.74-v,v-3.15),
+   Math.max(Math.abs(x-hall.frontX)-2.75,hall.length-.68+v,-v-hall.exit-1),
+   Math.max(Math.abs(x-hall.sideX)-2.5,Math.abs(v+hall.length)-1.5)
+ );
+ const ceiling=2.39+.68*Math.max(0,header);
+ if(x>hall.left&&x<hall.right&&v<0&&-v<hall.length)return Math.min(2.81,ceiling);
  const porch=entryAt(p);
  let cap=porch&&porch.v<=porch.site.d+.2&&Math.abs(porch.u)<porch.site.w/2+.2?porch.site.h-.6:Infinity;
  for(const roof of roofs)if(roof.limit<cap&&roof.bounds.some(r=>contains(p,r)))cap=roof.limit;
@@ -166,7 +169,7 @@ export function cameraCeiling(p){
  if(p[2]!==1&&Math.abs(w)<tunnel.halfWidth&&u>=tunnel.len-tunnel.right&&u<tunnel.len+.65){
    return Math.min(2.25,levelAt(u)+2.15)
  }
- return Math.min(cap,guiCeiling(p),xinCeiling(p),westCeiling(p))
+ return Math.min(cap,ceiling,guiCeiling(p),xinCeiling(p),westCeiling(p))
 }
 export const reach=4.32;
 // Start adjusting on the approach to a narrow door. The body and the
@@ -184,21 +187,19 @@ function marketApproach(p){
  const q=xin.store.local(p);
  return insideMarket(...q)?1:approachWeight(q,1.3)
 }
-// Measure the usable boom on the full ray. A soft outer envelope on
-// indoor walls starts retracting the lens before it rounds a door jamb.
-// The hard inner radius still wins immediately, including on a fast turn.
-function spaceAt(q,r,dorm){
- return dorm?dormSpace(q,true,r):shopSpace(...xin.store.local(q),r)
-}
-function shoulderRoom(q,dorm){
- const min=dorm?.135:.16,max=.535;
- if(spaceAt(q,max,dorm)!==false)return 1;
- let lo=min,hi=max;
- for(let i=0;i<9;i++){
-   const mid=(lo+hi)*.5;
-   if(spaceAt(q,mid,dorm)===false)hi=mid;else lo=mid
+// A lens path has a narrow solid core and a soft surrounding margin.
+// Test only the fraction of the margin that could still shorten the arm.
+// Distant samples never need extra checks once a closer one has won.
+function shoulderLimit(q,d,limit,desired,margin){
+ if(d>=limit)return limit;
+ const scale=(desired-d)/margin;
+ let lo=0,hi=limit-d;
+ if(lensSpace(q,hi/scale))return limit;
+ for(let i=0;i<7;i++){
+   const m=(lo+hi)/2;
+   if(lensSpace(q,m/scale))lo=m;else hi=m
  }
- return (lo-min)/(max-min)
+ return d+lo
 }
 export function followCamera(position,theta,pitch,extension=reach,stance,previous,dt=0){
  const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position);
@@ -220,7 +221,7 @@ export function followCamera(position,theta,pitch,extension=reach,stance,previou
  let pt=position,dist=0,maxSlope=Infinity,prior=level,usable=desired;
  const test=(d,h)=>nextSurface([position[0]-s*d,position[1]-c*d],h);
  const free=q=>canWalk(q,true)&&Math.abs(groundLevel(q)-prior)<.5;
- const interval=inside?.09:.137;
+ const interval=inside?.09:.137,margin=.70-.30*entry-.325*shop;
  for(let i=1;dist<desired;i++){
    let d=Math.min(desired,interval*i),q=test(d,prior);
    const blocked=!free(q);
@@ -235,10 +236,10 @@ export function followCamera(position,theta,pitch,extension=reach,stance,previou
    }
    const cap=cameraCeiling(q);
    if(dorm&&stairs<.01&&dist>.16&&cap<sight-.08)break;
-   if(inside&&d<usable){
-     const freeRoom=shoulderRoom(q,entry);
-     usable=Math.min(usable,d+(desired-d)*freeRoom)
-   }
+   // A wall just behind the walker should not prevent looking away
+   // from it when there is a clear path in front of the camera.
+   const width=inside+(1-inside)*(.31+.69*smooth(.12,1.43,d));
+   usable=shoulderLimit(q,d,usable,desired,margin*width);
    pt=q;dist=d;prior=groundLevel(pt);
    maxSlope=Math.min(maxSlope,(cap-sight)/d);
    samples.push({dist,pt,h:prior,slope:maxSlope});
