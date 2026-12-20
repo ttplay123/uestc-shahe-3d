@@ -35,7 +35,7 @@ test('Turning away from a survey edge keeps the camera at full reach and the wal
        assert.ok(canWalk(p)&&onCampus(p)&&canWalk(arm.pt,true))
      }
      assert.ok(d2(hit,p)>.45*walkingSpeed&&d2(hit,p)<walkingSpeed,'turning from rest requires braking');
-     near(controls.receipt.real,walkingSpeed);near(Math.cos(lens-yaw),-1,.004)
+     near(controls.receipt.real,walkingSpeed);near(Math.cos(lens-yaw),1,.000001)
    }
  }
 })
@@ -65,7 +65,7 @@ test('At a physical Xin wall or railing the body slides, the lens stays on this 
        assert.ok(canWalk(p)&&onCampus(p))
      }
      assert.ok(d2(hit,p)>.45*walkingSpeed&&d2(hit,p)<walkingSpeed,'turning from rest requires braking');
-     near(controls.receipt.real,walkingSpeed);near(Math.cos(lens-yaw),-1,.004);
+     near(controls.receipt.real,walkingSpeed);near(Math.cos(lens-yaw),1,.000001);
      // Follow the same retreat distance with the new walking speed.
      for(let j=0;j<2*fps;j++){
        const state=controls.drive(p,lens,-1,0,1/fps,false,false,stick);
@@ -73,6 +73,8 @@ test('At a physical Xin wall or railing the body slides, the lens stays on this 
        const arm=followCamera(p,lens,.04);
        assert.ok(canWalk(p)&&canWalk(arm.pt,true)&&f.local(arm.pt)[1]*s>.16)
      }
+     // A manual half-turn looks away from the boundary after backing up.
+     controls.turn(Math.PI);lens+=Math.PI;
      assert.ok(followCamera(p,lens,.04).dist>3.71)
    }
  }
@@ -122,7 +124,7 @@ test('A wall slide does not pull the stick camera off the intended bearing',()=>
    for(let i=0;i<180;i++){
      const out=controls.drive(p,yaw,-v,side,1/60,true,false,true);
      assert.ok(Math.abs(diff(out.yaw,yaw))<=5.7/60+.00001);
-     if(i>70)near(diff(out.yaw,goal),0,.003);
+     near(diff(out.yaw,alley),0,1e-9);near(diff(out.heading,goal),0,1e-9);
      p=out.point;yaw=out.yaw;
      assert.ok(canWalk(p)&&canWalk(followCamera(p,yaw,.03).pt,true))
    }
@@ -133,9 +135,10 @@ test('A wall slide does not pull the stick camera off the intended bearing',()=>
  }
 });
 
-test('Three intentional stick turns can reach the library plaza without manual lens correction',()=>{
+test('With optional auto-follow three intentional stick turns can reach the library plaza without manual lens correction',()=>{
  for(const hz of [15,30,60]){
    const controls=steering();
+   controls.follow(true);
    let p=sitePoint(0,0),yaw=forward;
    for(const [dx,dy,u,v,heading] of [[5,-40,12.72,0,forward],[42,-3,12.72,32.12,alley],[-42,4,70.36,32.12,forward],[40,6,70.36,74.17,alley]]){
      const [side,z]=stickAxes(dx,dy,31.5),goal=sitePoint(u,v);
@@ -147,7 +150,7 @@ test('Three intentional stick turns can reach the library plaza without manual l
        const out=controls.drive(p,yaw,-z,side,Math.min(gap()/runningSpeed,1/hz),true,false,true);
        p=out.point;yaw=out.yaw;assert.ok(canWalk(p))
      }
-     controls.reset();near(diff(yaw,heading),0);
+     controls.release();near(diff(yaw,heading),0);
      assert.ok(d2(p,goal)<.07)
    }
  }

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {foliage} from './xin-leaves.js';
 import {trunkRadius} from './trees.js';
 import {prng} from './architecture.js';
+import {xin} from './places.js';
 import {home,plan as P} from './xin3-plan.js';
 
 // Reuse a complete branch system, with varied aspect, azimuth and leaf colour per tree.
@@ -96,7 +97,8 @@ function leaves(autumn){
 // Give branches next to the two Xin 3 walls room to grow outwards. Only
 // trim the wall side of each specimen. Keep trunks at their surveyed
 // positions and use the same shape in the shadow pass and all three LODs.
-export function trimCourtyard(geometry,matrix){
+export function trimCourtyard(geometry,matrix,side='dorm'){
+ const frame=side==='dorm'?home:xin.store;
  const g=geometry.clone(),p=g.attributes.position,q=new T.Vector3();
  const inverse=matrix.clone().invert();
  const bend=(value,limit)=>{
@@ -105,8 +107,9 @@ export function trimCourtyard(geometry,matrix){
  };
  for(let i=0;i<p.count;i++){
    q.fromBufferAttribute(p,i).applyMatrix4(matrix);
-   const [x,v]=home.local([q.x,-q.z]);
-   const [a,b]=home.at(bend(x,P.windows+.31),bend(v,1.103));
+   const [x,v]=frame.local([q.x,-q.z]);
+   const [a,b]=side==='dorm'?frame.at(bend(x,P.windows+.31),bend(v,1.103)):
+     side==='storefront'?frame.at(x,bend(v,.39)):frame.at(-bend(-x,12.52),v);
    q.set(a,q.y,-b).applyMatrix4(inverse);
    p.setXYZ(i,q.x,q.y,q.z)
  }
@@ -140,11 +143,15 @@ export function woodland(scene,trees,autumn,low,leaf){
    const shades=tree[4]==='plane'?['#995937','#9c6834','#803e25','#b26e43','#866a36']:tree[4]==='evergreen'?['#254b37','#375939','#48613e','#4b6041']:autumn?['#ce9421','#e5a617','#d99b21','#efbe37','#dfb528','#bf9121']:['#617449','#567039','#577341','#67783c'];
    const m=o.matrix.clone(),color=new T.Color(shades[Math.floor(rng()*shades.length)]);
    const [u,v]=home.local(tree);
-   if(u>P.windows&&u<P.right+6&&v>1.1&&v<6.7){
+   const [sx,sv]=xin.store.local(tree);
+   const trim=u>P.windows&&u<P.right+6&&v>1.1&&v<6.7?'dorm':
+     sx>=-16&&sx<=7.5&&sv>0&&sv<5?'storefront':
+     sx< -12.52&&sx> -18&&sv<=0&&sv> -18?'side':null;
+   if(trim){
      const trimmed=batches.map(list=>{
        const group=new T.Group();group.visible=false;
        for(const source of list){
-         const obj=new T.InstancedMesh(trimCourtyard(source.geometry,m),source.material,1);
+         const obj=new T.InstancedMesh(trimCourtyard(source.geometry,m,trim),source.material,1);
          obj.setMatrixAt(0,m);
          if(!source.userData.wood)obj.setColorAt(0,color);
          obj.castShadow=source.castShadow;obj.receiveShadow=true;

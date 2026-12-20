@@ -144,7 +144,7 @@ function nearby(point,yaw){
  }
  if(n===1&&X(0)>143&&X(0)<473){
    svg+=text(X(0),Y(-3.69),'大厅',15,teal)+stroke(X(-1.38),Y(-.066),X(1.38),Y(-.066),teal,5);
-   for(const t of lobbyGates.centres)svg+=box(X(t)-2.4,Y(lobbyGates.v-.69),4.8,s*1.38,'#536e75','none',1.4)
+   for(const t of lobbyGates.centres)svg+=box(X(t)-s*lobbyGates.w/2,Y(lobbyGates.v-lobbyGates.t/2),s*lobbyGates.w,s*lobbyGates.t,'#536e75','none',1.4)
  }
  svg+='</g>'+pointer(X(x),Y(v),yaw,1.08);
  if(!side&&!wing){

@@ -165,7 +165,7 @@ test('The library door stops a sprint, permits sliding and never loses a third-p
    for(const side of [-1,1])assert.ok(!canWalk(f(side*entry.post,entry.row)),entry.id);
  }
 });
-test('Holding a direction does not orbit. The lens catches up to each direction at a bounded rate',()=>{
+test('Sideways and reverse travel never move the lens. Releasing the keys stops on the same spot',()=>{
  const start=standing.A58.pos;
  for(const [forward,side] of [[0,1],[0,-1],[-1,0],[1,-1],[1,1]]){
    const controller=steering();
@@ -179,10 +179,11 @@ test('Holding a direction does not orbit. The lens catches up to each direction 
    // Running includes a turn and a short acceleration from rest.
    assert.ok(d2(start,p)>runningSpeed*1.45&&d2(start,p)<runningSpeed*2);
    assert.ok(Math.abs(controller.receipt.real-runningSpeed)<.001);
-   assert.ok(Math.cos(yaw-bearing)>.9999);
+   assert.equal(yaw,base);
+   assert.ok(Math.cos(controller.receipt.yaw-bearing)>.9999);
    const moving=p;
    for(let j=0;j<20;j++)p=controller.drive(p,yaw,0,0,1/60,true).point;
-   assert.ok(d2(p,moving)>.1&&d2(p,moving)<.6);
+   assert.equal(p,moving);
    assert.equal(controller.drive(p,yaw,0,0,1/60,true).point,p);
    controller.release();
    const next=controller.drive(p,yaw,1,0,.05,false);

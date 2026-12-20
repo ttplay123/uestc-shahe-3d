@@ -70,8 +70,20 @@ test('No double jump, tunnelling or ceiling penetration. Crouch has a smooth eye
      const v=pose.update(h);assert.ok(v.eye<=eye);eye=v.eye
    }
    assert.ok(pose.slow&&eye<1.16&&eye>1.07);
+   assert.equal(pose.jump(1.74),false);
+   assert.ok(pose.crouched);
+   assert.ok(pose.jump());assert.ok(!pose.crouched);
    assert.equal(pose.jump(),false);
-   pose.crouch();for(let i=0;i<hz;i++)pose.update(h);
+   let peak=0;
+   for(let i=0;i<hz;i++){
+     const a=pose.update(h);peak=Math.max(peak,a.lift);
+     if(a.lift>0)assert.equal(a.amount,0);
+     if(a.jumping)assert.equal(pose.jump(),false)
+   }
+   assert.ok(peak>.31&&peak<=.325);
+   assert.equal(pose.update(h).eye,body.eyes);
+   pose.crouch();pose.update(.08);pose.crouch();assert.ok(pose.jump());
+   for(let i=0;i<hz;i++)pose.update(h);
    assert.equal(pose.slow,false);
    pose.jump();pose.update(.09);pose.reset();assert.equal(pose.update(h).eye,body.eyes);
  }
@@ -148,6 +160,38 @@ test('Stair rail and ceiling never force a tread-sized jolt in either flight, go
        assert.ok(Math.abs(lens.dist-prior.dist)<.04)
      }
      prior=lens
+   }
+ }
+});
+
+test('One continuous gesture never carries old heading, collision or body turn into forward travel',()=>{
+ const advance=(p,yaw,f,s,dt)=>[p[0]+Math.sin(yaw)*dt*WALK,p[1]+Math.cos(yaw)*dt*WALK];
+ for(const hz of [15,30,60,120])for(const a of [0,Math.PI/2,-2.31,9.2])for(const sign of [-1,1]){
+   for(const assist of [true,false]){
+     const motor=makeMotor(advance);
+     motor.follow(assist);
+     let yaw=a,p=[0,0];
+     const move=(f,s,manual=false)=>{
+       const result=motor.drive(p,yaw,f,s,1/hz,true,manual,true);
+       const angle=Math.atan2(result.point[0]-p[0],result.point[1]-p[1]);
+       if(f===1&&s===0){assert.equal(result.yaw,yaw);assert.ok(Math.cos(yaw-angle)>1-1e-10)}
+       p=result.point;yaw=result.yaw
+     };
+     for(let i=0;i<hz;i++)move(1,0);
+     for(const frames of [Math.ceil(.15*hz),hz*2]){
+       const old=yaw;
+       for(let i=0;i<frames;i++)move(0,sign);
+       if(assist&&frames>hz)assert.ok(Math.cos(yaw-old-sign*Math.PI/2)>.999);
+       if(!assist)assert.equal(yaw,old);
+       for(let i=0;i<hz;i++)move(1,0);
+       for(let i=0;i<hz;i++){
+         yaw+=sign*.037;motor.turn(sign*.037);move(1,0,true)
+       }
+       for(let i=0;i<hz;i++)move(1,0);
+       move(0,-sign);
+       const stop=motor.drive(p,yaw,0,0,1/hz,false);
+       assert.equal(stop.yaw,yaw);assert.equal(stop.point,p)
+     }
    }
  }
 });

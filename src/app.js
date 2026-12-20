@@ -6,6 +6,7 @@ import {panels} from './panels.js';
 import {marketDiagram} from './market-view.js';
 import {dormDiagram} from './xin3-map.js';
 import {floorOf} from './xin3-plan.js';
+import {walkDisplay} from './walk-display.js';
 import {movement} from './movement.js';
 
 const body=document.body,left=$('#left'),query=$('#query'),presets=$('#presets');
@@ -130,7 +131,7 @@ function restoreHash(){
  if(h.has('view'))rig.restore(h.get('view').split(','))
 }
 function openDialog(el){
- travel.pauseIfMoving();presets.hidden=true;el.showModal()
+ travel.pauseIfMoving();rig.releaseInputs();presets.hidden=true;el.showModal()
 }
 function restartCampus(){
  $('#exitCampus').close();
@@ -170,27 +171,24 @@ function connect(){
  };
  for(const b of all('[data-sun]'))b.onclick=()=>clock(Number(b.dataset.sun));
  if(!document.fullscreenEnabled)$('#fs').hidden=true;
+ walkDisplay(rig,$('#walkLandscape'));
  const fullButton=$('#walkFull');
  fullButton.hidden=!document.fullscreenEnabled;
- async function fullScreen(landscape){
+ async function fullScreen(){
    try{
-   if(document.fullscreenElement)await document.exitFullscreen();
-   else {
-     await document.documentElement.requestFullscreen();
-     if(landscape&&matchMedia('(any-pointer:coarse)').matches){
-       // Some browsers only support this during a user-initiated full screen.
-       try{await screen.orientation?.lock?.('landscape')}catch{}
-     }
-   }
+     if(document.fullscreenElement)await document.exitFullscreen();
+     else await document.documentElement.requestFullscreen()
    }catch{toast('当前浏览器未允许全屏')}
  }
- $('#fs').onclick=()=>fullScreen(false);
- fullButton.onclick=()=>{$('#controlGuide').close();fullScreen(true)};
+ $('#fs').onclick=fullScreen;
+ fullButton.onclick=()=>{
+   $('#controlGuide').close();
+   fullScreen()
+ };
  document.addEventListener('fullscreenchange',()=>{
    const full=!!document.fullscreenElement;
    setIcon($('#fs'),full?'Minimize':'Maximize',full?'退出全屏':'全屏');
-   fullButton.querySelector('span').textContent=full?'退出全屏':'全屏漫游';
-   if(!full){try{screen.orientation?.unlock?.()}catch{}}
+   fullButton.querySelector('span').textContent=full?'退出全屏':'全屏漫游'
  });
  query.onfocus=()=>{if(lastPanel!=='explore')explore()};
  query.oninput=()=>{$('#cancelQuery').hidden=!query.value;if(query.value)panel.reset();explore()};

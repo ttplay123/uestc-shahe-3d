@@ -30,12 +30,11 @@ test('Xin 3 front entrance and 116 are aligned. Only the main entrance opens to 
  const atDoor=at(0,.69);
  assert.equal(approachingDoor(atDoor,-home.az,.64),undefined);
  for(const run of [true,false]){
-   // A centred approach follows one of the two clear lanes, then returns
-   // to the corridor centre to check the staff door.
+   // The middle passage lines up with the door and room 116.
    const start=standing.B06.pos;
    const enter=advance(start,-home.az,1,0,(home.local(start)[1]-P.axis)/(run?runningSpeed:walkingSpeed),run);
    const [x,v]=home.local(enter);
-   assert.ok(Math.abs(Math.abs(x)-lobbyGates.lane)<.02&&v<-3.64,describe(enter));
+   assert.ok(Math.abs(x)<.002&&v<-3.64,describe(enter));
    let p=walk(enter,0,P.axis,run);
    assert.equal(groundLevel(p),.64);
    const wall=advance(p,-home.az,1,0,1,run);
@@ -46,11 +45,32 @@ test('Xin 3 front entrance and 116 are aligned. Only the main entrance opens to 
    assert.equal(insideDorm(p),false);assert.equal(groundLevel(p),0)
  }
  for(const x of lobbyGates.centres)for(const eye of [false,true])assert.ok(!canWalk(at(x,lobbyGates.v),eye));
- for(const sign of [-1,1]){
-   const x=lobbyGates.lane*sign;
-   for(const run of [true,false]){
-     const p=walk(at(x,1.05),x,P.axis,run);
-     walk(p,x,1.05,run)
+ assert.equal(lobbyGates.centres.length,4);
+ assert.equal(lobbyGates.lanes.length,3);
+ for(const x of lobbyGates.lanes)for(const run of [true,false]){
+   const p=walk(at(x,-.62),x,P.axis,run);
+   walk(p,x,-1.55,run)
+ }
+ for(const hz of [15,30,60,120])for(const run of [false,true])for(const dir of [-1,1]){
+   for(let i=-12;i<=12;i++){
+     const x=i*(dir===1?.06:.102);
+     let p=at(x,dir===1?.8:P.axis),passed=false;
+     for(let j=0;j<6*hz;j++){
+       const q=advance(p,-home.az,dir,0,1/hz,run);
+       assert.ok(canWalk(q));
+       const [u,v]=home.local(q);
+       assert.ok(d2(q,p)<=(run?runningSpeed:walkingSpeed)/hz+1e-8);
+       if(!i)assert.ok(Math.abs(u)<1e-7,'The middle lane must never pull sideways');
+       if(Math.abs(v-lobbyGates.v)<.45){
+         const lane=lobbyGates.lanes.find(a=>Math.abs(a-u)<.105);
+         assert.ok(lane!==undefined);
+         if(Math.abs(x)<.05)assert.equal(lane,0);
+         if(Math.abs(x)>.55)assert.equal(lane,Math.sign(x)*.94)
+       }
+       p=q;
+       if(dir===1?v<-4.05:v>.7){passed=true;break}
+     }
+     assert.ok(passed,[hz,run,dir,x,describe(p)])
    }
  }
  assert.ok(!canWalk(at(0,.11,2)));

@@ -380,3 +380,70 @@ body:not([data-active=walk]) #playerActions,body[data-recovering] #playerActions
  body[data-active=walk] #mapSwitch{width:86px;height:56px}
  body[data-active=walk] #interact{min-height:39px;bottom:calc(var(--deck) + 109px)}
 }
+
+/* Walk mode on phones. The native and CSS landscape views both use
+   logical stage coordinates for the canvas, stick and look gestures. */
+#stage{position:absolute;inset:0;overflow:hidden}
+#walkLandscape{display:none;min-width:46px;height:36px;padding:0 9px;font-weight:600;font-size:13px}
+#walkLandscape[aria-pressed=true]{color:var(--accent);background:#e1f7ed}
+#followSetting{display:flex;align-items:center;margin-top:13px;gap:8px;cursor:pointer;font-size:13px;font-weight:600}
+#walkFollow{margin:0;width:17px;height:17px;accent-color:var(--accent)}
+body[data-active=walk] #stage{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media(any-pointer:coarse),(max-width:900px){
+ body[data-active=walk] #walkLandscape{display:inline-flex}
+ body[data-active=walk] #headtools{gap:6px}
+ body[data-active=walk] #head{gap:4px}
+}
+@media(max-width:390px){
+ body[data-active=walk] #more{display:none}
+}
+@media(max-width:345px){
+ body[data-active=walk] #brand{display:none}
+ body[data-active=walk] #head{justify-content:center}
+}
+body[data-rotated] #stage{inset:0 auto auto 0;transform-origin:top left;transform:translateX(100vw) rotate(90deg)}
+body[data-rotated][data-active=walk]{
+ --top:52px;--space:12px;--bottom:19px;--stick:clamp(84px,25vw,112px);
+ --deck:max(30px,calc(14px + env(safe-area-inset-left)));
+ --hud-left:max(29px,calc(10px + env(safe-area-inset-top)));
+ --hud-right:max(27px,calc(12px + env(safe-area-inset-bottom)))
+}
+body[data-rotated] #head{display:flex;height:var(--top);padding:0 var(--hud-right) 0 var(--hud-left);justify-content:space-between}
+body[data-rotated][data-active=walk] #brand{display:flex}
+body[data-rotated] #brand .brandWords{display:none}
+body[data-rotated][data-active=walk] #more{display:inline-flex}
+body[data-rotated] #credit{right:var(--hud-right);bottom:4px}
+body[data-rotated] #toast{top:calc(var(--top) + 7px)}
+body[data-rotated][data-active=walk] #mapSwitch{right:var(--hud-right);top:53px;width:99px;height:65px}
+body[data-rotated][data-active=walk] #walkBar{height:44px;min-height:0;gap:5px;padding:4px 6px;max-width:calc(100% - 240px - var(--hud-left) - var(--hud-right));bottom:var(--deck)}
+body[data-rotated] #walkBar .walkToggle{height:36px;width:auto;padding:0 8px;flex-direction:row;gap:4px;font-size:12px}
+body[data-rotated] #walkBar .station{max-width:132px;font-size:12px}
+body[data-rotated] #walkBar .station small{white-space:nowrap;font-size:11px}
+body[data-rotated] #walkBar .icon{height:36px;width:34px}
+body[data-rotated] #entryNotice{top:50px;font-size:12px;max-width:calc(100% - 280px)}
+body[data-rotated] :is(#sprintTouch,#crouchTouch){width:54px;height:54px}
+body[data-rotated] #jumpTouch{width:64px;height:64px}
+body[data-rotated] #crouchTouch{right:calc(var(--hud-right) + 67px)}
+body[data-rotated] #interact{bottom:calc(var(--deck) + 117px)}
+/* Modal dialogs are in the browser top layer and need their own rotation. */
+body[data-rotated] dialog[open]{
+ position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) rotate(90deg);
+ max-width:calc(100vh - 32px);max-width:calc(100dvh - 32px);max-height:91vw;overflow:auto
+}
+body[data-rotated] #controlGuide{width:700px}
+body[data-rotated] #controlGuide .dialogtop{padding:6px 11px 6px 18px}
+body[data-rotated] .guideContent{flex-direction:row;align-items:flex-start;padding:11px 16px 17px;gap:16px}
+body[data-rotated] .touchGuide{width:43%;padding:0;border:none}
+body[data-rotated] .guideContent .keys{flex:1}
+body[data-rotated] .guideContent dl{row-gap:5px;margin:6px 0}
+body[data-rotated] .guideContent :is(p,dl){font-size:12px}
+body[data-rotated] .guideContent h3{font-size:14px}
+@media(max-height:680px){
+ body[data-rotated] #walkBar .walkToggle span,body[data-rotated] #walkBar .station>span{display:none}
+ body[data-rotated] #walkBar .station{width:97px}
+ body[data-rotated] #walkBar .station small{white-space:normal}
+}
+@media(max-width:335px){
+ body[data-rotated][data-active=walk] #mapSwitch{width:86px;height:56px}
+ body[data-rotated] #interact{min-height:39px;bottom:calc(var(--deck) + 109px)}
+}

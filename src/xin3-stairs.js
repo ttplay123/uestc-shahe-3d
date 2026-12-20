@@ -35,7 +35,7 @@ export function stairs(d,f,e){
    const w=1.554,front=z+forward*depth/2;
    q(xs,z,y-rise/2-.023,w,rise+.046,depth,cream,F.ceramic);
    q(xs,front+forward*.002,y-rise/2-.011,w-.011,rise-.018,.01,'#d9d0bd',F.ceramic);
-   q(xs,front,y-.012,w+.01,.024,.029,'#847b6b',F.ceramic);
+   q(xs,front,y-.009,w+.01,.024,.029,'#847b6b',F.ceramic);
    for(let j=0;j<4;j++)q(xs,front-forward*(.036+.012*j),y+.003,w-.049,.006,.006,line);
    q(xs+(xs<x?-.765:.765),z,y+.033,.067,.103,depth+.002,'#b8af9a',F.ceramic);
    if(i===3)d.panel('step',xs,front+forward*.011,y-rise*.54,.363,.106,forward>0?0:Math.PI)
@@ -77,8 +77,9 @@ export function stairs(d,f,e){
      const rise=half*((j+1)/N);
      q(x,a-(j+.5)*step,rise/2,.115,rise,step,wall,F.plaster)
    }
-   q(x,(B+t)/2,half/2,.115,half,t-B,wall,F.plaster);
-   q(x+.823,(B+P.lowerEnd)/2,.167,1.629,1.534,P.lowerEnd-B,wall,F.wall);
+   q(x,(B+t)/2,(half-.046)/2,.115,half-.046,t-B,wall,F.plaster);
+   // Inset the infill under the first flight from the exposed tread face.
+   q(x+.823,(B+P.lowerEnd)/2-.011,.167,1.629,1.534,P.lowerEnd-B-.022,wall,F.wall);
    // Ground-level exit below the first return, with its own lowered floor.
    q(x-1.285,B+.143,.414,.657,1.872,.117,wall,F.plaster);
    for(const k of [-1,1]){

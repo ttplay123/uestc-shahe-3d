@@ -11,6 +11,7 @@
 <style>/*STYLE*/</style>
 </head>
 <body>
+<div id="stage">
 <main id="viewport">
  <canvas id="campus" aria-label="沙河校区三维场景" tabindex="0"></canvas>
  <canvas id="flat" aria-label="沙河校区平面图" tabindex="0" hidden></canvas>
@@ -29,6 +30,7 @@
    <button data-sun="1" title="黄昏" aria-label="黄昏"><i data-icon="Sunset" data-size="18"></i><span>黄昏</span></button>
    <button data-sun="2" title="夜晚" aria-label="夜晚"><i data-icon="Moon" data-size="17"></i><span>夜晚</span></button>
   </div>
+  <button id="walkLandscape" class="surface" type="button" aria-pressed="false">横屏</button>
   <button id="walkHelp" class="surface" title="操作提示 (H)" aria-label="操作提示" aria-keyshortcuts="H" aria-haspopup="dialog" aria-controls="controlGuide"><i data-icon="Keyboard" data-size="19"></i><span>操作提示</span></button>
   <button class="icon" id="share" title="分享当前视角" aria-label="分享当前视角"><i data-icon="Share2" data-size="18"></i></button>
   <button class="icon" id="more" title="关于与数据来源" aria-label="关于与数据来源"><i data-icon="Info" data-size="19"></i></button>
@@ -77,6 +79,7 @@
 <button id="restore" class="surface square" title="返回初始视角" aria-label="返回初始视角" hidden><i data-icon="Undo2"></i></button>
 <footer id="credit"><span>非官方复原</span><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a target="_blank" rel="noopener" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></footer>
 <div id="toast" role="status" hidden></div>
+</div>
 <dialog id="shopGuide" aria-labelledby="shopTitle">
  <div class="dialogtop"><h2 id="shopTitle">校园超市三分店</h2><button class="icon" data-close title="关闭" aria-label="关闭"><i data-icon="X"></i></button></div>
  <div id="marketMap"></div>
@@ -102,7 +105,7 @@
   <section class="keys">
    <h3><i data-icon="Keyboard"></i>键盘与鼠标</h3>
    <dl>
-    <dt>移动</dt><dd><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd></dd>
+    <dt>移动与横移</dt><dd><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd></dd>
     <dt>转动视角</dt><dd>拖动鼠标</dd>
     <dt>步行 / 跑步</dt><dd>按住 <kbd>Shift</kbd> 或按 <kbd>R</kbd> 切换</dd>
     <dt>开关浴帘、厕门</dt><dd><kbd>E</kbd> 或 <kbd>1</kbd></dd>
@@ -112,12 +115,15 @@
     <dt>操作提示</dt><dd><kbd>H</kbd></dd>
     <dt>关闭弹窗或退出漫游</dt><dd><kbd>Esc</kbd></dd>
    </dl>
-   <p>数字键和小键盘都能用。小键盘请开启 Num Lock。</p>
+   <p>按 W 沿画面正中走，A、D 横移，S 后退。小键盘请开启 Num Lock。</p>
   </section>
   <section class="touchGuide">
    <h3><i data-icon="Smartphone"></i>触屏操作</h3>
-   <p>横屏时，左手推摇杆移动，右手拖动画面转头。摇杆持续推到最外圈就会跑，收回减速。也可以点摇杆左上方的跑步键切换。</p>
-   <p>右下方可以跳跃和蹲下。走近欣三的隔间，点亮起的按钮开关浴帘或厕门。离开门口再关门。</p>
+   <p>点右上角「横屏」，把手机横过来。点「还原」恢复自动方向。</p>
+   <p>左手向上推摇杆直行，右手拖动画面转头。持续推到外圈或点左上方的跑步键加速。</p>
+   <p>蹲下时可直接跳跃。靠近隔间时，点交互键开关浴帘或厕门。</p>
+   <label id="followSetting"><input type="checkbox" id="walkFollow">第三人称自动跟随转向</label>
+   <p>开启后，向侧后方移动时镜头跟转。第一人称始终手动转头。</p>
    <button type="button" id="walkFull" class="primary"><i data-icon="Maximize" data-size="16"></i><span>全屏漫游</span></button>
   </section>
  </div>

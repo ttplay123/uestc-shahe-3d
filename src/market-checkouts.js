@@ -147,7 +147,7 @@ export function marketCounters(kit){
    else if(kind==='spring')chiller(item);
    else if(kind==='divider'||kind==='pillar'){
      const f=frame(x,v);
-     f.box(0,0,h/2,w,h,d,kind==='pillar'?'#fffdf6':oak);
+     f.box(0,0,h/2,w,h,kind==='pillar'?d+.004:d,kind==='pillar'?'#fffdf6':oak);
      f.box(0,0,.057,w+.018,.116,d+.023,'#817b75');
      if(kind==='pillar'){
        f.child(0,0,Math.PI).panel('noSmoking',0,d/2+.004,1.953,.25,.251);

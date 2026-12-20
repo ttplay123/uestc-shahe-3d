@@ -30,7 +30,8 @@ function trace(path,run,stick,fps){
  let p=points[0];
  for(const b of points.slice(1)){
    let yaw=bearing(p,b);
-   control.reset();
+   // A right-hand pan changes the view while the left thumb is still down.
+   control.turn();
    for(let i=0;d2(p,b)>.001;i++){
      assert.ok(i<fps*12,'timed out at '+local(p));
      const pace=insideMarket(...local(p))?marketPace:1;

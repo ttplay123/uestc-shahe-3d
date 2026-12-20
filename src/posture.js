@@ -5,7 +5,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const ease=t=>t*t*(3-2*t);
 const g=9.81;
 export function posture(){
- let crouched=false,bend=0,t=-1,launch=0,settle=0;
+ let crouched=false,bend=0,t=-1,launch=0,settle=0,push=.099,startBend=0;
  function reset(){crouched=false;bend=0;t=-1;launch=settle=0}
  function crouch(){
    if(t>=0)return false;
@@ -13,27 +13,31 @@ export function posture(){
    return true
  }
  function jump(headroom=Infinity){
-   if(t>=0||settle>0||crouched||bend>.14)return false;
+   if(t>=0||settle>0)return false;
    const rise=Math.min(.324,headroom-body.height-.068);
    if(rise<.13)return false;
+   // A crouched student has already loaded their legs. Use a single
+   // extension in place of an extra dip, then enter the same flight.
+   startBend=bend;push=.099+.055*startBend;crouched=false;
    launch=Math.sqrt(2*g*rise);t=0;
    return true
  }
  function update(dt,headroom=Infinity){
    const h=clamp(dt,0,.1);
-   bend=clamp(bend+(crouched?1:-1)*h/.235,0,1);
+   if(t<0)bend=clamp(bend+(crouched?1:-1)*h/.235,0,1);
    let lift=0,air=0,load=0;
    if(t>=0){
      // Brief knee flexion before push-off, followed by a ballistic arc.
      t+=h;
-     const flight=t-.099;
-     if(flight<0)load=.087*Math.sin(Math.PI*t/.099);
+     const flight=t-push;
+     bend=startBend*clamp(1-t/push,0,1);
+     if(flight<0)load=.087*(1-startBend)*Math.sin(Math.PI*t/push);
      else{
        const cap=Math.max(0,headroom-body.height-.048);
        const y=flight*(launch-.5*g*flight);
        lift=Math.min(y,cap);
        if(y>cap&&g*flight<launch){
-         launch=Math.sqrt(2*g*cap);t=.099+launch/g
+         launch=Math.sqrt(2*g*cap);t=push+launch/g
        }
        if(lift<=0&&flight>.01){
          settle=.179;t=-1;lift=0

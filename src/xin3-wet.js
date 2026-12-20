@@ -83,7 +83,7 @@ function stoneSink(q,item,short){
  const {v:z,t,w}=item,x=short?2.855:.445,s=short?-1:1;
  // Open trough with real void below, vertical supports and a continuous foot strip.
  b(x,z,.647,w,.079,t,stone,F.stone);
- b(x+s*.308,z,.748,.069,.255,t,'#6c6d68',F.stone);
+ b(x+s*.308,z,.748,.069,.255,t-.087,'#6c6d68',F.stone);
  b(x-s*.295,z,.823,.082,.426,t,stone,F.stone);
  b(x+s*.414,z,.036,.338,.072,t+.024,'#393c3a',F.stone);
  for(const u of [-1,1])b(x,z+u*(t/2-.022),.737,w,.26,.043,stone,F.stone);
@@ -239,7 +239,7 @@ function mopCorner(q){
  r(.182,z+.074,.92,.408,z+.074,.92,.035);
  r(.401,z+.074,.921,.401,z+.074,.85,.029);
  ring(.258,z+.176,.922,.371,'#2b363c',half,F.plain);
- for(let j=0;j<6;j++)b(.195+j*.025,z+.114,1.169,.039,.438,.132,j%2?'#779495':'#496674',F.fabric,0,0,.048);
+ for(let j=0;j<6;j++)b(.195+j*.025,z+.114+(j%2)*.006,1.169,.039,.438,.132,j%2?'#779495':'#496674',F.fabric,0,0,.048);
  drain(q,.898,-4.064,.133,.147)
 }
 function cubicle(q,z){
@@ -268,8 +268,8 @@ function toilets(q,items){
  mopCorner(q);
  const z=-2.077,t=3.57;
  b(.469,z,.07,.716,.14,t,'#d4cdbb',F.wet);
- b(.708,z,.185,.242,.229,t,tile,F.tile);
- b(.709,z,.304,.081,.01,t,black,F.stone);
+ b(.708,z,.185,.242,.229,t-.012,tile,F.tile);
+ b(.709,z,.304,.081,.01,t-.018,black,F.stone);
  b(.36,z,.149,.461,.014,t-.047,'#c9c4b4',F.tile);
  drain(q,.391,-2.152,.148,.124,.161);
  r(.178,-3.816,.894,.178,-.247,.894,.036,alu);
@@ -286,7 +286,7 @@ function toilets(q,items){
  r(3.719,-4.821,1.079,3.719,-.206,1.079,.037);
  for(const item of items.filter(a=>a.name==='toiletWall')){
    b(3.225,item.v,1.181,item.w,2.094,.037,'#b9a182',F.wood);
-   b(3.225,item.v,.165,item.w,.061,.054,steel,F.metal);
+   b(3.225,item.v,.163,item.w+.009,.061,.054,steel,F.metal);
    b(2.586,item.v,1.186,.062,2.103,.059,'#9c896e',F.wood)
  }
  for(const z of stalls)cubicle(q,z)

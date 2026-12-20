@@ -63,7 +63,7 @@ export function stock(kit){
    for(let j=0;j<count;j++){
      const y=base+step*j;
      box(0,front*.52,y,w-.008,thickness,front+.012,isWood?wood:steel);
-     box(0,front+.006,y-.016,w,.025,.029,isWood?'#794420':edge);
+     box(0,front+.006,y-.016,w-.071,.025,.029,isWood?'#794420':edge);
      if(bags){
        for(const h of [.032,.097])box(0,front+.012,y+h,w,.007,.012,'#867863');
        if(!low)for(let k=0;k<w/.121;k++)box(k*.121-w/2+.023,front+.012,y+.063,.006,.082,.011,'#998c77')
@@ -160,16 +160,18 @@ export function stock(kit){
    const span=az?d:w,depth=az?w:d;
    const {box}=f;
    if(kind==='ice'){
-     box(0,-.093,h*.5,span,h,depth-.236,'#596669');
+     // Between the plinth and crown. Their exposed end faces must not
+     // compete with the case for the same depth when viewed along the aisle.
+     box(0,-.093,(h+.154)/2,span-.012,h-.474,depth-.236,'#596669');
      stockFace(f,span,h,depth,'ice',6);return
    }
    const double=sides.length===2,wooden=kind==='bread'||kind==='sundries';
-   box(0,0,.053,span,.106,depth,dark);
-   box(0,0,h*.5,span-.028,h,depth*.5,wooden?'#6e4d35':'#787974');
-   box(0,0,h-.014,span,.029,depth,wooden?'#955d34':'#b9b5a6');
+   box(0,0,.053,span-.008,.106,depth-.008,dark);
+   box(0,0,h*.5+.04,span-.045,h-.122,depth*.5,wooden?'#6e4d35':'#787974');
+   box(0,0,h-.014,span-.006,.029,depth-.004,wooden?'#955d34':'#b9b5a6');
    if(double||kind==='household'||kind==='noodles')topStock(f,kind,span,h,depth);
    for(const s of [-1,1]){
-     box((span/2-.017)*s,0,h*.5,.034,h,depth,wooden?dark:steel);
+     box((span/2-.017)*s,0,h*.5+.04,.034,h-.122,depth,wooden?dark:steel);
      if(!double)continue;
      const cap=f.child(s*span/2,0,Math.PI/2*s);
      if(end&&s===-1)cap.panel(5,0,.01,h*.5,depth-.006,h-.03);

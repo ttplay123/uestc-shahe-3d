@@ -59,7 +59,7 @@ export async function student(scene){
  avatar.traverse(x=>{x.layers.enable(shopLayer);x.layers.enable(dormRenderLayer)})
  avatar.visible=false
  const drive=locomotion(actor)
- let facing=0,age=0,low=0,previous=null,finalH=0,timer=0
+ let facing=0,age=0,low=0,previous=null,finalH=0,timer=0,lastNight=null
  const disable=()=>{
    avatar.visible=false;previous=null;clearTimeout(timer)
    if(document.body.dataset.figure!=='hidden')document.body.dataset.figure='hidden'
@@ -103,10 +103,15 @@ export async function student(scene){
    previous=point
    const night=hemi?.intensity<.91
    const inside=step<-.73||insideDorm(point)||inHall(point)||inGui(point)||point[0]<-297&&point[0]>-351&&insideMarket(...xin.store.local(point))
-   soft.value=night?(inside?.64:.33):inside?.15:.041
+   // Ease the bounce at a threshold. A one-frame change is especially
+   // visible in the dark when walking back and forth across a doorway.
+   const bounce=night?(inside?.64:.33):inside?.15:.041
+   soft.value=reset||night!==lastNight?bounce:bounce+(soft.value-bounce)*Math.exp(-h*10)
+   if(Math.abs(soft.value-bounce)<.001)soft.value=bounce
+   lastNight=night
    const desc=stance.jumping?'jump':stance.crouched?'crouch':speed?(running?'jog':'walk'):'idle'
    if(document.body.dataset.figure!==desc)document.body.dataset.figure=desc
-   const moving=!!(stance.changing||state.settling||speed||Math.abs(low-target)>.001||Math.abs(wrap(aim-facing))>.002||age>0)
+   const moving=!!(soft.value!==bounce||stance.changing||state.settling||speed||Math.abs(low-target)>.001||Math.abs(wrap(aim-facing))>.002||age>0)
    // Render idle breathing at a lower rate. Never drive autonomous movement on a hidden tab.
    if(!moving&&continuous&&redraw&&!document.querySelector('dialog[open]')&&document.visibilityState==='visible'){
      clearTimeout(timer)

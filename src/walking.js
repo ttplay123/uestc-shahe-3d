@@ -1,37 +1,37 @@
 import {westCeiling,gateSlide} from './west-layout.js';
 import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
 import {canWalk,contains,perimeterStep} from './routes.js';
-import {hallLocal,hall,inHall} from './hall.js';
+import {hallLocal,hall,inHall,rear} from './hall.js';
 import {tunnel,tunnelLocal,levelAt} from './passage.js';
 import {bridgeZ,travelSurface,pavementLayer,underside,pavementSlide,xinStepSlide} from './crossings.js';
-import {insideMarket} from './market-plan.js';
-import {dormHeight,dormSurface,dormCeiling,insideDorm,dormPace,armLength,lobbyGuide,stairWeight} from './xin3-plan.js';
+import {insideMarket,shopSpace} from './market-plan.js';
+import {dormSpace,dormHeight,dormSurface,dormCeiling,insideDorm,dormPace,armLength,lobbyGuide,stairWeight} from './xin3-plan.js';
 import {data,height,xin} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
-import {guiLevel,guiCeiling} from './gui.js';
+import {guiLevel,guiCeiling,gui,inGui} from './gui.js';
 import {inCovered} from './covered.js';
 import {libraryLevel} from './library-layout.js';
 import {xinLevel,xinCeiling} from './xin-layout.js';
 
-import {makeMotor,WALK,RUN} from './motor.js';
+import {makeMotor,WALK,RUN,smooth,clamp} from './motor.js';
 export const walkingSpeed=WALK,runningSpeed=RUN,marketPace=.65;
 
 // A 105px pad has only ~32px of thumb travel. Suppress small lateral errors
 // without a discontinuity when the user deliberately rolls into a diagonal.
 export function stickAxes(x,y,radius){
  const length=Math.hypot(x,y);
- if(length<=radius*.17)return [0,0];
- const speed=Math.min(1,(length/radius-.17)/.83);
+ if(!(radius>0)||length<=radius*.19)return [0,0];
+ const speed=Math.min(1,(length/radius-.19)/.81);
  const ax=Math.abs(x),ay=Math.abs(y);
  const slope=Math.min(ax,ay)/Math.max(ax,ay);
- const t=Math.min(1,Math.max(0,(slope-.25)/.38));
+ const t=Math.min(1,Math.max(0,(slope-.34)/.41));
  const cross=t*t*(3-2*t);
  if(ax<ay)x*=cross;else y*=cross;
  const scale=speed/Math.hypot(x,y);
  return [x*scale||0,y*scale||0]
 }
 
-// A held direction uses the bearing at the start of that gesture, not the rotating lens.
+// Keyboard and touch share the same screen-relative motor.
 export function steering(){return makeMotor(advance)}
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
@@ -58,6 +58,37 @@ export function footLevel(p){
 export const groundLevel=p=>dormHeight(p)??(xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||entryLevel(entryAt(p),true)||walkHeight(p));
 const nextSurface=(p,h)=>dormSurface(p,h)??travelSurface(p,h);
 
+// In an aisle the opposite wall can be just a few centimetres away.
+// A ring of probes there measures both walls. Instead resolve contact
+// on the building's own axes, retaining the full parallel displacement
+// and only the legal part of the component into the wall.
+function indoorAxis(p){
+ if(insideDorm(p))return xin.home.az;
+ if(p[0]<-297&&p[0]>-351&&insideMarket(...xin.store.local(p)))return xin.store.az;
+ if(inHall(p))return rear.az;
+ if(inGui(p))return gui.axis
+}
+function slideIndoor(p,q,axis,next,legal){
+ const dx=q[0]-p[0],dy=q[1]-p[1],c=Math.cos(axis),s=Math.sin(axis);
+ const a=dx*c+dy*s,b=dx*s-dy*c;
+ const along=[a*c,a*s],across=[b*s,-b*c];
+ const parts=Math.abs(a)>Math.abs(b)?[along,across]:[across,along];
+ let start=p;
+ for(const [x,y] of parts){
+   if(x*x+y*y<1e-16)continue;
+   const test=t=>next([start[0]+x*t,start[1]+y*t]);
+   const end=test(1);
+   if(legal(end)){start=end;continue}
+   let lo=0,hi=1,hit=start;
+   for(let j=0;j<7;j++){
+     const mid=(lo+hi)/2,r=test(mid);
+     if(legal(r)){lo=mid;hit=r}else hi=mid
+   }
+   start=hit
+ }
+ return start
+}
+
 // Bound substeps even on slow devices, so a sprint cannot skip over a rail or a thin wall.
 export function advance(start,theta,forward,side,dt,running){
  // Give the thumb room to turn between the 1.1–1.5 m shelf aisles.
@@ -75,6 +106,12 @@ export function advance(start,theta,forward,side,dt,running){
    const q=next(lobbyGuide(p,[p[0]+x,p[1]+y]));
    if(legal(q))p=q;
    else {
+     const axis=indoorAxis(p);
+     if(axis!==undefined){
+       const step=slideIndoor(p,q,axis,next,legal);
+       if(step===p)break;
+       p=step;continue
+     }
      const across=height===0&&(pavementSlide(p,q)??xinStepSlide(p,q)??gateSlide(p,q,legal));
      if(across){
        const alongTread=next(across);
@@ -132,62 +169,114 @@ export function cameraCeiling(p){
  return Math.min(cap,guiCeiling(p),xinCeiling(p),westCeiling(p))
 }
 export const reach=4.32;
-export function followCamera(position,theta,pitch,desired=reach,stance){
+// Start adjusting on the approach to a narrow door. The body and the
+// trailing eye will cross the actual threshold at different times.
+function approachWeight([x,v],half){
+ return 1-smooth(0,3.48,Math.hypot(Math.max(0,Math.abs(x)-half),v))
+}
+export function dormApproach(p){
+ if(insideDorm(p))return 1;
+ if(Math.abs(p[0]-xin.home.center[0])>7||Math.abs(p[1]-xin.home.center[1])>7)return 0;
+ return approachWeight(xin.home.local(p),1.6)
+}
+function marketApproach(p){
+ if(p[0]>=-297||p[0]<=-351)return 0;
+ const q=xin.store.local(p);
+ return insideMarket(...q)?1:approachWeight(q,1.3)
+}
+// Measure the usable boom on the full ray. A soft outer envelope on
+// indoor walls starts retracting the lens before it rounds a door jamb.
+// The hard inner radius still wins immediately, including on a fast turn.
+function spaceAt(q,r,dorm){
+ return dorm?dormSpace(q,true,r):shopSpace(...xin.store.local(q),r)
+}
+function shoulderRoom(q,dorm){
+ const min=dorm?.135:.16,max=.535;
+ if(spaceAt(q,max,dorm)!==false)return 1;
+ let lo=min,hi=max;
+ for(let i=0;i<9;i++){
+   const mid=(lo+hi)*.5;
+   if(spaceAt(q,mid,dorm)===false)hi=mid;else lo=mid
+ }
+ return (lo-min)/(max-min)
+}
+export function followCamera(position,theta,pitch,extension=reach,stance,previous,dt=0){
  const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position);
+ let desired=reach;
  const liftBody=(stance?.lift||0)-(stance?.drop||0);
  const eye=level+1.29+liftBody*.74;
  const dorm=insideDorm(position),stairs=dorm?stairWeight(position):0;
- if(dorm)desired=Math.min(desired,armLength(position));
- // Limit the sightline to the top of the head under beams and lintels.
- // On a climbing flight the camera must follow onto the first tread before
- // the head passes above the corridor ceiling, not look through the slab.
- const overhead=dorm?cameraCeiling(position):Infinity;
- const sight=dorm?Math.min(level+1.829+liftBody,overhead-.011):eye;
- let pt=position,dist=0,maxSlope=Infinity,prior=level;
- // A swept arm clips against the first obstacle. It cannot jump through a thin window frame.
- const test=d=>{
-   const q=[position[0]-s*d,position[1]-c*d];
-   return nextSurface(q,prior)
- };
- const n=Math.ceil(desired/.15);
- for(let i=1;i<=n;i++){
-   let d=desired*i/n,q=test(d);
-   const free=p=>canWalk(p,true)&&Math.abs(groundLevel(p)-prior)<.5;
+ const entry=dormApproach(position),shop=marketApproach(position);
+ const inside=Math.max(entry,shop);
+ if(entry)desired=Math.min(desired,reach+(armLength(position)-reach)*entry);
+ if(shop)desired=Math.min(desired,reach+(2.48-reach)*shop);
+ const overhead=entry?cameraCeiling(position):Infinity;
+ // In the low dead-end below the stairs the safe aim is just above
+ // standing height. Do not extrapolate a few centimetres of beam
+ // clearance at the pivot into a steep dive at the other end.
+ const safe=level+1.729+.1*smooth(.14,.42,level);
+ const sight=entry?Math.min(safe+liftBody,overhead-.011):eye;
+ const samples=[];
+ let pt=position,dist=0,maxSlope=Infinity,prior=level,usable=desired;
+ const test=(d,h)=>nextSurface([position[0]-s*d,position[1]-c*d],h);
+ const free=q=>canWalk(q,true)&&Math.abs(groundLevel(q)-prior)<.5;
+ const interval=inside?.09:.137;
+ for(let i=1;dist<desired;i++){
+   let d=Math.min(desired,interval*i),q=test(d,prior);
    const blocked=!free(q);
    if(blocked){
      let lo=dist,hi=d;
-     for(let j=0;j<4;j++){
+     for(let j=0;j<7;j++){
        const mid=(lo+hi)*.5;
-       if(free(test(mid)))lo=mid;else hi=mid
+       if(free(test(mid,prior)))lo=mid;else hi=mid
      }
-     if(lo<=dist+.002)break;
-     d=lo;q=test(d)
+     if(lo<=dist+.0005)break;
+     d=lo;q=test(d,prior)
    }
    const cap=cameraCeiling(q);
    if(dorm&&stairs<.01&&dist>.16&&cap<sight-.08)break;
+   if(inside&&d<usable){
+     const freeRoom=shoulderRoom(q,entry);
+     usable=Math.min(usable,d+(desired-d)*freeRoom)
+   }
    pt=q;dist=d;prior=groundLevel(pt);
    maxSlope=Math.min(maxSlope,(cap-sight)/d);
-   if(blocked)break
+   samples.push({dist,pt,h:prior,slope:maxSlope});
+   if(blocked||dist>=usable)break
  }
- // When the character turns with their back against a wall, look over their shoulder
- // from above. Never remove the character or put the lens inside the head.
- const tight=Math.max(0,Math.min(1,(3.18-dist)/2.77));
- const lift=tight*tight*(3-2*tight);
- const rise=Math.tan(Math.min(.9,Math.max(-.26,.285-pitch*.82)))*dist;
- // Keep the avatar in view when the trailing camera is over a lower stair.
- const ideal=eye+rise+Math.max(-.275,(prior-level)*.72);
- // At the low fire-door soffit the first sample can change from flat to
- // rising between frames. Hold the boom under the beam until the student
- // is clear too, rather than extrapolating that first slope to full reach.
+ const allowed=Math.min(extension,usable,dist);
+ let length=allowed;
+ if(dt>0&&previous&&previous.dist<allowed){
+   const diff=allowed-previous.dist;
+   if(diff>.002)length=previous.dist+Math.min(diff*(1-Math.exp(-dt*8.5)),dt*3.65)
+ }
+ if(length<dist){
+   // Reuse the swept samples, including the storey on each stair tread.
+   let i=samples.length-1;
+   while(i>=0&&samples[i].dist>length)i--;
+   const last=samples[i],h=last?.h??level;
+   const q=test(length,h);
+   if(canWalk(q,true)&&Math.abs(groundLevel(q)-h)<.5){
+     dist=length;pt=q;prior=groundLevel(pt);
+     maxSlope=dist>0?Math.min(last?.slope??Infinity,(cameraCeiling(pt)-sight)/dist):Infinity
+   }else{
+     pt=last?.pt??position;dist=last?.dist??0;prior=h;maxSlope=last?.slope??Infinity
+   }
+ }
  const cap=dist>0?sight+maxSlope*dist:cameraCeiling(position);
- const limit=stairs?Math.min(cap,overhead+(1-stairs)*.68+Math.max(0,overhead-level-1.98)):cap;
- // In the stairwell a short, level boom fits under the next return
- // flight. Keep its height and aim independent of individual stair treads.
- const normal=ideal*(1-lift)+(level+3.07+liftBody*.34)*lift;
- const compact=level+1.938+liftBody*.55+Math.max(-.26,Math.min(.34,(prior-level)*.37))+
-   Math.max(-.23,Math.min(.29,-pitch*.43))+.48*Math.max(0,1-dist);
- const y=Math.min(limit,Math.max(prior+1.05,normal+(compact-normal)*stairs));
- const angle=Math.atan2(eye-y-.104*stairs,dist+lift*.46);
- return {pt,y,dist,pitch:angle,wide:lift,limit,stairs}
-
+ const limit=Math.min(cap,cameraCeiling(pt),overhead+Math.max(0,overhead-level-1.98));
+ // A shortening arm should not pivot to a bird's-eye view. Hold a
+ // shoulder-height horizon when confined, with no distance-driven zoom.
+ const tight=1-smooth(1.15,3.8,dist);
+ const slope=clamp((prior-level)*.35,-.24,.29);
+ const compact=level+1.99+liftBody*.83+slope+clamp(-pitch*.42,-.16,.37)-.157*(1-smooth(.13,.52,dist));
+ const rise=Math.tan(clamp(.285-pitch*.82,-.26,.9))*dist;
+ const ideal=eye+rise+Math.max(-.275,(prior-level)*.72);
+ const weight=Math.max(inside,tight);
+ const height=ideal+(compact-ideal)*weight;
+ const y=Math.min(limit,Math.max(prior+1.05,height));
+ const normal=Math.atan2(eye-y,Math.max(.7,dist))-.04;
+ const close=clamp(-.217+pitch*.84,-1.13,.72);
+ const aim=normal+(close-normal)*Math.max(tight,stairs,inside);
+ return {pt,y,dist,pitch:aim,wide:tight,limit,stairs,extending:length+.002<allowed}
 }

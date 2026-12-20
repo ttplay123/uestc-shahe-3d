@@ -86,12 +86,12 @@ export function underpass(plane,glowing,lamps){
  q(mid,0,-1.25,length,.28,width+.2,'#aeaca3',glowing);
  for(const s of [-1,1]){
    q(mid,s*2.04,low+.009,length,.02,.243,'#393d39',glowing);
-   q(mid,s*2.26,low+.096,length,.195,.219,'#a49c84',glowing);
+   q(mid,s*2.26,low+.096,length-.032,.195,.219,'#a49c84',glowing);
    q(mid,s*2.333,low+1.036,length,1.917,.084,'#c0b49a',glowing);
-   q(mid,s*2.302,low+1.906,length,.082,.102,'#323333',glowing);
-   q(mid,s*2.331,low+2.282,length,.66,.12,'#aaaead',glowing);
+   q(mid,s*2.302,low+1.906,length-.038,.082,.102,'#323333',glowing);
+   q(mid,s*2.331,low+2.282,length-.018,.66,.12,'#aaaead',glowing);
    q(mid,s*2.159,low+2.679,length,.156,.433,'#636867',glowing);
-   q(mid,s*2.012,low+2.92,length,.333,.116,'#989f9e',glowing);
+   q(mid,s*2.012,low+2.92,length-.03,.333,.116,'#989f9e',glowing);
    q(mid,s*2.148,low+3.1,length,.134,.422,'#737976',glowing)
  }
  for(let x=tunnel.left;x<end;x+=1.1){

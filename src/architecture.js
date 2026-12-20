@@ -250,8 +250,11 @@ export function architecture(scene,low,reflection,signs,leaf){
      }
      if(l>14&&['dorm','hall','office','cafe'].includes(style)){
        const count=Math.min(n,14);
+       // The standard dormitory belt projects through the market's
+       // suspended ceiling on the west wing. Keep its profile outside.
+       const shopSide=b.id==='B05'&&[p,q].every(pt=>Math.abs(xin.store.local(pt)[0]+12.36)<.20);
        for(let z=1;z<count;z++){
-          segment(p,q,h*z/n-.055,style==='dorm'?1.22:.48,.18,style==='dorm'?'#d7d4c8':'#ebe6d8');
+          segment(p,q,h*z/n-.055,shopSide&&z===1?.5:style==='dorm'?1.22:.48,.18,style==='dorm'?'#d7d4c8':'#ebe6d8');
           if(style==='dorm')segment(p,q,h*z/n+.83,1.22,.07,'#777d7a');
        }
        if(style==='dorm'||style==='office'){

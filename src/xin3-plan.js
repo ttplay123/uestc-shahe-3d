@@ -39,9 +39,9 @@ export function fittings(n,side){
 }
 export const stalls=Array.from({length:5},(_,i)=>V+.126+i*.936);
 export const showers=Array.from({length:3},(_,i)=>U-.154-i*1.194);
-// Three separate housings with two 97 cm clear lanes. The lobby and
-// the floor guide share these positions with the collision model.
-export const lobbyGates={centres:[-1.205,0,1.205],lane:.6025,v:-2.62,w:.232,t:1.38};
+// Four readers across a 3.08 m lobby. Share the clear openings with
+// geometry, the map and movement. Zero is on the glass door centreline.
+export const lobbyGates={centres:[-1.41,-.47,.47,1.41],lanes:[-.94,0,.94],v:-2.62,w:.188,t:1.414};
 export const partitions=Array.from({length:P.floors},(_,i)=>
  ends.map(e=>roomPanels(i+1,e,stalls,showers,P.stall)));
 export function resetDorm(){closePanels(partitions.flat(2))}
@@ -63,19 +63,28 @@ export function animateDorm(dt,p){
  const [x,v]=home.local(p);
  return tickPanels(dt,floorOf(p),x,v)
 }
-// Funnel only a head-on approach to the middle post toward the nearest
-// free lane. Lateral input remains manual and the posts are always solid.
+// A straight approach through a clear lane stays perfectly straight.
+// Help only on the short apron at the ends of the readers: there is
+// less width between the outer glass doors than between the side lanes.
 export function lobbyGuide(from,to){
  if(from[2]||!nearDorm(from))return to;
  const [x,v]=home.local(from);
- if(Math.abs(x)>.99||v>-.05||v< -5.14)return to;
+ if(Math.abs(x)>1.42||v>.12||v< -5.14)return to;
  const [u,z]=home.local(to),dv=z-v;
- if(Math.abs(dv)<1e-8||Math.abs(u-x)>.43*Math.abs(dv))return to;
+ if(Math.abs(dv)<1e-8||Math.abs(u-x)>.32*Math.abs(dv))return to;
  const g=lobbyGates,approach=(g.v-v)*Math.sign(dv)-g.t/2;
- if(approach>1.49||approach<-.18)return to;
- const s=Math.abs(x)>.055?Math.sign(x):-Math.sign(dv);
- const limit=Math.abs(dv)*.81;
- return home.at(u+Math.max(-limit,Math.min(limit,s*g.lane-u)),z)
+ let goal=u;
+ if(approach>=-g.t&&approach<1.72){
+   const lane=g.lanes.reduce((a,b)=>Math.abs(x-a)<Math.abs(x-b)?a:b);
+   const clear=g.lanes[2]/2-g.w/2-body.radius-.008;
+   if(Math.abs(u-lane)>clear)goal=lane+Math.sign(u-lane)*clear
+ }else if(dv>0&&v>-1.18&&Math.abs(u)>.68)goal=Math.sign(u)*.68;
+ if(goal===u)return to;
+ const limit=Math.abs(dv)*.59;
+ const dx=Math.max(-limit,Math.min(limit,goal-u));
+ // Stay on the same walking speed while bending round the end of a post.
+ const scale=Math.hypot(u-x,dv)/Math.hypot(u+dx-x,dv);
+ return home.at(x+(u+dx-x)*scale,v+dv*scale)
 }
 const uses={115:'保洁员',117:'配电房',119:'值班室',116:'值班员'};
 function layout(f){
@@ -209,9 +218,12 @@ export function dormCeiling(p){
    const edge=Math.min(v-U,V-v);
    return storey(n)+Math.min(P.ceiling-.19,2.043+Math.max(0,edge-.39)*.79)
  }
- const strip=v<U&&ends.some(e=>Math.abs(e.D(x)-P.wash)<.252);
- const door=Math.abs(v-U)<.39||Math.abs(v-V)<.39||Math.abs(v)<.35&&Math.abs(x)<1.6;
- return storey(n)+(strip?2.011:door?2.034:P.ceiling-.19)
+ // Roll off to a header over the approach. The safe height at the
+ // doorway stays unchanged, including the PVC screen between wet rooms.
+ const gap=Math.min(Math.abs(v-U)-.39,Math.abs(v-V)-.39,
+   Math.abs(x)<1.6?Math.abs(v)-.35:Infinity);
+ const strip=v<U?Math.min(...ends.map(e=>Math.abs(e.D(x)-P.wash))):Infinity;
+ return storey(n)+Math.min(P.ceiling-.19,2.034+.79*Math.max(0,gap),2.011+.79*Math.max(0,strip-.252))
 }
 export function stairWeight(p){
  const [x,v]=home.local(p);
@@ -221,8 +233,9 @@ export function stairWeight(p){
 }
 export function armLength(p){
  const [x,v]=home.local(p),stair=stairWeight(p);
- const close=(v<U||v>V&&Math.abs(x)>2&&!(x>=P.wing&&x<=P.windows));
- const length=close&&!stair?1.82:2.747;
+ const side=ends.some(e=>e.D(x)<(v>V?P.wc:P.bath)+.24);
+ const wet=side?clamp((Math.max(U-v,v-V)+.87)/1.27):0;
+ const length=2.6-.91*wet*wet*(3-2*wet);
  return length+(1.52-length)*stair
 }
 
@@ -271,18 +284,21 @@ function borders(n){
 }
 const solids=rooms.map((_,i)=>[...borders(i+1),...fixtures[i].flat(),...hallwayItems[i]]);
 const squared=t=>Math.max(0,t)**2;
-export function dormSpace(p,eye=false){
+export function dormSpace(p,eye=false,radius){
  const tagged=dormLayer(p[2]);
  if(!nearDorm(p))return tagged?false:undefined;
  const [x,v]=home.local(p),n=floorOf(p);
  const entry=Math.abs(x)<1.64&&v>=0&&v<1.87;
  if(!footprint(x,v)&&!entry)return tagged?false:undefined;
  if(!tagged&&p[2])return false;
- const r=eye?.135:body.radius;
+ const r=radius??(eye?.135:body.radius);
  if(x<L+.134+r||x>R-.134-r||v<B+.128+r||v>P.stop-r)return false;
  if(v>0&&x<P.windows&&x<P.wing)return false;
  if(entry&&n!==1)return false;
- if(entry&&v<1.58&&Math.abs(x)>1.02-r)return false;
+ // Round the two ends of the glass-door throat. Without the inner
+ // radius, a tiny turn across v=0 can lose half a metre of camera space.
+ if(n===1&&Math.abs(x)<1.65&&v<1.58+r&&v>-r&&
+    squared(1.02-Math.abs(x))+squared(Math.max(-v,v-1.58))<r*r)return false;
  if(v>V){
    const wing=x>=P.wing&&x<=P.windows,door=n===1&&Math.abs(x)<1.62;
    if(!wing&&!door&&x>P.wing&&x<R-P.wc)return false
