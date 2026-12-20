@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {data,places,d2,match,list,lerpXY} from '../src/places.js';
@@ -96,7 +97,7 @@ test('The fixed window, single red storefront, seating and railing are solid on 
    const pos=f.at(x,1.41);
    assert.ok(!approachingDoor(pos,-f.az,groundLevel(pos)));
    const stop=advance(pos,-f.az,1,0,1,true);
-   assert.ok(f.local(stop)[1]>.87&&!inGui(stop))
+   assert.ok(f.local(stop)[1]>.45+body.street-.001&&!inGui(stop))
  }
  const blocked=p=>assert.ok(!canWalk(p)&&!canWalk(p,true),p.toString());
  for(const {face,lo,hi,posts} of bays){
@@ -202,7 +203,7 @@ test('At both tunnel mouths the side wall, column, handrail and end cap stop a s
      for(const d of [1.1,2.9,6.8,10,16.5]){
        const inside=tunnelWorld(along(d));
        const strike=advance(inside,Math.PI/2-tunnel.az,0,side,.65,true);
-       assert.ok(Math.abs(tunnelLocal(strike)[1])<portal.rail-.42);
+       assert.ok(Math.abs(tunnelLocal(strike)[1])<portal.rail-body.street);
        for(const eye of [false,true]){
          for(const w of [portal.rail,portal.post,portal.wall,portal.wall+portal.cap]){
            assert.ok(!canWalk(tunnelWorld(along(d),side*w),eye))
@@ -211,7 +212,7 @@ test('At both tunnel mouths the side wall, column, handrail and end cap stop a s
        const exterior=tunnelWorld(along(d),side*3.54);
        if(!canWalk(exterior))continue;
        const blocked=advance(exterior,Math.PI/2-tunnel.az,0,-side,.64,true);
-       assert.ok(Math.abs(tunnelLocal(blocked)[1])>portal.wall+portal.cap+.41);
+       assert.ok(Math.abs(tunnelLocal(blocked)[1])>portal.wall+portal.cap+body.street-.001);
        for(let k=0;k<24;k++){
          const cam=followCamera(blocked,k*Math.PI/12,0);
          assert.ok(canWalk(cam.pt,true)&&cam.y>groundLevel(blocked)+1)
@@ -220,7 +221,7 @@ test('At both tunnel mouths the side wall, column, handrail and end cap stop a s
      const end=tunnelWorld(along(0),side*portal.wall);
      if(canWalk(end)){
        const p=advance(end,Math.PI/2-tunnel.az,dir,0,.76,true);
-       assert.ok(dir*(tunnelLocal(p)[0]-along(0))<portal.setback-.42)
+       assert.ok(dir*(tunnelLocal(p)[0]-along(0))<portal.setback-body.street)
      }
    }
  }

@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {xin,places,data,d2,basis,lerpXY,match} from '../src/places.js';
@@ -111,9 +112,9 @@ test('Road centres stay clear including the turn beyond SF. The lookout ends at 
  }
  follow([nodes[132],nodes[287],nodes[286]],true);
  for(const run of [true,false]){
-   const stop=advance(lookout.center,-lookout.az,1,0,7,run);
+   const stop=advance(lookout.center,-lookout.az,1,0,26/(run?runningSpeed:walkingSpeed),run);
    const [u,v]=lookout.local(stop);
-   assert.ok(v<terrace.edge+.73&&v>terrace.edge+.42&&Math.abs(u)<.01);
+   assert.ok(v<terrace.edge+.73&&v>terrace.edge+body.street&&Math.abs(u)<.01);
    assert.equal(groundLevel(stop),terrace.h);
    assert.ok(canWalk(lookout.at(0,-1.85)));
    assert.ok(!canWalk(lookout.at(0,terrace.edge)));

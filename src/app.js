@@ -170,11 +170,28 @@ function connect(){
  };
  for(const b of all('[data-sun]'))b.onclick=()=>clock(Number(b.dataset.sun));
  if(!document.fullscreenEnabled)$('#fs').hidden=true;
- $('#fs').onclick=async()=>{try{
+ const fullButton=$('#walkFull');
+ fullButton.hidden=!document.fullscreenEnabled;
+ async function fullScreen(landscape){
+   try{
    if(document.fullscreenElement)await document.exitFullscreen();
-   else await document.documentElement.requestFullscreen()
- }catch{toast('当前浏览器未允许全屏')}};
- document.addEventListener('fullscreenchange',()=>setIcon($('#fs'),document.fullscreenElement?'Minimize':'Maximize',document.fullscreenElement?'退出全屏':'全屏'));
+   else {
+     await document.documentElement.requestFullscreen();
+     if(landscape&&matchMedia('(any-pointer:coarse)').matches){
+       // Some browsers only support this during a user-initiated full screen.
+       try{await screen.orientation?.lock?.('landscape')}catch{}
+     }
+   }
+   }catch{toast('当前浏览器未允许全屏')}
+ }
+ $('#fs').onclick=()=>fullScreen(false);
+ fullButton.onclick=()=>{$('#controlGuide').close();fullScreen(true)};
+ document.addEventListener('fullscreenchange',()=>{
+   const full=!!document.fullscreenElement;
+   setIcon($('#fs'),full?'Minimize':'Maximize',full?'退出全屏':'全屏');
+   fullButton.querySelector('span').textContent=full?'退出全屏':'全屏漫游';
+   if(!full){try{screen.orientation?.unlock?.()}catch{}}
+ });
  query.onfocus=()=>{if(lastPanel!=='explore')explore()};
  query.oninput=()=>{$('#cancelQuery').hidden=!query.value;if(query.value)panel.reset();explore()};
  query.onkeydown=e=>{
@@ -199,6 +216,7 @@ function connect(){
     if(e.key==='Escape'){
       if(rig.active)travel.stop();else if(!presets.hidden){presets.hidden=true;rig.dirty()}else close()
     }else if(e.target.matches('select,textarea,input'))return;
+    else if(e.code==='KeyH'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();openDialog($('#controlGuide'))}
     else if(e.key==='/'&&!rig.active){e.preventDefault();query.focus()}
     else if(e.target.matches('.item')&&['ArrowUp','ArrowDown'].includes(e.key)){
       e.preventDefault();
@@ -206,6 +224,7 @@ function connect(){
     }
  });
  $('#restartCampus').onclick=restartCampus;
+ $('#walkHelp').onclick=()=>openDialog($('#controlGuide'));
  $('#more').onclick=()=>openDialog($('#about'));
  $('#dataDownload').onclick=()=>{
    const payload=new Blob([JSON.stringify(data)],{type:'application/json'});
@@ -257,7 +276,7 @@ async function init(){
    },
    stopTour:()=>travel?.stop(),arrived:()=>travel.arrived(),journeyProgress:(...args)=>travel.journeyProgress(...args),
    exitCampus:()=>openDialog($('#exitCampus')),
-   walkState:state=>travel?.walkState(state),
+   walkState:state=>travel?.walkState(state),hint:text=>toast(text,1550),
    doorNotice:(door,idle)=>travel?.doorNotice(door,idle),
    resumeWalk:()=>travel.walk(walkStart())
  });

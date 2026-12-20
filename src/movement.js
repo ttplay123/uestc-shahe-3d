@@ -9,6 +9,26 @@ export function movement(rig,app){
  const toggle=(id,key)=>'<button id="'+id+'" class="walkToggle" aria-keyshortcuts="'+key+'"></button>';
  let startName='',lastState='';
  const notice=$('#entryNotice');
+ const use=$('#interact'),run=$('#sprintTouch'),bend=$('#crouchTouch'),jump=$('#jumpTouch');
+ const touch=matchMedia('(any-pointer:coarse)');
+ function padLayout(){
+   pad.hidden=rig.active!=='walk'||!touch.matches&&innerWidth>900
+ }
+ window.addEventListener('resize',padLayout);
+ touch.addEventListener('change',padLayout);
+ // Trigger on touch-down, independent of fingers still holding the stick.
+ // A synthetic click may follow the tap. Keyboard clicks have detail zero.
+ function bindGame(button,action){
+   button.addEventListener('pointerdown',e=>{
+     if(e.button!==0||button.disabled)return;
+     e.preventDefault();action()
+   });
+   button.onclick=e=>{if(e.detail===0)action()}
+ }
+ bindGame(use,()=>rig.action('use'));
+ bindGame(run,rig.changePace);
+ bindGame(bend,()=>rig.action('crouch'));
+ bindGame(jump,()=>rig.action('jump'));
  let currentDoor=null,noticeTimer=0;
  function clearNotice(){
    clearTimeout(noticeTimer);noticeTimer=0;currentDoor=null;
@@ -28,8 +48,8 @@ export function movement(rig,app){
    notice.querySelector('span').textContent=door.message||'室内场景暂未开放';
    notice.hidden=false
  }
- function walkState({third,running,nearby}){
-   const flags=[third,running,nearby].join();
+ function walkState({third,running,nearby,crouched,jumping,auto,interact,busy}){
+   const flags=[third,running,nearby,crouched,jumping,auto,interact,busy].join();
    if(walkBar.hidden||flags===lastState)return;
    lastState=flags;
    function set(btn,on,glyph,text,action){
@@ -39,7 +59,15 @@ export function movement(rig,app){
    }
    set($('#perspective'),third,third?'PersonStanding':'Eye',third?'第三人称':'第一人称',third?'切换到第一人称':'切换到第三人称');
    if(wasJourney)return;
-   set($('#gait'),running,running?'Gauge':'Footprints',running?'跑步':'步行',running?'切换到步行':'切换到跑步');
+   set($('#gait'),running,running?'Gauge':'Footprints',running?'跑步':crouched?'蹲行':'步行',running?'切换到步行':'切换到跑步');
+   run.setAttribute('aria-pressed',String(running));
+   run.querySelector('span').textContent=auto?'自动跑':running?'步行':'跑步';
+   bend.setAttribute('aria-pressed',String(crouched));
+   bend.ariaLabel=bend.querySelector('span').textContent=crouched?'起身':'蹲下';
+   jump.setAttribute('aria-pressed',String(jumping));
+   use.querySelector('span').textContent=interact;
+   use.disabled=busy;use.hidden=!interact;
+   if(interact&&currentDoor)clearNotice();
    $('#distance').textContent=nearby||startName
  }
  // On some touch browsers releasing the joystick suppresses the next
@@ -56,7 +84,7 @@ export function movement(rig,app){
  }
  function bindExit(){bindAction($('#stopMode'),()=>stop())}
  function stop(restore=true){
-   clearNotice();
+   clearNotice();use.hidden=true;
    if(!rig.active)return;
    clearTimeout(timer);playing=false;
    const showRoute=wasJourney&&restore;
@@ -79,7 +107,7 @@ export function movement(rig,app){
    if(!rig.walk(id,journey,leg,entry)){app.resumeRoute();return}
    document.body.dataset.active=rig.active;
    wasJourney=journey;speed=6;playing=true;finished=false;
-   pad.hidden=journey||!matchMedia('(any-pointer:coarse)').matches&&innerWidth>900;
+   padLayout();
    walkBar.hidden=false;lastState='';startName=places[id]?.name||'沙河校区';
    walkBar.innerHTML='<div class="station"><span id="stationTitle">'+(journey?'沿路漫游':'自由漫游')+'</span><small id="distance">'+
      (journey?'':esc(startName))+'</small></div>'+

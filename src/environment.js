@@ -148,6 +148,11 @@ export async function world(canvas,low,images){
  let capture=true,focused=null;
  const built=architecture(scene,low,reflection.texture,signs,leaf);
  plantOsmanthus(scene,low);
+ // Objects using this probe may not sample its target during capture.
+ const reflective=[];
+ scene.traverse(o=>{
+   if(o.isMesh&&[o.material].flat().some(m=>m?.envMap===reflection.texture))reflective.push(o)
+ });
  const urban=woodland(scene,streetTrees,false,low,leaf),ginkgo=woodland(scene,golden,true,low);
  const litter=fallenLeaves(scene);
  // An emissive pool at the base of each symbolic street light.
@@ -211,8 +216,14 @@ export async function world(canvas,low,images){
      capture=false;
      const path=pathway.visible;pathway.visible=false;
      sky.position.copy(probe.position);
-     probe.update(renderer,scene);
-     pathway.visible=path
+     const visible=reflective.filter(o=>o.visible);
+     try{
+       for(const o of visible)o.visible=false;
+       probe.update(renderer,scene)
+     }finally{
+       for(const o of visible)o.visible=true;
+       pathway.visible=path
+     }
    }
    sky.position.copy(camera.position);
    // A changed time of day must still repopulate the outdoor shadow map.

@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera} from 'three';
@@ -7,7 +8,7 @@ import {marketDiagram,marketVisibility} from '../src/market-view.js';
 import {standing} from '../src/entrances.js';
 import {approachingDoor} from '../src/closed-doors.js';
 import {canWalk,routeFrom} from '../src/routes.js';
-import {advance,groundLevel,footLevel,cameraCeiling,followCamera,steering,runningSpeed,walkingSpeed} from '../src/walking.js';
+import {advance,groundLevel,footLevel,cameraCeiling,followCamera,steering,runningSpeed,walkingSpeed,marketPace} from '../src/walking.js';
 
 const {store}=xin,{at,local}=store;
 const bearing=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
@@ -32,10 +33,12 @@ function trace(path,run,stick,fps){
    control.reset();
    for(let i=0;d2(p,b)>.001;i++){
      assert.ok(i<fps*12,'timed out at '+local(p));
-     const speed=(run?runningSpeed:walkingSpeed)*(insideMarket(...local(p))?.55:1);
+     const pace=insideMarket(...local(p))?marketPace:1;
+     const speed=(run?runningSpeed:walkingSpeed)*pace,prior=control.receipt?.speed||0;
      const dt=Math.min(1/fps,d2(p,b)/speed);
      const {point,yaw:angle}=control.drive(p,yaw,1,0,dt,run,false,stick);
-     assert.ok(Math.abs(d2(point,p)-speed*dt)<.0001,'clipped at '+local(p)+' towards '+local(b));
+     const travel=(prior+control.receipt.speed)*.5*pace*dt;
+     assert.ok(travel>0&&Math.abs(d2(point,p)-travel)<.0001,'clipped at '+local(p)+' towards '+local(b));
      assert.ok(canWalk(point)&&Math.abs(groundLevel(point)-groundLevel(p))<.24);
      yaw=angle;p=point
    }
@@ -108,12 +111,12 @@ test('The shopper and camera cannot go through the displays. Notices only face s
    for(const eye of [false,true])assert.ok(!canWalk(p,eye),kind)
  }
  const stop=advance(at(.13,-6.8),-store.az,1,0,2,true);
- assert.ok(canWalk(stop)&&local(stop)[1]>market.back+.42);
+ assert.ok(canWalk(stop)&&local(stop)[1]>market.back+.08+body.radius-.001);
  assert.match(marketNotice(store,stop,-store.az).message,/仅限工作人员/);
  for(const angle of [null,Math.PI-store.az,Math.PI/2-store.az])assert.ok(!marketNotice(store,stop,angle));
  assert.ok(!marketNotice(store,at(-2.75,-7.66),-store.az));
  const end=advance(at(-4,-5.58),Math.PI/2-store.az,1,0,2,true);
- assert.ok(local(end)[0]<-2.35&&local(end)[0]>-2.49)
+ assert.ok(local(end)[0]<=-1.94-body.radius+.001&&local(end)[0]>-1.94-body.radius-.13)
 });
 
 test('The third-person lens clears the shelf ends, doorway, awning and low ceiling',()=>{

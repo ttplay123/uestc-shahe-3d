@@ -29,6 +29,7 @@
    <button data-sun="1" title="黄昏" aria-label="黄昏"><i data-icon="Sunset" data-size="18"></i><span>黄昏</span></button>
    <button data-sun="2" title="夜晚" aria-label="夜晚"><i data-icon="Moon" data-size="17"></i><span>夜晚</span></button>
   </div>
+  <button id="walkHelp" class="surface" title="操作提示 (H)" aria-label="操作提示" aria-keyshortcuts="H" aria-haspopup="dialog" aria-controls="controlGuide"><i data-icon="Keyboard" data-size="19"></i><span>操作提示</span></button>
   <button class="icon" id="share" title="分享当前视角" aria-label="分享当前视角"><i data-icon="Share2" data-size="18"></i></button>
   <button class="icon" id="more" title="关于与数据来源" aria-label="关于与数据来源"><i data-icon="Info" data-size="19"></i></button>
  </div>
@@ -66,6 +67,12 @@
 <section id="tourBar" class="surface" aria-label="校园导览" hidden></section>
 <section id="walkBar" class="surface" aria-label="步行漫游" hidden></section>
 <div id="pad" hidden><span id="nub"></span></div>
+<div id="playerActions">
+ <button class="thumbKey" id="sprintTouch" aria-label="切换跑步" aria-pressed="false"><i data-icon="Gauge" data-size="19"></i><span>跑步</span></button>
+ <button class="thumbKey" id="jumpTouch" aria-label="跳跃" aria-keyshortcuts="Space 3"><i data-icon="ArrowUpFromLine" data-size="24"></i><span>跳跃</span></button>
+ <button class="thumbKey" id="crouchTouch" aria-label="蹲下" aria-keyshortcuts="C 2" aria-pressed="false"><i data-icon="ArrowDownToLine" data-size="19"></i><span>蹲下</span></button>
+ <button class="surface" id="interact" aria-keyshortcuts="E 1" aria-live="polite" hidden><i data-icon="Hand" data-size="18"></i><span></span><kbd>E</kbd><kbd>1</kbd></button>
+</div>
 <div id="entryNotice" role="status" aria-live="polite" aria-atomic="true" hidden><strong></strong><span>室内场景暂未开放</span></div>
 <button id="restore" class="surface square" title="返回初始视角" aria-label="返回初始视角" hidden><i data-icon="Undo2"></i></button>
 <footer id="credit"><span>非官方复原</span><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a target="_blank" rel="noopener" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></footer>
@@ -82,10 +89,37 @@
  <div class="dialogtop"><h2 id="exitTitle">是否离开电子科技大学？</h2><button class="icon" data-close title="关闭" aria-label="关闭"><i data-icon="X"></i></button></div>
  <div class="reader">
   <p id="exitDescription">你已走到东门。离开后，本次漫游将结束，回到主楼广场重新开始。</p>
+  <p>漫游角色基于 <a href="https://studio.blender.org/characters/snow/v4/" target="_blank" rel="noopener">Snow Rig (CC) Blender Foundation | studio.blender.org</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 许可修改，重新制作了造型、服饰、材质、骨架与动作。步行及跑步参考 <a href="https://mocap.cs.cmu.edu/" target="_blank" rel="noopener">CMU 人体动作捕捉数据库</a>（07_02、07_12、16_45、09_01，NSF EIA-0196217 资助，BVH 转换由 Bruce Hahne 完成）。</p>
   <div class="dialoglinks">
    <button id="stayCampus" data-close autofocus><i data-icon="Footprints" data-size="17"></i>继续漫游</button>
    <button id="restartCampus" class="primary"><i data-icon="RotateCcw" data-size="17"></i>确认离开</button>
   </div>
+ </div>
+</dialog>
+<dialog id="controlGuide" aria-labelledby="guideTitle">
+ <div class="dialogtop"><h2 id="guideTitle">操作提示</h2><button class="icon" data-close autofocus title="关闭" aria-label="关闭"><i data-icon="X"></i></button></div>
+ <div class="guideContent">
+  <section class="keys">
+   <h3><i data-icon="Keyboard"></i>键盘与鼠标</h3>
+   <dl>
+    <dt>移动</dt><dd><kbd>W A S D</kbd> 或 <kbd>↑ ← ↓ →</kbd></dd>
+    <dt>转动视角</dt><dd>拖动鼠标</dd>
+    <dt>步行 / 跑步</dt><dd>按住 <kbd>Shift</kbd> 或按 <kbd>R</kbd> 切换</dd>
+    <dt>开关浴帘、厕门</dt><dd><kbd>E</kbd> 或 <kbd>1</kbd></dd>
+    <dt>蹲下 / 起身</dt><dd><kbd>C</kbd> 或 <kbd>2</kbd></dd>
+    <dt>跳跃</dt><dd><kbd>空格</kbd> 或 <kbd>3</kbd></dd>
+    <dt>第一 / 第三人称</dt><dd><kbd>V</kbd></dd>
+    <dt>操作提示</dt><dd><kbd>H</kbd></dd>
+    <dt>关闭弹窗或退出漫游</dt><dd><kbd>Esc</kbd></dd>
+   </dl>
+   <p>数字键和小键盘都能用。小键盘请开启 Num Lock。</p>
+  </section>
+  <section class="touchGuide">
+   <h3><i data-icon="Smartphone"></i>触屏操作</h3>
+   <p>横屏时，左手推摇杆移动，右手拖动画面转头。摇杆持续推到最外圈就会跑，收回减速。也可以点摇杆左上方的跑步键切换。</p>
+   <p>右下方可以跳跃和蹲下。走近欣三的隔间，点亮起的按钮开关浴帘或厕门。离开门口再关门。</p>
+   <button type="button" id="walkFull" class="primary"><i data-icon="Maximize" data-size="16"></i><span>全屏漫游</span></button>
+  </section>
  </div>
 </dialog>
 <dialog id="about">

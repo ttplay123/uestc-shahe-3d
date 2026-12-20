@@ -154,6 +154,6 @@ test('Gate booths and columns stop people. Only an outward movement at the east 
  }
  const g=gates[0];
  assert.equal(nearExit(standing.G02.pos),false);
- const p=advance(standing.G02.pos,-g.az,1,0,1.5,true);
+ const p=advance(standing.G02.pos,-g.az,1,0,11.4/runningSpeed,true);
  assert.ok(nearExit(p)&&leaving(standing.G02.pos,p))
 })

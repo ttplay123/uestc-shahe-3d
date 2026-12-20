@@ -5,7 +5,7 @@ import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal,levelAt} from './passage.js';
 import {bridgeZ,travelSurface,pavementLayer,underside,pavementSlide,xinStepSlide} from './crossings.js';
 import {insideMarket} from './market-plan.js';
-import {dormHeight,dormSurface,dormCeiling,insideDorm,dormPace,armLength} from './xin3-plan.js';
+import {dormHeight,dormSurface,dormCeiling,insideDorm,dormPace,armLength,lobbyGuide,stairWeight} from './xin3-plan.js';
 import {data,height,xin} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
 import {guiLevel,guiCeiling} from './gui.js';
@@ -13,7 +13,8 @@ import {inCovered} from './covered.js';
 import {libraryLevel} from './library-layout.js';
 import {xinLevel,xinCeiling} from './xin-layout.js';
 
-export const walkingSpeed=3.65,runningSpeed=7.6;
+import {makeMotor,WALK,RUN} from './motor.js';
+export const walkingSpeed=WALK,runningSpeed=RUN,marketPace=.65;
 
 // A 105px pad has only ~32px of thumb travel. Suppress small lateral errors
 // without a discontinuity when the user deliberately rolls into a diagonal.
@@ -31,36 +32,7 @@ export function stickAxes(x,y,radius){
 }
 
 // A held direction uses the bearing at the start of that gesture, not the rotating lens.
-export function steering(){
- let base=null,goal=null;
- function reset(){base=goal=null}
- function turn(delta){
-   if(base!==null)base+=delta;
-   goal=null
- }
- function drive(p,theta,forward,side,dt,running,manual=false,stick=false){
-   const magnitude=Math.hypot(forward,side);
-   let next=p;
-   if(magnitude>.0001){
-     base??=theta;
-     next=advance(p,base,forward,side,dt,running);
-     const dx=next[0]-p[0],dy=next[1]-p[1];
-     // Contact can alternate between sliding and a free step. Keep the
-     // joystick's requested bearing independent of those collision corrections.
-     if(Math.hypot(dx,dy)>.0001)goal=stick?base+Math.atan2(side,forward):Math.atan2(dx,dy);
-     else goal=null
-   }else base=null;
-   if(manual)goal=null;
-   if(goal!==null){
-     const diff=Math.atan2(Math.sin(goal-theta),Math.cos(goal-theta));
-     const step=Math.min(Math.abs(diff)*(1-Math.exp(-9*dt)),dt*5.7);
-     theta+=Math.sign(diff)*step;
-     if(Math.abs(diff)-step<.002){theta+=diff-Math.sign(diff)*step;goal=null}
-   }
-   return {point:next,yaw:theta,settling:goal!==null,heading:base===null?null:base+Math.atan2(side,forward)}
- }
- return {reset,turn,drive,release(){base=null}}
-}
+export function steering(){return makeMotor(advance)}
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
 export function footLevel(p){
@@ -90,7 +62,7 @@ const nextSurface=(p,h)=>dormSurface(p,h)??travelSurface(p,h);
 export function advance(start,theta,forward,side,dt,running){
  // Give the thumb room to turn between the 1.1–1.5 m shelf aisles.
  const inShop=start[0]<-297&&start[0]>-351&&insideMarket(...xin.store.local(start));
- const stride=dt*(inShop?.55:insideDorm(start)?dormPace(start):1)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
+ const stride=dt*(inShop?marketPace:insideDorm(start)?dormPace(start):1)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
  const n=Math.ceil(Math.hypot(forward,side)*stride/.12);
  if(!n)return start;
  const x=(Math.sin(theta)*forward+Math.cos(theta)*side)*stride/n;
@@ -100,7 +72,7 @@ export function advance(start,theta,forward,side,dt,running){
    const height=groundLevel(p);
    const next=q=>nextSurface(q,height);
    const legal=q=>canWalk(q)&&Math.abs(height-groundLevel(q))<.24;
-   const q=next([p[0]+x,p[1]+y]);
+   const q=next(lobbyGuide(p,[p[0]+x,p[1]+y]));
    if(legal(q))p=q;
    else {
      const across=height===0&&(pavementSlide(p,q)??xinStepSlide(p,q)??gateSlide(p,q,legal));
@@ -160,14 +132,17 @@ export function cameraCeiling(p){
  return Math.min(cap,guiCeiling(p),xinCeiling(p),westCeiling(p))
 }
 export const reach=4.32;
-export function followCamera(position,theta,pitch,desired=reach){
- const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position),eye=level+1.29;
- const dorm=insideDorm(position);
+export function followCamera(position,theta,pitch,desired=reach,stance){
+ const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position);
+ const liftBody=(stance?.lift||0)-(stance?.drop||0);
+ const eye=level+1.29+liftBody*.74;
+ const dorm=insideDorm(position),stairs=dorm?stairWeight(position):0;
  if(dorm)desired=Math.min(desired,armLength(position));
  // Limit the sightline to the top of the head under beams and lintels.
  // On a climbing flight the camera must follow onto the first tread before
  // the head passes above the corridor ceiling, not look through the slab.
- const sight=dorm?Math.min(footLevel(position)+1.858,cameraCeiling(position)-.011):eye;
+ const overhead=dorm?cameraCeiling(position):Infinity;
+ const sight=dorm?Math.min(level+1.829+liftBody,overhead-.011):eye;
  let pt=position,dist=0,maxSlope=Infinity,prior=level;
  // A swept arm clips against the first obstacle. It cannot jump through a thin window frame.
  const test=d=>{
@@ -189,7 +164,7 @@ export function followCamera(position,theta,pitch,desired=reach){
      d=lo;q=test(d)
    }
    const cap=cameraCeiling(q);
-   if(dorm&&dist>.16&&cap<sight-.08)break;
+   if(dorm&&stairs<.01&&dist>.16&&cap<sight-.08)break;
    pt=q;dist=d;prior=groundLevel(pt);
    maxSlope=Math.min(maxSlope,(cap-sight)/d);
    if(blocked)break
@@ -201,8 +176,18 @@ export function followCamera(position,theta,pitch,desired=reach){
  const rise=Math.tan(Math.min(.9,Math.max(-.26,.285-pitch*.82)))*dist;
  // Keep the avatar in view when the trailing camera is over a lower stair.
  const ideal=eye+rise+Math.max(-.275,(prior-level)*.72);
- const limit=dist>0?sight+maxSlope*dist:cameraCeiling(position);
- const y=Math.min(limit,Math.max(prior+1.05,ideal*(1-lift)+(level+3.07)*lift));
- const angle=Math.atan2(eye-y,dist+lift*.46);
- return {pt,y,dist,pitch:angle,wide:lift}
+ // At the low fire-door soffit the first sample can change from flat to
+ // rising between frames. Hold the boom under the beam until the student
+ // is clear too, rather than extrapolating that first slope to full reach.
+ const cap=dist>0?sight+maxSlope*dist:cameraCeiling(position);
+ const limit=stairs?Math.min(cap,overhead+(1-stairs)*.68+Math.max(0,overhead-level-1.98)):cap;
+ // In the stairwell a short, level boom fits under the next return
+ // flight. Keep its height and aim independent of individual stair treads.
+ const normal=ideal*(1-lift)+(level+3.07+liftBody*.34)*lift;
+ const compact=level+1.938+liftBody*.55+Math.max(-.26,Math.min(.34,(prior-level)*.37))+
+   Math.max(-.23,Math.min(.29,-pitch*.43))+.48*Math.max(0,1-dist);
+ const y=Math.min(limit,Math.max(prior+1.05,normal+(compact-normal)*stairs));
+ const angle=Math.atan2(eye-y-.104*stairs,dist+lift*.46);
+ return {pt,y,dist,pitch:angle,wide:lift,limit,stairs}
+
 }

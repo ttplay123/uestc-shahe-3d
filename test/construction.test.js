@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {data,d2,places,match,lerpXY} from '../src/places.js';
@@ -42,16 +43,16 @@ test('At both ends of the narrow footpath running or walking against the walls c
  assert.equal(standing.T00.pos,places.T00.entry);
  assert.equal(standing.T00.target,corners[0]);
  for(const running of [false,true]){
-   const p=advance(places.T00.entry,yaw,1,0,6,running);
+   const p=advance(places.T00.entry,yaw,1,0,22/(running?runningSpeed:walkingSpeed),running);
    const [u,v]=siteLocal(p);
-   assert.ok(u>13.5&&u<13.76&&Math.abs(v)<.05);
+   assert.ok(u>13.5&&u<14.18-body.street&&Math.abs(v)<.05);
    const turned=advance(p,yaw+Math.PI/2,1,0,4/(running?runningSpeed:walkingSpeed),running);
    assert.ok(siteLocal(turned)[1]>3.9);
    for(const z of [1.9,2.6,3.16]){
      for(const dir of [-1,1]){
        const q=advance(sitePoint(12.72,z),yaw,dir,0,.94,running);
        const [x]=siteLocal(q);
-       assert.ok(x>11.70&&x<13.75,x);
+       assert.ok(x>11.28+body.street&&x<14.18-body.street,x);
        for(let j=0;j<24;j++){
          const cam=followCamera(q,j*Math.PI/12,.06);
          assert.ok(!contains(cam.pt,site.ring)&&canWalk(cam.pt,true));

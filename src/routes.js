@@ -1,3 +1,4 @@
+import {body} from './posture.js';
 import dijkstra from 'dijkstrajs';
 import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface,pavementLayer} from './crossings.js';
 import {data,places,d2,lerpXY,xin} from './places.js';
@@ -270,12 +271,12 @@ export function perimeterStep(p,q){
 }
 export function canWalk(p,camera=false){
  const[x,y]=p;
- const eye=camera===true,r=eye?.16:.42;
+ const eye=camera===true,r=eye?.16:body.street;
  const dorm=dormSpace(p,eye);
  if(dorm!==undefined)return dorm;
  if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
  if(x< -298&&x> -350&&y> -155&&y< -105){
-   const interior=shopSpace(...xin.store.local(p),r);
+   const interior=shopSpace(...xin.store.local(p),eye?r:body.radius);
    if(interior!==undefined)return interior
  }
  if(siteBlocked(p,r,contains,touches))return false;

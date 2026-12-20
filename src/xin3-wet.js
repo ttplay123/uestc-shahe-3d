@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {plan as P,fixtures,stalls,showers,gaps} from './xin3-plan.js';
+import {plan as P,fixtures,stalls,showers,gaps,partitions} from './xin3-plan.js';
+import {panelLines} from './xin3-panels.js';
 import {F,dormRenderLayer} from './xin3-kit.js';
 
 const {back:B,top:U,bottom:V,ceiling:H}=P;
@@ -54,7 +55,7 @@ function rooms(q,e){
    b(.087,(a+t)/2,H/2,.019,H,t-a,tile,F.tile)
  }
  for(const [a,t] of [[0,1.105],[2.285,H]])b(.087,-2.53,(a+t)/2,.019,t-a,1.974,tile,F.tile);
- b(3.856,V/2,H/2,.154,H,-V,tile,F.tile);
+ b(P.wcBack,V/2,H/2,.154,H,-V,tile,F.tile);
  b(P.bath-.09,(U+B)/2,H/2,.023,H,U-B,tile,F.tile);
  b(P.wc*.5,-.078,H/2,P.wc,H,.069,tile,F.tile);
  for(const v of [U,V]){
@@ -211,16 +212,6 @@ function showerArea(q){
    r(6.217,u+.229,1.4,6.217,u+.229,2.305,.018,white);
    r(6.198,u,.972,6.198,u+.121,.972,.064,dark);
    r(6.08,u,.969,6.08,u,.924,.022);
-   // Folded shower cloth. Leave a clear walkable gap beside each curtain.
-   const start=z-1.108,len=[.372,.317,.35][i],n=q.low?10:16;
-   for(let j=0;j<n;j++){
-     const z1=start+len*j/n,sign=j%2?1:-1;
-     const rise=.142+.025*Math.sin(i*3+j*.54);
-     const tilt=.039*Math.cos(j*.59+i);
-     b(4.811+tilt*.24,z1+len*.5/n,(rise+1.978)/2,.009,1.976-rise,Math.hypot(.046,len/n)+.004,
-       sign===1?'#fff4cb':'#ecdba5',F.fabric,sign*Math.atan2(.046,len/n),0,tilt*.27);
-     if(j%2===0)ring(4.814,z1,2.003,.066,steel)
-   }
  }
  r(3.442,-8.93,.391,3.442,-8.93,2.41,.041);
  r(3.441,-8.93,.403,3.613,-8.93,.403,.037);
@@ -251,22 +242,9 @@ function mopCorner(q){
  for(let j=0;j<6;j++)b(.195+j*.025,z+.114,1.169,.039,.438,.132,j%2?'#779495':'#496674',F.fabric,0,0,.048);
  drain(q,.898,-4.064,.133,.147)
 }
-function cubicle(q,z,open){
+function cubicle(q,z){
  const {b,r,label}=q;
  const u=z+.468;
- // Open and closed leaves have exactly the same positions in wetFixtures.
- const x=open?P.stall-.31:P.stall,v=open?z+.064:z+.473;
- b(x,v,1.225,open?.62:.046,2.014,open?.05:.906,timber,F.wood);
- if(open){
-   for(const s of [-1,1]){
-     r(x-.232,v,1.103,x-.232,v+.087*s,1.103,.053,dark);
-     label('flush',x-.021,v+s*.03,1.183,.302,.072,s<0?Math.PI:0)
-   }
- }else{
-   r(x+.061,v+.367,1.124,x-.088,v+.367,1.124,.052,dark);
-   r(x-.058,v+.367,1.124,x-.102,v+.367,1.124,.058,steel);
-   b(x-.028,v+.332,1.095,.014,.123,.07,dark,F.metal)
- }
  for(const y of [.487,1.841]){
     b(2.559,z+.036,y,.015,.092,.094,'#616465',F.metal);
     r(2.542,z+.035,y-.045,2.542,z+.035,y+.048,.012,alu)
@@ -311,7 +289,7 @@ function toilets(q,items){
    b(3.225,item.v,.165,item.w,.061,.054,steel,F.metal);
    b(2.586,item.v,1.186,.062,2.103,.059,'#9c896e',F.wood)
  }
- for(const z of stalls)cubicle(q,z,items.some(a=>a.name==='openLeaf'&&Math.abs(a.v-z)<.1))
+ for(const z of stalls)cubicle(q,z)
 }
 export function wetArea(draw,f,e){
  const q=tools(draw,e),items=fixtures[f-1][e.left?0:1];
@@ -329,6 +307,55 @@ export function wetArea(draw,f,e){
  }
  draw.shade(e.X(P.stall),-2.461,.447,5.26);
  heater(q);showerArea(q);toilets(q,items)
+}
+
+// The curtain hangs in cream-coloured pleats on a steel rail. Its
+// footprint compresses towards the jamb as the hooks gather together.
+function fabric(d,item){
+ const steps=d.low?16:24;
+ const w=item.length/steps;
+ for(let i=0;i<steps;i++){
+   const sign=i%2?1:-1,rise=.139+.021*Math.sin(.71*i+item.index);
+   d.box(0,(i+.5)*w,(rise+1.98)*.5,.007,1.98-rise,
+     Math.hypot(w,.060)+.002,sign>0?'#fff2c2':'#eddaa4',F.fabric,
+     sign*Math.atan2(.06,w),0,.002*Math.sin(i));
+   d.box(0,(i+.5)*w,1.93,.009,.042,Math.hypot(w,.06)+.002,'#e0bf78',F.fabric,
+     sign*Math.atan2(.06,w));
+   if(i%2===0)d.hoop(0,(i+.44)*w,2.001,.064,steel,0,F.metal)
+ }
+}
+function wood(d,len,handle){
+ d.box(0,len/2,1.221,.043,1.994,len-.003,timber,F.wood);
+ for(const y of [.254,2.19])d.box(0,len/2,y,.045,.047,len-.002,'#998164',F.wood);
+ for(const k of [-1,1])d.box(0,len/2+k*(len/2-.018),1.213,.046,1.924,.027,'#a28a69',F.wood);
+ if(handle){
+   const z=len-.08;
+   d.rod([-.052,z,1.103],[.052,z,1.103],.051,dark,F.metal);
+   for(const k of [-1,1]){
+     d.box(k*.026,z,1.1,.009,.109,.062,'#606967',F.metal);
+     d.rod([k*.052,z,1.103],[k*.052,z-.094,1.103],.024,alu,F.metal)
+   }
+ }else for(const y of [.493,1.817])d.box(0,len-.008,y,.05,.086,.021,steel,F.metal)
+}
+export function movingPartitions(kit,room,n,e){
+ const d=kit.batch(room,'浴帘与木门');
+ const actions=partitions[n-1][e.left?0:1].map(item=>{
+   const cloth=item.kind==='curtain';
+   const parts=cloth?[d.movable(()=>fabric(d,item))]:
+     [false,true].map(handle=>d.movable(()=>wood(d,item.length/2,handle)));
+   let last=-1;
+   return ()=>{
+     if(item.progress===last)return;
+     last=item.progress;
+     const lines=panelLines(item);
+     for(let j=0;j<parts.length;j++){
+       const [a,b,c,z]=lines[j];
+       parts[j](e.X(a),b,Math.atan2((c-a)*e.s,z-b),cloth?(z-b)/item.length:1)
+     }
+   }
+ });
+ d.finish();
+ return ()=>{for(const update of actions)update()}
 }
 
 // PVC strips at the two real openings. The strips tuck towards the jambs

@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {d2,data,xin,lerpXY} from '../src/places.js';
@@ -20,7 +21,7 @@ test('Turning away from a survey edge keeps the camera at full reach and the wal
    assert.ok(Math.abs(f.local(hit)[1])<.13&&onCampus(hit));
    assert.ok(!canWalk(f.at(0,-s))&&canWalk(f.at(0,-s),true));
    assert.ok(!canWalk(f.at(0,-6*s),true));
-   const slid=advance(hit,yaw,1,.7,.63,true);
+   const slid=advance(hit,yaw,1,.7,4.8/runningSpeed,true);
    assert.ok(onCampus(slid)&&Math.abs(f.local(slid)[0])>2.5);
    for(const stick of [false,true])for(const fps of [15,60]){
      let p=hit,lens=yaw;
@@ -33,7 +34,8 @@ test('Turning away from a survey edge keeps the camera at full reach and the wal
        near(arm.dist,reach);near(arm.wide,0);
        assert.ok(canWalk(p)&&onCampus(p)&&canWalk(arm.pt,true))
      }
-     near(d2(hit,p),walkingSpeed);near(Math.cos(lens-yaw),-1)
+     assert.ok(d2(hit,p)>.45*walkingSpeed&&d2(hit,p)<walkingSpeed,'turning from rest requires braking');
+     near(controls.receipt.real,walkingSpeed);near(Math.cos(lens-yaw),-1,.004)
    }
  }
 })
@@ -46,9 +48,9 @@ test('At a physical Xin wall or railing the body slides, the lens stays on this 
    const s=onCampus(f.at(0,1))?1:-1,yaw=-f.az+(s<0?Math.PI:0);
    const hit=advance(f.at(0,2*s),yaw,1,0,1,true);
    const gap=f.local(hit)[1]*s;
-   assert.ok(gap>.45&&gap<.72&&onCampus(hit)&&canWalk(hit));
+   assert.ok(gap>body.street&&gap<.72&&onCampus(hit)&&canWalk(hit));
    assert.ok(!canWalk(f.center)&&!canWalk(f.center,true));
-   const slid=advance(hit,yaw,1,.7,.63,true);
+   const slid=advance(hit,yaw,1,.7,4.8/runningSpeed,true);
    assert.ok(onCampus(slid)&&Math.abs(f.local(slid)[0])>2.5);
    for(const stick of [false,true])for(const fps of [15,60]){
      let p=hit,lens=yaw;
@@ -62,7 +64,15 @@ test('At a physical Xin wall or railing the body slides, the lens stays on this 
        assert.ok(f.local(arm.pt)[1]*s>.16&&canWalk(arm.pt,true));
        assert.ok(canWalk(p)&&onCampus(p))
      }
-     near(d2(hit,p),walkingSpeed);near(Math.cos(lens-yaw),-1);
+     assert.ok(d2(hit,p)>.45*walkingSpeed&&d2(hit,p)<walkingSpeed,'turning from rest requires braking');
+     near(controls.receipt.real,walkingSpeed);near(Math.cos(lens-yaw),-1,.004);
+     // Follow the same retreat distance with the new walking speed.
+     for(let j=0;j<2*fps;j++){
+       const state=controls.drive(p,lens,-1,0,1/fps,false,false,stick);
+       p=state.point;lens=state.yaw;
+       const arm=followCamera(p,lens,.04);
+       assert.ok(canWalk(p)&&canWalk(arm.pt,true)&&f.local(arm.pt)[1]*s>.16)
+     }
      assert.ok(followCamera(p,lens,.04).dist>3.71)
    }
  }
@@ -92,7 +102,7 @@ test('A slightly off-axis phone gesture traverses the narrow red path without a 
  for(const fps of [15,30,60])for(const running of [false,true]){
    const controls=steering(),dt=1/fps;
    let p=sitePoint(12.72,3),yaw=alley;
-   for(let i=0;i<25*fps/(running?runningSpeed:walkingSpeed);i++){
+   for(let i=0;i<(25/(running?runningSpeed:walkingSpeed)+.19)*fps;i++){
      const [side,v]=stickAxes([5,7,6,8,5][i%5],-41,31.5);
      const out=controls.drive(p,yaw,-v,side,dt,running,false,true);
      p=out.point;yaw=out.yaw;
@@ -109,7 +119,7 @@ test('A wall slide does not pull the stick camera off the intended bearing',()=>
    const controls=steering();
    let p=sitePoint(12.72,9),yaw=alley;
    const [side,v]=stickAxes(36*sign,-30,31.5),goal=alley+Math.atan2(side,-v);
-   for(let i=0;i<120;i++){
+   for(let i=0;i<180;i++){
      const out=controls.drive(p,yaw,-v,side,1/60,true,false,true);
      assert.ok(Math.abs(diff(out.yaw,yaw))<=5.7/60+.00001);
      if(i>70)near(diff(out.yaw,goal),0,.003);
@@ -117,22 +127,28 @@ test('A wall slide does not pull the stick camera off the intended bearing',()=>
      assert.ok(canWalk(p)&&canWalk(followCamera(p,yaw,.03).pt,true))
    }
    const [x,z]=siteLocal(p);
-   assert.ok(x>=11.71&&x<=13.73&&z>15);
+   assert.ok(x>=11.28+body.street&&x<=14.18-body.street&&z>16);
    controls.reset();const rest=controls.drive(p,yaw,0,0,.05,true);
    assert.equal(rest.yaw,yaw);assert.equal(rest.point,p)
  }
 });
 
 test('Three intentional stick turns can reach the library plaza without manual lens correction',()=>{
- const controls=steering();
- let p=sitePoint(0,0),yaw=forward;
- for(const [dx,dy,distance,heading] of [[5,-40,12.72,forward],[42,-3,32.12,alley],[-42,4,57.64,forward],[40,6,42.05,alley]]){
-   const [side,v]=stickAxes(dx,dy,31.5),steps=Math.ceil(distance/(runningSpeed/30));
-   for(let i=0;i<steps;i++){
-     const out=controls.drive(p,yaw,-v,side,distance/steps/runningSpeed,true,false,true);
-     p=out.point;yaw=out.yaw;assert.ok(canWalk(p))
+ for(const hz of [15,30,60]){
+   const controls=steering();
+   let p=sitePoint(0,0),yaw=forward;
+   for(const [dx,dy,u,v,heading] of [[5,-40,12.72,0,forward],[42,-3,12.72,32.12,alley],[-42,4,70.36,32.12,forward],[40,6,70.36,74.17,alley]]){
+     const [side,z]=stickAxes(dx,dy,31.5),goal=sitePoint(u,v);
+     // Stop the gesture at the next junction, allowing for acceleration
+     // and a small arc as the student turns through ninety degrees.
+     const gap=()=> (goal[0]-p[0])*Math.sin(heading)+(goal[1]-p[1])*Math.cos(heading);
+     for(let i=0;gap()>.0001;i++){
+       assert.ok(i<30*hz);
+       const out=controls.drive(p,yaw,-z,side,Math.min(gap()/runningSpeed,1/hz),true,false,true);
+       p=out.point;yaw=out.yaw;assert.ok(canWalk(p))
+     }
+     controls.reset();near(diff(yaw,heading),0);
+     assert.ok(d2(p,goal)<.07)
    }
-   controls.reset();near(diff(yaw,heading),0)
  }
- assert.ok(d2(p,sitePoint(70.36,74.17))<.02)
 })

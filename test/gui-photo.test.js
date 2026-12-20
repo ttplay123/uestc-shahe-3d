@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {data,places,d2,lerpXY,xin,match} from '../src/places.js';
@@ -123,8 +124,8 @@ test('Sloping buffet meets the last window. The full service aisle can be walked
    // The perpendicular Sichuan window occupies the last half-metre
    // of the aisle at the inside corner, even on the diner side.
    const queue=at(buffetEdge(x)-.76,x);
-   if(x<19.04)assert.ok(canWalk(queue));
-   if(x>19.12)assert.ok(!canWalk(queue))
+   if(x<19.5-body.radius-.04)assert.ok(canWalk(queue));
+   if(x>19.5-body.radius+.04)assert.ok(!canWalk(queue))
  }
  walkBoth([at(20.37),at(20.37,buffet.bend),at(buffetEdge(18.2)-1.05,18.2),at(9.8,18.2),at(9.8)])
 });
@@ -176,7 +177,7 @@ test('Exit through the side curtain. The opposite wall and five-metre dead end a
  const wall=run(at(9.72,x),at(9.72,-33));
  assert.ok(guiLocal(wall)[1]>gui.alleyWall&&guiLocal(wall)[1]<gui.alleyWall+1.2);
  const front=alleyCabinet.x+alleyCabinet.d/2;
- assert.ok(guiLocal(across)[1]>front+.32&&guiLocal(across)[1]<front+.6);
+ assert.ok(guiLocal(across)[1]>front+body.street-.001&&guiLocal(across)[1]<front+body.street+.16);
  solid(at(alleyCabinet.t,alleyCabinet.x));
  solid(at(7.182,gui.alleyWall+.561));
  assert.ok(guiLocal(right)[0]>t+4&&guiLocal(right)[0]<t+5);
@@ -192,7 +193,7 @@ test('Exit through the side curtain. The opposite wall and five-metre dead end a
 
 test('The street door is bounded on the left. The tactile strip on the right stays above the underpass both ways',()=>{
  const left=run(r.at(0,5.04),r.at(19,5.04));
- assert.ok(r.local(left)[0]>streetLimit-.65&&r.local(left)[0]<streetLimit-.41);
+ assert.ok(r.local(left)[0]>streetLimit-body.street-.16&&r.local(left)[0]<=streetLimit-body.street+.001);
  walkBoth([r.at(0,.05),r.at(0,5.04),r.at(-48.5,5.04)]);
  for(const [a,b] of [['G04','L11'],['L11','G04']]){
    const trip=routeFrom(a,b);
@@ -231,10 +232,11 @@ test('Approach notices point back to the courtyard and never fire while followin
 test('Keyboard and lightly drifting touch gestures use the same line through the side door and street',()=>{
  for(const [a,b] of [[at(7.45),at(7.45,-22.1)],[at(7.45,-22.1),at(-11.68,-22.1)],[r.at(-1,5.04),r.at(-48.5,5.04)]]){
    for(const hz of [15,60])for(const fast of [true,false])for(const touch of [false,true]){
-     const control=steering(),n=Math.ceil(d2(a,b)*hz/(fast?runningSpeed:walkingSpeed));
-     const dt=d2(a,b)/n/(fast?runningSpeed:walkingSpeed);
+     const control=steering(),speed=fast?runningSpeed:walkingSpeed;
+     const n=Math.ceil(d2(a,b)*hz/speed)+hz;
      let p=surface(a),yaw=aim(a,b);
-     for(let i=0;i<n;i++){
+     for(let i=0;i<n&&d2(p,b)>.001;i++){
+       const dt=Math.min(1/hz,d2(p,b)/speed);
        const [x,z]=touch?stickAxes(i%2?6:-4,-39,31.5):[0,-1];
        const state=control.drive(p,yaw,-z,x,dt,fast,false,touch);
        p=state.point;yaw=state.yaw;

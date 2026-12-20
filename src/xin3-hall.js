@@ -1,5 +1,5 @@
 import {F} from './xin3-kit.js';
-import {plan as P,ends,gaps,rooms,hallwayItems} from './xin3-plan.js';
+import {lobbyGates,plan as P,ends,gaps,rooms,hallwayItems} from './xin3-plan.js';
 
 const {left:L,right:R,top:U,bottom:V,back:B,axis:Z,ceiling:H,rise:h}=P;
 const white='#efece3',alum='#dcded9',silver='#a8adac',rubber='#494f50',ink='#2a3538',plinth='#928974',edge='#b1a995';
@@ -266,14 +266,15 @@ function lobby(d){
    for(const y of [.082,1.039,2.181])b(s*1.104,.88,y,.073,.07,1.06,silver,F.metal);
    b(s*.998,1.236,1.055,.056,.475,.041,'#b7b9b8',F.metal);
    for(const y of [.845,1.262])b(s*1.051,1.234,y,.123,.026,.041,silver,F.metal);
-   const x=s*.929;
+ }
+ for(const x of lobbyGates.centres){
    d.shade(x,-2.62,.72,2.039);
-   b(x,-2.62,.478,.341,.951,1.36,'#9ea9a8',F.metal);
-   b(x,-2.62,.962,.353,.096,1.37,'#252f31',F.metal);
+   b(x,-2.62,.478,lobbyGates.w-.01,.951,1.36,'#9ea9a8',F.metal);
+   b(x,-2.62,.962,lobbyGates.w,.096,1.37,'#252f31',F.metal);
    for(const dz of [-1,1]){
      b(x,-2.62+.693*dz,.659,.204,.206,.015,'#203131');
      for(const k of [-1,1])b(x+k*.033,-2.62+.707*dz,.68,.091,.022,.012,'#61eda5',F.lamp,0,0,-.67*k);
-     b(x,-2.62+.693*dz,.064,.345,.092,.014,ink);
+     b(x,-2.62+.693*dz,.064,lobbyGates.w-.01,.092,.014,ink);
      b(x,-2.62+dz*.442,1.025,.19,.044,.265,'#38484e',F.metal);
      b(x,-2.62+dz*.442,1.051,.128,.008,.143,'#579c9a',F.lamp)
    }

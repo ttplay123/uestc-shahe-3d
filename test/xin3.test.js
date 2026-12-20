@@ -6,7 +6,7 @@ import {advance,groundLevel,footLevel,followCamera,cameraCeiling,walkingSpeed,ru
 import {approachingDoor} from '../src/closed-doors.js';
 import {standing} from '../src/entrances.js';
 import {plan as P,dormAt as at,ends,home,rooms,fixtures,fittings,storey,stalls,showers,
- floorOf,dormNotice,dormPace,dormSurface,insideDorm,dormLocation} from '../src/xin3-plan.js';
+ floorOf,dormNotice,dormPace,dormSurface,insideDorm,dormLocation,lobbyGates,dormAction,resetDorm,animateDorm,useDormAction} from '../src/xin3-plan.js';
 
 const toward=(p,q)=>Math.atan2(q[0]-p[0],q[1]-p[1]);
 const describe=p=>home.local(p).map(x=>x.toFixed(3))+' on '+floorOf(p)+'F';
@@ -30,15 +30,29 @@ test('Xin 3 front entrance and 116 are aligned. Only the main entrance opens to 
  const atDoor=at(0,.69);
  assert.equal(approachingDoor(atDoor,-home.az,.64),undefined);
  for(const run of [true,false]){
-   let p=walk(standing.B06.pos,0,P.axis,run);
+   // A centred approach follows one of the two clear lanes, then returns
+   // to the corridor centre to check the staff door.
+   const start=standing.B06.pos;
+   const enter=advance(start,-home.az,1,0,(home.local(start)[1]-P.axis)/(run?runningSpeed:walkingSpeed),run);
+   const [x,v]=home.local(enter);
+   assert.ok(Math.abs(Math.abs(x)-lobbyGates.lane)<.02&&v<-3.64,describe(enter));
+   let p=walk(enter,0,P.axis,run);
    assert.equal(groundLevel(p),.64);
    const wall=advance(p,-home.az,1,0,1,run);
    assert.equal(dormNotice(wall,-home.az)?.name,'欣3 · 116 值班员');
    assert.ok(home.local(wall)[1]>P.top);
-   p=walk(p,0,5.12,run);
+   p=advance(p,Math.PI-home.az,1,0,13.4/(run?runningSpeed:walkingSpeed),run);
+   assert.ok(home.local(p)[1]>2);
    assert.equal(insideDorm(p),false);assert.equal(groundLevel(p),0)
  }
- for(const x of [-1.1,.95])assert.ok(!canWalk(at(x,-2.58)));
+ for(const x of lobbyGates.centres)for(const eye of [false,true])assert.ok(!canWalk(at(x,lobbyGates.v),eye));
+ for(const sign of [-1,1]){
+   const x=lobbyGates.lane*sign;
+   for(const run of [true,false]){
+     const p=walk(at(x,1.05),x,P.axis,run);
+     walk(p,x,1.05,run)
+   }
+ }
  assert.ok(!canWalk(at(0,.11,2)));
  assert.ok(!canWalk(at(0,-1.74,2)))
 });
@@ -55,6 +69,7 @@ test('Both staircases support full uninterrupted ascents, descents, mid-flight r
      go(right,P.axis);go(right,-8.93);go(right,-8.14);
      go(right,-10.95);go(left,-10.95);
      assert.equal(groundLevel(p),storey(n)+P.rise/2);
+     assert.equal(dormNotice(p,-home.az),undefined,'The half landing above the fire door is not the basement');
      go(left,P.axis);assert.equal(floorOf(p),n+1);
      assert.equal(groundLevel(p),storey(n+1));
      assert.ok(!canWalk(at(x,-8.15,n)))
@@ -89,10 +104,21 @@ test('Each storey retains all five wing doors, the closed courtyard door, and th
  }
 });
 test('All twelve wet areas, the three shower bays and five stalls use the same footprints as their furnishings',()=>{
+ resetDorm();
  for(let n=1;n<=6;n++){
    assert.equal(ends.reduce((v,e)=>v+fittings(n,e).washers.length,0),3);
    for(const [j,e] of ends.entries()){
      const {X,wash}=e;
+     const yaw=e.s*Math.PI/2-home.az;
+     const use=(point,kind,open,aim=yaw)=>{
+       const item=dormAction(point,aim);
+       assert.equal(item?.kind,kind);
+       assert.equal(item.open,!open);
+       assert.equal(useDormAction(point,aim),true,describe(point));
+       assert.equal(useDormAction(point,aim),false,'ignore a second key during travel');
+       for(let j=0;j<30;j++)animateDorm(1/60,point);
+       assert.equal(item.progress,+open)
+     };
      const furniture=fixtures[n-1][j];
      assert.equal(furniture.filter(it=>it.name==='chair').length,Number(n===5&&j===1));
      assert.equal(furniture.filter(it=>it.name==='washer').length,j?1:2);
@@ -102,18 +128,34 @@ test('All twelve wet areas, the three shower bays and five stalls use the same f
      assert.match(dormLocation(p),/洗漱间/);
      p=walk(p,wash,P.curtain);p=walk(p,X(4.31),P.curtain);
      for(const z of showers){
-       p=walk(p,X(4.31),z-.57);p=walk(p,X(5.52),z-.57);
+       p=walk(p,X(4.31),z-.57);
+       const closed=advance(p,yaw,1,0,1,true);
+       assert.ok(e.D(home.local(closed)[0])<4.56&&canWalk(closed));
+       assert.ok(!canWalk(at(X(4.811),z-.57,n),true));
+       use(p,'curtain',true);
+       p=walk(p,X(5.52),z-.57);
+       use(p,'curtain',false,yaw+Math.PI);
+       assert.ok(!canWalk(at(X(4.811),z-.57,n)));
+       use(p,'curtain',true,yaw+Math.PI);
        assert.match(dormLocation(p),/淋浴室/);
-       p=walk(p,X(4.31),z-.57)
+       p=walk(p,X(4.31),z-.57);use(p,'curtain',false)
      }
      p=walk(p,X(4.31),P.curtain);p=walk(p,wash,P.curtain);
      assert.ok(!canWalk(at(X(4.08),P.top,n)));
      p=walk(p,wash,P.axis);p=walk(p,X(1.41),P.axis);p=walk(p,X(1.41),-.65);
      assert.match(dormLocation(p),/厕所/);
-     for(const k of [3,1]){
-       p=walk(p,X(1.41),stalls[k]+.53);p=walk(p,X(2.89),stalls[k]+.53);
+     for(const z of stalls){
+       p=walk(p,X(1.41),z+.53);
+       const closed=advance(p,yaw,1,0,1,true);
+       assert.ok(e.D(home.local(closed)[0])<P.stall-.26&&canWalk(closed));
+       assert.ok(!canWalk(at(X(P.stall),z+.53,n),true));
+       use(p,'door',true);
+       p=walk(p,X(3.405),z+.53);
+       use(p,'door',false,yaw+Math.PI);
+       assert.ok(!canWalk(at(X(P.stall),z+.53,n)));
+       use(p,'door',true,yaw+Math.PI);
        assert.ok(Math.abs(groundLevel(p)-storey(n)-.132)<.001);
-       p=walk(p,X(1.41),stalls[k]+.53)
+       p=walk(p,X(1.41),z+.53);use(p,'door',false)
      }
    }
  }

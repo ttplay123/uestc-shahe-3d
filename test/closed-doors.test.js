@@ -4,7 +4,7 @@ import {approachingDoor,closedDoors,estimatedDoors} from '../src/closed-doors.js
 import {standing} from '../src/entrances.js';
 import {basis,d2,lerpXY} from '../src/places.js';
 import {canWalk,routeFrom,mealLoop} from '../src/routes.js';
-import {groundLevel,steering} from '../src/walking.js';
+import {groundLevel,steering,runningSpeed} from '../src/walking.js';
 
 test('Every closed door is reachable and ignores idle, outward and parallel gestures',()=>{
  for(const door of closedDoors){
@@ -30,7 +30,9 @@ test('Unsurveyed named entrances can be approached from the walking start',()=>{
  for(const {id,center,az} of estimatedDoors){
    const start=standing[id].pos,steer=steering();
    assert.ok(canWalk(start),id);
-   const {point,heading}=steer.drive(start,-az,1,0,d2(start,center)/7.6,true);
+   let point=start,heading;
+   const frames=Math.ceil((d2(start,center)/runningSpeed+.25)*30);
+   for(let i=0;i<frames;i++)({point,heading}=steer.drive(point,-az,1,0,1/30,true));
    assert.equal(approachingDoor(point,heading,groundLevel(point))?.id,id)
  }
 });

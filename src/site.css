@@ -295,3 +295,88 @@ body.mapOnly #modes button{min-width:76px}
 body[data-plan=true] #credit{color:#26493e;text-shadow:0 0 4px #fff,0 1px 1px #fff}
 @media(min-width:721px) and (max-width:1120px){body[data-panel] #left{max-height:calc(100% - var(--top) - 128px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* Controls stay reachable when the navigation panels are hidden. */
+#walkHelp{height:41px;min-width:41px;padding:0 14px;font-weight:600;font-size:13px}
+#controlGuide{width:480px}
+#controlGuide .dialogtop{z-index:1}
+.guideContent{display:flex;flex-direction:column;gap:20px;padding:18px 22px 24px;line-height:1.65}
+.guideContent h3{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:15px}
+.guideContent p{color:#566860;font-size:13px;margin-top:8px}
+.guideContent dl{display:grid;grid-template-columns:auto 1fr;row-gap:10px;align-items:center;margin:12px 0;font-size:13px}
+.guideContent dd{margin:0;text-align:right;color:#4f625c}
+.guideContent kbd,#interact kbd{display:inline-block;font:600 13px/19px system-ui,sans-serif;min-width:23px;padding:1px 6px;border-radius:5px;border:1px solid #ccdbd6;border-bottom-width:2px;background:#f0f6f3;text-align:center;color:#174d42}
+.touchGuide{border-top:1px solid var(--line);padding-top:15px}
+#walkFull{display:none}
+#playerActions{position:absolute;inset:0;z-index:5;pointer-events:none;user-select:none}
+#playerActions button{pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
+body:not([data-active=walk]) #playerActions,body[data-recovering] #playerActions,#pad[hidden]~#playerActions .thumbKey{display:none}
+#interact{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 78px);background:#0b463df2;color:white;padding:10px 13px;border:1px solid #ffffff6b;border-radius:12px;gap:5px;font-weight:600;box-shadow:0 3px 14px #12211c38}
+#interact span{margin:0 7px 0 2px}
+#interact:disabled{opacity:.84}
+#interact:hover:not(:disabled){background:#006a59}
+.thumbKey{position:absolute;display:flex;flex-direction:column;gap:2px;border:1px solid #ffffffc7;background:#112e2eb3;color:white;border-radius:50%;width:59px;height:59px;font-size:12px;font-weight:600;text-shadow:0 1px 2px #13231f59;box-shadow:0 3px 10px #102d282b,inset 0 0 0 3px #ffffff1f}
+.thumbKey:hover:not(:disabled){color:white}
+.thumbKey[aria-pressed=true],.thumbKey:active{background:#007666ed;box-shadow:0 0 0 3px #9df5da66}
+#jumpTouch{width:72px;height:72px}
+#crouchTouch[aria-pressed=true] svg{transform:rotate(180deg)}
+@media(max-width:1280px){
+ body:not([data-active]) #walkHelp{padding:0;width:41px}body:not([data-active]) #walkHelp span{display:none}
+}
+@media(max-width:900px),(any-pointer:coarse){
+ #walkHelp{width:38px;min-width:0;height:38px;padding:0}#walkHelp span{display:none}
+ .touchGuide{order:-1;border-top:none;padding:0 0 16px;border-bottom:1px solid var(--line)}
+ #walkFull{display:inline-flex;margin-top:14px;padding:9px 16px}
+ body[data-active=walk]{
+  --hud-left:max(20px,calc(12px + env(safe-area-inset-left)));
+  --hud-right:max(20px,calc(12px + env(safe-area-inset-right)));
+  --deck:calc(102px + env(safe-area-inset-bottom));--stick:112px
+ }
+ body[data-active=walk] #mapSwitch{top:calc(var(--top) + 9px + env(safe-area-inset-top));bottom:auto;right:max(var(--space),env(safe-area-inset-right));width:108px;height:79px}
+ body[data-active=walk] #mapSwitch>span,#pad:not([hidden])~#playerActions #interact kbd,body[data-active=walk] #gait{display:none}
+ body[data-active=walk] #pad{width:var(--stick);height:var(--stick);left:calc(var(--hud-left) + 11px);bottom:var(--deck)}
+ #sprintTouch{bottom:calc(var(--deck) + var(--stick) + 11px);left:var(--hud-left)}
+ #jumpTouch{bottom:calc(var(--deck) + 40px);right:var(--hud-right)}
+ #crouchTouch{bottom:var(--deck);right:calc(var(--hud-right) + 76px)}
+ #interact{bottom:calc(var(--deck) + 125px);right:var(--hud-right);left:auto;transform:none;min-height:46px;border-radius:23px}
+ #interact span{margin:0 3px}
+}
+@media(max-width:720px){
+ #walkHelp{width:35px;height:35px}
+ body:not([data-active]) #walkHelp{display:none}
+ body[data-active] #brand .brandWords{display:none}
+}
+@media(max-width:540px){
+ .guideContent{padding:14px 15px 19px}.guideContent dl,.guideContent kbd{font-size:12px}
+ body[data-active=walk]{--hud-right:15px;--hud-left:13px;--stick:103px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body[data-active=walk]{--stick:clamp(84px,25vh,112px);--deck:max(30px,calc(14px + env(safe-area-inset-bottom)));--hud-left:max(29px,calc(10px + env(safe-area-inset-left)));--hud-right:max(27px,calc(12px + env(safe-area-inset-right)))}
+ body[data-active=walk] #head{padding-left:var(--hud-left);padding-right:var(--hud-right)}
+ body[data-active=walk] #brand .brandWords{display:none}
+ body[data-active=walk] #mapSwitch{right:var(--hud-right);top:calc(53px + env(safe-area-inset-top));width:99px;height:65px}
+ body[data-active=walk] #walkBar{height:44px;min-height:0;gap:5px;padding:4px 6px;max-width:calc(100vw - 354px - env(safe-area-inset-left) - env(safe-area-inset-right));bottom:var(--deck)}
+ body[data-active=walk] #walkBar .walkToggle{height:36px;width:auto;padding:0 8px;flex-direction:row;gap:4px;font-size:12px}
+ body[data-active=walk] #walkBar .station{max-width:132px;font-size:12px}
+ body[data-active=walk] #walkBar .station small{white-space:nowrap;font-size:11px}
+ body[data-active=walk] #walkBar .icon{height:36px;width:34px}
+ body[data-active=walk] #entryNotice{top:calc(50px + env(safe-area-inset-top));font-size:12px;max-width:calc(100% - 280px)}
+ #controlGuide{width:700px;max-height:93dvh}
+ #controlGuide .dialogtop{padding:6px 11px 6px 18px}
+ .guideContent{flex-direction:row;align-items:flex-start;padding:11px 16px 17px;gap:16px}
+ .touchGuide{width:43%;padding:0;border:none}
+ .guideContent .keys{flex:1}.guideContent dl{row-gap:5px;margin:6px 0}
+ .guideContent p,.guideContent dl{font-size:12px}.guideContent h3{font-size:14px}
+ #sprintTouch,#crouchTouch{width:54px;height:54px}#jumpTouch{width:64px;height:64px}
+ #crouchTouch{right:calc(var(--hud-right) + 67px)}#interact{bottom:calc(var(--deck) + 117px)}
+}
+@media(max-height:550px) and (orientation:landscape) and (max-width:680px){
+ body[data-active=walk] #walkBar{padding:3px;gap:2px;max-width:calc(100vw - 305px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+ body[data-active=walk] #walkBar .walkToggle span,body[data-active=walk] #walkBar .station>span{display:none}
+ body[data-active=walk] #walkBar .station{width:97px}body[data-active=walk] #walkBar .station small{white-space:normal}
+}
+@media(max-height:335px) and (orientation:landscape){
+ body[data-active=walk] #mapSwitch{width:86px;height:56px}
+ body[data-active=walk] #interact{min-height:39px;bottom:calc(var(--deck) + 109px)}
+}

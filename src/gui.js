@@ -1,3 +1,4 @@
+import {body} from './posture.js';
 import {data,d2,xin} from './places.js';
 import {spatialIndex} from './solids.js';
 import {gallery,patioLevel,guiOutdoorBlocked,apron} from './gui-terrace.js';
@@ -176,7 +177,7 @@ export function guiZone(p){
 }
 export function guiSpace(p,eye){
  if(!near(p))return;
- const r=eye?.16:.42;
+ const r=eye?.16:inGui(p)?body.radius:body.street;
  if(guiOutdoorBlocked(p,r)||guiBlocked(p,r))return false;
  const [t,x]=guiLocal(p),[u,v]=roadside.local(p);
  // Only the gap in each facade is passable, including from outside.

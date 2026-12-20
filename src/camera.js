@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
 import {miniMarket,shelfColour} from './market-view.js';
 import {miniDorm} from './xin3-map.js';
-import {dormAt,dormLayer,dormNotice,dormLocation,insideDorm,stairPitch} from './xin3-plan.js';
+import {dormAt,dormLayer,dormNotice,dormLocation,insideDorm,stairPitch,dormAction,useDormAction,animateDorm,resetDorm,lobbyGates} from './xin3-plan.js';
 import {xinSurfaces} from './xin-surface-plan.js';
 import {westSurfaces} from './west-surface-plan.js';
 import {parkingBays} from './xin-verges.js';
@@ -18,7 +18,9 @@ import {walkHeight,stairRim,frontPoint,dining,stair,wanPoint,wanHeight,wanSpace,
 import {standing,fronts} from './entrances.js';
 import {shops} from './loop-layout.js';
 import {student} from './student.js';
-import {steering,stickAxes,followCamera,footLevel,groundLevel,reach} from './walking.js';
+import {panelLabel,inMotion} from './xin3-panels.js';
+import {posture,outerSprint,actionKey,moveKeys,axes} from './posture.js';
+import {steering,stickAxes,followCamera,footLevel,groundLevel,reach,cameraCeiling} from './walking.js';
 import {approachingDoor} from './closed-doors.js';
 import {hallZone,indoorPortals} from './hall.js';
 import {gui,guiZone,guiNotice,guiSeats,guiPillars,fixtures,alongGui} from './gui.js';
@@ -670,7 +672,31 @@ export async function makeCamera(ui){
   tiny.fillStyle='#0b77ab';tiny.strokeStyle='#fff';tiny.lineWidth=1.6;
   tiny.beginPath();tiny.arc(0,0,4.3,0,Math.PI*2);tiny.fill();tiny.stroke();tiny.restore()
  }
- let avatar=null,third=false,running=false,arm=reach,actorYaw=0,nearby='';
+ // Only initialize the rig after WebGL succeeds. A decoder failure must
+ // never take the flat map or first-person exploration down with it.
+ const avatar=engine?await student(engine.scene).catch(e=>{console.warn('人物载入失败',e);return null}):null;
+ let third=!!avatar,running=false,arm=reach,actorYaw=0,nearby='';
+ const pose=posture(),outer=outerSprint();
+ let stickRun=false,lastLens=null;
+ const headroom=()=>cameraCeiling(position)-groundLevel(position);
+ function resetWalk(){
+   releaseInputs();pose.reset();resetDorm();avatar?.hide();lastLens=null;
+   groundPitch=0;arm=reach
+ }
+ function action(kind){
+   if(active!=='walk'||document.querySelector('dialog[open]'))return;
+   if(kind==='crouch'){
+     pose.crouch()
+   }else if(kind==='jump'){
+     if(pose.slow)ui.hint('先站起来再跳跃');
+     else if(!pose.jump(headroom())&&!pose.airborne&&headroom()<1.89)ui.hint('头顶空间不足')
+   }else if(kind==='use'){
+     const item=dormAction(position,theta);
+     if(!item||inMotion(item))return;
+     if(!useDormAction(position,theta))ui.hint('请让开门口，再试一次')
+   }
+   dirty()
+ }
  function placeAt(p){
    const dorm=dormLocation(p);if(dorm)return dorm;
    if(p[2]===pavementLayer)return '天桥下人行道';
@@ -725,7 +751,7 @@ export async function makeCamera(ui){
  function manualTurn(delta){
    theta+=delta;steeringInput.turn(delta)
  }
- const sprint=()=>active==='journey'?autowalk?.speed>=6:running||pressed.has('ShiftLeft')||pressed.has('ShiftRight');
+ const sprint=()=>active==='journey'?autowalk?.speed>=6:!pose.slow&&(running||stickRun||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
  function setLens(extra=0,near=.19){
    const fov=(narrow()?63:51)+extra;
    if(camera.fov===fov&&camera.near===near)return;
@@ -738,9 +764,11 @@ export async function makeCamera(ui){
      groundPitch=dt>0?cx(groundPitch,tilt,1-Math.exp(-dt*11)):tilt;
      if(Math.abs(tilt-groundPitch)>.002)dirty()
    }
+   const stance=pose.update(dt,headroom());
+   if(stance.changing)dirty();
    const y=groundLevel(position),dist=d2(position,previous),angle=pitch+groundPitch;
    const prior=arm;
-   const follow=third?followCamera(position,theta,angle,Math.min(reach,arm+dt*6.4)):null;
+   const follow=third?followCamera(position,theta,angle,Math.min(reach,arm+dt*5.25),stance):null;
    arm=follow?.dist??reach;
    if(arm>prior+.001&&arm<reach)dirty();
    let extra=(follow?.wide||0)*14;
@@ -752,22 +780,39 @@ export async function makeCamera(ui){
    if(room)extra+=narrow()?18:15;
    setLens(extra,room?.044:.075);
    engine.doorway(position,follow?.pt);
-   camera.position.copy(follow?v3(follow.pt,follow.y):v3(position,1.68+y));
-   camera.rotation.set(follow?.pitch??angle,-theta,0,'YXZ');camera.updateMatrixWorld();
+   let eye=follow?follow.y:y+stance.eye;
+   let tilt=follow?follow.pitch-.04-.097*clamp((4.28-follow.dist)/2.57,0,1):angle;
+   // Damp the final approach to each return and the reversal beside the rail.
+   // Never interpolate through masonry or past a measured ceiling.
+   if(follow?.stairs>0&&lastLens&&dt>0&&!reduced()){
+     const blend=follow.stairs*Math.exp(-dt*16);
+     const target=eye,aim=tilt;
+     eye=Math.min(follow.limit,cx(eye,lastLens.eye,blend));
+     tilt=cx(tilt,lastLens.tilt,blend);
+     if(Math.abs(eye-target)>.001||Math.abs(tilt-aim)>.001)dirty()
+   }
+   lastLens=follow?{eye,tilt}:null;
+   camera.position.copy(v3(follow?.pt||position,eye));
+   camera.rotation.set(tilt,-theta,0,'YXZ');camera.updateMatrixWorld();
    if(follow){
-     avatar??=student(engine.scene);
      if(dist>.0001)actorYaw=Math.atan2(position[0]-previous[0],position[1]-previous[1]);
-     else actorYaw=theta;
-     if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true}))dirty()
+     else if(!dt)actorYaw=theta;
+     if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,
+       motor:active==='walk'?steeringInput.receipt:null,redraw:dirty,continuous:active==='walk'&&!reduced(),stance}))dirty()
    }else avatar?.hide();
    if(active==='walk')nearby=placeAt(position)||nearby;
-   ui.walkState({third,running:!!sprint(),nearby});
+   const panel=active==='walk'&&dormAction(position,theta);
+   ui.walkState({third,running:!!sprint(),nearby,crouched:stance.crouched,jumping:stance.jumping,
+     auto:stickRun&&!running&&!pose.slow,interact:panel?panelLabel(panel):'',busy:!!panel&&inMotion(panel)});
  }
  function changeView(){
-   third=!third;arm=reach;dirty()
+   if(!avatar){ui.hint('人物载入失败，请刷新后再试');return}
+   third=!third;arm=reach;lastLens=null;dirty()
  }
  function changePace(){
-   running=!running;dirty()
+   if(pose.crouched){pose.crouch();running=true}
+   else running=!running;
+   dirty()
  }
  let joy=[0,0],yawOffset=0,wheelMotion=0,groundPitch=0,exitReady=true;
  function move(dt){
@@ -799,14 +844,14 @@ export async function makeCamera(ui){
      ui.journeyProgress(run,trip.length,view.segment,hallZone(view.p)||guiZone(view.p));
      aimWalk(previous,dt);return
    }
-   const f=Number(pressed.has('KeyW')||pressed.has('ArrowUp'))-Number(pressed.has('KeyS')||pressed.has('ArrowDown'))-joy[1]+wheelMotion;
-   const side=Number(pressed.has('KeyD'))-Number(pressed.has('KeyA'))+joy[0];
-   const turn=Number(pressed.has('ArrowRight'))-Number(pressed.has('ArrowLeft'));
-   if(turn)manualTurn(turn*dt*1.63);
+   const [ahead,across]=axes(pressed);
+   const f=ahead-joy[1]+wheelMotion,side=across+joy[0];
+   stickRun=outer.update(Math.hypot(...joy),dt);
    wheelMotion*=Math.pow(.001,dt);
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
-   const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0,joy[0]!==0||joy[1]!==0);
+   const control=steeringInput.drive(position,theta,f,side,dt,sprint(),fingers.size>0,joy[0]!==0||joy[1]!==0,pose.slow?.52:1);
    position=control.point;theta=control.yaw;
+   if(animateDorm(dt,position))dirty();
    const closed=insideDorm(position)?dormNotice(position,control.heading):
      (groundLevel(position)===0?westNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
@@ -856,7 +901,7 @@ export async function makeCamera(ui){
  function walk(id,journey=false,leg=0,entry=''){
    if(!engine||journey&&!trip?.segments.length)return false;
    if(plan)togglePlan(false);
-   transition=null;before={pos:camera.position.clone(),target:controls.target.clone()};
+   resetWalk();transition=null;before={pos:camera.position.clone(),target:controls.target.clone()};
    controls.enabled=false;active=journey?'journey':'walk';engine.overlay(false);run=0;yawOffset=0;groundPitch=0;
    if(journey){
      const start=trip.segments[leg]||trip.segments[0];
@@ -864,10 +909,10 @@ export async function makeCamera(ui){
      autowalk={paused:false,speed:6}
    }else if(id==='L02'&&entry==='shop'){
      position=xin.store.at(.04,-.64);
-     theta=-xin.store.az;pitch=-.136;third=false
+     theta=-xin.store.az;pitch=-.136
    }else if(id==='B06'&&entry==='lobby'){
-     position=dormAt(0,-.64);
-     theta=-xin.home.az;pitch=-.126;third=false
+     position=dormAt(lobbyGates.lane,-.64);
+     theta=-xin.home.az;pitch=-.126
    }else{
      const p=places[id]||places.Y00;
      const ready={G00:[141,-237],Y00:[138.2,-231.7],A51:[137,-228],A58:[-34,-193],A12:[91,155],A15:[9,128],B00:[-350,-108],Y01:[96,-111],S01:[-203,91],S02:[-58,70]};
@@ -888,11 +933,11 @@ export async function makeCamera(ui){
  }
  function leave(){
    if(active==='tour'){active='';controls.enabled=!plan;dirty();return}
-   active='';pressed.clear();joy=[0,0];wheelMotion=0;controls.enabled=!plan;autowalk=null;engine?.overlay(true);engine?.doorway(null);avatar?.hide();setLens();
+   active='';resetWalk();controls.enabled=!plan;autowalk=null;engine?.overlay(true);engine?.doorway(null);avatar?.hide();setLens();
    if(before){setOrbit(before.pos,before.target);before=null}dirty()
  }
  function restart(){
-   releaseInputs();third=running=false;arm=reach;exitReady=true;
+   resetWalk();third=!!avatar;running=false;exitReady=true;
    pitch=groundPitch=yawOffset=0;nearby='';shot('main',true)
  }
  function tour(on){if(on&&plan)togglePlan(false);active=on?'tour':'';controls.enabled=true;dirty()}
@@ -983,7 +1028,7 @@ export async function makeCamera(ui){
  let padPointer=null,padX=0,padY=0,padRadius=0;
  function stick(e){
    const next=stickAxes(e.clientX-padX,e.clientY-padY,padRadius);
-   if((joy[0]||joy[1])&&!next[0]&&!next[1])steeringInput.reset();
+   if((joy[0]||joy[1])&&!next[0]&&!next[1])steeringInput.release();
    joy=next;
    nub.style.transform='translate('+joy[0]*padRadius+'px,'+joy[1]*padRadius+'px)';dirty()
  }
@@ -1000,7 +1045,7 @@ export async function makeCamera(ui){
  pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))stick(e)});
  function releaseStick(e){
    if(padPointer!==e.pointerId)return;
-   padPointer=null;joy=[0,0];steeringInput.reset();nub.style.transform='';dirty()
+   padPointer=null;joy=[0,0];outer.reset();stickRun=false;steeringInput.release();nub.style.transform='';dirty()
  }
  for(const event of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(event,releaseStick);
  window.addEventListener('keydown',e=>{
@@ -1009,18 +1054,23 @@ export async function makeCamera(ui){
     e.preventDefault();if(!e.repeat)(e.code==='KeyV'?changeView:changePace)();return
   }
   if(active!=='walk')return;
-  if(!['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code))return;
+  const kind=actionKey(e.code);
+  if(kind){
+    e.preventDefault();if(!e.repeat)action(kind);return
+  }
+  if(!moveKeys.includes(e.code)&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
   e.preventDefault();pressed.add(e.code);dirty()
  });
  window.addEventListener('keyup',e=>{
    pressed.delete(e.code);
-   if(!joy.some(Boolean)&&!['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown'].some(k=>pressed.has(k)))steeringInput.release();
+   if(!joy.some(Boolean)&&!moveKeys.some(k=>pressed.has(k)))steeringInput.release();
    dirty()
  });
  function releaseInputs(){
    if(padPointer!=null&&pad.hasPointerCapture(padPointer))pad.releasePointerCapture(padPointer);
-   padPointer=null;pressed.clear();steeringInput.reset();joy=[0,0];wheelMotion=0;press=null;fingers.clear();nub.style.transform='';dirty()}
+   padPointer=null;pressed.clear();steeringInput.reset();outer.reset();stickRun=false;joy=[0,0];wheelMotion=0;press=null;fingers.clear();nub.style.transform='';dirty()}
  window.addEventListener('blur',releaseInputs);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseInputs()});
  for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('beforetoggle',releaseInputs);
  controls.addEventListener('start',()=>{transition=null;if(active==='tour')ui.stopTour()});
  controls.addEventListener('change',()=>{if(!active&&controls.enabled){
@@ -1043,8 +1093,8 @@ export async function makeCamera(ui){
    const saved=layer===1?surface(number.slice(0,2)):layer===pavementLayer||dormLayer(layer)?[number[0],number[1],layer]:number.slice(0,2);
    if(type==='w'&&[4,6,7].includes(number.length)&&number.slice(4,6).every(n=>n===1||n===0)&&
       (number.length<7||[0,1,pavementLayer].includes(layer)||dormLayer(layer))&&canWalk(saved)&&engine){
-     third=!!number[4];running=!!number[5];
-     ui.resumeWalk();position=saved;theta=number[2];pitch=clamp(number[3],-1.19,1.09);arm=reach;aimWalk();dirty();return true
+     third=!!avatar&&number[4]!==0;running=!!number[5];
+     ui.resumeWalk();position=saved;steeringInput.reset();avatar?.hide();theta=number[2];pitch=clamp(number[3],-1.19,1.09);arm=reach;aimWalk();dirty();return true
    }
    return false
  }
@@ -1068,5 +1118,5 @@ export async function makeCamera(ui){
  resize();window.addEventListener('resize',resize);
  new ResizeObserver(()=>{cssShift()}).observe(document.querySelector('#left'));
  shot('main',true);togglePlan(!engine);dirty();
- return{dirty,resize,cssShift,orient,zoom,shot,showPlace,route,fitRoute,walk,tour,leave,restart,pause,speed,changeView,changePace,clock,pins,togglePlan,state,restore,photo,get plan(){return plan},get can3D(){return!!engine},get active(){return active},get pose(){return poseName},get time(){return clockMode}}
+ return{dirty,resize,cssShift,orient,zoom,shot,showPlace,route,fitRoute,walk,tour,leave,restart,pause,speed,changeView,changePace,action,clock,pins,togglePlan,state,restore,photo,get plan(){return plan},get can3D(){return!!engine},get active(){return active},get pose(){return poseName},get time(){return clockMode}}
 }

@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {data,basis,d2,lerpXY} from '../src/places.js';
@@ -15,13 +16,13 @@ test('Every modeled stem stops the walker and camera. Sprint and camera sweeps s
  for(const tree of trees){
    const [x,y]=tree,r=trunkRadius(tree);
    assert.ok(treeBlocked(tree,.16)&&!canWalk(tree)&&!canWalk(tree,true));
-   assert.ok(treeBlocked([x+r+.419,y],.42));
+   assert.ok(treeBlocked([x+r+body.street-.001,y],body.street));
    if(swept>=64)continue;
    const start=[x-1.68,y];
    if(!canWalk(start)||!canWalk([x-.94,y]))continue;
    const end=advance(start,Math.PI/2,1,0,.62,true);
    const cam=followCamera(start,-Math.PI/2,0);
-   assert.ok(d2(end,tree)>=r+.419&&end[0]<x);
+   assert.ok(d2(end,tree)>=r+body.street-.001&&end[0]<x);
    assert.ok(d2(cam.pt,tree)>=r+.159&&canWalk(cam.pt,true));
    swept++
  }
@@ -33,12 +34,12 @@ test('Ground-floor glass, jambs and projecting sills are solid, including when d
    if(!ground)continue;
    const f=basis(center,az);
    assert.ok(windowBlocked(f(0,.27),.16)&&!canWalk(f(0,.27),true));
-   assert.ok(!canWalk(f(0,.65)));
+   assert.ok(!canWalk(f(0,body.street+.23)));
    count++;
    if(swept===52||!canWalk(f(0,2.42))||!canWalk(f(0,.89)))continue;
    const start=f(0,2.42);
    const halt=advance(start,-az,1,0,.72,true);
-   assert.ok(d2(halt,center)>.706&&canWalk(halt));
+   assert.ok(d2(halt,center)>body.street+.286&&canWalk(halt));
    const cam=followCamera(start,Math.PI-az,0);
    assert.ok(d2(cam.pt,center)>.446&&canWalk(cam.pt,true));
    swept++
@@ -77,7 +78,7 @@ test('The photographed passage runs along the wing. The ramp and six treads meet
  for(let d=4;d<6.12;d+=.02)treads.add(footLevel(libraryPoint(0,d)).toFixed(3));
  assert.equal(treads.size,6);
  assert.ok(!canWalk(sitePoint(sideDoor.x+.24,sideDoor.z)));
- assert.ok(!canWalk(sitePoint(sideDoor.x+.81,sideDoor.z)));
+ assert.ok(!canWalk(sitePoint(sideDoor.x+.448+body.street-.01,sideDoor.z)));
  assert.ok(!canWalk(sitePoint(sideDoor.x+.58,sideDoor.z),true));
  assert.ok(canWalk(sitePoint(sideDoor.x+1.03,sideDoor.z)));
  assert.ok(libraryLevel(sitePoint(sideDoor.top,sideDoor.z))>.9)

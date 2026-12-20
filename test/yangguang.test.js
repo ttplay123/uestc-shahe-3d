@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {data,d2,places,lerpXY,match} from '../src/places.js';
@@ -58,7 +59,7 @@ test('Mint tables occupy the open front bays and leave the cross aisles accessib
    const pos=p(u,y);
    assert.ok(tables.some(([x,v,c,n])=>c==='#9dccc0'&&n===4&&d2(atRear(x,v),pos)<.01));
    const [x,z]=hallLocal(pos);
-   assert.ok(!canWalk(atRear(x+1.34,z))&&canWalk(atRear(x,z+1.38)))
+   assert.ok(!canWalk(atRear(x+.96+body.radius,z))&&canWalk(atRear(x,z+1.38)))
  }
  for(const y of [835,1204])for(let u=490;u<=900;u+=2)assert.ok(canWalk(p(u,y)));
 });

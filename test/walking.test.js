@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {places,match,data,d2,basis} from '../src/places.js';
@@ -97,7 +98,7 @@ test('Follow mode respects the stair, tunnel roof and the door canopy',()=>{
    assert.ok(canWalk(cam.pt,true))
  }
  const angle=-stair.az;
- const up=advance(dining(stair.u,stair.foot+1),angle,1,0,1.39,true);
+ const up=advance(dining(stair.u,stair.foot+1),angle,1,0,10.56/runningSpeed,true);
  assert.ok(walkHeight(up)>4.4);
  assert.ok(followCamera(up,angle,.23));
  const rail=advance(dining(stair.u,stair.foot-2),angle,0,1,.91,true);
@@ -145,13 +146,13 @@ test('The transverse food counter stops a sprint. The left bay is glazed, not a 
 });
 test('The library door stops a sprint, permits sliding and never loses a third-person camera',()=>{
  const site=porticos.find(s=>s.id==='A58'),a=site.az;
- const halt=advance(standing.A58.pos,-a,1,0,5.6,true);
+ const halt=advance(standing.A58.pos,-a,1,0,42.56/runningSpeed,true);
  const [u,v]=porticoLocal(site,halt);
- assert.ok(Math.abs(u)<.01&&v>=.86&&v<1.01);
+ assert.ok(Math.abs(u)<.01&&v>=.44+body.street-.001&&v<.44+body.street+.13);
  assert.ok(Math.abs(footLevel(halt)-.954)<.001);
  assert.ok(d2(advance(halt,-a,1,0,1.2,true),halt)<.13);
- const drift=advance(halt,-a,1,1,.63,true),[x,z]=porticoLocal(site,drift);
- assert.ok(x>2.4&&z>.85&&z<1.2);
+ const drift=advance(halt,-a,1,1,4.8/runningSpeed,true),[x,z]=porticoLocal(site,drift);
+ assert.ok(x>2.4&&z>.44+body.street-.001&&z<1.2);
  for(let j=0;j<72;j++){
    const cam=followCamera(halt,-a+j*Math.PI/36,.13);
    assert.ok(canWalk(cam.pt,true)&&Number.isFinite(cam.pitch)&&cam.y<cameraCeiling(cam.pt)+.0001);
@@ -175,10 +176,14 @@ test('Holding a direction does not orbit. The lens catches up to each direction 
      assert.ok(Math.abs(out.yaw-yaw)<.1);
      p=out.point;yaw=out.yaw
    }
-   assert.ok(Math.abs(d2(start,p)-runningSpeed*2)<.005);
+   // Running includes a turn and a short acceleration from rest.
+   assert.ok(d2(start,p)>runningSpeed*1.45&&d2(start,p)<runningSpeed*2);
+   assert.ok(Math.abs(controller.receipt.real-runningSpeed)<.001);
    assert.ok(Math.cos(yaw-bearing)>.9999);
-   const still=controller.drive(p,yaw,0,0,.09,true);
-   assert.deepEqual(still.point,p);
+   const moving=p;
+   for(let j=0;j<20;j++)p=controller.drive(p,yaw,0,0,1/60,true).point;
+   assert.ok(d2(p,moving)>.1&&d2(p,moving)<.6);
+   assert.equal(controller.drive(p,yaw,0,0,1/60,true).point,p);
    controller.release();
    const next=controller.drive(p,yaw,1,0,.05,false);
    assert.ok(Math.abs(next.yaw-yaw)<.002)

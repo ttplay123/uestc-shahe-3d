@@ -1,4 +1,5 @@
-import {home,plan as P,rooms,ends,insideDorm,dormLocation,floorOf,fittings,stalls,showers} from './xin3-plan.js';
+import {lobbyGates,partitions,home,plan as P,rooms,ends,insideDorm,dormLocation,floorOf,fittings,stalls,showers} from './xin3-plan.js';
+import {panelLines} from './xin3-panels.js';
 
 const {left:L,right:R,back:B,top:U,bottom:V,axis:Z,wing:W,windows:A}=P;
 const ink='#23463f',paper='#fffef9',teal='#00735f',blue='#096fb1',light='#f4f7f1',sand='#f8ead3',wash='#c1e6dd',bath='#cfe5ef',wc='#e4e0ed',stair='#eadbbc',line='#6a8b81';
@@ -117,6 +118,9 @@ function nearby(point,yaw){
    for(const [d,z,t] of [[.449,-11.481,4.203],[2.855,-11.517,2.664]])svg+=box(u(d)-.311*s,Y(z),.622*s,s*t,'#65968c','none',2);
    for(const z of showers)svg+=box(u(5.52)-.69*s,Y(z-1.17),1.38*s,1.17*s,'#ebf7fe','#7f9ca8');
    for(const z of stalls)svg+=box(u(3.211)-.64*s,Y(z),1.28*s,.931*s,'#fbfaff','#9e94bb');
+   for(const item of partitions[n-1][e.left?0:1]){
+     for(const [a,b,c,d] of panelLines(item))svg+=stroke(u(a),Y(b),u(c),Y(d),item.open?teal:'#84623f',2.4)
+   }
    for(let k=0;k<9;k++)svg+=stroke(u(P.bath+.22),Y(-10+.31*k),u(P.stairEnd-.22),Y(-10+.31*k),'#bea981');
    svg+=stroke(u(P.stair),Y(-10.11),u(P.stair),Y(-7.244),'#ae8a57',2);
    for(const [d,y,title,c] of [[1.65,mid,'洗漱间',teal],[4.21,mid,'淋浴室','#255d79'],[1.43,Y(V/2),'卫生间','#5a5176']]){
@@ -140,7 +144,7 @@ function nearby(point,yaw){
  }
  if(n===1&&X(0)>143&&X(0)<473){
    svg+=text(X(0),Y(-3.69),'大厅',15,teal)+stroke(X(-1.38),Y(-.066),X(1.38),Y(-.066),teal,5);
-   for(const t of [-.929,.929])svg+=box(X(t)-4,Y(-3.04),8,s*1.31,'#91a1a3','none',2)
+   for(const t of lobbyGates.centres)svg+=box(X(t)-2.4,Y(lobbyGates.v-.69),4.8,s*1.38,'#536e75','none',1.4)
  }
  svg+='</g>'+pointer(X(x),Y(v),yaw,1.08);
  if(!side&&!wing){

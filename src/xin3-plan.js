@@ -1,6 +1,8 @@
 // Metres in xin.home's frame. In the plan, x increases to the right and v
 // increases towards the courtyard. The floor of the entrance porch is +0.64.
 import {xin} from './places.js';
+import {body} from './posture.js';
+import {roomPanels,focusPanel,panelBlocked,closePanels,tickPanels,togglePanel} from './xin3-panels.js';
 
 export const home=xin.home;
 export const plan={
@@ -8,7 +10,7 @@ export const plan={
  wing:-33.39,windows:-31.11,stop:17.96,side:9.15,
  level:.64,rise:3.12,ceiling:2.69,floors:6,
  wash:3.3,bath:6.36,stair:8.07,stairEnd:9.78,wc:3.94,
- entry:1.59,throat:1.36,curtain:-7.99,stall:2.59,
+ entry:1.59,throat:1.36,curtain:-7.99,stall:2.59,wcBack:3.856,
  first:-7.33,last:-10.03,steps:9,rail:-7.185,landing:-10.19,
  basement:.12,lowerSteps:4,lowerEnd:-8.53
 };
@@ -37,6 +39,44 @@ export function fittings(n,side){
 }
 export const stalls=Array.from({length:5},(_,i)=>V+.126+i*.936);
 export const showers=Array.from({length:3},(_,i)=>U-.154-i*1.194);
+// Three separate housings with two 97 cm clear lanes. The lobby and
+// the floor guide share these positions with the collision model.
+export const lobbyGates={centres:[-1.205,0,1.205],lane:.6025,v:-2.62,w:.232,t:1.38};
+export const partitions=Array.from({length:P.floors},(_,i)=>
+ ends.map(e=>roomPanels(i+1,e,stalls,showers,P.stall)));
+export function resetDorm(){closePanels(partitions.flat(2))}
+export function dormAction(p,yaw){
+ if(!insideDorm(p)||!Number.isFinite(yaw))return;
+ const [x,v]=home.local(p),n=floorOf(p);
+ if(!n||v>=U&&v<=V)return;
+ const i=x<0?0:1,e=ends[i],d=e.D(x);
+ if(v<U?(d<P.wash+.05||d>P.bath):d<1||d>P.wc)return;
+ return focusPanel(partitions[n-1][i],d,v,Math.sin(yaw+home.az)*e.s,-Math.cos(yaw+home.az))
+}
+export function useDormAction(p,yaw){
+ const item=dormAction(p,yaw);
+ if(!item)return;
+ const [x,v]=home.local(p);
+ return togglePanel(item,item.e.D(x),v)
+}
+export function animateDorm(dt,p){
+ const [x,v]=home.local(p);
+ return tickPanels(dt,floorOf(p),x,v)
+}
+// Funnel only a head-on approach to the middle post toward the nearest
+// free lane. Lateral input remains manual and the posts are always solid.
+export function lobbyGuide(from,to){
+ if(from[2]||!nearDorm(from))return to;
+ const [x,v]=home.local(from);
+ if(Math.abs(x)>.99||v>-.05||v< -5.14)return to;
+ const [u,z]=home.local(to),dv=z-v;
+ if(Math.abs(dv)<1e-8||Math.abs(u-x)>.43*Math.abs(dv))return to;
+ const g=lobbyGates,approach=(g.v-v)*Math.sign(dv)-g.t/2;
+ if(approach>1.49||approach<-.18)return to;
+ const s=Math.abs(x)>.055?Math.sign(x):-Math.sign(dv);
+ const limit=Math.abs(dv)*.81;
+ return home.at(u+Math.max(-limit,Math.min(limit,s*g.lane-u)),z)
+}
 const uses={115:'保洁员',117:'配电房',119:'值班室',116:'值班员'};
 function layout(f){
  const rooms=[];
@@ -97,12 +137,6 @@ export function wetFixtures(f,e){
  add('partition',.563,-3.946,.912,.118);
  add('trough',.469,-2.077,.716,3.57,true);
  for(const z of [...stalls,stalls.at(-1)+.936])add('toiletWall',3.225,z,1.316,.044);
- // The wooden doors swing into the aisle. Two doors are left ajar as in
- // the photo; keep their narrow leaves clear of the main circulation path.
- for(const [i,z] of stalls.entries()){
-   if(i===1||i===3)add('openLeaf',P.stall-.31,z+.064,.62,.05);
-   else add('closedLeaf',P.stall,z+.473,.046,.906)
- }
  return a
 }
 export const fixtures=rooms.map((_,i)=>ends.map(e=>wetFixtures(i+1,e)));
@@ -165,20 +199,31 @@ export function dormCeiling(p){
  if(e){
    if(n===0||n===1&&x<e.stairs&&v>P.landing){
      const actual=v<=P.landing?storey(1)+P.rise/2:stairY(x,v,2,e,false);
-     return actual-(v<=P.landing||v<P.last+.28?.327:.29)
+     return actual-.29-.037*clamp((P.last+.4-v)/.24)
    }
-   return Math.min(storey(6)+P.ceiling,dormHeight(p)+2.77)
+   // Ease down under the 2.186 m head beam before the lens reaches its edge.
+   const beam=storey(n)+2.043+Math.max(0,U-v-.19)*1.16;
+   return Math.min(storey(6)+P.ceiling,dormHeight(p)+2.77,beam)
+ }
+ if(v>=U&&v<=V&&ends.some(e=>Math.abs(e.stairs-x)<1.88)){
+   const edge=Math.min(v-U,V-v);
+   return storey(n)+Math.min(P.ceiling-.19,2.043+Math.max(0,edge-.39)*.79)
  }
  const strip=v<U&&ends.some(e=>Math.abs(e.D(x)-P.wash)<.252);
  const door=Math.abs(v-U)<.39||Math.abs(v-V)<.39||Math.abs(v)<.35&&Math.abs(x)<1.6;
  return storey(n)+(strip?2.011:door?2.034:P.ceiling-.19)
 }
-export function armLength(p){
+export function stairWeight(p){
  const [x,v]=home.local(p);
- const run=ends.some(e=>Math.abs(x-e.stairs)<1.88);
- if(v<U&&run)return 1.97;
- if(v<U||v>V&&Math.abs(x)>2&&!(x>=P.wing&&x<=P.windows))return 1.82;
- return 2.747
+ const dx=Math.min(...ends.map(e=>Math.abs(x-e.stairs)));
+ const f=clamp((2.6-dx)/.945)*clamp((V-.15-v)/1.71);
+ return f*f*(3-2*f)
+}
+export function armLength(p){
+ const [x,v]=home.local(p),stair=stairWeight(p);
+ const close=(v<U||v>V&&Math.abs(x)>2&&!(x>=P.wing&&x<=P.windows));
+ const length=close&&!stair?1.82:2.747;
+ return length+(1.52-length)*stair
 }
 
 // Continuous runs of wall. Splitting at the openings keeps the drawn
@@ -207,7 +252,9 @@ function borders(n){
    for(const d of [P.stairEnd,P.bath])vertical(e.X(d),B,U);
    for(const [a,b] of gaps(B,U,[[P.curtain,1.37]]))vertical(e.X(P.wash),a,b);
    const x=e.X(P.wc);
-   if(!e.left)vertical(x,V,0);
+   // Tile backs both rows. Fill the narrow void to the wing wall, too.
+   const front=e.X(P.wcBack-.077),back=e.left?P.wing:x;
+   add((front+back)/2,V/2,Math.abs(back-front),-V);
    run(Math.min(e.outer,e.left?P.wing:x),Math.max(e.outer,e.left?P.wing:x),-.045);
    add(e.stairs,(P.rail+P.landing)/2,.118,P.rail-P.landing);
    if(n===P.floors)add(e.stairs+.823,P.first,1.646,.128);
@@ -216,8 +263,9 @@ function borders(n){
    for(const k of [-1,1]){
      vertical(k*1.62,V,.07);
      add(k*1.102,.879,.17,1.19);
-     add(k*.929,-2.62,.359,1.38)
    }
+   const {centres,v,w,t}=lobbyGates;
+   for(const x of centres)add(x,v,w,t)
  }
  return out
 }
@@ -230,7 +278,7 @@ export function dormSpace(p,eye=false){
  const entry=Math.abs(x)<1.64&&v>=0&&v<1.87;
  if(!footprint(x,v)&&!entry)return tagged?false:undefined;
  if(!tagged&&p[2])return false;
- const r=eye?.135:.314;
+ const r=eye?.135:body.radius;
  if(x<L+.134+r||x>R-.134-r||v<B+.128+r||v>P.stop-r)return false;
  if(v>0&&x<P.windows&&x<P.wing)return false;
  if(entry&&n!==1)return false;
@@ -248,6 +296,10 @@ export function dormSpace(p,eye=false){
    if(v<=P.landing&&n===0&&v<B+.23+r)return false;
    if(v>P.landing&&n===1&&dx<0&&v<B+.23+r)return false
  }else if(v<U&&!ends.some(e=>e.D(x)<=P.bath))return false;
+ if(n&&(v<U||v>V)){
+   const end=x<0?0:1,d=ends[end].D(x);
+   if(d<=P.bath&&panelBlocked(partitions[n-1][end],d,v,r))return false
+ }
  for(const item of solids[Math.max(n,1)-1]){
    if(item.low&&eye)continue;
    const a=Math.abs(x-item.x)-item.w*.5;
@@ -283,7 +335,7 @@ export function dormNotice(p,angle){
  const [x,v]=home.local(p),n=floorOf(p),e=stairAt(x,v);
  const dx=Math.sin(angle+home.az),dz=-Math.cos(angle+home.az);
  if(e){
-   if(n<=1&&x<e.stairs&&v<-10.13&&dz<-.47)return basementDoor;
+   if(n===0&&v<=P.landing&&x<e.stairs-.12&&v<P.back+1.47&&dz<-.47)return basementDoor;
    if(n===6&&x>e.stairs&&dz<-.47)return topFloor;
    return
  }
@@ -303,7 +355,7 @@ export function dormNotice(p,angle){
 }
 export function dormPace(p){
  const [x,v]=home.local(p);
- return v<U||v>V&&Math.abs(x)>1.7&&!(x>=P.wing&&x<=P.windows)?.5:.79
+ return v<U||v>V&&Math.abs(x)>1.7&&!(x>=P.wing&&x<=P.windows)?.53:.79
 }
 // Follow the gradient only while the stairs are in front of the eye.
 // Looking sideways across the rail or coming onto a landing levels it.

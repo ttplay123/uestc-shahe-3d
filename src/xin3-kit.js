@@ -313,6 +313,32 @@ export function makeKit(low){
      }
      ids.push(i,i+1,i+2,i,i+2,i+3)
    }
+   // Only the instance matrices of a moving panel change. Each wet room
+   // keeps one box, rod and ring batch regardless of how many doors open.
+   function movable(build){
+     const offsets=Object.fromEntries(Object.entries(lists).map(([k,l])=>[k,l.kind.length]));
+     build();
+     const parts=[];
+     const origin=new T.Matrix4(),result=new T.Matrix4(),matrix=new T.Matrix4();
+     for(const [key,l] of Object.entries(lists)){
+       const start=offsets[key]||0,end=l.kind.length;
+       if(start===end)continue;
+       l.moving=true;
+       parts.push({l,start,end})
+     }
+     return (x,z,angle,scale=1)=>{
+       matrix.makeRotationY(angle);
+       matrix.elements[8]*=scale;matrix.elements[10]*=scale;
+       matrix.setPosition(x,0,z);
+       for(const {l,start,end} of parts){
+         for(let i=start;i<end;i++){
+           origin.fromArray(l.matrix,i*16);
+           l.object.setMatrixAt(i,result.multiplyMatrices(matrix,origin))
+         }
+         l.object.instanceMatrix.needsUpdate=true
+       }
+     }
+   }
    function finish(){
      for(const [key,l] of Object.entries(lists)){
        const base=units[key],geo=new T.BufferGeometry();
@@ -322,7 +348,11 @@ export function makeKit(low){
        const obj=new T.InstancedMesh(geo,key==='glass'?glass:key==='shade'?occlusion:paint,l.kind.length);
        obj.instanceMatrix.array.set(l.matrix);
        obj.instanceColor=new T.InstancedBufferAttribute(new Float32Array(l.tint),3);
-       obj.computeBoundingSphere();group.add(obj)
+       if(l.moving){
+         l.object=obj;obj.instanceMatrix.setUsage(T.DynamicDrawUsage);
+         obj.frustumCulled=false
+       }else obj.computeBoundingSphere();
+       group.add(obj)
      }
      if(ids.length){
        const g=new T.BufferGeometry();
@@ -333,7 +363,7 @@ export function makeKit(low){
      group.traverse(o=>o.layers.enable(dormRenderLayer));
      return group
    }
-   return {box,rod,hoop,panel,shade,finish,low}
+   return {box,rod,hoop,panel,shade,movable,finish,low}
  }
  return {batch,night,low}
 }

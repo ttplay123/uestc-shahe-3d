@@ -4,7 +4,7 @@ import {plan as P,home,ends,storey,insideDorm,floorOf} from './xin3-plan.js';
 import {makeKit,dormRenderLayer,F} from './xin3-kit.js';
 import {outerWalls,circulation} from './xin3-hall.js';
 import {stairs,stairFacade} from './xin3-stairs.js';
-import {wetArea,sinkMirror,screens} from './xin3-wet.js';
+import {wetArea,sinkMirror,screens,movingPartitions} from './xin3-wet.js';
 
 const upper=P.floors,clamp=n=>Math.max(1,Math.min(upper,n));
 const hallMirror={x:1.45,z:P.top+.158,w:1.563,h:1.862,y:1.273,az:0};
@@ -77,11 +77,11 @@ export function xin3Building(scene,low){
          const d=kit.batch(level,e.left?'左侧卫浴':'右侧卫浴');
          wetArea(d,n,e);
          const room=d.finish();
-         wet[i]={room,animate:screens(room,e)}
+         wet[i]={room,animate:screens(room,e),panels:movingPartitions(kit,room,n,e)}
        }
        if(wet[i]){
          wet[i].room.visible=here;
-         if(here)wet[i].animate(p,eye)
+         if(here){wet[i].panels();wet[i].animate(p,eye)}
        }
      }
    }

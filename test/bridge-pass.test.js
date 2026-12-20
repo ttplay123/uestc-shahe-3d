@@ -1,3 +1,4 @@
+import {body} from '../src/posture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {d2,lerpXY} from '../src/places.js';
@@ -33,7 +34,7 @@ test('Both paths from Admissions and the high opening across the stairs stay at 
  }
  const p=pavement(80,.53),heading=yaw(p,pavement(32,4.45));
  for(const error of [-.05,-.025,0,.025,.05]){
-   const end=advance(p,heading+error,1,0,11,true);
+   const end=advance(p,heading+error,1,0,84/runningSpeed,true);
    assert.ok(west.local(end)[0]<0&&canWalk(end)&&groundLevel(end)===0)
  }
 });
@@ -89,10 +90,10 @@ test('The kerb, frontage ends, bikes and tree pit are solid and leave room to tu
    [[53,.98],[53,7.8],'一环路'],[[27,0],[21,0],'西门门楼']]){
    const p=pavement(...a),heading=yaw(p,west.at(...b));
    const stop=advance(p,heading,1,0,2,true),[x,z]=west.local(stop);
-   assert.ok(canWalk(stop)&&x<frontageEnd-.42&&z<streetLine(x)-.42);
+   assert.ok(canWalk(stop)&&x<frontageEnd-body.street&&z<streetLine(x)-body.street);
    assert.equal(westNotice(stop,heading)?.name,name);
    assert.ok(!westNotice(stop,heading+Math.PI));
-   const back=advance(stop,heading+Math.PI,1,0,.25,true);
+   const back=advance(stop,heading+Math.PI,1,0,1.9/runningSpeed,true);
    assert.ok(canWalk(back)&&d2(stop,back)>1.86)
  }
  for(const {leg} of stairGuards)for(const sign of [-1,1]){

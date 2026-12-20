@@ -79,6 +79,8 @@
 
 每层两端分别有 3 个淋浴隔间和 5 个蹲位。洗衣机每层共 3 台，五楼右端 1 台、左端 2 台，其他楼层沿用这一分配。仅五楼右端浴室有木椅。房号细节、层高约 3.12 米、每跑 9 级台阶、房间开间与洁具尺寸按楼体和照片估算。模型仅供线上漫游，不能用作测绘、疏散或现场通行依据。
 
+一楼按三台闸机和两条通道布置。黄色浴帘可向一端收拢，厕所的木质门采用向内对折的交互效果，开合方式和时间为漫游模拟。消防门提示只在一楼下方的低平台出现。
+
 ### 欣苑实景校准
 
 三段连续实拍、拍摄者的方向说明和校对后的总平面用于定位欣3、欣5、桂苑、学院、欣6、地道口及公寓大门。建筑与道路几何按公开地图和现场相对位置估算，台阶数、坡度、两楼分界、绿化与沿街店铺细节未实测。欣6在隧道方向只有平台，宿舍入口朝向顺丰所在道路。学院入口左边的蓝玻璃为固定窗。欣5有三组朝内院的宿舍门，茶室朝院内的一面只做玻璃窗。
@@ -138,6 +140,13 @@
 - [Wikimedia Commons 沙河校区分类](https://commons.wikimedia.org/wiki/Category:Shahe_Campus,_University_of_Electronic_Science_and_Technology_of_China) 中的 [桂苑餐厅](https://commons.wikimedia.org/?curid=178613964)、[信息与软件工程学院](https://commons.wikimedia.org/?curid=178302955)、[建筑群](https://commons.wikimedia.org/?curid=178303700) 等公开照片供外观比对。
 - 立面、门牌、树冠和局部设施为程序生成。除上文标注的实拍题字外，校名使用系统字体绘制。仓库不包含校方全景原图、校园地图底图、官方模型或校徽。
 - 天空使用 Poly Haven 的 [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) 和 [Qwantani Dusk 2 Pure Sky](https://polyhaven.com/a/qwantani_dusk_2_puresky)，根据 [CC0](https://polyhaven.com/license) 裁剪、调色并转换为 WebP。
+
+## 漫游人物与动作
+
+- 角色底模来自 [Snow Rig (CC) Blender Foundation | studio.blender.org](https://studio.blender.org/characters/snow/v4/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。角色对头部、发型、手部和材质做了修改，重新制作服饰、游戏骨架及动画。发布文件为 `src/art/student.glb`，不含个人照片。
+- 步态使用 [Carnegie Mellon University Motion Capture Database](https://mocap.cs.cmu.edu/) 的 07_02、07_12、16_45 和 09_01，BVH 转换由 Bruce Hahne 完成。The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+- 浏览器按实际位移混合待机、步行和跑步，叠加转向、眨眼、脚底对齐、下蹲和起跳。模型站立约 1.68 米，眼高约 1.55 米。碰撞半径在室内狭窄区域约为 0.27 米，室外约为 0.34 米。跳跃保留平面碰撞，不能跨过封闭区域。
+- 构建时嵌入压缩后的 GLB，浏览器通过 Three.js 自带的 [fflate](https://github.com/101arrowz/fflate) 解压。角色署名、动作来源和解压库许可见 [student-notices.txt](src/art/student-notices.txt)。
 
 ## 软件依赖
 

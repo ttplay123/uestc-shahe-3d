@@ -1,3 +1,4 @@
+import {body} from './posture.js';
 import {basis,data,d2,indexById,lerpXY} from './places.js';
 import {frontPoint as dining,stair} from './activity.js';
 import {spatialIndex} from './solids.js';
@@ -169,7 +170,7 @@ export function hallZone(p){
  return '阳光餐厅 · 前厅'
 }
 export function hallSpace(p,camera=false){
- const [x,v]=hallLocal(p),t=-v,r=camera?.16:.42;
+ const [x,v]=hallLocal(p),t=-v,r=camera?.16:body.radius;
  if(x<hall.left-.3||x>hall.right+.3||v>1.4||t>hall.exit+1.2)return;
  if(t<.38+r){
    if(Math.abs(x)<rear.width/2+.3&&v<.45+r)return Math.abs(x)<hall.opening/2-r;
