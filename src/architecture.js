@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {xin3Skin,xin3Opening} from './xin3-skin.js';
 import {buildCrossings} from './overpass.js';
 import {diningMaterial} from './gui-surfaces.js';
 import {buildXinyuan} from './xin-scene.js';
@@ -122,16 +123,16 @@ function shapeFor(poly){
  for(const h of poly.slice(1))shape.holes.push(new T.Path(h.map(v)));
  return shape
 }
-function blockGeo(rings,h,base,n,width,door=false,market=false){
+function blockGeo(rings,h,base,n,width,door=false,market=false,dorm=''){
  const geo=new T.ExtrudeGeometry(shapeFor(rings),{depth:h-base,bevelEnabled:false,curveSegments:1});
  const p=geo.attributes.position,uv=geo.attributes.uv,norm=geo.attributes.normal;
- if(door||market){
+ if(door||market||dorm){
    const xy=i=>[p.getX(i),p.getY(i)];
    for(let i=0;i<p.count;i+=3){
      if(Math.abs(norm.getZ(i))>.85)continue;
      const a=xy(i),b=xy(i+1);
      const end=d2(a,b)<.001?xy(i+2):b;
-     const lift=market?(marketFace(a,end)?3.51:0):partitionHeight(a,end);
+     const lift=dorm?Math.min(h-base,xin3Opening(dorm,a,end)):market?(marketFace(a,end)?3.51:0):partitionHeight(a,end);
      if(lift)for(let j=i;j<i+3;j++)if(p.getZ(j)<.01)p.setZ(j,lift)
    }
  }
@@ -222,7 +223,9 @@ export function architecture(scene,low,reflection,signs,leaf){
    const style=styleFor(b);
    const isDining=b.id==='A15'||b.id==='B09';
    if(isDining)poly=openWalls(poly);
-   const geo=blockGeo(poly,h,z0,n,windowPitch(style),isDining,b.id==='B05');
+   if(b.id==='B06')poly=xin3Skin(poly);
+   const dorm=['B06','B08','B07'].includes(b.id)?b.id:'';
+   const geo=blockGeo(poly,h,z0,n,windowPitch(style),isDining,b.id==='B05',dorm);
    const top=roofMats[b.id==='A51'?1:Math.floor(rng()*roofMats.length)];
    const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):fac(style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id==='B16'&&part===1?'L20':b.id;
@@ -232,6 +235,7 @@ export function architecture(scene,low,reflection,signs,leaf){
     for(let j=1;j<ring.length;j++){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
      if(l<.5)continue;
+     if(dorm&&xin3Opening(dorm,p,q))continue;
      if(b.id==='B09'&&isCourtWall(p,q))continue;
      if(b.id==='B05'&&xin.marketFacade(p,q))continue;
      if(b.id==='B16'&&xin.customClubWall(part,p,q))continue;
@@ -679,7 +683,7 @@ export function architecture(scene,low,reflection,signs,leaf){
  const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,p[2]??5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
  return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera);updateCrossings(camera)},apply(night){
-    glazingLOD.light(night);
+    glazingLOD.light(night);housing.apply(night);
     siteTime(night);libraryTime(night);
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;
     for(const m of lit)m.emissiveIntensity=night*.96;

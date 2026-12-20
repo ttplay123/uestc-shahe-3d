@@ -2,6 +2,8 @@ import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
 import {miniMarket,shelfColour} from './market-view.js';
+import {miniDorm} from './xin3-map.js';
+import {dormAt,dormLayer,dormNotice,dormLocation,insideDorm,stairPitch} from './xin3-plan.js';
 import {xinSurfaces} from './xin-surface-plan.js';
 import {westSurfaces} from './west-surface-plan.js';
 import {parkingBays} from './xin-verges.js';
@@ -644,7 +646,8 @@ export async function makeCamera(ui){
   if(!w||!h)return;
   const d=2;if(mini.width!==Math.round(w*d)||mini.height!==Math.round(h*d)){mini.width=Math.round(w*d);mini.height=Math.round(h*d)}
   tiny.setTransform(d,0,0,d,0,0);
-  const shop=active==='walk'&&position[0]<-294&&miniMarket(tiny,w,h,position,theta);
+  const shop=active==='walk'&&position[0]<-294&&
+    (miniDorm(tiny,w,h,position,theta)?'dorm':miniMarket(tiny,w,h,position,theta));
   if(shop!==indoorLocator){indoorLocator=shop;ui.locatorChanged(plan,shop)}
   if(shop)return;
   const mid=[-12,19],s=Math.min((w-8)/855,(h-7)/699);
@@ -669,6 +672,7 @@ export async function makeCamera(ui){
  }
  let avatar=null,third=false,running=false,arm=reach,actorYaw=0,nearby='';
  function placeAt(p){
+   const dorm=dormLocation(p);if(dorm)return dorm;
    if(p[2]===pavementLayer)return '天桥下人行道';
    if(p[0]<-295){
      const market=marketPart(...xin.store.local(p));
@@ -728,6 +732,12 @@ export async function makeCamera(ui){
    camera.fov=fov;camera.near=near;camera.updateProjectionMatrix()
  }
  function aimWalk(previous=position,dt=0){
+   const room=insideDorm(position);
+   if(active==='walk'){
+     const tilt=room?stairPitch(position,theta):0;
+     groundPitch=dt>0?cx(groundPitch,tilt,1-Math.exp(-dt*11)):tilt;
+     if(Math.abs(tilt-groundPitch)>.002)dirty()
+   }
    const y=groundLevel(position),dist=d2(position,previous),angle=pitch+groundPitch;
    const prior=arm;
    const follow=third?followCamera(position,theta,angle,Math.min(reach,arm+dt*6.4)):null;
@@ -739,7 +749,8 @@ export async function makeCamera(ui){
      const needed=2*Math.atan(2.84*H/(W*Math.max(1,distance)))*180/Math.PI;
      extra+=clamp(needed-(narrow()?63:51),0,38)*(1-(trip.length-run)/6)
    }
-   setLens(extra,.075);
+   if(room)extra+=narrow()?18:15;
+   setLens(extra,room?.044:.075);
    engine.doorway(position,follow?.pt);
    camera.position.copy(follow?v3(follow.pt,follow.y):v3(position,1.68+y));
    camera.rotation.set(follow?.pitch??angle,-theta,0,'YXZ');camera.updateMatrixWorld();
@@ -796,7 +807,8 @@ export async function makeCamera(ui){
    if(Math.abs(wheelMotion)<.02)wheelMotion=0;
    const control=steeringInput.drive(position,theta,f,side,dt,sprint(),turn!==0||fingers.size>0,joy[0]!==0||joy[1]!==0);
    position=control.point;theta=control.yaw;
-   const closed=(groundLevel(position)===0?westNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
+   const closed=insideDorm(position)?dormNotice(position,control.heading):
+     (groundLevel(position)===0?westNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    if(d2(position,places.G02.entry)>6.2)exitReady=true;
@@ -853,6 +865,9 @@ export async function makeCamera(ui){
    }else if(id==='L02'&&entry==='shop'){
      position=xin.store.at(.04,-.64);
      theta=-xin.store.az;pitch=-.136;third=false
+   }else if(id==='B06'&&entry==='lobby'){
+     position=dormAt(0,-.64);
+     theta=-xin.home.az;pitch=-.126;third=false
    }else{
      const p=places[id]||places.Y00;
      const ready={G00:[141,-237],Y00:[138.2,-231.7],A51:[137,-228],A58:[-34,-193],A12:[91,155],A15:[9,128],B00:[-350,-108],Y01:[96,-111],S01:[-203,91],S02:[-58,70]};
@@ -1024,9 +1039,10 @@ export async function makeCamera(ui){
    if(type==='b'&&number.length===6&&number[1]>0&&engine){
      const pos=new T.Vector3(...number.slice(0,3)),target=new T.Vector3(...number.slice(3));transition=null;setOrbit(pos,target);return true
    }
-   const saved=number[6]===1?surface(number.slice(0,2)):number[6]===pavementLayer?[number[0],number[1],pavementLayer]:number.slice(0,2);
+   const layer=number[6];
+   const saved=layer===1?surface(number.slice(0,2)):layer===pavementLayer||dormLayer(layer)?[number[0],number[1],layer]:number.slice(0,2);
    if(type==='w'&&[4,6,7].includes(number.length)&&number.slice(4,6).every(n=>n===1||n===0)&&
-      (number.length<7||[0,1,pavementLayer].includes(number[6]))&&canWalk(saved)&&engine){
+      (number.length<7||[0,1,pavementLayer].includes(layer)||dormLayer(layer))&&canWalk(saved)&&engine){
      third=!!number[4];running=!!number[5];
      ui.resumeWalk();position=saved;theta=number[2];pitch=clamp(number[3],-1.19,1.09);arm=reach;aimWalk();dirty();return true
    }

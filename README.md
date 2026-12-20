@@ -43,6 +43,16 @@
 
 从超市对面，经过[教改楼](https://ttplay123.github.io/uestc-shahe-3d/#place=B12)门前草坪，可走到[欣苑活动室](https://ttplay123.github.io/uestc-shahe-3d/#place=L20)。圆弧墙旁的门上有两块铭牌，后方带走廊的楼属于[员工公寓](https://ttplay123.github.io/uestc-shahe-3d/#place=B16)。还可以[沿棕榈树走到顺丰](https://ttplay123.github.io/uestc-shahe-3d/#from=L20&to=L06)。
 
+### 走进欣苑 3 栋
+
+[![欣三实机画面，正门与大厅、折返楼梯、走廊、花窗和两端公共卫浴](preview/xin3.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=B06&view=w,-395.214,-105.986,-0.52,-0.126,0,0)
+
+从[欣三门口](https://ttplay123.github.io/uestc-shahe-3d/#place=B06)沿台阶进楼，或选「进入一楼大厅」。穿过闸机，正前方是 116。右转后沿左手边楼梯的右半幅上楼，到花窗前向左折返。另一端的楼梯也可上下六层。
+
+走到走廊端窗附近，洗漱间和卫生间分居两侧。穿过洗漱间内的软帘可进淋浴室。往 37 至 45 号房走，连廊一侧是房门，另一侧是院道窗。各层房间、院道侧门、消防门和连接欣2的通道暂不开放。
+
+点击小地图查看当前楼层和局部布局。分享视角可保留所在楼层、朝向、步行或跑步状态及第一或第三人称视角。布局根据实拍估算，仅供线上漫游，现场通行请看楼内指引。
+
 ### 走进欣苑校园超市
 
 [![从欣5蓝棚走进校园超市，经过货架、冰柜和泡面区，再走到桂苑侧巷和欣苑外卖柜](preview/xinyuan-market.jpg)](https://ttplay123.github.io/uestc-shahe-3d/#place=L02&labels=0&view=w,-322.25624,-131.96382,0.06448,-0.11,0,0)
@@ -218,6 +228,9 @@ npm run build
 | `src/xin-lanes.js`、`src/xin-markings.js` | 欣苑主路靠右回放、车道标线和箭头 |
 | `src/xin-survey.js`、`src/xin-layout.js` | 欣苑实拍修正、入口和分层路线、通行范围 |
 | `src/xin-community.js`、`src/xin-fronts.js`、`src/xin-neighbours.js` | 活动室、教改楼、宿舍门廊和大门外建筑 |
+| `src/xin3-plan.js`、`src/xin3-map.js` | 欣三楼层、房号、楼梯高程、可通行区域及楼层图 |
+| `src/xin3-hall.js`、`src/xin3-stairs.js`、`src/xin3-wet.js` | 欣三入口、走廊、折返楼梯、花窗和公共卫浴 |
+| `src/xin3-skin.js`、`src/xin3-scene.js`、`src/xin3-kit.js`、`src/xin3-view.js` | 欣三外墙开口、分层显示、室内材质、镜面和窗外可见性 |
 | `src/xin-garden.js`、`src/xin-leaves.js`、`src/xin-parking.js`、`src/xin-plant.js` | 花坛、藤架、车辆、设备和水箱 |
 | `src/xin-boundary.js`、`src/xin-lockers.js`、`src/xin-five.js` | 欣苑边缘的栏杆、提示与碰撞，外卖柜和欣5临街立面 |
 | `src/xin-details.js` | 售货机、院内停车架和车辆 |

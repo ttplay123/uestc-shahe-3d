@@ -4,6 +4,7 @@ import {coveredSides} from './covered.js';
 import {spatialIndex} from './solids.js';
 import {lookout} from './xin-layout.js';
 import {isCourtWall} from './gui-terrace.js';
+import {xin3Skin,xin3Opening} from './xin3-skin.js';
 
 export function styleFor(b){
  if(b.kind==='roof')return'flat';
@@ -31,12 +32,14 @@ function facade(b,poly,part){
  const h=storey*(gym?31:big?115:main?108:93)/192;
  const dy=storey*(1-(gym?108:big?34:38)/192)-h/2;
  if(dining)poly=openWalls(poly);
+ if(b.id==='B06')poly=xin3Skin(poly);
  for(const [index,ring] of poly.entries()){
    let area=0;
    for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];
    const reverse=(index===0)===(area<0);
    for(let j=1;j<ring.length;j++){
      const a=ring[reverse?j:j-1],p=ring[reverse?j-1:j],len=d2(a,p);
+     if(xin3Opening(b.id,a,p)===Infinity)continue;
      if(b.id==='B09'&&isCourtWall(a,p))continue;
      if(b.id==='B16'&&xin.customClubWall(part,a,p))continue;
      if(b.id==='B12'&&Math.abs(xin.reform.local(a)[1])<.11&&Math.abs(xin.reform.local(p)[1])<.11)continue;

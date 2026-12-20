@@ -67,7 +67,7 @@ for(const {face,w,foot,back,d} of stoops){
    for(const s of [-1,1])box(face,s*(w/2-.08),foot/2,.18,foot)
  }
 }
-for(const {width,face} of xinDoors)box(face,0,.21,width+.63,.42);
+for(const {width,face} of xinDoors)if(face!==home)box(face,0,.21,width+.63,.42);
 for(const {face} of endEntries)box(face,0,.21,3.22,.42);
 for(const s of [-1,1]){
  box(reform,3.264*s,2.164,.137,4.356);

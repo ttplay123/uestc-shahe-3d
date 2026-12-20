@@ -3,6 +3,7 @@ import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface,pavementLayer} from 
 import {data,places,d2,lerpXY,xin} from './places.js';
 import {tunnelSpace} from './passage.js';
 import {shopSpace} from './market-plan.js';
+import {dormSpace} from './xin3-plan.js';
 import {guiSpace} from './gui.js';
 import {inCovered} from './covered.js';
 import {stairSpace,stair,wanyou,wanSpace} from './activity.js';
@@ -270,6 +271,8 @@ export function perimeterStep(p,q){
 export function canWalk(p,camera=false){
  const[x,y]=p;
  const eye=camera===true,r=eye?.16:.42;
+ const dorm=dormSpace(p,eye);
+ if(dorm!==undefined)return dorm;
  if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
  if(x< -298&&x> -350&&y> -155&&y< -105){
    const interior=shopSpace(...xin.store.local(p),r);

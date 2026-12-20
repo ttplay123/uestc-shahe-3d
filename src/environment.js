@@ -9,6 +9,8 @@ import diningURL from './art/gui-signs.webp';
 import {xinyuanOcclusion} from './xin-occlusion.js';
 import {westScreens} from './west-sight.js';
 import {marketVisibility,shopLayer} from './market-view.js';
+import {dormRenderLayer} from './xin3-kit.js';
+import {dormVisibility} from './xin3-view.js';
 import dormURL from './art/dorm-signs.webp';
 import marketURL from './art/market.webp';
 import leafURL from './art/xin-leaves.webp';
@@ -175,8 +177,8 @@ export async function world(canvas,low,images){
    litGround.value=s.emissive;glows.visible=!!s.emissive;renderer.shadowMap.needsUpdate=true
  }
  setTime(0);
- const isolated=marketVisibility(),housing=xinyuanOcclusion(scene,westScreens);
- for(const light of [hemi,sun])light.layers.enable(shopLayer);
+ const isolated=marketVisibility(),enclosed=dormVisibility(),housing=xinyuanOcclusion(scene,westScreens);
+ for(const light of [hemi,sun]){light.layers.enable(shopLayer);light.layers.enable(dormRenderLayer)}
  function render(camera){
    camera.layers.enable(1);
    urban(camera);ginkgo(camera);built.update?.(camera);
@@ -218,6 +220,7 @@ export async function world(canvas,low,images){
    try{
      if(!renderer.shadowMap.needsUpdate){
        if(isolated(camera))camera.layers.set(shopLayer);
+       else if(enclosed(camera))camera.layers.set(dormRenderLayer);
        else housing.conceal(camera.position)
      }
      renderer.render(scene,camera)

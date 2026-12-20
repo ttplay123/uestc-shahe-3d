@@ -5,6 +5,7 @@ import {hallLocal,hall,inHall} from './hall.js';
 import {tunnel,tunnelLocal,levelAt} from './passage.js';
 import {bridgeZ,travelSurface,pavementLayer,underside,pavementSlide,xinStepSlide} from './crossings.js';
 import {insideMarket} from './market-plan.js';
+import {dormHeight,dormSurface,dormCeiling,insideDorm,dormPace,armLength} from './xin3-plan.js';
 import {data,height,xin} from './places.js';
 import {entryAt,entryLevel} from './porticos.js';
 import {guiLevel,guiCeiling} from './gui.js';
@@ -63,6 +64,8 @@ export function steering(){
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
 export function footLevel(p){
+ const inside=dormHeight(p,true);
+ if(inside!==undefined)return inside;
  const exterior=wanHeight(p,true);
  if(exterior)return exterior;
  const [x,v]=localStair(p);
@@ -80,13 +83,14 @@ export function footLevel(p){
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
  return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||entryLevel(porch)||walkHeight(p))
 }
-export const groundLevel=p=>xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||entryLevel(entryAt(p),true)||walkHeight(p);
+export const groundLevel=p=>dormHeight(p)??(xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||entryLevel(entryAt(p),true)||walkHeight(p));
+const nextSurface=(p,h)=>dormSurface(p,h)??travelSurface(p,h);
 
 // Bound substeps even on slow devices, so a sprint cannot skip over a rail or a thin wall.
 export function advance(start,theta,forward,side,dt,running){
  // Give the thumb room to turn between the 1.1–1.5 m shelf aisles.
  const inShop=start[0]<-297&&start[0]>-351&&insideMarket(...xin.store.local(start));
- const stride=dt*(inShop?.55:1)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
+ const stride=dt*(inShop?.55:insideDorm(start)?dormPace(start):1)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
  const n=Math.ceil(Math.hypot(forward,side)*stride/.12);
  if(!n)return start;
  const x=(Math.sin(theta)*forward+Math.cos(theta)*side)*stride/n;
@@ -94,7 +98,7 @@ export function advance(start,theta,forward,side,dt,running){
  let p=start;
  for(let i=0;i<n;i++){
    const height=groundLevel(p);
-   const next=q=>travelSurface(q,height);
+   const next=q=>nextSurface(q,height);
    const legal=q=>canWalk(q)&&Math.abs(height-groundLevel(q))<.24;
    const q=next([p[0]+x,p[1]+y]);
    if(legal(q))p=q;
@@ -134,6 +138,8 @@ const roofs=data.buildings.filter(b=>b.kind==='roof'&&b.id!=='A55').map(b=>({
  bounds:b.rings.map(r=>r[0]),limit:height(b)-.68
 }));
 export function cameraCeiling(p){
+ const cap3=dormCeiling(p);
+ if(cap3!==undefined)return cap3;
  if(p[2]===pavementLayer)return underside(p);
  if(inCovered(p))return 2.91;
  const [sx,sv]=localStair(p);
@@ -156,11 +162,17 @@ export function cameraCeiling(p){
 export const reach=4.32;
 export function followCamera(position,theta,pitch,desired=reach){
  const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position),eye=level+1.29;
+ const dorm=insideDorm(position);
+ if(dorm)desired=Math.min(desired,armLength(position));
+ // Limit the sightline to the top of the head under beams and lintels.
+ // On a climbing flight the camera must follow onto the first tread before
+ // the head passes above the corridor ceiling, not look through the slab.
+ const sight=dorm?Math.min(footLevel(position)+1.858,cameraCeiling(position)-.011):eye;
  let pt=position,dist=0,maxSlope=Infinity,prior=level;
  // A swept arm clips against the first obstacle. It cannot jump through a thin window frame.
  const test=d=>{
    const q=[position[0]-s*d,position[1]-c*d];
-   return travelSurface(q,prior)
+   return nextSurface(q,prior)
  };
  const n=Math.ceil(desired/.15);
  for(let i=1;i<=n;i++){
@@ -176,8 +188,10 @@ export function followCamera(position,theta,pitch,desired=reach){
      if(lo<=dist+.002)break;
      d=lo;q=test(d)
    }
+   const cap=cameraCeiling(q);
+   if(dorm&&dist>.16&&cap<sight-.08)break;
    pt=q;dist=d;prior=groundLevel(pt);
-   maxSlope=Math.min(maxSlope,(cameraCeiling(pt)-eye)/d);
+   maxSlope=Math.min(maxSlope,(cap-sight)/d);
    if(blocked)break
  }
  // When the character turns with their back against a wall, look over their shoulder
@@ -187,7 +201,7 @@ export function followCamera(position,theta,pitch,desired=reach){
  const rise=Math.tan(Math.min(.9,Math.max(-.26,.285-pitch*.82)))*dist;
  // Keep the avatar in view when the trailing camera is over a lower stair.
  const ideal=eye+rise+Math.max(-.275,(prior-level)*.72);
- const limit=dist>0?eye+maxSlope*dist:cameraCeiling(position);
+ const limit=dist>0?sight+maxSlope*dist:cameraCeiling(position);
  const y=Math.min(limit,Math.max(prior+1.05,ideal*(1-lift)+(level+3.07)*lift));
  const angle=Math.atan2(eye-y,dist+lift*.46);
  return {pt,y,dist,pitch:angle,wide:lift}

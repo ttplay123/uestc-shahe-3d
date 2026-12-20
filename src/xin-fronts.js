@@ -34,8 +34,10 @@ export function xinFronts(kit,scene){
  // The back of Xin 2 faces Xin 3. The actual front of Xin 2 faces Xin 1.
  for(const [f,w,x] of [[home,60.1,-.92],[xin.backs[0],59.54,0],[xin.one,59.24,-.23],[xin.two,58.75,-.24],[xin.backs[1],66.81,0]]){
    const q=draw(f);
-   q(x,.068,1.643,w,3.31,.183,'#bbb9af',rough);
-   q(x,.167,.322,w,.644,.09,'#686762',rough);
+   for(const [a,b] of f===home?[[x-w/2,-1.15],[1.15,x+w/2]]:[[x-w/2,x+w/2]]){
+     q((a+b)/2,.068,1.643,b-a,3.31,.183,'#bbb9af',rough);
+     q((a+b)/2,.167,.322,b-a,.644,.09,'#686762',rough)
+   }
    if(residenceEntries.includes(f)){
      windows(f,x-w/2+.24,-1.79,18);windows(f,1.8,x+w/2-.2,18)
    }else windows(f,x-w/2+.21,x+w/2-.22,40);
@@ -87,6 +89,7 @@ export function xinFronts(kit,scene){
    }
  }
  for(const {face:f} of endEntries){
+   if(f===xin.ends[0])continue; // The Xin 3 wing has full-height window openings.
    const q=draw(f);
    q(0,.078,1.663,18.33,3.31,.209,'#c6c2b8');
    q(0,.204,.239,18.33,.477,.105,'#716f65');
@@ -125,9 +128,10 @@ export function xinFronts(kit,scene){
    if(f===xin.club)continue;
    const q=draw(f),office=f===college;
    const trim=residenceEntries.includes(f)||office?steel:cream;
-   q(0,.182,y+1.32,w+.57,2.66,.312,dark);
+   if(f!==home)q(0,.182,y+1.32,w+.57,2.66,.312,dark);
    for(const s of pair){
      q(s*(w/2+.09),.372,y+1.273,.156,2.55,.175,trim);
+     if(f===home)continue;
      q(s*w/4,.352,y+1.124,w/2-.09,2.16,.052,'#38535a',lobby);
      q(s*w/4,.388,y+1.124,w/2-.093,2.15,.014,'#4c7279',mirrors);
      q(s*w/4,.39,y+2.378,w/2-.062,.258,.067,'#759299',lobby);
@@ -136,6 +140,7 @@ export function xinFronts(kit,scene){
      q(s*w/4,.4,y+.964,w/2-.045,.075,.035,trim);
    }
    for(const z of [.064,2.214,2.579])q(0,.402,y+z,w+.237,.076,.127,trim);
+   if(f===home)q(0,.24,y+2.397,w+.07,.328,.22,'#4b6264',lobby);
    hitBox(id,f.at(0,.19),f.az,w+.43,2.73,.48,y+1.33);
    if(office||f===reform)continue;
    const main=residenceEntries.includes(f),inner=id==='B05',a=inner?4.97:main?10.5:7.28,d=inner?1.62:main?2.89:2.39;

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {foliage} from './xin-leaves.js';
 import {trunkRadius} from './trees.js';
 import {prng} from './architecture.js';
+import {home,plan as P} from './xin3-plan.js';
 
 // Reuse a complete branch system, with varied aspect, azimuth and leaf colour per tree.
 function specimen(seed,level,autumn){
@@ -92,6 +93,25 @@ function leaves(autumn){
    '#include <normal_fragment_maps>\nnormal=normalize(.55*normal+mat3(viewMatrix)*vec3(0.,.82,0.));')};
  return mat
 }
+// Give branches next to the two Xin 3 walls room to grow outwards. Only
+// trim the wall side of each specimen. Keep trunks at their surveyed
+// positions and use the same shape in the shadow pass and all three LODs.
+export function trimCourtyard(geometry,matrix){
+ const g=geometry.clone(),p=g.attributes.position,q=new T.Vector3();
+ const inverse=matrix.clone().invert();
+ const bend=(value,limit)=>{
+   const gap=value-limit;
+   return gap>=.88?value:limit+.88/(2-gap/.88)
+ };
+ for(let i=0;i<p.count;i++){
+   q.fromBufferAttribute(p,i).applyMatrix4(matrix);
+   const [x,v]=home.local([q.x,-q.z]);
+   const [a,b]=home.at(bend(x,P.windows+.31),bend(v,1.103));
+   q.set(a,q.y,-b).applyMatrix4(inverse);
+   p.setXYZ(i,q.x,q.y,q.z)
+ }
+ g.computeVertexNormals();g.computeBoundingSphere();return g
+}
 export function woodland(scene,trees,autumn,low,leaf){
  const rng=prng(autumn?457:981),o=new T.Object3D(),wood=new T.MeshLambertMaterial();
  const total=trees.length,stem=new T.InstancedMesh(new T.CylinderGeometry(.41,1,1,7),wood,total);
@@ -118,7 +138,24 @@ export function woodland(scene,trees,autumn,low,leaf){
    const clearStem=tree[5]??0;
    o.position.y=clearStem;o.scale.set(r,h-clearStem,r*(.82+.31*rng()));o.updateMatrix();
    const shades=tree[4]==='plane'?['#995937','#9c6834','#803e25','#b26e43','#866a36']:tree[4]==='evergreen'?['#254b37','#375939','#48613e','#4b6041']:autumn?['#ce9421','#e5a617','#d99b21','#efbe37','#dfb528','#bf9121']:['#617449','#567039','#577341','#67783c'];
-   return {x,y,m:o.matrix.clone(),color:new T.Color(shades[Math.floor(rng()*shades.length)])}
+   const m=o.matrix.clone(),color=new T.Color(shades[Math.floor(rng()*shades.length)]);
+   const [u,v]=home.local(tree);
+   if(u>P.windows&&u<P.right+6&&v>1.1&&v<6.7){
+     const trimmed=batches.map(list=>{
+       const group=new T.Group();group.visible=false;
+       for(const source of list){
+         const obj=new T.InstancedMesh(trimCourtyard(source.geometry,m),source.material,1);
+         obj.setMatrixAt(0,m);
+         if(!source.userData.wood)obj.setColorAt(0,color);
+         obj.castShadow=source.castShadow;obj.receiveShadow=true;
+         group.add(obj)
+       }
+       scene.add(group);
+       return group
+     });
+     return {x,y,trimmed}
+   }
+   return {x,y,m,color}
  });
  stem.castShadow=stem.receiveShadow=wash.receiveShadow=true;scene.add(stem,wash);
  const prev=new T.Vector3(1e5,1e5,1e5);
@@ -128,6 +165,10 @@ export function woodland(scene,trees,autumn,low,leaf){
    for(const t of records){
      const d=(t.x-p.x)**2+(t.y+p.z)**2+(p.y-6)**2;
      const level=d<(low?27:40)**2?2:d<(low?78:121)**2?1:0;
+     if(t.trimmed){
+       for(let j=0;j<3;j++)t.trimmed[j].visible=j===level;
+       continue
+     }
      for(const m of batches[level]){
        m.setMatrixAt(m.count,t.m);
        if(!m.userData.wood)m.setColorAt(m.count,t.color);

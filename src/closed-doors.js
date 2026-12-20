@@ -11,8 +11,8 @@ import {xinDoors,endEntries,utilityDoor} from './xin-layout.js';
 
 // Work in door coordinates. The normal points towards the approaching visitor.
 export const closedDoors=[];
-function entrance(id,pt,az,width,name=places[id]?.name,level=0){
- closedDoors.push({id,name,pt,az,width,level,c:Math.cos(az),s:Math.sin(az)})
+function entrance(id,pt,az,width,name=places[id]?.name,level=0,message){
+ closedDoors.push({id,name,pt,az,width,level,c:Math.cos(az),s:Math.sin(az),message})
 }
 for(const {id,origin,az,w} of porticos){
  if(id==='A15'||id==='B09')continue;
@@ -32,8 +32,9 @@ for(const r of washrooms)entrance(r.name,basis(r.center,r.az)(0,stepDepth),r.az,
 const {serviceYard,facade}=xin.guiFront;
 entrance('B09',facade.at(serviceYard.door,serviceYard.front),facade.az,4.55,'桂苑餐厅旁铁皮房');
 entrance('L20',utilityDoor.at(0,.49),utilityDoor.az,1.79,'欣苑活动室旁侧门',.31);
-for(const {id,name,face} of endEntries)entrance(id,face.at(0,.42),face.az,2.37,name,.149);
-for(const {id,face,width,base} of xinDoors)entrance(id,face.at(0,.42),face.az,width,places[id].name,base);
+for(const {id,name,face} of endEntries)entrance(id,face.at(0,.42),face.az,2.37,name,.149,
+  id==='B08'?'侧门平时关闭，请从欣3正门进出':undefined);
+for(const {id,face,width,base} of xinDoors)if(face!==xin.home)entrance(id,face.at(0,.42),face.az,width,places[id].name,base);
 for(const {id,center,az,width,depth,door} of data.edits.shops){
  if(id==='L02')continue;
  const drinks=id==='L03'||id==='L07';
@@ -56,7 +57,7 @@ export const estimatedDoors=[];
 const candidates=new Map();
 const dedicated=new Set(closedDoors.map(d=>d.id));
 for(const b of data.buildings){
- if(!places[b.id]||dedicated.has(b.id)||['A15','B09','B04','A08','A10'].includes(b.id))continue;
+ if(!places[b.id]||dedicated.has(b.id)||['A15','B09','B06','B04','A08','A10'].includes(b.id))continue;
  if(b.kind==='roof'||b.kind==='grandstand')continue;
  candidates.set(b.id,[])
 }

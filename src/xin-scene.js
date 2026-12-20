@@ -17,6 +17,7 @@ import {guiStreet} from './gui-street.js';
 import {guiServiceYard} from './gui-service-yard.js';
 import {guiFront} from './gui-front.js';
 import {guiGallery} from './gui-gallery.js';
+import {xin3Building} from './xin3-scene.js';
 
 export function buildXinyuan(scene,kit){
  const {plane,boxes,finishBatch,low}=kit;
@@ -81,8 +82,12 @@ export function buildXinyuan(scene,kit){
    color:'#edf4f7',envMap:kit.reflection,reflectivity:.59,shininess:63,
    combine:T.MixOperation,transparent:true,opacity:.72,depthWrite:false
  }),false);
- const shop=marketRoom(scene,kit);
- return {doors(p,eye){doors(p,eye);shop.doors(p,eye)},update(camera){shop.update(camera);lockers(camera)}}
+ const shop=marketRoom(scene,kit),dorm=xin3Building(scene,low);
+ return {
+   doors(p,eye){doors(p,eye);shop.doors(p,eye);dorm.doors(p)},
+   update(camera){shop.update(camera);lockers(camera);dorm.update(camera)},
+   apply:dorm.apply
+ }
 }
 
 // Relief on the balcony parapets, grey plinths and aggregate-coated lintels.

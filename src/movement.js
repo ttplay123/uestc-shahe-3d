@@ -42,17 +42,19 @@ export function movement(rig,app){
    set($('#gait'),running,running?'Gauge':'Footprints',running?'跑步':'步行',running?'切换到步行':'切换到跑步');
    $('#distance').textContent=nearby||startName
  }
- function bindExit(){
-   const exitButton=$('#stopMode');
-   exitButton.onclick=()=>stop();
-   exitButton.addEventListener('touchend',e=>{
+ // On some touch browsers releasing the joystick suppresses the next
+ // synthetic click. Use a completed tap on the button itself, preserving
+ // keyboard activation and cancelling the duplicate compatibility click.
+ function bindAction(button,action){
+   button.onclick=action;
+   button.addEventListener('touchend',e=>{
      if(e.touches.length||!e.changedTouches.length)return;
      const {clientX:x,clientY:y}=e.changedTouches[0];
-     if(!exitButton.contains(document.elementFromPoint(x,y)))return;
-     if(e.cancelable)e.preventDefault();
-     stop()
+     if(!e.cancelable||!button.contains(document.elementFromPoint(x,y)))return;
+     e.preventDefault();action()
    },{passive:false})
  }
+ function bindExit(){bindAction($('#stopMode'),()=>stop())}
  function stop(restore=true){
    clearNotice();
    if(!rig.active)return;
@@ -85,13 +87,13 @@ export function movement(rig,app){
       toggle('gait','R'))+toggle('perspective','V')+
      (journey?'':iconButton('returnSpot','回到步行起点','RotateCcw'))+exit+(journey?bar:'');
    mount(walkBar);
-   $('#perspective').onclick=rig.changeView;
-   if(!journey)$('#gait').onclick=rig.changePace;
+   bindAction($('#perspective'),rig.changeView);
+   if(!journey)bindAction($('#gait'),rig.changePace);
    bindExit();
    if(journey){
     $('#pauseWalk').onclick=resume;
     $('#pace').onclick=()=>{speed=speed===6?12:speed===12?24:speed===24?3:6;rig.speed(speed);$('#pace').textContent=speed/6+'×'}
-   }else $('#returnSpot').onclick=()=>walk(id,false,0,entry);
+   }else bindAction($('#returnSpot'),()=>walk(id,false,0,entry));
    app.layout()
  }
  function journeyProgress(dist,total,segment,room){

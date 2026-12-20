@@ -31,6 +31,11 @@ test('Xinyuan doors follow the confirmed approach. The platform and fixed panes 
  assert.equal(closedDoors.filter(d=>d.id==='B18').length,1);
  for(const {face,id} of xinDoors){
    const actual=closedDoors.find(d=>d2(d.pt,face.at(0,.42))<.001);
+   if(id==='B06'){
+     assert.equal(actual,undefined);
+     assert.ok(canWalk(face.at(0,.34))&&canWalk(face.at(0,-.84)));
+     continue
+   }
    assert.equal(actual?.id,id);
    assert.ok(!canWalk(face.at(0,.34)));
    const pt=advance(face.at(0,3.89),-face.az,1,0,1,true);

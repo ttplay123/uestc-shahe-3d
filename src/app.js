@@ -4,6 +4,8 @@ import {makeCamera,shots,titleFor,narrow,libraryView} from './camera.js';
 import {$,all,icon,mount,escapeText as esc,toast,download,setIcon,makeLabels,symbol} from './ui.js';
 import {panels} from './panels.js';
 import {marketDiagram} from './market-view.js';
+import {dormDiagram} from './xin3-map.js';
+import {floorOf} from './xin3-plan.js';
 import {movement} from './movement.js';
 
 const body=document.body,left=$('#left'),query=$('#query'),presets=$('#presets');
@@ -82,8 +84,8 @@ function tag(on){
  pins=on;press($('#tagView'),on);rig.pins(on)
 }
 function locatorChanged(flat,shop=false){
- $('#switchText').textContent=shop?'店内图':flat?'三维视图':'平面图';
- $('#mapSwitch').ariaLabel=$('#mapSwitch').title=shop?'查看超市平面图':'切换至'+$('#switchText').textContent;
+ $('#switchText').textContent=shop==='dorm'?'楼层图':shop?'店内图':flat?'三维视图':'平面图';
+ $('#mapSwitch').ariaLabel=$('#mapSwitch').title=shop==='dorm'?'查看欣三当前楼层图':shop?'查看超市平面图':'切换至'+$('#switchText').textContent;
  $('#mapSwitch [data-icon]').dataset.icon=flat?'Box':'Map';
  $('#mapSwitch [data-icon]').replaceChildren();mount($('#mapSwitch'));
 }
@@ -153,9 +155,10 @@ function connect(){
  $('#compass').onclick=()=>rig.orient();$('#tagView').onclick=()=>tag(!pins);
  $('#mapSwitch').onclick=()=>{
     if(body.dataset.active==='walk'){
-      const [,x,z,yaw]=rig.state();
-      const plan=marketDiagram([x,z],yaw);
+      const [,x,z,yaw,,,,layer]=rig.state(),p=[x,z,layer];
+      const dorm=dormDiagram(p,yaw),plan=dorm||marketDiagram(p,yaw);
       if(plan){
+        $('#shopTitle').textContent=dorm?'欣苑 3 栋 · '+Math.max(1,floorOf(p))+' 楼':'校园超市三分店';
         $('#marketMap').innerHTML=plan;
         openDialog($('#shopGuide'));return
       }
