@@ -9,6 +9,18 @@ export function accelerate(speed,wanted,dt){
  const accel=wanted>speed?(wanted>2.1?12.9:8.9):(speed>2.12?23:12.6)
  return approach(speed,wanted,dt*accel)
 }
+// Travel at a bounded angular speed, then brake uniformly to rest.
+// Integrate both parts even when one slow frame crosses the braking
+// point. A completed right angle must not have an exponential tail
+// for the next Up stroke to capture as a permanent sideways error.
+function turnStep(delta,dt){
+ const rate=5.65,brake=.38;
+ const distance=Math.abs(delta);
+ const cruise=Math.max(0,(distance-brake)/rate);
+ if(dt<=cruise)return Math.sign(delta)*rate*dt;
+ const remaining=Math.sqrt(Math.min(distance,brake))-rate*(dt-cruise)/(2*Math.sqrt(brake));
+ return remaining>0?Math.sign(delta)*(distance-remaining*remaining):delta
+}
 // Steering is sampled in the visible frame. The turn itself has a fixed
 // world-space destination. Never feed the camera's own rotation back into
 // a held direction: holding Right turns the corner once, not in circles.
@@ -56,7 +68,11 @@ export function makeMotor(advance){
    const diff=angle(desired-body)
    body+=clamp(diff*(1-Math.exp(-dt*20)),-dt*11.5,dt*11.5)
    if(Math.abs(angle(desired-body))<.001)body=desired
-   const target=(running?RUN:WALK)*pace*k
+   // Ease a sprint through a sharp corner. Otherwise the runner can
+   // reach the next flight before the camera has finished turning.
+   // A manual look or a lateral step never imposes this speed limit.
+   const bend=running&&base!==null?smooth(.12,.94,Math.abs(angle(desired-theta))):0
+   const target=pace*Math.min((running?RUN:WALK)*k,RUN-(RUN-WALK)*bend)
    const prevSpeed=speed
    speed=held?accelerate(speed,target,dt):0
    const avg=.5*(prevSpeed+speed)
@@ -69,9 +85,9 @@ export function makeMotor(advance){
    // landing. An explicit drag or a new forward stroke cancels it.
    if(aim!==null){
      const delta=angle(aim-theta)
-     const step=clamp(delta*(1-Math.exp(-dt*14)),-dt*5.65,dt*5.65)
-     if(Math.abs(delta)<.002){theta+=delta;aim=null}
-     else theta+=step
+     const step=turnStep(delta,dt)
+     theta+=step
+     if(step===delta)aim=null
    }
    let yaw=body
    if(real>.12&&Math.abs(angle(Math.atan2(dx,dy)-body))<1.3){

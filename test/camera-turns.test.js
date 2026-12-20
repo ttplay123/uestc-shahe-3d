@@ -42,6 +42,48 @@ test('One held turn, then overlapping keys or a continuous roll to Up, never tur
  }
 });
 
+test('Returning to Up at the stair threshold keeps a right angle even when sprinting',()=>{
+ for(const hz of [12,15,20,24,30,60,90,120,144])for(const e of ends)for(const s of [-1,1])for(const fast of [false,true]){
+   const drive=steering(),dt=1/hz;
+   drive.follow(true);
+   const x=e.stairs-.84;
+   let p=at(x,P.axis,6),yaw=N-s*Math.PI/2,frames=0;
+   function step(f,r){
+     const state=drive.drive(p,yaw,f,r,dt,fast,false,true);
+     assert.ok(Math.abs(angle(state.yaw-yaw))<=5.65*dt+1e-7);
+     assert.ok(++frames<hz*8);
+     yaw=state.yaw;p=state.point
+   }
+   while(home.local(p)[1]>=P.top)step(0,s);
+   close(angle(yaw-N),0,1e-7);
+   while(home.local(p)[1]>P.landing)step(1,0);
+   close(home.local(p)[0],x,1e-7);assert.equal(floorOf(p),5)
+ }
+});
+
+test('A continuous sprint through the corner slows for the turn and resumes on the new axis',()=>{
+ for(const hz of [12,15,20,24,30,60,90,120,144])for(const e of ends)for(const side of [-1,1]){
+   const drive=steering(),dt=1/hz;
+   drive.follow(true);
+   const target=e.stairs-.84;
+   let p=at(target+side*2.2,P.axis,6),yaw=N-side*Math.PI/2,frames=0;
+   function step(f,r){
+     const state=drive.drive(p,yaw,f,r,dt,true,false,true);
+     assert.ok(++frames<hz*5&&canWalk(state.point));
+     yaw=state.yaw;p=state.point
+   }
+   while((home.local(p)[0]-target)*side>0)step(1,0);
+   const x=home.local(p)[0],speed=drive.receipt.speed;
+   assert.ok(speed>4);
+   while(home.local(p)[1]>=P.top)step(0,side);
+   close(angle(yaw-N),0,1e-7);
+   while(home.local(p)[1]>P.landing)step(1,0);
+   close(home.local(p)[0],x,1e-7);
+   close(drive.receipt.speed,speed);
+   assert.equal(floorOf(p),5)
+ }
+});
+
 test('Stopping a committed turn finishes the look without taking another step. A drag cancels it',()=>{
  for(const cancel of [false,true]){
    const drive=steering();drive.follow(true);
