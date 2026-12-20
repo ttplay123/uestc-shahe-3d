@@ -9,7 +9,7 @@ import {floorOf} from './xin3-plan.js';
 import {movement} from './movement.js';
 
 const body=document.body,left=$('#left'),query=$('#query'),presets=$('#presets');
-const pages='https://ttplay123.github.io/uestc-shahe-3d/';
+const pages=$('link[rel="canonical"]').href;
 let rig,travel,panel,current=null,route=null,filters={a:'G00',b:'B00',mapped:false,via:''};
 let pins=true,pose='main',lastPanel='',ready=false;
 const press=(btn,on)=>{btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on)};
