@@ -1,4 +1,5 @@
-import {basis,angle,main,data,places,d2,xin} from './places.js';
+import {mainDoors,porchSides} from './south-layout.js';
+import {south,basis,angle,main,data,places,d2,xin} from './places.js';
 import {canWalk} from './routes.js';
 import {windows} from './windows.js';
 import {porticos} from './porticos.js';
@@ -24,7 +25,11 @@ for(const {id,origin,az,w} of porticos){
  const panes=Math.max(4,Math.round(w/2.7)*2);
  entrance(id,at(0,.44),az,1.8*w/panes)
 }
-for(let i=-2;i<=2;i++)entrance('A51',main(i*6.9,1.69),angle,3.8);
+entrance('A54',south.first.at(0,-3.39),south.first.az,8.61);
+entrance('A47',south.front.at(0,.21),south.front.az,6.12);
+for(const f of south.arcades)entrance('A47',f.at(0,.27),f.az,f.width-.73,'二教 · '+f.side+'侧通道');
+for(const x of mainDoors)entrance('A51',main(x,1.69),angle,x===0?5.55:2.38);
+for(const f of porchSides)entrance('A51',f.at(0,.46),f.az,2.51,'主楼侧门');
 entrance('A58',sitePoint(sideDoor.x+.448,sideDoor.z),site.az+Math.PI/2,4.1,'图书馆侧门');
 entrance('L05',dining(stair.u,1.49),stair.az,2.45,places.L05.name,stair.rise);
 entrance('L13',wanPoint(0,.43),wanyou.az,2.97,places.L13.name,wanyou.rise);

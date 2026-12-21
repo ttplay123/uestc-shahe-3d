@@ -1,4 +1,5 @@
-import {basis,angle,d2,indexById,places,data,center,lerpXY,xin} from './places.js';
+import {mainPosts} from './south-layout.js';
+import {south,basis,angle,d2,indexById,places,data,center,lerpXY,xin} from './places.js';
 import {tunnel,portals} from './passage.js';
 import {dining,stair,wanyou} from './activity.js';
 export const residences=['B10','B07','B06','B02','B03','B18','B05','A11','A01','A02','A03','A04','A05','A06'];
@@ -24,13 +25,13 @@ export function residenceEdge(id){
 }
 // Position, facade angle, walking distance and optional lateral offset.
 export const fronts={
- A54:[[305.9,-153.23],Math.PI+.335,15.5],
+ A54:[south.first.center,south.first.az,13.7],
  L01:[data.edits.station.center,data.edits.station.az,10.4],
  L08:[data.edits.rear.center,data.edits.rear.az,9.65],
  L14:[data.landmarks.L14[1],angle,10.8],
  A38:[[-193.9,-67.3],.741,27],
  A41:[[302.1,-52.1],-1.17,24],
- A47:[[289.7,-138.7],.335,18.5],
+ A47:[south.front.center,south.front.az,13.8],
  A22:[[212,78.1],.335,19],
  B09:[data.edits.gui.court.center,data.edits.gui.court.az,17.5],
  L11:[data.edits.gui.street.center,data.edits.gui.street.az,7.2],
@@ -66,8 +67,6 @@ export const porticos=[
  ['A12',2.1,17.2,4.65,4.25,'#dfcba4'],
  ['A15',2.1,18.6,4.65,4.25,'#dfcba4'],
  ['A41',.72,16.8,5.52,3.12,'#cabfae','逸夫楼'],
- ['A47',.72,12.9,4.34,3.95,'#dbd3c3','第二教学楼'],
- ['A54',.72,15.8,4.62,3.6,'#e0cdb1','第一教学楼'],
  ['A22',.72,15.5,4.6,3.4,'#e1dcd3','信息与软件工程学院'],
  ['A38',.72,28.8,6.1,5,'#d4d7d2','体育馆'],
  ...residences.filter(id=>fronts[id]&&!xin.dorms[id]).map(id=>[id,.69,5.1,3.46,2.7,'#c5baa6',places[id].name])
@@ -75,7 +74,7 @@ export const porticos=[
  const [pt,az]=fronts[id],origin=basis(pt,az)(0,offset);
  return {id,origin,az,w,h,d,shade,sign,c:Math.cos(az),s:Math.sin(az),post:w*.4,row:d*.84}
 });
-export const mainPosts=Array.from({length:6},(_,i)=>-17.25+i*6.9);
+export {mainPosts};
 const entranceAreas=[...porticos,{id:'A51',origin:center,az:angle,c:Math.cos(angle),s:Math.sin(angle),w:39.36,h:5.88,d:5.32}];
 export function porticoLocal(site,[x,y]){
  const dx=x-site.origin[0],dy=y-site.origin[1];
@@ -104,9 +103,9 @@ export function entryLevel(entry,smooth=false){
  if(id==='A15'||id==='B09'||id==='A58')return 0;
  const x=Math.abs(u);
  if(id==='A51'){
-   if(x>19.66||v>6.725)return 0;
-   if(smooth)return Math.min(.85,Math.max(0,(6.725-v)*.408),(19.85-x)*.78);
-   return v<4.135?.84:Math.max(0,Math.min(6,Math.ceil((6.725-v)/.37)))*.15
+   if(x>19.46||v>6.725)return 0;
+   if(smooth)return Math.min(.9,Math.max(0,(6.725-v)*.408));
+   return v<4.135?.9:Math.max(0,Math.min(6,Math.ceil((6.725-v)/.37)))*.15
  }
  if(v<-.18||v>d+1.03||x>w/2+.46)return 0;
  if(smooth){

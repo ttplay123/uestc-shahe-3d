@@ -1,3 +1,4 @@
+import {trees as southTrees,southZone} from './south-layout.js';
 import {gateTrees} from './west-layout.js';
 import {d2,angle,places,data} from './places.js';
 import {tunnel,tunnelLocal} from './passage.js';
@@ -24,6 +25,7 @@ gaps.push([[144.21,-246.46],Math.cos(angle),Math.sin(angle),31,9.5]);
 gaps.push([dining(-7,0),Math.cos(angle),Math.sin(angle),47,14.9]);
 const pitchViews=data.edits.pitches.map(({id,az})=>[places[id].entry,Math.cos(az),Math.sin(az)]);
 export function scenicTree([x,y,r,h]){
+ if(southZone([x,y],.35))return false;
  if(x< -215&&(inXinRoad([x,y],.46)||xinBlocked([x,y],.49)||xinGrove.some(t=>d2(t,[x,y])<2.8)))return false;
  if(inLoop([x,y])||loopBlocked([x,y],.48))return false;
  const [u,v]=porticoLocal(library,[x,y]);
@@ -49,7 +51,7 @@ export function scenicTree([x,y,r,h]){
  return true
 }
 export const trunkRadius=([,,r,h])=>Math.max(.108,Math.min(.32,r*.024+h*.009));
-export const trees=candidates.filter(scenicTree).concat(avenue,xinGrove,gateTrees);
+export const trees=candidates.filter(scenicTree).concat(avenue,xinGrove,gateTrees,southTrees);
 const trunks=spatialIndex();
 for(const tree of trees)trunks.disc(tree,trunkRadius(tree));
 export const treeBlocked=trunks.blocked;

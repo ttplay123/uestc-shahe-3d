@@ -101,6 +101,7 @@ export function makeLabels(choose){
        if(z>1||z< -1||!Number.isFinite(tx+ty)||tx<-1||ty<-1||tx>W+1||ty>H+1)continue;
        if(!plan&&!selected&&!route){
          if(small&&chosen==='L05'&&key==='A15')continue;
+         if(chosen==='A51'&&key==='Y00'&&zoom>2.7)continue;
          if(active==='tour')continue;
          if(!popular.includes(key)&&zoom<1.2&&key!=='A27')continue;
          if(zoom>2.8&&z>.9978)continue;

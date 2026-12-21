@@ -49,7 +49,7 @@ export function surface(scene,parts,kind,base,size,ao,level=.042){
    for(const [x,y] of [outer,...holes].flat()){
      const [u,v]=base?base.local([x,y]):[x,-y];
      positions.push(x,level,-y);uv.push(u/size,-v/size);
-     if(ao)aux.push((x+ao.userData.origin[0])/256,1-(y+ao.userData.origin[1])/256)
+     if(ao){const span=ao.userData.span??256;aux.push((x+ao.userData.origin[0])/span,1-(y+ao.userData.origin[1])/span)}
    }
    for(const tri of T.ShapeUtils.triangulateShape(points(outer),holes.map(points))){
      indices.push(start+tri[0],start+tri[1],start+tri[2])
@@ -64,7 +64,7 @@ export function surface(scene,parts,kind,base,size,ao,level=.042){
    g.setAttribute('uv1',new T.Float32BufferAttribute(aux,2));
    mat=mat.clone();mat.aoMap=ao;mat.aoMapIntensity=.82
  }
- const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;scene.add(mesh)
+ const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;scene.add(mesh);return mesh
 }
 
 export function xinGround(scene,{draw,segment}){

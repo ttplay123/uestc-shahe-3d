@@ -28,6 +28,8 @@ for(const {id,center,az} of estimatedDoors){
    }
  }
 }
+standing.A47.pitch=.205;
+standing.A54.pitch=.165;
 standing.T02={pos:deck.at(deck.len-1.25,0),target:deck.from,pitch:-.089};
 standing.G03={pos:west.at(-.31,7.96),target:west.at(0,-2),pitch:.1};
 standing.G05={pos:sideGate.at(.14,5.04),target:sideGate.at(0,-6),pitch:.073};

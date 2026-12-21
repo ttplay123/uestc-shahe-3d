@@ -1,4 +1,5 @@
 import {data,basis,d2,height,xin} from './places.js';
+import {cornerWall} from './south-layout.js';
 import {partitionHeight,openWalls} from './hall.js';
 import {coveredSides} from './covered.js';
 import {spatialIndex} from './solids.js';
@@ -18,7 +19,7 @@ export function styleFor(b){
  return b.kind==='school'?'hall':'sand'
 }
 export const windowPitch=style=>style==='dorm'?3.28:style==='cafe'?4.12:3.85;
-export const omitted=['A61','A55','A23','A49','A50','A57','A40','A42','A45','A46'];
+export const omitted=['A48','A53','A56','A60','A63','A65','A61','A55','A23','A49','A50','A57','A40','A42','A45','A46'];
 export const windows=[];
 const solids=spatialIndex();
 export const windowBlocked=solids.blocked;
@@ -69,6 +70,7 @@ function facade(b,poly,part){
              return Math.abs(v)<.25&&Math.abs(u)<(f===xin.sign?7:f===xin.store||f===xin.tea||f===xin.college||f===xin.home||f===xin.platform?60:b.id==='B05'?14:5)
            }))continue
          }
+         if(cornerWall(b.id,center))continue;
          windows.push({id:b.id,center,az,w,h,y,style,ground:i===0});
          if(i===0)solids.box(point(s,.144),az,w+.14,.29)
        }
@@ -78,7 +80,7 @@ function facade(b,poly,part){
 }
 for(const [index,part,polys] of data.solid){
  const b=data.buildings[index];
- if(omitted.includes(b.id)||b.kind==='roof'||b.id==='A58')continue;
+ if(omitted.includes(b.id)||b.kind==='roof'||['A58','A47','A51','A54'].includes(b.id))continue;
  for(const poly of polys){
    if(b.id===data.edits.covered.building){for(const side of coveredSides(poly))facade(b,side,part)}
    else facade(b,poly,part)

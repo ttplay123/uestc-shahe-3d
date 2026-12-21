@@ -128,7 +128,10 @@ export function woodland(scene,trees,autumn,low,leaf){
      const material=name==='sprays'?spray:name==='crown'&&level?canopy:bark;
      const m=new T.InstancedMesh(geo,material,total);
      m.name='grove-'+name+'-'+level;m.castShadow=name==='crown';m.receiveShadow=true;
-     m.frustumCulled=false;m.userData.wood=name==='branches';m.count=0;scene.add(m);list.push(m)
+     m.frustumCulled=false;m.userData.wood=name==='branches';
+     // Bind the colour buffer before Three compiles even a zero-count LOD.
+     if(!m.userData.wood&&total)m.setColorAt(0,new T.Color(0xffffff));
+     m.count=0;scene.add(m);list.push(m)
    }
    return list
  });

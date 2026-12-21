@@ -11,7 +11,11 @@ const model={name:'student-glb',setup(b){
    contents:deflateRawSync(await readFile(path),{level:9}),loader:'binary'
  }))
 }};
-const paving={name:'xin-surfaces',setup(build){
+const paving={name:'campus-surfaces',setup(build){
+ build.onLoad({filter:/[\\/]south-surface-plan\.js$/},async()=>{
+   const {southSurfaces}=await import('../src/south-surface-plan.js');
+   return {contents:'export const southSurfaces='+JSON.stringify(southSurfaces)}
+ })
  build.onLoad({filter:/[\\/]xin-surface-plan\.js$/},async()=>{
    const {xinSurfaces}=await import('../src/xin-surface-plan.js');
    return {contents:'export const xinSurfaces='+JSON.stringify(xinSurfaces)}

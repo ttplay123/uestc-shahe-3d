@@ -1,4 +1,7 @@
 import * as T from 'three';
+import {southZone,cornerWall} from './south-layout.js';
+import {secondCrown} from './teaching-two.js';
+import {buildSouth} from './south-scene.js';
 import {xin3Skin,xin3Opening} from './xin3-skin.js';
 import {buildCrossings} from './overpass.js';
 import {diningMaterial} from './gui-surfaces.js';
@@ -22,7 +25,7 @@ import {clearOfSite} from './worksite.js';
 import {sports,basketball} from './sports.js';
 import {services} from './services.js';
 import {partitionHeight,openWalls,tables,pillars,counters,dividers} from './hall.js';
-import {residences,residenceEdge,fronts,porticos,mainPosts} from './porticos.js';
+import {residences,residenceEdge,fronts,porticos} from './porticos.js';
 import {estimatedDoors} from './closed-doors.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {basis, data, d2, angle, main, center, height, places, topOf, indexById,xin} from './places.js';
@@ -215,26 +218,32 @@ export function architecture(scene,low,reflection,signs,leaf){
    }
  }
  const rng=prng(2010);
- function addBlock(b,part,poly){
+ function addBlock(b,part,poly,base=0){
    if(omitted.includes(b.id))return;
    if(poly[0].length<4)return;
    const n=part||b.levels||Math.min(...(b.partlevels.length?b.partlevels:[Math.round(height(b)/3.8)]))||1;
-   const h=height(b,part),isRoof=b.kind==='roof',z0=isRoof?h-.42:0;
+   const h=height(b,part),isRoof=b.kind==='roof',z0=isRoof?h-.42:base;
    const style=styleFor(b);
    const isDining=b.id==='A15'||b.id==='B09';
    if(isDining)poly=openWalls(poly);
    if(b.id==='B06')poly=xin3Skin(poly);
+   // Keep the mapped rear volume. The lower western block of A54 has an
+   // open porch beneath a curtain wall and is built from its own sections.
+   if(b.id==='A54'){
+     const wall=poly[0],end=[...wall.slice(0,9),main(161.49,63.59)];
+     poly=[[...end,end[0]]]
+   }
    const dorm=['B06','B08','B07'].includes(b.id)?b.id:'';
    const geo=blockGeo(poly,h,z0,n,windowPitch(style),isDining,b.id==='B05',dorm);
    const top=roofMats[b.id==='A51'?1:Math.floor(rng()*roofMats.length)];
-   const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):fac(style)]);
+   const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):b.id==='A47'?flat('#cecfc9'):fac(style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id==='B16'&&part===1?'L20':b.id;
    pick.push(mesh);scene.add(mesh);
-   if(isRoof||b.id==='A58'||b.id==='B04')return;
+   if(isRoof||b.id==='A58'||b.id==='B04'||b.id==='A47'||b.id==='A51')return;
    for(const ring of poly){
     for(let j=1;j<ring.length;j++){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
-     if(l<.5)continue;
+     if(l<.5||cornerWall(b.id,[(p[0]+q[0])/2,(p[1]+q[1])/2]))continue;
      if(dorm&&xin3Opening(dorm,p,q))continue;
      if(b.id==='B09'&&isCourtWall(p,q))continue;
      if(b.id==='B05'&&xin.marketFacade(p,q))continue;
@@ -266,7 +275,7 @@ export function architecture(scene,low,reflection,signs,leaf){
      }
     }
    }
-   if(b.area>800&&part===b.levels&&n>=2&&b.id!=='A51'&&b.id!=='A38'){
+   if(!['A54','A62','A66'].includes(b.id)&&b.area>800&&part===b.levels&&n>=2&&b.id!=='A51'&&b.id!=='A38'){
      const xy=b.xy;
      const f=plane(xy,b.id.startsWith('B')?.53:angle);
      f(0,0,h+.98,4.8,1.95,3.75,'#cac9be',roofPieces);f(0,0,h+2.01,5,.19,4.05,'#b6b1a4',roofPieces);
@@ -279,6 +288,9 @@ export function architecture(scene,low,reflection,signs,leaf){
     if(site.id===data.edits.covered.building){
       for(const side of coveredSides(poly))addBlock(site,n,side);
       cover(plane,streetlamps)
+    }else if(site.id==='A47'&&n===7){
+      addBlock(site,6,poly);
+      addBlock(site,7,secondCrown(poly),height(site,6))
     }else addBlock(site,n,poly)
   }
  }
@@ -309,60 +321,6 @@ export function architecture(scene,low,reflection,signs,leaf){
    scene.add(ring,lids);cityParts.concat(cityRoofs).forEach(g=>g.dispose());
    cityParts.length=cityRoofs.length=0;
  }
- // Signature buildings are placed in local façade coordinates (u across, v outward).
- const m=plane(center,angle),cream='#efe9dc',light='#f7f3ec',stone='#c3b699',bronze='#8c7762',glass='#375463',dark='#384445';
- const col=(f,u,v,h,w,c)=>{box(f(u,v),h*.5,w,h,w,0,c,posts)};
- // Main portico, broad staircase and taller central bay.
- for(let i=0;i<6;i++)m(0,4.5+i*.37,.075+(5-i)*.15,38.8+i*.11,.15,.75,'#b6a38e');
- m(0,1.48,.42,38.6,.84,6.2,'#b19d84');
- m(0,2.1,5.88,39.9,.75,5.9,'#ac936f');m(0,2.14,6.25,40.3,.28,6.35,'#e9d6b8');
- m(0,2.1,5.50,40.05,.23,6.0,'#d6c2a5');
- m(0,.4,2.99,36.5,4.52,1.65,'#856b56');
- for(let i=-2;i<=2;i++){
-   const u=i*6.9;
-   m(u,1.37,2.74,4.4,3.7,.2,'#463c33');
-   m(u,1.53,3.15,3.8,2.83,.17,'#38484b',lobby);
-   for(let j=-2;j<=2;j++)m(u+j*.96,1.65,3.1,.09,2.88,.08,'#c7a273');
-   m(u,1.665,3.68,3.85,.09,.09,'#b49770');
- }
- for(const u of mainPosts){
-   col(main,u,4.13,5.51,.83,'#dfc9a4');
-   for(const y of [.98,1.23,5.17])m(u,4.13,y,1.23,.33,1.23,'#c4a986')
- }
- m(0,0,21.72,62.3,.41,1.75,cream);m(0,0,21.98,62.7,.16,1.81,'#b9ae9e');
- // A shallow stone screen and deep, divided windows keep the facade legible at walking height.
- m(0,.48,13.84,60.45,15.34,1.34,cream);
- for(let j=-7;j<=7;j++){
-    const u=j*3.92;
-    for(let z=0;z<4;z++){
-      const y=8.10+z*3.74;
-      m(u,1.21,y,1.84,2.62,.16,'#c5b7a0');m(u,1.32,y,1.52,2.32,.17,'#405560',(j*35+z*17+355)%11<4?litPanes:boxes);
-      m(u,1.46,y-1.25,2.12,.16,.57,'#c8bda8');m(u,1.42,y+1.31,2.05,.22,.49,'#f9f5ea');
-      for(let l=-1;l<=1;l++)m(u+l*.56,1.43,y,.055,2.30,.055,'#e6decf');
-      for(const z0 of [-.40,.49])m(u,1.44,y+z0,1.55,.064,.08,'#eee6da')
-    }
- }
- for(let i=-5;i<5;i++){
-   const u=(i+.5)*3.92;
-   m(u,1.65,13.54,.84,14.68,.93,'#f0e6d4');
-   for(const d of [-.26,0,.26])m(u+d,2.08,13.5,.09,13.74,.13,'#fff7e8');
-   m(u,1.79,20.84,1.72,.55,1.32,light);m(u,1.65,6.6,1.46,.56,1.3,stone)
- }
- m(0,1.28,21.38,41.3,.48,2.05,'#e1d7c4');
- for(const x of [-25.1,25.1])m(x,1.52,6.25,10.2,.34,.87,light);
- // South entrance. The wordmark is rendered in local text, with no university logo asset.
- const gateOrigin=[144.21,-246.46],gate=plane(gateOrigin,angle),at=basis(gateOrigin,angle);
- gate(0,0,.18,10.24,.36,2,'#918777');gate(0,0,1.30,9.61,2.00,1.12,'#c6bfb1');
- for(let i=-3;i<=3;i++)gate(i*1.36,0,1.31,1.345,2.03,1.17,'#c5c1b9');
- label('电子科技大学',at(0,.604),angle,8.62,1.43,1.36,'#18302d',null,'kai','G00');
- for(const s of[-1,1]){
-   const f=plane(at(15.7*s,0),angle);
-   f(0,0,4.15,9.3,.55,7.7,'#b4aa98');f(0,0,4.57,8.8,.30,7.2,'#ded5c5');
-   f(0,2.94,2.6,6.75,1.85,.23,'#54717c');
-   for(let i=-3;i<=3;i++)f(i*1.11,3.11,2.6,.1,1.9,.17,'#ddd2be');
-   for(let j=0;j<8;j++)gate(s*(6.2+j*.62),0,.76,.12,1.52,.16,'#767f7f');
-   gate(s*8.35,0,1.37,4.76,.12,.14,'#a4aba7');
- }
  // Extra entrance elements modeled separately for each landmark.
  function canopy({origin,az,w,h,d:depth,shade,sign,id,post,row}){
     const f=basis(origin,az),q=plane(origin,az);
@@ -382,11 +340,10 @@ export function architecture(scene,low,reflection,signs,leaf){
     for(const k of [-.14,.14])q(k,.38,1.55,.049,.59,.115,'#e0dfd6');
     q(0,depth/2,.225,w,.45,depth+.36,'#b4ada2');
     for(let i=0;i<3;i++)q(0,depth+.18+i*.31,.08+(2-i)*.16,w+i*.46,.16,.46,'#b4ada2');
-    if(id==='A54'||id==='A11'||id==='A06'){
-      const dorm=id!=='A54';
-      q(0,depth+.08,h-.07,w+.08,.84,.18,dorm?'#f2eee3':'#cebfaa');
-      label(sign,f(0,depth+.185),az,dorm?3.86:5.75,dorm?.54:.76,h-.045,'#692e22',null,'sans',id);
-      if(dorm)q(0,depth-.27,h-.493,2.25,.051,.23,'#fff6db',streetlamps)
+    if(id==='A11'||id==='A06'){
+      q(0,depth+.08,h-.07,w+.08,.84,.18,'#f2eee3');
+      label(sign,f(0,depth+.185),az,3.86,.54,h-.045,'#692e22',null,'sans',id);
+      q(0,depth-.27,h-.493,2.25,.051,.23,'#fff6db',streetlamps)
     }else if(sign)label(sign,f(0,.39),az,Math.max(3.38,w*.71),Math.min(1.22,w*.15),h-.85,'#fff2d8','#824935','sans',id)
  }
  // A12 and A15 share the pale ochre dining hall palette, with different entrance proportions.
@@ -596,7 +553,8 @@ export function architecture(scene,low,reflection,signs,leaf){
  const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye)};
  loopStreet(scene,diningKit);
  mealFronts(scene,diningKit);
- const libraryTime=buildLibrary(scene,{...localKit,low,lights,litPanes,finishBatch,reflection});
+ const southCampus=buildSouth({...diningKit,scene,localBatches,leaf,litPanes});
+ const libraryTime=buildLibrary(scene,{...localKit,low,lights,litPanes,finishBatch,localBatches,reflection});
  for(const [u,v,kind]of data.network.edges){
     if(kind!=='service')continue;
     const [x,y]=data.network.nodes[u],b=data.network.nodes[v];
@@ -604,14 +562,10 @@ export function architecture(scene,low,reflection,signs,leaf){
     for(let d=9;d<len;d+=27){
       const p=f(d,3.33);
       const [u,v]=localLibrary(p);
-      if(inXinRoad(p,.45)||inLoop(p)||!clearOfSite(p,1.5)||Math.abs(u)<34&&v>3&&v<59)continue;
+      if(southZone(p,1)||inXinRoad(p,.45)||inLoop(p)||!clearOfSite(p,1.5)||Math.abs(u)<34&&v>3&&v<59)continue;
       if(!clearOfCrossing(p,1)||data.edits.services.some(s=>d2(p,s.center)<s.width*.62+1.4)||d2(p,center)<42||d2(p,main(0,43))<28||[...data.edits.shops,data.edits.station,data.edits.rear].some(s=>d2(p,s.center)<s.width*.6+3))continue;
       box(p,2.53,.122,5.06,.122,az,'#505955',posts);box(p,5.07,.31,.42,.31,az,'#fbebc2',streetlamps);lights.push(p)
     }
- }
- for(const s of[-1,1])for(const d of[13,28,45,61,77]){
-  const p=main(24*s,d);
-  box(p,3.1,.13,6.2,.13,0,'#75695d',posts);box(p,6.24,.43,.69,.43,0,'#fff1d1',streetlamps);lights.push(p)
  }
  const unit=new T.BoxGeometry();
  localBatches(boxes,unit,new T.MeshLambertMaterial());
@@ -685,9 +639,9 @@ export function architecture(scene,low,reflection,signs,leaf){
  spr.fillStyle=gl;spr.fillRect(0,0,64,64);
  const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,p[2]??5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
- return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera);updateCrossings(camera)},apply(night){
+ return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera);updateCrossings(camera);southCampus.update(camera)},apply(night){
     glazingLOD.light(night);housing.apply(night);
-    siteTime(night);libraryTime(night);
+    siteTime(night);libraryTime(night);southCampus.apply(night);
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;
     for(const m of lit)m.emissiveIntensity=night*.96;
     for(const m of names)m.emissiveIntensity=night*.43;

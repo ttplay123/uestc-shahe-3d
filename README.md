@@ -4,9 +4,17 @@
 
 [![初冬银杏与主楼广场的三维鸟瞰图](preview/shahe.jpg)](https://uestcmap.cn/)
 
+## 从图书馆到第二教学楼
+
+从[图书馆正门](https://uestcmap.cn/#place=A58)走出小广场，右转到校友之家前的丁字路口，再左转沿主楼前的林荫路走。主楼门前是写着「求实求真 大气大为」的柱廊，广场正对[南校门](https://uestcmap.cn/#place=G00)。经过路口和停车区，就能看到[第二教学楼](https://uestcmap.cn/#place=A47)转角的弧形玻璃雨棚。
+
+- 二教正门在两翼之间，朝主楼和一教的两条侧通道能走到室内边界。二教室内暂未开放。
+- [第一教学楼](https://uestcmap.cn/#place=A54)正门朝图书馆，门旁有校徽和「学术交流中心」竖排字。面对二教的一面有窄窗和凹廊。
+- 可选择[返回图书馆](https://uestcmap.cn/#from=A47&to=A58)或[从一教到二教](https://uestcmap.cn/#from=A54&to=A47)。勾选仅沿已记录道路时，导航会停在最近的已记录道路节点。
+
 ## 浏览
 
-[在线漫游](https://uestcmap.cn/) · [五人制足球场](https://uestcmap.cn/#place=S05) · [板式网球场](https://uestcmap.cn/#place=S06) · [菜鸟驿站](https://uestcmap.cn/#place=L01) · [第一教学楼](https://uestcmap.cn/#place=A54)
+[在线漫游](https://uestcmap.cn/) · [图书馆到二教](https://uestcmap.cn/#from=A58&to=A47) · [主楼](https://uestcmap.cn/#place=A51) · [南校门](https://uestcmap.cn/#place=G00) · [五人制足球场](https://uestcmap.cn/#place=S05) · [板式网球场](https://uestcmap.cn/#place=S06) · [菜鸟驿站](https://uestcmap.cn/#place=L01) · [第一教学楼](https://uestcmap.cn/#place=A54)
 
 也可在本地浏览器直接打开 [docs/index.html](docs/index.html)。脚本、模型数据、纹理与图标都放在这个文件中。校园实景全景由外部站点提供。
 
@@ -195,11 +203,11 @@
 
 ## 复原依据
 
-- 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。84 条现状主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆等按公开影像单独制作入口与局部构件。
+- 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。84 条现状主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆及一教、二教的入口和局部构件结合现场素材与公开资料制作。
 - 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
-- 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 校准后的路网含 524 个节点、567 条边。默认允许部分推定广场通路、西门校名墙外侧步道、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站的名称参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
+- 校准后的路网含 531 个节点、575 条边。默认允许部分推定广场通路、西门校名墙外侧步道、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
@@ -236,6 +244,8 @@ npm run build
 | `src/xin3-panels.js` | 每个隔间独立的折门、浴帘及开合防夹判断 |
 | `src/environment.js`、`src/art/` | 天空、地面、植被、光照与线路 |
 | `scripts/terrain.py` | 更新原始底图 `terrain.webp` 时，用 Python 和 Pillow 重建校内及远景两张 WebP。两张图已经随仓库提供，日常构建只用 Node.js |
+| `src/south-survey.js`、`src/south-layout.js`、`src/south-surface-plan.js` | 主楼前街道、南门、两座教学楼的路线、实体边界与铺装分区 |
+| `src/south-scene.js`、`src/main-hall.js`、`src/south-gate.js`、`src/library-corner.js`、`src/teaching-*.js` | 南侧街景、外立面、门厅和导向标识 |
 | `src/gui-front.js`、`src/gui-terrace.js`、`src/gui-gallery.js` | 桂苑折角立面、檐下平台、店面、桌椅及碰撞 |
 | `src/gui.js`、`src/gui-room.js` | 桂苑一楼三门、通道、立柱、楼梯和二楼未开放提示 |
 | `src/gui-surfaces.js`、`src/gui-counters.js`、`src/gui-street.js` | 桂苑顶棚与地面、档口和桌椅、临街立面与侧巷 |

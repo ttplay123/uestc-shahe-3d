@@ -1,7 +1,8 @@
+import {southBlocked,firstLanding} from './south-layout.js';
 import {body} from './posture.js';
 import dijkstra from 'dijkstrajs';
 import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface,pavementLayer} from './crossings.js';
-import {data,places,d2,lerpXY,xin} from './places.js';
+import {south,data,places,d2,lerpXY,xin} from './places.js';
 import {tunnelSpace} from './passage.js';
 import {shopSpace} from './market-plan.js';
 import {dormSpace} from './xin3-plan.js';
@@ -143,7 +144,21 @@ export function turns(route){
    const degree=prev?Math.atan2(Math.sin(s.yaw-prev.yaw),Math.cos(s.yaw-prev.yaw))*180/Math.PI:0;
    const turn=detourStep(s,prev);
    let text='';
-   if(turn)text=turn;
+   if(s.to===nodes[south.steps])text=(degree<0?'左转，':'右转，')+'走向一教「学术交流中心」台阶';
+   else if(s.from===nodes[south.steps])text='从一教正门走向图书馆方向的大路';
+   else if(s.from===nodes[south.junction]&&prev?.from===nodes[south.steps])text=degree>0?'右转，沿路走到十字路口':'左转，沿路走向南二门';
+   else if(s.to===nodes[south.bend]&&s.from!==nodes[south.door])
+     text=(Math.abs(degree)<17?'向前':degree<0?'向左前方':'向右前方')+'穿过二教门前广场';
+   else if(s.from===nodes[136]&&s.to===nodes[south.junction])text=(degree>25?'右转，':degree< -25?'左转，':'')+'沿路走向一教西侧';
+   else if(s.from===nodes[136]&&s.to===nodes[158]&&prev?.from===nodes[south.bend])text='穿过路口，沿主楼前的林荫路直走';
+   else if(s.to===nodes[south.door])text='走到弧形玻璃雨棚下的二教正门';
+   else if(s.from===nodes[south.door])text='从二教正门走向单车旁的空地';
+   else if(s.from===nodes[122]&&s.to===nodes[152]&&prev?.from===nodes[72])text='左转，沿主楼前的林荫路直走';
+   else if(s.from===nodes[152]&&s.to===nodes[122]&&prev?.from===nodes[153])text='直走到校友之家前的路口';
+   else if(s.from===nodes[122]&&s.to===nodes[72]&&prev?.from===nodes[152])text='右转，走向图书馆小广场';
+   else if(s.from===nodes[120]&&s.to===nodes[121]&&prev?.from===nodes[204])text='右转，沿图书馆前的路直走';
+   else if(s.from===nodes[120]&&s.to===nodes[204]&&prev?.from===nodes[121])text='左转，穿过图书馆小广场';
+   else if(turn)text=turn;
    else if(s.kind==='westWalk'&&prev?.kind!=='westWalk')text=s.from===nodes[anchors.G05]?'出侧门，沿花坛走向西门门楼':'沿校名石墙外侧走向体育馆侧门';
    else if(s.from===nodes[anchors.G05]&&s.to===nodes[346])text='从校名墙旁的小路进校';
    else if(s.from===nodes[346]&&s.to===nodes[anchors.G05])text='从体育馆旁的侧门出校';
@@ -299,7 +314,7 @@ function freeSpace(p,eye,padding){
  const r=eye?.16+padding:body.street;
  const dorm=dormSpace(p,eye,eye?.135+padding:undefined);
  if(dorm!==undefined)return dorm&&!xinBlocked(p,r);
- if(treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
+ if(southBlocked(p,r)||treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
  if(x< -298&&x> -350&&y> -155&&y< -105){
    const interior=shopSpace(...xin.store.local(p),eye?r:body.radius);
    if(interior!==undefined)return interior
@@ -348,6 +363,10 @@ function freeSpace(p,eye,padding){
    }))return false
  }
  if(inCovered(p,r))return true;
+ if(x>220&&x<330){
+   const first=firstLanding(p,r);
+   if(first!==undefined)return first
+ }
  const clearance=r+.2;
  for(const[x0,y0,x1,y1,poly,id]of walls){
   if(x<x0-clearance||x>x1+clearance||y<y0-clearance||y>y1+clearance)continue;

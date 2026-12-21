@@ -9,7 +9,7 @@ export function foliage(map,tree=false){
    s.vertexShader='varying vec4 plantDetail;\n'+s.vertexShader.replace('#include <begin_vertex>',`
      #include <begin_vertex>
      vec3 origin=instanceMatrix[3].xyz;
-     float enabled=${tree?'float(origin.x < -211. && origin.x > -446. && origin.z > 48. && origin.z < 257.)':'1.'};
+     float enabled=${tree?'float(origin.x < -211. && origin.x > -446. && origin.z > 48. && origin.z < 257. || origin.x > -64. && origin.x < 354. && origin.z > 68. && origin.z < 329.)':'1.'};
      vec3 worldPos=(instanceMatrix*vec4(position,1.)).xyz;
      float radius=length(instanceMatrix[0].xyz);
      float reach=distance(cameraPosition,origin);

@@ -1,3 +1,4 @@
+import {southCeiling,southLevel} from './south-layout.js';
 import {westCeiling,gateSlide} from './west-layout.js';
 import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
 import {canWalk,lensSpace,contains,perimeterStep} from './routes.js';
@@ -53,9 +54,9 @@ export function footLevel(p){
  const porch=entryAt(p);
  if(porch?.site.id==='A15'&&porch.v<5.31&&Math.abs(porch.u)<9.31)return .075;
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
- return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||entryLevel(porch)||walkHeight(p))
+ return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||southLevel(p,true)||entryLevel(porch)||walkHeight(p))
 }
-export const groundLevel=p=>dormHeight(p)??(xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||entryLevel(entryAt(p),true)||walkHeight(p));
+export const groundLevel=p=>dormHeight(p)??(xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
 const nextSurface=(p,h)=>dormSurface(p,h)??travelSurface(p,h);
 
 // In an aisle the opposite wall can be just a few centimetres away.
@@ -143,7 +144,7 @@ export function advance(start,theta,forward,side,dt,running){
  }
  return p
 }
-const roofs=data.buildings.filter(b=>b.kind==='roof'&&b.id!=='A55').map(b=>({
+const roofs=data.buildings.filter(b=>b.kind==='roof'&&!['A55','A48','A65','A53','A56'].includes(b.id)).map(b=>({
  bounds:b.rings.map(r=>r[0]),limit:height(b)-.68
 }));
 export function cameraCeiling(p){
@@ -169,7 +170,7 @@ export function cameraCeiling(p){
  if(p[2]!==1&&Math.abs(w)<tunnel.halfWidth&&u>=tunnel.len-tunnel.right&&u<tunnel.len+.65){
    return Math.min(2.25,levelAt(u)+2.15)
  }
- return Math.min(cap,ceiling,guiCeiling(p),xinCeiling(p),westCeiling(p))
+ return Math.min(cap,ceiling,southCeiling(p),guiCeiling(p),xinCeiling(p),westCeiling(p))
 }
 export const reach=4.32;
 // Start adjusting on the approach to a narrow door. The body and the

@@ -1,4 +1,5 @@
 import {squareDisplays} from './square-type.js';
+import {cycles as southBikes} from './south-layout.js';
 import {cycles} from './loop-layout.js';
 import {gateBikes} from './west-layout.js';
 import * as T from 'three';
@@ -104,7 +105,6 @@ export function buildPlaza(scene,kit){
  finishBatch(wood,new T.CylinderGeometry(.49,1,1,7),flat);
  finishBatch(leaves,new T.IcosahedronGeometry(1,0),flat);
  bicycleModels(kit);
- mainWindows(kit);
  contact(scene)
 }
 
@@ -137,10 +137,10 @@ function contact(scene){
  shadows.forEach((m,i)=>mesh.setMatrixAt(i,m));scene.add(mesh)
 }
 
-function bicycleModels({plane,finishBatch,posts,low}){
+function bicycleModels({plane,localBatches,posts,low}){
  const tyres=[],bars=[],o=new T.Object3D(),black='#26292a';
- for(const {p,az,type} of [...bikes,...cycles,...gateBikes]){
-   const q=plane(p,az),paint=['#e9b429','#2389c5','#e2b128','#323d43','#39a2c2'][type];
+ for(const {p,az,type} of [...bikes,...cycles,...gateBikes,...southBikes]){
+   const q=plane(p,az),paint=['#e9b429','#2389c5','#e2b128','#323d43','#39a2c2','#219e93'][type];
    function rod(x,y,u,v,d,col){
      o.rotation.set(0,az,Math.atan2(v-y,u-x));
      const m=(x+u)/2;
@@ -168,38 +168,6 @@ function bicycleModels({plane,finishBatch,posts,low}){
    q(.018,.02,.322,.145,.119,.283,black)
  }
  const mat=new T.MeshLambertMaterial();
- finishBatch(tyres,new T.TorusGeometry(.303,.026,low?4:6,low?15:21),mat);
- finishBatch(bars,new T.BoxGeometry(),mat)
-}
-
-function mainWindows({plane,boxes,litPanes}){
- const {az}=library,q=plane(library.origin,az),o=new T.Object3D();
- const plaster='#b8b4aa',trim='#eeece1';
- for(const [lo,hi,v] of [[-45.99,-33.34,56.84],[-33.29,29.52,66.11],[29.64,43.12,56.27]]){
-   const span=hi-lo,mid=(lo+hi)/2,n=Math.round(span/3.15);
-   q(mid,v,7.8,span,15.65,.33,plaster);
-   q(mid,v-.19,15.63,span+.44,.28,.58,trim);
-   q(mid,v-.16,16.44,span+.14,.13,.26,trim);
-   for(let i=0;i<=span/.41;i++)q(lo+i*.41,v-.12,16.03,.132,.88,.135,trim);
-   for(let j=0;j<4;j++){
-     const h=2.226+3.77*j;
-     for(let i=0;i<n;i++){
-       const u=lo+(i+.5)*span/n,arch=j===3&&v<60;
-       q(u,v-.214,h,1.81,2.31,.16,trim);
-       q(u,v-.31,h,1.59,2.08,.093,'#43545a',(i+7*j)%11===2?litPanes:boxes);
-       for(const s of [-1,1])q(u+s*.263,v-.377,h,.051,2.08,.048,trim);
-       q(u,v-.39,h+.447,1.61,.051,.054,trim);
-       q(u,v-.36,h-1.125,2.02,.141,.37,trim);
-       if(arch){
-         for(let k=0;k<13;k++){
-           const a=(k+.5)*Math.PI/13,t=u+.837*Math.cos(a),y=h+.98+.837*Math.sin(a);
-           const p=f(t,v-.293);
-           o.position.set(p[0],y,-p[1]);o.rotation.set(0,az,a+Math.PI/2);
-           o.scale.set(.249,.147,.17);o.updateMatrix();boxes.push([o.matrix.clone(),new T.Color(trim)]);
-           q(t,v-.289,(h+.98+y)*.5,.187,y-(h+.98),.091,'#43545a')
-         }
-       }
-     }
-   }
- }
+ localBatches(tyres,new T.TorusGeometry(.303,.026,low?4:6,low?15:21),mat,true,78);
+ localBatches(bars,new T.BoxGeometry(),mat,true,78)
 }

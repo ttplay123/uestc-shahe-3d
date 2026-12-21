@@ -129,7 +129,7 @@ export function xinDetails(kit){
 
 // Parked scooters share one rounded shell mesh. The wide tyres, seat,
 // rear case, foot boards and mirrors are separate silhouettes up close.
-function parkedScooters({draw,rod,posts,low,localBatches}){
+export function parkedScooters({draw,rod,posts,low,localBatches}){
  const hull=[],shadows=[];
  const shape=new T.SphereGeometry(.5,low?8:12,low?6:10);
  const pos=shape.attributes.position;

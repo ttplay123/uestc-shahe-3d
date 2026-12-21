@@ -3,7 +3,7 @@ import {Line2} from 'three/examples/jsm/lines/Line2.js';
 import {LineGeometry} from 'three/examples/jsm/lines/LineGeometry.js';
 import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
 import {v3,architecture,prng} from './architecture.js';
-import {places,topOf,height,data,xin} from './places.js';
+import {places,topOf,height,data,xin,main} from './places.js';
 import streetURL from './art/xin-signs.webp';
 import diningURL from './art/gui-signs.webp';
 import {xinyuanOcclusion} from './xin-occlusion.js';
@@ -22,6 +22,8 @@ import {walkHeight} from './activity.js';
 import {contains} from './routes.js';
 import {west,gateTrees} from './west-layout.js';
 import {trees} from './trees.js';
+import {southSight} from './south-sight.js';
+import {trees as southTrees} from './south-layout.js';
 import {woodland} from './woodland.js';
 import {libraryPoint} from './library-layout.js';
 import terrainURL from './art/terrain-outside.webp';
@@ -33,8 +35,9 @@ const extent=1536;
 // the original 0.375 m/texel without keeping a 4096² texture on the graphics card.
 export const terrain=[{url:terrainURL,w:extent,h:extent},{url:campusURL,w:960,h:792}];
 const golden=[],streetTrees=[];
+const winterTrees=new Set(southTrees.filter(t=>t[4]!=='evergreen'));
 for(const tree of trees){
- if(gateTrees.includes(tree))continue;
+ if(gateTrees.includes(tree)||winterTrees.has(tree))continue;
  const inside=data.campus.some(r=>contains(tree,r[0])&&!r.slice(1).some(h=>contains(tree,h)));
  (inside&&!['plane','evergreen'].includes(tree[4])?golden:streetTrees).push(tree)
 }
@@ -66,13 +69,20 @@ function fallenLeaves(scene){
  }
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  const mat=new T.MeshLambertMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- const litter=new T.InstancedMesh(new T.PlaneGeometry(1,1),mat,golden.length);
+ const fringe=southTrees.filter(t=>t[4]==='ginkgo');
+ const litter=new T.InstancedMesh(new T.PlaneGeometry(1,1),mat,golden.length+fringe.length*3);
  const o=new T.Object3D();
  golden.forEach(([x,y,r],i)=>{
    o.position.set(x+random()*.76,.022,-y-random()*.92);
    o.rotation.set(-Math.PI/2,0,random()*6.28);o.scale.set(r*2.59,r*2.16,1);o.updateMatrix();
    litter.setMatrixAt(i,o.matrix)
  });
+ for(const [j,[x,y,r]] of fringe.entries())for(let i=0;i<3;i++){
+   o.position.set(x+(random()-.5)*1.74,.045,-y+(random()-.5)*1.918);
+   o.rotation.set(-Math.PI/2,0,random()*6.28);
+   o.scale.set(r*2.61,r*2.22,1);o.updateMatrix();
+   litter.setMatrixAt(golden.length+j*3+i,o.matrix)
+ }
  litter.receiveShadow=true;litter.renderOrder=1;scene.add(litter);return litter
 }
 function roadNoise(){
@@ -144,6 +154,8 @@ export async function world(canvas,low,images){
  probe.position.copy(v3(libraryPoint(0,6.5),8.6));
  const libraryFocus=v3(libraryPoint(0,-5),0);
  const westFocus=v3(west.at(5,2),4);
+ const southFocus=v3(main(17,27),6),teachingFocus=v3(main(150,17),6);
+ const southEye=v3(main(8,22),7.4),teachingEye=v3(main(141.86,17.91),6.1);
  const libraryEye=probe.position.clone(),westEye=v3(west.at(-11.4,8.56),6.417);
  let capture=true,focused=null;
  const built=architecture(scene,low,reflection.texture,signs,leaf);
@@ -182,16 +194,18 @@ export async function world(canvas,low,images){
    litGround.value=s.emissive;glows.visible=!!s.emissive;renderer.shadowMap.needsUpdate=true
  }
  setTime(0);
- const isolated=marketVisibility(),enclosed=dormVisibility(),housing=xinyuanOcclusion(scene,westScreens);
+ const isolated=marketVisibility(),enclosed=dormVisibility(),housing=xinyuanOcclusion(scene,eye=>westScreens(eye)??southSight(eye));
  for(const light of [hemi,sun]){light.layers.enable(shopLayer);light.layers.enable(dormRenderLayer)}
  function render(camera){
    camera.layers.enable(1);
    urban(camera);ginkgo(camera);built.update?.(camera);
-   // Keep the depth map and glass reflections local when walking along
-   // the west frontage. The two thresholds prevent toggling at the rim.
+   // A nearby, stable cube map keeps the entrances readable even on a
+   // direct link. Hysteresis prevents a new capture on every step.
    const distance=camera.position.distanceToSquared(westFocus);
    const close=distance<(focused===westFocus?107:86)**2?westFocus:
-    camera.position.distanceToSquared(libraryFocus)<(focused===libraryFocus?136:115)**2?libraryFocus:null;
+    camera.position.distanceToSquared(libraryFocus)<(focused===libraryFocus?136:115)**2?libraryFocus:
+    camera.position.distanceToSquared(teachingFocus)<(focused===teachingFocus?92:74)**2?teachingFocus:
+    camera.position.distanceToSquared(southFocus)<(focused===southFocus?119:105)**2?southFocus:null;
    if(close!==focused){
      if(focused)sun.position.sub(focused);
      focused=close;
@@ -202,7 +216,8 @@ export async function world(canvas,low,images){
      sun.shadow.bias=focused?-.000027:-.00007;
      if(focused){sun.position.add(focused);sun.target.position.copy(focused)}
      else sun.target.position.set(0,0,-13);
-     const eye=focused===westFocus?westEye:libraryEye;
+     const eye=focused===westFocus?westEye:focused===teachingFocus?teachingEye:
+       focused===southFocus?southEye:libraryEye;
      if(!probe.position.equals(eye)){probe.position.copy(eye);capture=true}
      renderer.shadowMap.needsUpdate=true
    }
@@ -273,7 +288,9 @@ export async function world(canvas,low,images){
      const geom=new T.BufferGeometry().setFromPoints(ring.map(p=>v3(p,place.id==='L20'?3.84:place.id==='L21'?3.77:place.id===site.id?barrierHeight+.1:place.id==='L01'?3.75:.18)));
      highlight.add(new T.Line(geom,new T.LineBasicMaterial({color:'#ffefa9'})))
    }
-   if(place.b){
+   // Roof outlines float above stepped and curved facades. The selected
+   // label, entrance marker and active route still identify each building.
+   if(place.b&&!['A47','A51','A54','A62','A66'].includes(place.id)){
      const parts=place.id==='B16'?xin.staffParts:place.b.rings.map(([ring])=>({ring}));
      for(const {ring,levels} of parts){
        const h=levels?height(place.b,levels)+.22:topOf(place.b)+1;

@@ -7,7 +7,7 @@ import inscription from './art/west-letters.json' with {type:'json'};
 
 const name=letters.slice(0,6),sport=letters.slice(6),white='#e3e4e0',charcoal='#222727',aluminium='#adb5b5';
 const pair=[-1,1];
-function contours(letters,spacing,h,y){
+export function contours(letters,spacing,h,y){
  const shapes=[];
  for(const [j,[width,height,pieces]] of letters.entries()){
    const x=(j-(letters.length-1)*.5)*spacing,s=h/height;
@@ -28,7 +28,7 @@ function place(scene,f,x,z,h,mesh){
  const p=f.at(x,z);mesh.position.set(p[0],h,-p[1]);mesh.rotation.y=f.az;
  mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);return mesh
 }
-function lettering(scene,f,x,z,h,shapes,depth,color,rim){
+export function lettering(scene,f,x,z,h,shapes,depth,color,rim){
  const mesh=new T.ExtrudeGeometry(shapes,{depth,bevelEnabled:false});
  place(scene,f,x,z,h,new T.Mesh(mesh,[new T.MeshPhongMaterial({color:new T.Color(color).multiplyScalar(1.05),shininess:32,specular:'#928371'}),
    new T.MeshLambertMaterial({color:rim})]))

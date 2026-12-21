@@ -1,12 +1,14 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import {data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
+import {south,data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
 import {miniMarket,shelfColour} from './market-view.js';
 import {miniDorm} from './xin3-map.js';
 import {dormAt,dormLayer,dormNotice,dormLocation,insideDorm,dormAction,useDormAction,animateDorm,resetDorm} from './xin3-plan.js';
 import {xinSurfaces} from './xin-surface-plan.js';
+import {southSurfaces} from './south-surface-plan.js';
 import {westSurfaces} from './west-surface-plan.js';
 import {parkingBays} from './xin-verges.js';
+import {southNotice} from './south-layout.js';
 import {boundaryNotice,boundarySpans} from './xin-boundary.js';
 import {marketRing,marketFixtures,marketPart,marketNotice} from './market-plan.js';
 import {xinDoors,lookout,onLookout,terrace,planting,lockers,stoops,lawn,awningBeds,marketBeds,bikeScreen} from './xin-layout.js';
@@ -56,14 +58,14 @@ const spots={
  S05:[[-92,-106,61],[-117.44,-30.34,0]],
  S06:[[-67,147,44],[-119.79,194.04,1.4]],
 
- A54:[[300.65,-139.9,4.65],[305.9,-153.23,4.15]],
+ A54:[[...south.first.at(-.5,17.95),3.55],[...south.first.at(-.8,0),5.25]],
  main:[[192,-341,92],[77,-104,8]],wide:[[269,-505,243],[10,5,2]],
- G00:[[150.35,-264.25,2.1],[120,-179,6.1]],Y00:[[141.6,-241.16,2.1],[120,-179,8.25]],
- A51:[[160,-292,39],[117,-174,8.5]],Y01:[[68.5,-56.2,21.2],[106,-139,4.8]],
+ G00:[[...main(12.3,114.56),2.21],[...main(5.33,71),4.67]],Y00:[[...main(1.4,55.28),2.07],[...main(.12,0),8.95]],
+ A51:[[...main(13.28,48.5),3.01],[...main(0,0),9.73]],Y01:[[68.5,-56.2,21.2],[106,-139,4.8]],
  A58:[[-13.6,-184.5,11.2],[-62,-203,7]],A24:[[120,-12,46],[95,58,17]],A38:[[-141,-122,33],[-213,-45,6]],
  A12:[[113,132,14],[101,183,5]],A15:[[51,77,15],[17,157,4.3]],B00:[[-207,-304,122],[-335,-116,7]],
  S01:[[-56,-22,107],[-150,89,1]],S02:[[-94,79,123],[-51,97,1]],A41:[[225,-89,27],[305,-52,8]],
- A47:[[337,-210,64],[280,-115,9]],A22:[[261,27,31],[222,86,9]],B09:[[-325,-206,24],[-272,-152,4]],
+ A22:[[261,27,31],[222,86,9]],B09:[[-325,-206,24],[-272,-152,4]],
  B05:[[-265,-162,65],[-318,-100,9]],T00:[[-107,-139,10],[-139,-150,2]],T01:[[-282,-202,11],[-254,-189,2]]
 };
 for(const {id,center:point,az} of data.edits.pitches){
@@ -86,7 +88,7 @@ for(const [id,d,h,u,targetH] of [
  ['L12',11.8,2.66,1.93,2.03],
  ['G02',16.85,3.28,-2.4,1.78],['G04',16,3.22,1.1,1.86],
  ['A12',37.5,9.6,-2,5.7],['B09',24,7,0,4.8],
- ['A41',33,12,1,6.4],['A47',21.4,7,-1,6.2],['A22',32,11,0,6.4],
+ ['A41',33,12,1,6.4],['A47',35.45,4.55,3.6,12.87],['A22',32,11,0,6.4],
  ['A38',47,11,1,6.2],['A58',43.5,8,0,7.8],['T00',17,5.4,0,2],['T01',15,4.8,0,2]
 ]){
  const [pt,az]=fronts[id];spots[id]=[[...basis(pt,az)(u,d),h],[...pt,targetH]]
@@ -152,10 +154,22 @@ function paintWorksite(ctx,polygon,s,small,active,trip){
    for(const [i,p] of bypass.entries())if(i)polygon([[bypass[i-1],p]],null,'#fffdf6',2.4);
  }
 }
+// Stand between the tree rows. In portrait, fit the entrance in the
+// area above the place sheet without moving back behind the trees.
+// Each shot includes the width and height to keep in view, in metres.
+const southPortrait={
+ A54:[south.first.at(0,20.3),3.67,south.first.at(-.8,0),6,24,15],
+ A47:[south.front.at(3.6,35.45),4.55,south.front.at(0,0),11.83,29.5,32],
+ A51:[main(3,62),4.1,main(0,0),10.5,45,25]
+};
 function bird(key){
  let vals=spots[key];
  const portrait=narrow();
  if(portrait){
+   if(southPortrait[key]){
+     const [eye,h,aim,y]=southPortrait[key];
+     return {pos:v3(eye,h),target:v3(aim,y)}
+   }
    const close={B12:[.1,9.03,2.06,2.413],B10:[0,10.87,2.27,2.68],B07:[0,10.49,2.27,2.68],L21:[-.06,2.914,2.12,2.047],L20:[-1.63,8.38,1.86,1.92],
      B05:[0,12.6,2.72,2.84],B13:[1.75,11.75,2.42,2.87],B06:[0,13.41,2.12,2.65],B09:[-.78,15.48,2.09,3.97],L06:[.68,8.14,2.1,1.71]};
    if(close[key]){
@@ -167,7 +181,7 @@ function bird(key){
  if(portrait&&key==='libraryWindow')vals=[vals[0],[...sitePoint(50.94,-25),7.7]];
  if(key==='main'&&portrait)vals=[[198,-387,115],[100,-134,8]];
  if(key==='wide')vals=portrait?[[275,-1010,1050],[-5,12,0]]:[[245,-614,554],[-20,21,0]];
- if(key==='G00'&&portrait)vals=[[151.15,-266.7,2],[120,-179,5.6]];
+ if(key==='G00'&&portrait)vals=[[...main(5.5,110.32),2.35],[...main(1.38,70),5.4]];
  if(!vals){
    const pp=places[key],p=pp.label,k=pp.b?topOf(pp.b):5;
    const r=Math.min(165,Math.max(57,pp.b?Math.sqrt(pp.b.area)*2.45:74)),az=pp.zone==='欣苑片区'?.55:.76;
@@ -178,9 +192,9 @@ function bird(key){
  if(portrait&&key==='G05')vals=[[...sideGate.at(13.12,13.21),2.63],[...sideGate.at(8.28,.04),3.32]];
  const target=point3(vals[1]),pos=point3(vals[0]);
  if(portrait&&!libraryView(key)&&!['G00','main','wide','Y00','A15','B16','G03','G05'].includes(key)){
-   const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:key==='A54'?1.18:fronts[key]?1.06:1.31);
+   const delta=pos.clone().sub(target);delta.multiplyScalar(key==='S05'?1.42:fronts[key]?1.06:1.31);
    if(['L03','L04'].includes(key))delta.multiplyScalar(1.33);
-   if(!newSites.some(s=>s.id===key)&&!['A54','L01','L02','L03','L04','L05','L06','L07','L08','L14','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
+   if(!newSites.some(s=>s.id===key)&&!['L01','L02','L03','L04','L05','L06','L07','L08','L14','A15'].includes(key))delta.y+=Math.min(35,delta.length()*.2);
    pos.copy(target).add(delta)
  }
  return {pos,target}
@@ -212,6 +226,16 @@ export async function makeCamera(ui){
    shiftX=side.x;shiftY=side.y;
    camera.zoom=!plan&&!active&&!trip&&libraryView(poseName)&&narrow()?clamp(1.64*W/H,.56,1):
      !plan&&!active&&shiftX&&serviceViews.has(selection?.id)?clamp((W-2*Math.abs(shiftX))/H,.36,1):1;
+   if(!plan&&!active&&!trip&&narrow()&&southPortrait[selection?.id]){
+     const [eye,h,aim,y,width,height]=southPortrait[selection.id];
+     const distance=Math.hypot(d2(eye,aim),h-y);
+     const fit=Math.min((W-16)/width,Math.max(104,(side.free||H-138)-26)/height);
+     camera.zoom=clamp(fit*distance*2*Math.tan(rad(camera.fov/2))/H,.32,1)
+   }
+   if(!plan&&!active&&!trip&&!narrow()&&selection?.id==='A47'){
+     // On short landscape screens, the bottom modes cover the threshold.
+     camera.zoom=clamp((H-131)/H*1.12,.63,1)
+   }
    // Frame the front from the plaza side of the tree line on both aspect ratios.
    if(!plan&&!active&&!trip&&selection?.id==='L05'){
      const area=side.free||H-138;
@@ -256,12 +280,14 @@ export async function makeCamera(ui){
    // Three's setPixelRatio also calls setSize. Allocate the multisampled
    // buffers once, and only if the viewport or its pixel density changed.
    if(engine&&!interrupted&&(W!==w||H!==h||ratio!==dpr))engine.renderer.setDrawingBufferSize(w,h,dpr);
+   const reframing=W>0&&(camera.fov===63)!==narrow();
    W=w;H=h;ratio=dpr;
    camera.aspect=W/H;camera.fov=narrow()?63:51;
    base=Math.min((W-55)/870,(H-132)/732);
    if(plan&&scale<base*.7)scale=base;
    cssShift();
-   if(!active&&(selection?.id===site.id||selection?.id.startsWith('S05')||serviceViews.has(selection?.id)))shot(selection.id,true);
+   if(reframing&&!active&&!trip&&southPortrait[selection?.id]&&poseName===selection.id&&!plan)shot(selection.id,true);
+   else if(!active&&(selection?.id===site.id||selection?.id.startsWith('S05')||serviceViews.has(selection?.id)))shot(selection.id,true);
    dirty()
  }
  function prepareMap(){
@@ -488,6 +514,8 @@ export async function makeCamera(ui){
       ctx.lineWidth=Math.max(t==='service'?4.5:2,.7/s);ctx.stroke()
     }
     if(s>.4){
+      for(const [key,tint] of [['asphalt','#d0d4cf'],['lawn','#a8c391'],['plaza','#f1ecda'],['slabs','#eae8dc'],['bands','#d8d7c9'],['beds','#879a74']])
+        for(const part of southSurfaces[key])polygon(part,tint);
       for(const [key,parts] of Object.entries(xinSurfaces)){
         const tint=key==='court'?'#d1a894':key==='asphalt'?'#d4d2c9':'#edeae2';
         for(const part of parts)polygon(part,tint,null)
@@ -510,6 +538,14 @@ export async function makeCamera(ui){
         continue
       }
       for(const ring of b.rings)polygon(ring,selection?.id===b.id?'#016e58':small?'#719188':'#e7dfd3',small?'#597869':'#7e847a',.8/s)
+    }
+    if(s>1.18){
+      const stripe=(f,x,v,w,d,tint)=>polygon([[f.at(x-w/2,v-d/2),f.at(x+w/2,v-d/2),f.at(x+w/2,v+d/2),f.at(x-w/2,v+d/2)]],tint);
+      for(const f of south.arcades)stripe(f,0,f.depth/2,f.width-.65,f.depth,'#f8f0de');
+      for(const [f,w] of [[south.front,7.2],[south.first,12.33]]){
+        stripe(f,0,.9,w,2.51,'#91b5aa');
+        stripe(f,0,.4,w-.6,.47,'#00715d')
+      }
     }
     paintWorksite(ctx,polygon,s,small,selection?.id===site.id,trip);
     polygon([fencedApproach],small?'#df9949':'#f7dfba','#3f7195',.94/s);
@@ -727,6 +763,14 @@ export async function makeCamera(ui){
    if(d2(p,indoorPortals.L08)<6.3)return places.L08.name;
    if(d2(p,indoorPortals.L14)<6.3)return places.L14.name;
    if(d2(p,indoorPortals.A15)<8)return '阳光餐厅正门';
+   const [sx,sz]=south.axis.local(p);
+   if(sx>140&&sx<191)for(const f of south.arcades){
+     const [u,v]=f.local(p);
+     if(Math.abs(u)<f.width/2&&v>=0&&v<f.depth+1)return '二教 · '+f.side+'侧通道'
+   }
+   if(sx>=136&&sx<165&&sz> -3.16&&sz<19.3)return '二教门前广场';
+   if(sx>131.5&&sx<144&&sz>43&&sz<61)return '一教 · 学术交流中心';
+   if(sx> -132&&sx<132&&sz>18.21&&sz<29.1)return Math.abs(sx)<33.6?'主楼广场':'主楼前林荫路';
    const entry=entryAt(p);
    if(entry)return places[entry.site.id]?.name||'';
    const path=bridgeAt(p),gate=nearGate(p);
@@ -849,7 +893,7 @@ export async function makeCamera(ui){
    position=control.point;theta=control.yaw;
    if(animateDorm(dt,position))dirty();
    const closed=insideDorm(position)?dormNotice(position,control.heading):
-     (groundLevel(position)===0?westNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
+     (groundLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    if(d2(position,places.G02.entry)>6.2)exitReady=true;

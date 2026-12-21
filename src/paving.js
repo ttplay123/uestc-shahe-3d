@@ -1,13 +1,25 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
 
-const facings={court:[3.2,'#403934'],asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
+const facings={grass:[9.6,'#808555'],court:[3.2,'#403934'],asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
 function pavingMap(type){
  const [size,bg]=facings[type],rand=prng(5395+type.length);
  const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
  c.canvas.width=c.canvas.height=type==='concrete'?1024:768;
  const k=c.canvas.width/size;c.scale(k,k);c.fillStyle=bg;c.fillRect(0,0,size,size);
- if(type==='court'){
+ if(type==='grass'){
+   for(let i=0;i<390;i++){
+     const x=rand()*size,z=rand()*size,r=.16+rand()*.96;
+     const stain=c.createRadialGradient(x,z,.01,x,z,r);
+     stain.addColorStop(0,i%2?'#c9b77d50':'#37452053');stain.addColorStop(1,'#81754700');
+     c.fillStyle=stain;c.fillRect(x-r,z-r,r*2,r*2)
+   }
+   for(let i=0;i<42000;i++){
+     const x=rand()*size,y=rand()*size;
+     c.fillStyle=['#bfa7778a','#d5c481a8','#434b318e','#5c6525a5'][i%4];
+     c.fillRect(x,y,.008+rand()*.025,.005+rand()*.064)
+   }
+ }else if(type==='court'){
    // Worn interlocking blocks run in long rows between the dorms. A
    // shared edge across offsets keeps the joints seamless at tile borders.
    for(let j=-1;j<=20;j++)for(let i=-1;i<=16;i++){

@@ -49,7 +49,7 @@ export function xinyuanOcclusion(scene,extraWalls){
      const bound=o.isInstancedMesh?o.boundingSphere:o.geometry.boundingSphere;
      if(!bound)continue;
      sphere.copy(bound).applyMatrix4(o.matrixWorld);
-     for(const behind of walls)if(behind(sphere)){
+     for(const behind of walls)if(behind(sphere,o)){
        o.visible=false;hidden.push(o);break
      }
    }
