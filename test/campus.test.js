@@ -185,7 +185,8 @@ test('The walking graph preserves the main campus to Xinyuan crossing',()=>{
   const path=routeFrom('G00','B10');
   const metres=path.segments.filter(s=>s.tunnel).reduce((sum,s)=>sum+s.len,0);
   assert.ok(Math.abs(metres-tunnel.len)<1,'underpass length');
-  assert.ok(path.length>729&&path.length<731);
+  // The shutter is now closed. Start at the inset on the plaza side.
+  assert.ok(path.length>720&&path.length<722);
   assert.equal(path.points.at(-2),data.network.nodes[405]); // turn between the two facing entrances
   assert.ok(path.stairs>46);
   assert.ok(turns(path).some(t=>t.text.includes('地下通道')));

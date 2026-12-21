@@ -1,14 +1,16 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import {packedStudent} from '../scripts/student.mjs'
 import {locomotion} from '../src/locomotion.js'
 import {WALK,RUN,accelerate} from '../src/motor.js'
 import fs from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {posture,body} from '../src/posture.js'
-test('The shipped character keeps its shoes planted and hands clear through crouch, takeoff and landing',async()=>{
+for(const packed of [false,true])test((packed?'Published':'Original')+' character keeps its shoes planted and hands clear through crouch, takeoff and landing',async()=>{
  // Geometry-only test; images and UI are tested separately with the browser.
- const bin=fs.readFileSync(new URL('../src/art/student.glb',import.meta.url))
+ const bin=packed?await packedStudent():fs.readFileSync(new URL('../src/art/student.glb',import.meta.url))
  const n=bin.readUInt32LE(12)
  const raw=JSON.parse(bin.subarray(20,20+n).toString())
  assert.deepEqual(raw.animations.map(a=>a.name).sort(),['Idle','Jog','Walk'])
@@ -16,12 +18,19 @@ test('The shipped character keeps its shoes planted and hands clear through crou
  assert.ok(raw.images.every(i=>i.bufferView!==undefined&&!i.uri))
  assert.ok(raw.buffers.every(b=>!b.uri))
  assert.equal(raw.skins[0].joints.length,27)
+ if(packed){
+   assert.ok(bin.length<800000)
+   assert.ok(raw.extensionsRequired.includes('EXT_meshopt_compression'))
+   assert.ok(raw.extensionsRequired.includes('EXT_texture_webp'))
+   for(const t of raw.textures)assert.equal(raw.images[t.extensions.EXT_texture_webp.source].mimeType,'image/webp')
+   for(const key of ['extensionsUsed','extensionsRequired'])raw[key]=raw[key].filter(k=>k!=='EXT_texture_webp')
+ }
  delete raw.images;delete raw.textures;delete raw.samplers
  raw.materials=raw.materials.map(m=>({name:m.name}))
  const j=Buffer.from(JSON.stringify(raw)),fill=Buffer.alloc((4-j.length%4)%4,32)
  const nb=Buffer.concat([bin.subarray(0,20),j,fill,bin.subarray(20+n)])
  nb.writeUInt32LE(nb.length,8);nb.writeUInt32LE(j.length+fill.length,12)
- const {scene:root,animations}=await new GLTFLoader().parseAsync(nb.buffer.slice(nb.byteOffset,nb.byteOffset+nb.length),'')
+ const {scene:root,animations}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(nb.buffer.slice(nb.byteOffset,nb.byteOffset+nb.length),'')
  const mixer=new T.AnimationMixer(root)
  const actions=Object.fromEntries(animations.map(clip=>[clip.name,mixer.clipAction(clip)]))
  const driver=locomotion({root,mixer,actions})

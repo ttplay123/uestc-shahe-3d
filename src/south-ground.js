@@ -2,7 +2,7 @@ import * as T from 'three';
 import {south,main,angle} from './places.js';
 import {surface} from './xin-ground.js';
 import {southSurfaces} from './south-surface-plan.js';
-import {trees,cycles,mopeds,gateBallX,gateGlass,avenue as a,grates,studs,pits,poles} from './south-layout.js';
+import {trees,cycles,mopeds,gateBallX,gateGlass,secondGate,avenue as a,grates,studs,pits,poles} from './south-layout.js';
 
 const {axis}=south;
 const white='#e7e4d5',yellow='#e4bc69',curb='#b4b4ac';
@@ -47,7 +47,7 @@ function markings(kit){
        for(let j=0;j<12;j++)line(...pt(Math.PI*j/24),...pt(Math.PI*(j+1)/24),w,tint,edge);
        const [tx,tz]=pt(Math.PI/2),[bx,bz]=pt(0);
        line(tx,tz,end,tz,w,tint,edge);
-       const exit=x===east?sz<0?-53:80.85:sz<0?-62:69.02;
+       const exit=x===east?sz<0?-53:secondGate.z:sz<0?-62:69.02;
        if(x===east&&sx>0){
          // Drop the curb at the steps and the footway into either recess.
          const cuts=sz<0?[[bz,-22.84],[-29,-53]]:[[bz,45.48],[58.6,exit]];
@@ -65,6 +65,8 @@ function markings(kit){
    line(x,t-1.28,x,t+1.28,.145,yellow)
  }
  for(let x=145.5;x<210;x+=6.64)line(x-1.28,z,x+1.28,z,.142,yellow);
+ // A single stop line across the closed end at South Gate 2.
+ line(east-4.38,secondGate.z-2.52,east+4.38,secondGate.z-2.52,.215,white);
  // Northbound arrow, with a left turn off the cross street.
  for(const [x,v,k] of [[east-2.3,10,1],[east+2.3,38,-1]]){
    line(x,v-1.76*k,x,v+1.51*k,.22,white);
@@ -127,9 +129,9 @@ function outside(kit){
    rod(axis,[x-.151,94.651,1.819],[x+.149,94.651,1.523],.063,white);
    q(x+.118,94.665,1.607,.042,.197,.034,white);q(x+.057,94.665,1.53,.192,.042,.032,white)
  }
- for(const [l,r] of gateGlass){
+ for(const [l,r,v] of gateGlass){
    for(let x=l+3;x<r-2.3;x+=12.2)for(let j=-3;j<=3;j++)
-     kit.tuft(axis,x+j*.579,79.315,.456,.505,.433,.341,j%3?'#355434':'#485b33')
+     kit.tuft(axis,x+j*.579,v-.477,.456,.505,.433,.341,j%3?'#355434':'#485b33')
  }
 }
 
@@ -137,7 +139,7 @@ export function southGround(kit){
  const ao=contact();
  for(const [key,type,size,tint] of [
    ['asphalt','asphalt',4,'#b1b8c4'],['slabs','slabs',4.8,'#fafafa'],['plaza','plaza',6.4,'#fffbed'],
-   ['bands','plaza',4.8,'#989b9e'],['lawn','grass',9.6,'#fffce5'],['beds','grass',5.5,'#857567']
+   ['bands','plaza',6.4,'#989b9e'],['lawn','grass',9.6,'#fffce5'],['beds','grass',5.5,'#857567']
  ]){
    const mesh=surface(kit.scene,southSurfaces[key],type,axis,size,ao,.036);
    mesh.material.color.set(tint);mesh.name='south-'+key

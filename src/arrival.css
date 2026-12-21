@@ -1,0 +1,103 @@
+/* The map renders under the intro. Keep it measurable but inert until
+   the first draw, even when a shared link opens directly in walk mode. */
+#progress{position:fixed;inset:0;isolation:isolate;background:linear-gradient(#d4e9f4,#f6f3e7 75%);z-index:1000;overflow:auto;overscroll-behavior:contain;color:#163e38;line-height:1.5}
+#arrivalScene,#progress::before{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#arrivalScene{object-fit:cover;object-position:41% 62%;z-index:-2}
+#progress::before{content:"";background:linear-gradient(180deg,#eff9fff2 0%,#f2faff66 23%,#fffbea30 58%,#f5f5eb63 74%,#f6f7eefa 98%),linear-gradient(90deg,#f4fbff22,#fffbf340);z-index:-1}
+.arrivalWrap{position:relative;min-height:max(100%,480px);max-width:1580px;margin:auto;display:grid;grid-template-columns:1fr minmax(348px,39%);align-items:center;gap:28px;padding:max(58px,env(safe-area-inset-top)) max(7vw,env(safe-area-inset-right)) max(76px,env(safe-area-inset-bottom)) max(7vw,env(safe-area-inset-left))}
+.arrivalTitle{display:flex;align-items:center;position:absolute;top:max(6vh,env(safe-area-inset-top));left:max(7vw,env(safe-area-inset-left));gap:15px}
+.arrivalTitle svg{height:clamp(50px,5vw,69px);background:#006553;color:white;border-radius:25%;box-shadow:0 5px 15px #06362c17}
+.arrivalTitle h1{font-size:clamp(28px,3.1vw,45px);font-weight:800;line-height:1.2;letter-spacing:.065em}
+.arrivalTitle p{font-size:clamp(12px,1.1vw,16px);letter-spacing:.12em;color:#326053;margin-top:2px;font-weight:500}
+.walker{height:min(54vh,45vw,494px);aspect-ratio:212/352;position:absolute;bottom:13.6%;left:32%;transform:translateX(-50%);pointer-events:none}
+.walker img{width:100%;height:100%;display:block;position:relative;filter:drop-shadow(0 1px 2px #45413313)}
+.walker::before,.walker::after{content:"";position:absolute;left:-5%;width:104%;bottom:2%;height:7%;border-radius:50%;background:radial-gradient(ellipse,#443b2a72,transparent 67%);transform:skewX(18deg)}
+.walker::after{bottom:3%;height:3.8%;left:2%;width:92%;opacity:.74}
+.arrivalGuide{grid-column:2;justify-self:end;width:min(100%,455px);border:1px solid #ffffffeb;background:#fcfefbf2;border-radius:21px;padding:clamp(23px,2.35vw,36px);box-shadow:0 18px 65px #15342924,0 2px 8px #253b3012;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.arrivalHead,.arrivalTabs,.arrivalTip,.shortcuts>div,.arrivalStatus,.arrivalStatus [role]{display:flex;align-items:center}
+.arrivalHead,.arrivalStatus{justify-content:space-between}
+.arrivalHead h2{font-size:clamp(20px,1.75vw,25px);letter-spacing:.02em}
+.arrivalTabs{padding:3px;gap:2px;border-radius:10px;background:#e6efe9}
+.arrivalTabs button{font-size:13px;font-weight:600;color:#587169;padding:7px 14px;border-radius:7px}
+.arrivalTabs [aria-pressed=true]{color:white;background:#006755;box-shadow:0 1px 4px #1f4d3c22}
+.arrivalTabs button[aria-pressed=true]:hover{color:#fff}
+.shortcuts,.gestures{display:grid;row-gap:clamp(11px,2vh,21px);margin:clamp(18px,3vh,26px) 0 clamp(15px,2.6vh,25px);font-size:clamp(14px,1.15vw,17px);font-weight:500}
+.shortcuts{grid-template-columns:1fr 1fr;column-gap:15px}
+.shortcuts>div{gap:11px;white-space:nowrap}
+.shortcuts kbd{height:33px;min-width:34px;padding:0 9px;border-radius:7px;background:#fff;box-shadow:0 2px 0 #c1d0ca;border:1px solid #cbdbd5;text-align:center;font:600 15px/31px system-ui,"Microsoft YaHei",sans-serif;color:#155b4c}
+.shortcuts kbd+kbd{margin-left:-6px}
+.shortcuts kbd.press{color:#fff;background:#006e59;box-shadow:none;transform:translateY(2px)}
+.gestures p{display:flex;align-items:baseline;font-size:14px;gap:12px;min-height:33px;line-height:1.7}
+.gestures b{color:#056453;flex:none;min-width:4.2em}
+#introKeys>p,#introTouch>p{font-size:14px;color:#516862;min-height:3.15em;line-height:1.65}
+.arrivalTip{border-top:1px solid #dae6df;margin-top:12px;padding-top:17px;gap:8px;color:#006451;font-weight:600;font-size:14px}
+.arrivalStatus{position:absolute;bottom:max(5.8%,calc(18px + env(safe-area-inset-bottom)));left:max(7vw,env(safe-area-inset-left));right:max(7vw,env(safe-area-inset-right));font-size:15px;flex-wrap:wrap;gap:13px;font-weight:600}
+.arrivalStatus [role]{gap:14px}
+.arrivalStatus i{height:4px;width:4px;border-radius:50%;background:currentColor;box-shadow:7px 0,14px 0}
+.arrivalLine{width:100%;height:4px;background:#17483621;overflow:hidden;border-radius:10px}
+.arrivalLine:after{content:"";display:block;width:32%;height:100%;background:#007e63;animation:arrivalMove 2.6s ease-in-out infinite;border-radius:10px}
+@keyframes arrivalMove{from{transform:translateX(-100%)}to{transform:translateX(315%)}}
+#retryCampus{padding:9px 17px;border-radius:8px;background:#006755;color:white}
+.arrivalError .arrivalStatus{background:#fff;padding:10px 18px;border-radius:12px}
+.arrivalError .arrivalLine,.arrivalError i{display:none}
+@media (prefers-reduced-motion:reduce){.arrivalLine:after{width:100%;animation:none;opacity:.48}}
+@media(max-width:740px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #arrivalScene{height:62%;object-position:29% center}
+ #progress::before{background:linear-gradient(#eaf7ffeb,#f4fbff4d 19%,#ffffff50 36%,#eff3ec 60%)}
+ .arrivalWrap{display:flex;flex-direction:column;justify-content:end;min-height:100%;gap:12px;padding:max(18px,env(safe-area-inset-top)) 5vw max(20px,calc(12px + env(safe-area-inset-bottom)))}
+ .arrivalTitle{top:max(3.7%,env(safe-area-inset-top));left:6%;gap:10px}
+ .arrivalTitle svg{height:45px}
+ .arrivalTitle h1{font-size:25px}
+ .arrivalTitle p{font-size:11px}
+ .walker{position:relative;left:unset;bottom:unset;transform:none;height:clamp(174px,31vh,350px);margin:60px 0 -5px}
+ .arrivalGuide,.arrivalStatus{position:relative;inset:auto;width:min(100%,480px)}
+ .arrivalGuide{padding:17px 20px;border-radius:17px}
+ .arrivalStatus{gap:8px;font-size:14px;padding:4px 1px 0}
+ .arrivalHead h2{font-size:18px}
+ .arrivalTabs button{padding:6px 13px}
+ #introKeys>p,#introTouch>p,.arrivalTip,.gestures p{font-size:13px}
+ .arrivalTip{margin-top:9px;padding-top:11px}
+ .shortcuts,.gestures{margin:15px 0;row-gap:10px}
+ .shortcuts kbd{height:28px;line-height:26px;min-width:28px;font-size:14px;padding:0 6px}
+ .gestures p{min-height:25px;align-items:baseline;gap:8px}
+}
+@media (orientation:landscape) and (max-height:570px){
+ .arrivalWrap{min-height:max(100%,315px);grid-template-columns:1fr minmax(302px,45%);padding:10px max(4vw,env(safe-area-inset-right)) 44px max(4vw,env(safe-area-inset-left));gap:8px}
+ .arrivalTitle{top:max(5%,env(safe-area-inset-top));left:max(4vw,env(safe-area-inset-left));gap:9px}
+ .arrivalTitle h1{font-size:23px}
+ .arrivalTitle p{font-size:11px}
+ .arrivalTitle svg{height:42px}
+ .walker{height:min(62vh,38vw);left:27%;bottom:14%}
+ .arrivalGuide{padding:13px 17px;border-radius:15px}
+ .arrivalHead h2{font-size:17px}
+ .arrivalTabs button{padding:5px 12px;font-size:12px}
+ .shortcuts,.gestures{margin:11px 0;row-gap:8px;font-size:13px}
+ .shortcuts kbd{min-width:24px;height:23px;line-height:21px;padding:0 6px;font-size:12px}
+ .gestures p{min-height:21px;font-size:13px}
+ .arrivalTip,#introKeys>p,#introTouch>p{font-size:12px}
+ .arrivalTip{padding-top:8px;margin-top:7px}
+ #introKeys>p,#introTouch>p{min-height:1.65em}
+ .arrivalStatus{bottom:max(4.5%,env(safe-area-inset-bottom));left:max(4vw,env(safe-area-inset-left));right:max(4vw,env(safe-area-inset-right));gap:5px;font-size:13px}
+}
+@media (orientation:portrait) and (max-height:710px),(orientation:portrait) and (max-width:355px){
+ .arrivalWrap{gap:8px;padding:10px 4vw max(13px,env(safe-area-inset-bottom))}
+ .arrivalTitle{top:max(2.6%,env(safe-area-inset-top))}
+ .arrivalTitle h1{font-size:21px}
+ .arrivalTitle svg{height:39px}
+ .walker{height:clamp(114px,calc(100vh - 425px),225px);margin:60px 0 0}
+ .arrivalGuide{padding:13px 15px}
+ .arrivalTip,#introKeys>p,#introTouch>p,.gestures p{font-size:12px}
+ .arrivalTip{margin-top:5px;padding-top:9px;gap:6px}
+ .shortcuts,.gestures{row-gap:8px;margin:11px 0}
+ .shortcuts>div{gap:8px}
+ .shortcuts kbd+kbd{margin-left:-4px}
+ .shortcuts kbd{min-width:25px;height:25px;line-height:23px;font-size:13px}
+ .gestures p{min-height:23px}
+ .arrivalStatus{padding:0 2px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ .arrivalStatus{bottom:max(8px,env(safe-area-inset-bottom))}
+ .arrivalGuide{padding:9px 14px}
+ .gestures,.shortcuts{margin:8px 0;row-gap:6px}
+ #introKeys>p,#introTouch>p{font-size:11px}
+}

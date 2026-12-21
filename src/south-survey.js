@@ -1,7 +1,7 @@
 // Measured in the main building's frame. +x goes towards Teaching 2,
 // +z towards the street. A47 and the two arcade recesses in its footprint
 // have different normals. Only the diagonal bay has a named front door.
-export function southSurvey(network,main,angle,basis){
+export function southSurvey(network,main,angle,basis,walkEnds){
  const face=(x,z,turn=0)=>{
    const center=main(x,z),az=angle+turn,c=Math.cos(az),s=Math.sin(az);
    function local([a,b]){
@@ -17,6 +17,24 @@ export function southSurvey(network,main,angle,basis){
  ];
  const first=face(139.46,52.04,-Math.PI/2),returnBay=face(150.47,40.56,Math.PI);
  const {anchors,nodes,edges}=network;
+ // The main gate driveways are chained shut and South Gate 2 is fenced.
+ // Keep the recorded approaches intact, stopping short of each barrier.
+ // A63 uses node 399, so the lodge also needs a reachable landing.
+ function stop(id,point){
+   if(!walkEnds.some(([i])=>i===id))walkEnds.push([id,nodes[id]]);
+   nodes[id]=point
+ }
+ for(const [id,z] of [[398,66.8],[399,69.14],[162,70.84],[397,68.52],[102,70.83],[135,75.53]]){
+   const [x]=axis.local(nodes[id]);
+   stop(id,main(x,z))
+ }
+ // Three short paths on the eastern rim used to finish within a foot of
+ // the survey line. Leave room for the rail, walker and trailing camera.
+ for(const [id,toward] of [[165,161],[166,108],[232,106]]){
+   const [x,y]=nodes[id],dx=nodes[toward][0]-x,dy=nodes[toward][1]-y;
+   const t=(id===166?2.12:.95)/Math.hypot(dx,dy);
+   stop(id,[x+dx*t,y+dy*t])
+ }
  // Keep the recorded road node and the two side footways. The last leg
  // crosses the forecourt, with an unobstructed approach between cycle rows.
  const add=p=>nodes.push(p)-1;

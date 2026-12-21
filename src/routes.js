@@ -1,5 +1,6 @@
 import {southBlocked,firstLanding} from './south-layout.js';
 import {body} from './posture.js';
+import {campusRailBlocked} from './campus-boundary.js';
 import dijkstra from 'dijkstrajs';
 import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface,pavementLayer} from './crossings.js';
 import {south,data,places,d2,lerpXY,xin} from './places.js';
@@ -314,7 +315,7 @@ function freeSpace(p,eye,padding){
  const r=eye?.16+padding:body.street;
  const dorm=dormSpace(p,eye,eye?.135+padding:undefined);
  if(dorm!==undefined)return dorm&&!xinBlocked(p,r);
- if(southBlocked(p,r)||treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
+ if(campusRailBlocked(p,r)||southBlocked(p,r)||treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
  if(x< -298&&x> -350&&y> -155&&y< -105){
    const interior=shopSpace(...xin.store.local(p),eye?r:body.radius);
    if(interior!==undefined)return interior
@@ -348,7 +349,7 @@ function freeSpace(p,eye,padding){
  const passage=path||p[2]===pavementLayer?undefined:tunnelSpace(p,r);
  if(passage!==undefined)return passage;
  if(gui!==undefined)return gui;
- if(!path&&!gate&&d2(p,places.G00.entry)>.64&&!onCampus(p)){
+ if(!path&&!gate&&!onCampus(p)){
    // The edge of a survey is not a wall. Give the trailing lens room for a
    // full turn. The walker, physical walls, shops, gates and rails stay solid.
    if(eye){

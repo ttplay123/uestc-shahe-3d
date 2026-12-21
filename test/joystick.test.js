@@ -10,39 +10,9 @@ const forward=Math.PI/2-site.az,alley=forward+Math.PI/2;
 const diff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const near=(a,b,tol=.001)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
 
-test('Turning away from a survey edge keeps the camera at full reach and the walker inside',()=>{
- // Xin 6 now has a physical wall behind the cars. Test its different
- // clearance and camera sweep separately from these unbuilt edges.
- for(const [zone,i] of [[0,25],[0,28]]){
-   const [ring]=data.campus[zone],a=ring[i-1],b=ring[i];
-   const f=xin.frame(lerpXY(a,b,.5),Math.atan2(b[1]-a[1],b[0]-a[0]));
-   const s=onCampus(f.at(0,1))?1:-1,yaw=-f.az+(s<0?Math.PI:0);
-   const hit=advance(f.at(0,2*s),yaw,1,0,1,true);
-   assert.ok(Math.abs(f.local(hit)[1])<.13&&onCampus(hit));
-   assert.ok(!canWalk(f.at(0,-s))&&canWalk(f.at(0,-s),true));
-   assert.ok(!canWalk(f.at(0,-6*s),true));
-   const slid=advance(hit,yaw,1,.7,4.8/runningSpeed,true);
-   assert.ok(onCampus(slid)&&Math.abs(f.local(slid)[0])>2.5);
-   for(const stick of [false,true])for(const fps of [15,60]){
-     let p=hit,lens=yaw;
-     const controls=steering();
-     for(let j=0;j<fps;j++){
-       const state=controls.drive(p,lens,-1,0,1/fps,false,false,stick);
-       assert.ok(Math.abs(state.yaw-lens)<=5.7/fps+.00001);
-       p=state.point;lens=state.yaw;
-       const arm=followCamera(p,lens,.04);
-       near(arm.dist,reach);near(arm.wide,0);
-       assert.ok(canWalk(p)&&onCampus(p)&&canWalk(arm.pt,true))
-     }
-     assert.ok(d2(hit,p)>.45*walkingSpeed&&d2(hit,p)<walkingSpeed,'turning from rest requires braking');
-     near(controls.receipt.real,walkingSpeed);near(Math.cos(lens-yaw),1,.000001)
-   }
- }
-})
-
-test('At a physical Xin wall or railing the body slides, the lens stays on this side and can turn away',()=>{
- const ring=data.campus[1][0];
- for(const i of [9,10,12,17]){
+test('At a physical campus or Xin railing the body slides, the lens stays inside and can turn away',()=>{
+ for(const [zone,i] of [[0,25],[0,28],[1,9],[1,10],[1,12],[1,17]]){
+   const ring=data.campus[zone][0];
    const a=ring[i-1],b=ring[i];
    const f=xin.frame(lerpXY(a,b,.5),Math.atan2(b[1]-a[1],b[0]-a[0]));
    const s=onCampus(f.at(0,1))?1:-1,yaw=-f.az+(s<0?Math.PI:0);

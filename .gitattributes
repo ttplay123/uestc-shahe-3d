@@ -5,3 +5,4 @@
 *.glb binary
 *.csv text eol=crlf
 docs/index.html -diff linguist-generated=true
+docs/assets/* -diff linguist-generated=true

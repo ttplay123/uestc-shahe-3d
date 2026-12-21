@@ -1,0 +1,111 @@
+import {data,d2,basis,main,xin,lerpXY} from './places.js';
+import {tunnelWorld,portal} from './passage.js';
+import {spatialIndex} from './solids.js';
+import {gateGlass,secondGate,gateShutters} from './south-layout.js';
+import {west,workFence} from './west-layout.js';
+
+// Complete the main parcel only. Xinyuan, the bridge and tunnel,
+// the worksite, both west passages and the east lodge have their own
+// geometry. Join their actual wall ends instead of drawing through them.
+const ring=data.campus[0][0],solids=spatialIndex(12);
+export const campusRails=[];
+export const campusRailBlocked=solids.blocked;
+function line(points,kind='iron'){
+ for(let i=1;i<points.length;i++){
+   const a=points[i-1],b=points[i],length=d2(a,b);
+   if(length<.001)continue;
+   const az=Math.atan2(b[1]-a[1],b[0]-a[0]);
+   const f=xin.frame(lerpXY(a,b,.5),az);
+   const thickness=kind==='low'?.106:.183;
+   campusRails.push({a,b,f,kind,length,half:length*.5,
+     left:Math.min(a[0],b[0])-2.8,right:Math.max(a[0],b[0])+2.8,
+     lo:Math.min(a[1],b[1])-2.8,hi:Math.max(a[1],b[1])+2.8});
+   solids.box(f.center,az,length+.06,thickness)
+ }
+}
+const [left,right]=gateGlass;
+const east=data.edits.gates.find(g=>g.id==='G02'),at=basis(east.center,east.az);
+// The cadastral line crosses the open stairwell. Terminate on the two
+// existing parapets, leaving the whole flight and its camera envelope open.
+line([main(left[0],left[2]),...ring.slice(0,5),tunnelWorld(1.1,-portal.wall)]);
+line([tunnelWorld(15.68,portal.wall),...ring.slice(7,12),west.at(...workFence[3])]);
+line([...ring.slice(23,59),at(-3.59,-.18)]);
+line([at(4.73,-1.54),...ring.slice(60,73),main(secondGate.r,78.5),main(secondGate.r,secondGate.z)]);
+line([main(secondGate.l,secondGate.z),main(secondGate.l,right[2])]);
+line([main(secondGate.l,secondGate.z),main(secondGate.r,secondGate.z)],'closed');
+// Bring each end of the glazed wings back to a solid booth. Join the
+// turnstiles on their sides; the four gaps stay walkable for pedestrians.
+line([main(left[1],left[2]),main(-19.04,75.01)]);
+line([main(right[0],right[2]),main(34.16,76.86)]);
+line([main(25.25,72.31),main(25.25,75.44)]);
+line([main(25.25,76.01),main(25.25,80.23),main(31.97,80.23),main(31.97,76.12)],'low');
+export const southernLines=[...gateGlass,...gateShutters.map(([l,r])=>[l,r,72.31])]
+ .map(([l,r,z])=>[main(l,z),main(r,z)]);
+
+const rim={name:'校园边界',message:'请沿校内道路通行'};
+export function campusNotice(p,heading){
+ if(!Number.isFinite(heading)||p[2])return;
+ const [x,y]=p;
+ for(const e of campusRails){
+   if(x<e.left||x>e.right||y<e.lo||y>e.hi)continue;
+   const [u,v]=e.f.local(p),du=u-Math.max(-e.half,Math.min(e.half,u));
+   const gap=Math.hypot(du,v),a=heading+e.f.az;
+   if(gap>2.42||v*Math.cos(a)-du*Math.sin(a)<gap*.4)continue;
+   return rim
+ }
+}
+
+// Long rail sections share instanced boxes with the street. Keep the
+// stone footing, posts and rails at distance; only thin pickets fade out.
+export function buildCampusRails({draw,stone,tiny,low,glowing,hitBox}){
+ const iron='#314641',rim='#50615c';
+ for(const {f,kind,length,half} of campusRails){
+   const q=draw(f);
+   if(kind==='low'){
+     for(const h of [.24,.84,.966])q(0,0,h,length,.053,.072,rim);
+     const n=Math.ceil(length/1.68);
+     for(let i=0;i<=n;i++){
+       const x=i*length/n-half;
+       q(x,0,.529,.085,1.018,.085,iron);
+       q(x,0,.752,.093,.102,.093,'#dfb34f')
+     }
+     continue
+   }
+   const closed=kind==='closed',count=Math.ceil(length/(closed?3.23:3.09)),w=length/count;
+   const top=closed?2.057:1.871,bottom=closed?.131:.313;
+   if(!closed){
+     q(0,0,.117,length+.01,.266,.182,'#908e86',stone);
+     q(0,0,.271,length+.02,.057,.227,'#babbb5')
+   }
+   for(const h of [top-.154,top,.166+bottom])q(0,0,h,length,.056,.067,iron);
+   const n=Math.ceil(w/(low?.217:.158));
+   for(let j=0;j<=count;j++){
+     const x=j*w-half;
+     if(closed&&(j===0||j===count)){
+       q(x,0,1.188,.533,2.39,.558,'#aaa79c',stone);
+       q(x,0,2.44,.613,.119,.622,'#d3cec2',stone);
+       q(x,0,2.543,.356,.091,.354,'#e8e4c9',glowing)
+     }else{
+       q(x,0,(top+.057)/2,.106,top+.057,.123,iron);
+       q(x,0,top+.094,.157,.069,.158,rim)
+     }
+     if(j===count)continue;
+     if(closed){
+       q(x+w/2,0,bottom,w,.083,.117,rim);
+       q(x+w/2,0,1.085,w,.093,.086,iron);
+       for(const s of [-1,1])q(x+w/2,s*.071,.115,.187,.174,.119,'#343939')
+     }
+     for(let k=1;k<n;k++){
+       const u=x+k*w/n;
+       q(u,0,(top+bottom)/2,.033,top-bottom,.031,rim,closed?undefined:tiny)
+     }
+   }
+   if(closed){
+     hitBox('G01',f.center,f.az,length,top,.17,top/2);
+     for(const x of [-half+.48,half-.48])for(const z of [-.081,.081]){
+       q(x,z,1.14,.355,.166,.038,'#f2ede0');
+       q(x,z,1.14,.237,.106,.053,'#b34736')
+     }
+   }
+ }
+}

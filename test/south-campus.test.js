@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import clip from 'polygon-clipping';
-import {Box3,Vector3} from 'three';
+import {Box3,Vector3,Vector2,ShapeUtils} from 'three';
 import {south,main,angle,data,d2,places,match,lerpXY,height} from '../src/places.js';
 import {approachingDoor,closedDoors,estimatedDoors} from '../src/closed-doors.js';
 import {standing,fronts} from '../src/entrances.js';
@@ -9,6 +9,8 @@ import {canWalk,routeFrom,sampleRoute,turns,contains} from '../src/routes.js';
 import {advance,groundLevel,footLevel,walkingSpeed,runningSpeed,followCamera,cameraCeiling} from '../src/walking.js';
 import {surface} from '../src/crossings.js';
 import {mainPosts,gateChecks,gateShutters,gateBallX,studs,trees,cycles,mopeds,bins,poles,wayfinders,shrubRows,porchSides,southNotice} from '../src/south-layout.js';
+import {campusRails,campusRailBlocked,campusNotice} from '../src/campus-boundary.js';
+import {secondGate} from '../src/south-layout.js';
 import {southSurfaces} from '../src/south-surface-plan.js';
 import {skyline} from '../src/south-skyline.js';
 import {southScreens,volume} from '../src/south-sight.js';
@@ -155,14 +157,21 @@ test('The main building has a continuous landing, front steps, side stairs and a
    near(h,.9)
  }
 });
-test('All pedestrian lanes at the south gate reach the edge, with a warning only when leaving',()=>{
+test('Pedestrian lanes remain open at the south gate while the two motor gates stay closed',()=>{
  const lanes=gateChecks.slice(1).map((x,i)=>(x+gateChecks[i])/2);
- for(const x of [-8.68,11.77,...lanes]){
-   for(const p of between(axis,x,66.81,80.22))assert.ok(canWalk(p)&&canWalk(p,true),String(axis.local(p)));
+ for(const x of [-8.68,11.77]){
+   assert.ok(canWalk(main(x,70.87))&&!canWalk(main(x,72.31)));
+   assert.match(southNotice(main(x,70.87),Math.PI-angle).message,/常闭/);
+   assert.equal(southNotice(main(x,70.87),-angle),undefined)
+ }
+ for(const x of lanes){
+   for(const p of between(axis,x,66.81,79.78))assert.ok(canWalk(p)&&canWalk(p,true),String(axis.local(p)));
    assert.ok(southNotice(main(x,79.74),Math.PI-angle)?.message.includes('建设北路'));
    assert.equal(southNotice(main(x,79.74),-angle),undefined);
    assert.equal(southNotice(main(x,79.74),null),undefined);
-   assert.ok(!canWalk(main(x,82)))
+   assert.ok(!canWalk(main(x,80.23))&&!canWalk(main(x,82)));
+   const stop=advance(main(x,68),Math.PI-angle,1,0,4,true);
+   assert.ok(axis.local(stop)[1]>79.67&&axis.local(stop)[1]<80)
  }
  for(const x of gateBallX)assert.ok(!canWalk(main(x,78.5)));
  for(const x of gateChecks)assert.ok(!canWalk(main(x,75.77)));
@@ -180,7 +189,7 @@ test('Road, turf and paving agree at the rounded junctions without overlapping f
  const zone=p=>Object.entries(southSurfaces).filter(([,parts])=>parts.some(([r,...holes])=>
    contains(p,r)&&!holes.some(h=>contains(p,h)))).map(([id])=>id);
  for(const [x,z,id] of [[-131.28,24,'asphalt'],[131.32,24,'asphalt'],[95,24,'asphalt'],
-   [146,10,'slabs'],[138,52,'slabs'],[44,13,'lawn'],[5,24,'plaza'],[-29,24,'bands'],[137.7,5.6,'beds']])
+   [146,10,'slabs'],[138,52,'slabs'],[44,13,'lawn'],[5,24,'plaza'],[-29,24,'plaza'],[29,24,'plaza'],[-33.1,24,'bands'],[33.1,24,'bands'],[137.7,5.6,'beds']])
    assert.deepEqual(zone(main(x,z)),[id]);
  const finishes=Object.values(southSurfaces);
  for(const [i,f] of finishes.entries())for(const g of finishes.slice(i+1)){
@@ -225,4 +234,51 @@ test('The whole batch must be occluded. Partial views, roofs and the near side o
    assert.ok(!behind(box([-2,s*3,0],[1,s*3,5])));
    assert.ok(!behind(box([-2,-3,0],[1,3,5])))
  }
+});
+
+test('Both plaza joints are straight and the rendered triangles do not cover neighbouring paving',()=>{
+ const area=r=>Math.abs(ShapeUtils.area(r));
+ const vec=r=>r.map(([x,y])=>new Vector2(x,y));
+ for(const [key,parts] of Object.entries(southSurfaces))for(const [outer,...holes] of parts){
+   const a=vec(outer),h=holes.map(vec),p=[a,...h].flat();
+   const expected=area(a)-h.reduce((sum,r)=>sum+area(r),0);
+   const actual=ShapeUtils.triangulateShape(a,h).reduce((sum,ids)=>sum+area(ids.map(i=>p[i])),0);
+   assert.ok(Math.abs(actual-expected)<.001,key+' triangulation '+actual+' vs '+expected)
+ }
+ const includes=(k,x,z)=>southSurfaces[k].some(([r,...holes])=>
+    contains(main(x,z),r)&&!holes.some(h=>contains(main(x,z),h)));
+ // No grass sliver between the four sidewalk ends and the stone border.
+ for(const side of [-1,1])for(const z of [34.11,66.2]){
+   for(let x=33.61;x<37;x+=.048)assert.ok(includes('slabs',side*x,z))
+ }
+ for(const sign of [-1,1])for(let z=19.37;z<28.64;z+=.076){
+   for(const [x,k] of [[27.78,'plaza'],[29,'plaza'],[32.73,'plaza'],[32.75,'bands'],[33.59,'bands'],[33.61,'asphalt']])
+     assert.ok(includes(k,x*sign,z),k+' '+x+' at '+z)
+ }
+});
+test('The fenced South Gate 2 and closed motor lanes stop runners, routes and the camera',()=>{
+ for(const [l,r,z] of [[secondGate.l,secondGate.r,secondGate.z],...gateShutters.map(([l,r])=>[l,r,72.31])]){
+    for(let x=l+.22;x<r;x+=.26){
+      assert.ok(!canWalk(main(x,z))&&!canWalk(main(x,z),true));
+      const p=main(x,z-5);
+      if(canWalk(p))assert.ok(axis.local(advance(p,Math.PI-angle,1,0,2,true))[1]<z-.3)
+    }
+ }
+ assert.ok(canWalk(nodes[anchors.A63]));
+ for(const gate of ['G01','G00'])for(const mapped of [false,true]){
+   const route=routeFrom('A47',gate,mapped);
+   assert.ok(route&&canWalk(route.points.at(-1)));
+   for(let t=0;t<route.length;t+=.14)assert.ok(canWalk(sampleRoute(route,t).p))
+ }
+ assert.match(southNotice(places.G01.entry,Math.PI-angle).message,/封闭/);
+ assert.equal(southNotice(places.G01.entry,-angle),undefined)
+});
+test('The remaining campus railings are solid from post to post and clear all existing routes',()=>{
+ assert.ok(campusRails.length>60);
+ for(const {a,b,f} of campusRails){
+   for(const p of path(a,b,.193))assert.ok(campusRailBlocked(p,.16));
+   assert.ok(campusNotice(f.at(0,1.6),-f.az))
+ }
+ for(const [i,j] of edges)for(const p of path(nodes[i],nodes[j],.11))
+    assert.ok(!campusRailBlocked(p,.337),i+' to '+j+' at '+p)
 });

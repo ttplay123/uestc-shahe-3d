@@ -1,3 +1,4 @@
+import {buildCampusRails} from './campus-boundary.js';
 import {southSkyline} from './south-skyline.js';
 import {avenueDetails} from './south-street.js';
 import {winterGrove} from './winter-grove.js';
@@ -14,6 +15,7 @@ export function buildSouth(input){
  const kit=southKit(input),signs=southSigns(kit.scene);
  kit.put=signs.put;
  southGround(kit);mainHall(kit);teachingOne(kit);teachingTwo(kit);southGate(kit);libraryCorner(kit);winterGrove(kit);avenueDetails(kit);southSkyline(kit);
+ buildCampusRails(kit);
  kit.finish();
  const lights=signs.finish();
  return {update:kit.update,apply(night){kit.apply(night);lights(night)}}

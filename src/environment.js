@@ -100,7 +100,7 @@ const daylight=[
  {sky:'#edcbcd',earth:'#998484',skyPower:1.53,sun:'#ffc275',power:2.70,pos:[-705,316,140],haze:'#dfb6a0',density:.00124,emissive:.41},
  {sky:'#b3d3ff',earth:'#677fa9',skyPower:.58,sun:'#93afe6',power:.49,pos:[362,520,-310],haze:'#23385a',density:.00176,emissive:1}
 ];
-export async function world(canvas,low,images){
+export async function world(canvas,low,images,camera,loading){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  if(!gl)throw Error('WebGL2 unavailable');
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -158,7 +158,19 @@ export async function world(canvas,low,images){
  const southEye=v3(main(8,22),7.4),teachingEye=v3(main(141.86,17.91),6.1);
  const libraryEye=probe.position.clone(),westEye=v3(west.at(-11.4,8.56),6.417);
  let capture=true,focused=null;
- const built=architecture(scene,low,reflection.texture,signs,leaf);
+ // Queue shader work while the next area is being built, so the driver
+ // need not link its programs one by one during the first draw. A
+ // temporary traversal list references the originals without reparenting.
+ let warmed=0;
+ const work=[];
+ async function batch(label){
+   const group=new T.Group();
+   group.children=scene.children.slice(warmed).filter(m=>!m.isLight);
+   warmed=scene.children.length;
+   if(group.children.length)work.push(renderer.compileAsync(group,camera,scene));
+   if(label)await loading?.(label)
+ }
+ const built=await architecture(scene,low,reflection.texture,signs,leaf,batch);
  plantOsmanthus(scene,low);
  // Objects using this probe may not sample its target during capture.
  const reflective=[];
@@ -316,5 +328,8 @@ export async function world(canvas,low,images){
      const line=new Line2(geom,mat);line.computeLineDistances();line.renderOrder=edge?4:5;pathway.add(line)
    }
  }
- return{renderer,scene,setTime,render,pick,visible,highlightPlace,setRoute,doorway:built.doorway,overlay:on=>{pathway.visible=highlight.visible=on},refresh:()=>renderer.shadowMap.needsUpdate=true}
+ await batch();
+ const shaders=Promise.all(work).then(()=>{});
+ const textures={ground:[ground,detail],signs:[signs[0],signs[1],signs[3]],shop:signs[2]};
+ return{renderer,scene,shaders,textures,setTime,render,pick,visible,highlightPlace,setRoute,doorway:built.doorway,overlay:on=>{pathway.visible=highlight.visible=on},refresh:()=>renderer.shadowMap.needsUpdate=true}
 }

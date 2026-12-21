@@ -188,3 +188,59 @@ test('Keyboard control takes over an unfinished stick turn and never resurrects 
  const pad=motor.drive(rest.point,rest.yaw,1,0,.06,false,false,true);
  close(pad.yaw,rest.yaw);close(pad.heading,rest.yaw)
 });
+
+test('Third-person S and Down pivot exactly once, even when released before a frame',()=>{
+ for(const key of ['KeyS','ArrowDown'])for(const hz of rates)for(const tap of [true,false]){
+   const k=walkKeys(),m=makeMotor(flat);
+   const dt=1/hz,p=[4,6],yaw0=-1.09;
+   k.view(true,10);k.change(key,true,10);
+   if(tap)k.change(key,false,15);
+   let q=p,yaw=yaw0;
+   for(let i=0;i<=hz*2;i++){
+     const t=i*1000/hz;
+     const input=k.sample(t+10);
+     const state=m.keyboard(q,yaw,input,dt,false);
+     assert.ok(!state.receipt.reverse);
+     assert.equal(state.receipt.yaw,state.yaw);
+     assert.ok(state.yaw-yaw>=-1e-9&&state.yaw-yaw<10*dt);
+     q=state.point;yaw=state.yaw;
+     if(t<=520||tap)assert.equal(q,p);
+     if(t>520){
+       close(yaw,yaw0+Math.PI);
+       close((q[0]-p[0])*Math.cos(yaw0)-(q[1]-p[1])*Math.sin(yaw0),0)
+     }
+     if(!tap&&i===hz){
+       k.change(key,true,t+10);
+       k.change(key==='KeyS'?'ArrowDown':'KeyS',true,t+10);
+       k.change(key,false,t+10)
+     }
+   }
+   if(!tap)assert.ok((q[0]-p[0])*Math.sin(yaw0)+(q[1]-p[1])*Math.cos(yaw0)<-2);
+   k.change('ArrowDown',false,2150);k.change('KeyS',false,2150);
+   assert.equal(k.moving,false);
+   k.change(key,true,2200);k.change(key,false,2230);
+   close(k.sample(2740).turn,Math.PI);
+   close(k.sample(2780).turn,0)
+ }
+});
+
+test('First-person reverse, opposing inputs, manual look and focus changes cannot leave a latent pivot',()=>{
+ const k=walkKeys();
+ k.view(false,0);k.change('KeyS',true,0);
+ assert.deepEqual(k.sample(700),{forward:-1,turn:0,active:true});
+ k.view(true,800);
+ assert.ok(k.sample(912).turn>0);
+ k.view(false,930);
+ assert.deepEqual(k.sample(1010),{forward:-1,turn:0,active:true});
+ k.reset();k.view(true,1120);
+ k.change('KeyW',true,1120);k.change('KeyS',true,1130);
+ assert.equal(k.sample(1200).active,false);
+ k.change('KeyW',false,1220);
+ assert.ok(k.sample(1400).turn>0);
+ k.interrupt();assert.equal(k.sample(1450).turn,0);
+ k.change('KeyS',false,1460);
+ k.change('KeyS',true,1520);k.reset();
+ assert.deepEqual(k.sample(2300),{forward:0,turn:0,active:false});
+ k.change('KeyA',true,2300);k.change('ArrowDown',true,2300);
+ k.change('KeyA',false,2400);close(k.sample(2950).turn,-Math.PI-2*rad)
+});

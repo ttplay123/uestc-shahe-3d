@@ -15,8 +15,9 @@ export const ramp={start:19.46,end:30.75,back:1.17,front:3.53};
 export const tower=face(-147.29,18,Math.PI/2),alumni=face(-158.27,41.48,Math.PI/2);
 export const monument=face(.94,71.48);
 export const gateBallX=[-20.1,-16.43,-12.6,-6.33,-4.37,-1.98,.69,3.28,6.07,8.68,14.45,17.03,19.58,22.1,28.65,32.14,34.76];
-export const gateGlass=[[-133.5,-19.25],[34.36,125.72]];
-export const gateShutters=[[-11.43,-9.83],[-7.19,-3.35],[5.18,10.45],[13.25,14.55],[22.24,24.31]];
+export const gateGlass=[[-133.5,-19.25,79.72],[34.36,125.72,78.57]];
+export const secondGate={l:125.72,r:138.35,z:77.28};
+export const gateShutters=[[-11.47,-3.25],[5.12,13.55],[22.24,25.25]];
 export const gateCanopy={x:28.25,z:75.67,w:11.91,d:5.28};
 export const gateChecks=[25.25,26.93,28.61,30.29,31.97];
 export const flags=[],poles=[],cycles=[],mopeds=[],trees=[],supports=[],grates=[],bins=[],cones=[],wayfinders=[];
@@ -58,7 +59,7 @@ solids.box(alumni.at(0,.283),alumni.az,25.96,.561);
 solids.box(tower.at(0,.174),tower.az,13.85,.348);
 rect(-158.34,25.417,22.276,.792);
 for(const x of gateBallX)solids.disc(main(x,78.5),.34);
-for(const [a,b] of gateGlass)rect((a+b)/2,79.72,b-a,.4);
+for(const [a,b,z] of gateGlass)rect((a+b)/2,z,b-a,.48);
 for(const [a,b] of gateShutters)rect((a+b)/2,72.31,b-a,.48);
 for(const x of gateChecks)rect(x,75.77,.29,1.43);
 for(const x of [-1,1])for(const z of [-1,1])rect(gateCanopy.x+x*5.68,gateCanopy.z+z*2.33,.15,.15);
@@ -168,11 +169,16 @@ export function cornerWall(id,p){
  return id==='A62'?x> -170.38&&z>11.71:x> -161.75&&z>28&&z<54
 }
 
+const closedDrive={name:'南校门',message:'伸缩门常闭，请走高石墙旁的行人通道'};
+const closedSecond={name:'南二门',message:'此处封闭，请沿一教门前道路返回'};
 const southEdge={name:'南校门',message:'前方是建设北路，步行漫游到校门外沿为止'};
 export function southNotice(p,heading){
  if(!Number.isFinite(heading)||p[0]< -25||p[1]> -184)return;
  const [x,z]=axis.local(p);
- if(x> -133.5&&x<125.72&&z>78.45&&z<81.87&&Math.cos(heading+angle)<-.51)
+ if(Math.cos(heading+angle)>=-.36)return;
+ if(z>68.95&&z<72.55&&gateShutters.some(([a,b])=>x>a-.33&&x<b+.33))return closedDrive;
+ if(z>secondGate.z-3.26&&z<secondGate.z+.2&&x>secondGate.l-.48&&x<secondGate.r+.48)return closedSecond;
+ if(x> -133.5&&x<125.72&&z>(x>34.36?76.3:77.51)&&z<81.87)
    return southEdge
 }
 

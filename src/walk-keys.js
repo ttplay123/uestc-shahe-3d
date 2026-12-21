@@ -14,6 +14,19 @@ export function heldTurn(seconds){
 export function walkKeys(){
  const pressed=new Set();
  let forward=0,direction=0,start=0,applied=0,pending=0;
+ // One turn per physical down stroke, even when KeyS and ArrowDown
+ // overlap or a quick tap starts and ends before the next animation frame.
+ let pivot=null,chase=false,consumed=false;
+ function view(third,time){
+   if(chase===third)return;
+   chase=third;pivot=null;
+   if(chase&&forward<0)beginPivot(time)
+ }
+ function beginPivot(time){
+   consumed=true;
+   if(!pivot)pivot={start:time,applied:0,sign:direction||1}
+ }
+ function interrupt(){pivot=null}
  function accrue(time){
    if(!direction)return;
    const total=heldTurn((time-start)/1000);
@@ -26,20 +39,32 @@ export function walkKeys(){
    if(down)pressed.add(code);else pressed.delete(code);
    const [f,d]=axes(pressed);
    forward=f;
+   if(!pressed.has('KeyS')&&!pressed.has('ArrowDown'))consumed=false;
+   else if(chase&&forward<0&&!consumed)beginPivot(time);
    if(d===direction)return;
    accrue(time);
    direction=d;start=time;applied=0
  }
  function sample(time){
    accrue(time);
-   const turn=pending;pending=0;
-   return {forward,turn,active:!!(direction||forward||turn)}
+   let turn=pending;pending=0;
+   if(pivot){
+     // Pivot on the spot. The chase camera shares the same eased angle.
+     // Start walking on the *next* frame so the last bit of the turn
+     // cannot leave a lateral step when the frame rate is low.
+     const t=Math.max(0,Math.min(1,(time-pivot.start)/520));
+     const yaw=pivot.sign*Math.PI*t*t*(3-2*t);
+     turn+=yaw-pivot.applied;pivot.applied=yaw;
+     if(t===1)pivot=null;
+     return {forward:0,turn,active:true}
+   }
+   return {forward:chase?Math.abs(forward):forward,turn,active:!!(direction||forward||turn)}
  }
  function reset(){
-   pressed.clear();
+   pressed.clear();pivot=null;consumed=false;
    forward=direction=start=applied=pending=0
  }
- return {change,sample,reset,
+ return {change,sample,reset,view,interrupt,
    get sprint(){return pressed.has('ShiftLeft')||pressed.has('ShiftRight')},
-   get moving(){return moveKeys.some(k=>pressed.has(k))}}
+   get moving(){return !!pivot||moveKeys.some(k=>pressed.has(k))}}
 }

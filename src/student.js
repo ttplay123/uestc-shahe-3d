@@ -8,13 +8,14 @@ import {xin} from './places.js'
 import {insideDorm} from './xin3-plan.js'
 import {inHall} from './hall.js'
 import {inGui} from './gui.js'
-import encoded from './art/student.glb'
+import {studentBytes} from './bundles.js'
+import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {inflateSync} from 'three/examples/jsm/libs/fflate.module.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-async function readStudent(){
- const bytes=inflateSync(encoded)
- const parsed=await new GLTFLoader().parseAsync(bytes.buffer,'')
+export async function readStudent(){
+ const bytes=inflateSync(await studentBytes())
+ const parsed=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer,'')
  const root=parsed.scene
  const mixer=new T.AnimationMixer(root)
  const actions=Object.fromEntries(parsed.animations.map(clip=>[clip.name,mixer.clipAction(clip)]))
@@ -32,8 +33,7 @@ async function readStudent(){
 
 
 const wrap=r=>Math.atan2(Math.sin(r),Math.cos(r))
-export async function student(scene){
- const actor=await readStudent()
+export function student(scene,actor){
  const {root:visual,actions,mixer}=actor
  const avatar=new T.Group()
  avatar.name='ShaheStudent'

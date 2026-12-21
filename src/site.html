@@ -8,15 +8,69 @@
 <title>沙河漫游 · 电子科技大学沙河校区</title>
 <link rel="canonical" href="https://uestcmap.cn/">
 <meta name="description" content="电子科技大学沙河校区个人三维复原作品。走过主楼广场、林荫道和欣苑，沿步道探索校园。">
+<link rel="preload" href="%WALK%" as="image" type="image/webp" media="(prefers-reduced-motion: no-preference)" fetchpriority="high">
+<link rel="preload" href="%STUDENT%" as="script" fetchpriority="low">
 <style>/*STYLE*/</style>
 </head>
 <body>
-<div id="stage">
+<section id="progress" aria-label="进入沙河漫游">
+ <img id="arrivalScene" src="%VIEW%" alt="" fetchpriority="high">
+ <div class="arrivalWrap">
+  <div class="arrivalTitle">
+   <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M7 49h50M11 44h42M13 40V21h38v19M10 21h44M9 15h46M18 21v19m28-19v19M24 40V30a3.8 3.8 0 0 1 7.8 0v10m.4 0V30a3.8 3.8 0 0 1 7.8 0v10"/>
+   </svg>
+   <div><h1>沙河漫游</h1><p>电子科技大学沙河校区</p></div>
+  </div>
+  <div class="walker" aria-hidden="true">
+   <img id="arrivalStudent" src="%STILL%" data-cycle="%WALK%" alt="">
+  </div>
+  <div class="arrivalGuide">
+   <div class="arrivalHead">
+    <h2>漫游操作</h2>
+    <div class="arrivalTabs" role="group" aria-label="操作方式">
+     <button type="button" aria-pressed="true" data-scheme="keys">键盘</button>
+     <button type="button" aria-pressed="false" data-scheme="touch">触屏</button>
+    </div>
+   </div>
+   <div id="introKeys">
+    <div class="shortcuts">
+     <div><kbd data-key="KeyW ArrowUp">W</kbd>前进</div>
+     <div><kbd data-key="KeyS ArrowDown">S</kbd>掉头</div>
+     <div><kbd data-key="KeyA ArrowLeft">A</kbd><kbd data-key="KeyD ArrowRight">D</kbd>转向</div>
+     <div><kbd data-key="ShiftLeft ShiftRight KeyR">Shift</kbd>奔跑</div>
+     <div><kbd data-key="Space Digit3 Numpad3">空格</kbd>跳跃</div>
+     <div><kbd data-key="KeyC Digit2 Numpad2">C</kbd>蹲下</div>
+     <div><kbd data-key="KeyE Digit1 Numpad1">E</kbd>互动</div>
+     <div><kbd data-key="KeyV">V</kbd>切换视角</div>
+    </div>
+    <p id="keyHint">方向键也能移动。按键试一试，查看操作技巧。</p>
+   </div>
+   <div id="introTouch" hidden>
+    <div class="gestures">
+     <p><b>左手摇杆</b>上推直走，推到外圈保持奔跑</p>
+     <p><b>右手拖动</b>转动视角，调整方向</p>
+     <p><b>动作键</b>跳跃、蹲下，靠近时互动</p>
+     <p><b>视角键</b>切换第一、第三人称</p>
+    </div>
+    <p>进入步行后，点右上角「横屏」可以横握手机。</p>
+   </div>
+   <div class="arrivalTip"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 15c-.4-2.6-2-5.4-1-8.6S7 2.6 8.6 6.3c1.7 4-.7 5.8-.4 8.7ZM4 18h4v1.7a2 2 0 0 1-4 0ZM15 12c.5-2.7-.9-5.2.1-7.8s4-3.3 5.7.2c1.3 3-1.1 5-1.4 7.6ZM15 15h4v1.7a2 2 0 0 1-4 0Z"/></svg><span>进入校园后，点下方「步行」开始漫游</span></div>
+  </div>
+  <div class="arrivalStatus">
+   <div role="status" aria-live="polite"><span id="arrivalNote">正在加载校园地图</span><i aria-hidden="true"></i></div>
+   <button id="retryCampus" type="button" hidden>重新加载</button>
+   <div class="arrivalLine" aria-hidden="true"></div>
+  </div>
+ </div>
+</section>
+<script>/*BOOT*/</script>
+<script id="campusApp" defer src="%APP%" fetchpriority="high"></script>
+<div id="stage" inert>
 <main id="viewport">
  <canvas id="campus" aria-label="沙河校区三维场景" tabindex="0"></canvas>
  <canvas id="flat" aria-label="沙河校区平面图" tabindex="0" hidden></canvas>
  <div id="markers"></div>
- <div id="progress" role="status"><strong>沙河漫游</strong><span>正在载入电子科技大学沙河校区…</span><i></i></div>
 </main>
 <div id="glWait" class="surface" role="status" hidden><span>正在恢复三维画面…</span><button id="stayOnMap" type="button">继续用平面图</button></div>
 <header id="head">
@@ -106,7 +160,8 @@
    <h3><i data-icon="Keyboard"></i>键盘与鼠标</h3>
    <p>轻点 A 或 D 微调方向，按住逐渐加快，松开就停。</p>
    <dl>
-    <dt>前进 / 后退</dt><dd><kbd>W</kbd> <kbd>S</kbd> 或 <kbd>↑</kbd> <kbd>↓</kbd></dd>
+    <dt>向前走</dt><dd><kbd>W</kbd> 或 <kbd>↑</kbd></dd>
+    <dt>掉头 / 后退</dt><dd><kbd>S</kbd> 或 <kbd>↓</kbd></dd>
     <dt>原地左转 / 右转</dt><dd><kbd>A</kbd> <kbd>D</kbd> 或 <kbd>←</kbd> <kbd>→</kbd></dd>
     <dt>边走边转</dt><dd><kbd>W</kbd> + <kbd>A</kbd> 或 <kbd>W</kbd> + <kbd>D</kbd></dd>
     <dt>自由转动视角</dt><dd>拖动鼠标</dd>
@@ -118,6 +173,7 @@
     <dt>操作提示</dt><dd><kbd>H</kbd></dd>
     <dt>关闭弹窗或退出漫游</dt><dd><kbd>Esc</kbd></dd>
    </dl>
+   <p>第三人称轻按 S 或 ↓ 掉头，按住掉头后往前走。第一人称按住后退。</p>
    <p>数字键支持键盘上排和开启 Num Lock 的小键盘。</p>
   </section>
   <section class="touchGuide">
@@ -158,6 +214,5 @@
   <div class="dialoglinks"><button id="copyLink" class="primary"><i data-icon="Copy" data-size="18"></i>复制链接</button><button id="saveImage"><i data-icon="ImageDown" data-size="18"></i>导出画面</button></div>
  </div>
 </dialog>
-<noscript>请在支持 JavaScript 的浏览器中打开校园地图。</noscript>
-<script>/*APP*/</script>
+<noscript><style>#progress,#stage{display:none}</style>请在支持 JavaScript 的浏览器中打开校园地图。</noscript>
 </body></html>

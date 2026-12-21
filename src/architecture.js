@@ -147,7 +147,7 @@ function blockGeo(rings,h,base,n,width,door=false,market=false,dorm=''){
  geo.rotateX(-Math.PI/2);geo.translate(0,base,0);
  return geo;
 }
-export function architecture(scene,low,reflection,signs,leaf){
+export async function architecture(scene,low,reflection,signs,leaf,batch){
  const glazingLOD=glazing(scene,low);
  const palette={},lit=[],pick=[],factory={},caps=roofTexture();
  const roofColors=['#ded8cc','#e8e6dc','#ccc3ad','#d9d9d4','#e1ddd3','#cac8c2'];
@@ -378,6 +378,7 @@ export function architecture(scene,low,reflection,signs,leaf){
      for(let z=1;z<9;z++)q(x,2.92,z+.5,2.31,.058,.09,'#afa891')
    }
  }
+ await batch('正在铺设运动场和校园道路');
  const indoor=[];
  const sunDoors=services(scene,{plane,label,pick,boxes,posts,lobby,glowing:streetlamps,indoor});
  // Raked spectator benches and edge of the field.
@@ -547,13 +548,17 @@ export function architecture(scene,low,reflection,signs,leaf){
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
  const diningKit={...localKit,low,lights,finishBatch,reflection};
+ await batch('正在准备西门与过街天桥');
  const updateCrossings=buildCrossings({...diningKit,scene,localBatches,leaf});
+ await batch('正在布置欣苑街区');
  const housing=buildXinyuan(scene,{...diningKit,localBatches,leaf,marketMap:signs[2],subway,inside:guiInside,sign:atlas.sign});
  atlas.finish();
  const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye)};
  loopStreet(scene,diningKit);
  mealFronts(scene,diningKit);
+ await batch('正在布置主楼广场和教学区');
  const southCampus=buildSouth({...diningKit,scene,localBatches,leaf,litPanes});
+ await batch('正在准备图书馆和林荫道');
  const libraryTime=buildLibrary(scene,{...localKit,low,lights,litPanes,finishBatch,localBatches,reflection});
  for(const [u,v,kind]of data.network.edges){
     if(kind!=='service')continue;

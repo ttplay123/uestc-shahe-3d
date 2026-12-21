@@ -252,13 +252,13 @@ function connect(){
 // Give the browser a paint between geometry generation and the first GL
 // draw. A static file can still take a few seconds to start on a cold GPU.
 function loading(note){
- $('#progress span').textContent=note;
+ $('#arrivalNote').textContent=note;
  if(document.hidden)return;
  return new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
 }
 async function init(){
  const shop=new URLSearchParams(location.hash.slice(1)).get('place')==='L02';
- await loading(shop?'正在准备欣苑和校园超市…':'正在准备校园建筑和道路…');
+ await loading(shop?'正在准备欣苑和校园超市':'正在准备校园建筑和道路');
  mount();
  const renderTicks=makeLabels(select);
  rig=await makeCamera({
@@ -267,9 +267,13 @@ async function init(){
    renderTicks(args){
      renderTicks(args);
      if(!ready&&rig){
-       ready=true;$('#progress').hidden=true;
+       ready=true;
        body.dataset.ready='true';
-       if(!rig.can3D)toast('此浏览器暂不支持三维显示，已打开平面图',5000)
+       $('#stage').inert=false;
+       $('#progress').dispatchEvent(new Event('campusready'));
+       $('#progress').hidden=true;
+       if(!rig.can3D)toast('此浏览器暂不支持三维显示，已打开平面图',5000);
+       else if(!rig.hasFigure)toast('角色暂时无法载入，可先用第一人称漫游，刷新后重试',6000)
      }
    },
    stopTour:()=>travel?.stop(),arrived:()=>travel.arrived(),journeyProgress:(...args)=>travel.journeyProgress(...args),
@@ -284,7 +288,5 @@ async function init(){
 }
 init().catch(error=>{
  console.error(error);
- $('#progress strong').textContent='场景载入失败';
- $('#progress span').textContent='请刷新页面或更换浏览器重试';
- $('#progress i').hidden=true
+ $('#progress').dispatchEvent(new Event('campuserror'))
 });

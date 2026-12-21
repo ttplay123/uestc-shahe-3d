@@ -59,6 +59,7 @@
 - 主楼前道路依据 2026 年 12 月从图书馆到二教的骑行视频、返程照片和建设北路对岸的南门远景调整。主楼石柱、拱窗、金字、校名石坡度、岗亭、两侧街道与路口均按画面比例估计。图书馆路口高楼的「图书馆」金字与校友之家招牌按实拍添加，保留原有地点名称和图书馆正门位置。临街窗层数与地图记载的主体楼层数分别处理。
 - 视频和使用者确认一教正门朝图书馆，写有「学术交流中心」，原来朝二教的一面保留窗带和凹廊。二教只有斜角正门有正面近照。朝主楼、朝一教的侧通道方位由使用者确认，开间和纵深依据公开建筑轮廓的两个凹口估算。未按单张架空层照片推断整栋内部。
 - 二教门楣及主楼校训采用本地实拍轮廓重绘，南门校名采用已有校名字形。仓库只记录这些字的矢量轮廓和模型数据。行道树、车辆、标志、收放路桩和背景楼群的具体数量、细部或高度为示意。沿路与教学楼门前的补充步行线单独标记，与公开路网区分。
+- 按使用者反馈关闭一教路尽头的南二门和南校门车道伸缩门，保留岗亭一侧的四条行人通道。主楼广场两侧的路面、边带和步道按统一接缝裁切。无近照的主区边界沿公开校园地块连接现有围墙、隧道、施工区及门岗，栏杆形制与间距为示意。路网末端调整前的坐标保留在 `data.edits.walkEnds`。
 
 ## 图书馆与餐厅之间的实景路线
 
@@ -104,7 +105,7 @@
 
 另有 24 张外卖柜及校园超市实拍。结合拍摄者核准的平面草图，按从门口走到员工门、回身沿冰柜走到泡面区、绕行第二条走道返回的顺序校准。按欣5外墙长度和大桶水角落约 2 米见方的描述，估计主区约 15.9 米 × 9 米，左后方泡面区再深入约 5.3 米。货架间距、层高、货量与门的开合是漫游复原，未经测绘。员工区保持关闭。
 
-`src/art/market.webp` 收录经裁切和透视校正的商品陈列、冰柜、地贴等局部，以及重绘的标识。`src/art/xin-leaves.webp` 取自桂苑侧巷照片的绿篱局部。两者均已内嵌网页。门口两片玻璃门沿两侧敞开，黑边透明软帘按人物和相机距离模拟开合。外卖柜按实拍区分高低雨棚、转角方向和格口形状。编号、屏幕与灯带单独绘制，不使用现场取餐码或订单。依据桂苑侧巷照片和补充说明，外摆区与藤架平接，电动车棚尽端封闭，热泵围栏保留。根据院内照片调整车后墙和花坛，资料未覆盖的边界以护栏和提示标示可探索范围。
+`src/art/market.webp` 收录经裁切和透视校正的商品陈列、冰柜、地贴等局部，以及重绘的标识。`src/art/xin-leaves.webp` 取自桂苑侧巷照片的绿篱局部。商品高清贴图在接近超市时加载。门口两片玻璃门沿两侧敞开，黑边透明软帘按人物和相机距离模拟开合。外卖柜按实拍区分高低雨棚、转角方向和格口形状。编号、屏幕与灯带单独绘制，不使用现场取餐码或订单。依据桂苑侧巷照片和补充说明，外摆区与藤架平接，电动车棚尽端封闭，热泵围栏保留。根据院内照片调整车后墙和花坛，资料未覆盖的边界以护栏和提示标示可探索范围。
 
 - L03 的瑞幸咖啡招牌由校内使用者核对。[百度地图](https://map.baidu.com/search/瑞幸咖啡%28电子科技大学沙河校区店%29)收录的沙河校区店地址为建设北路二段 4 号校内易购超市一层，与学校地图的易购标记相符。保留“小卖部”“易购”等检索别名。
 - [阳光餐厅旧全景](https://720yun.com/t/48e26ma6qli?scene_id=605980)可见楼梯塔立面、餐厅与学生活动中心招牌。L05 按现场确认在瑞幸右侧。参考实拍在粉色墙面上还原斜线和「学生活动中心」金色字，从玻璃门进楼后才上楼。未找到可核实楼梯内部陈设的公开近照。两段楼梯、扶手、灯、平台和约 4.6 米层高均为示意，路线到达二楼门前。
@@ -150,13 +151,14 @@
 
 ## 漫游人物与动作
 
-- 角色底模来自 [Snow Rig (CC) Blender Foundation | studio.blender.org](https://studio.blender.org/characters/snow/v4/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。角色对头部、发型、手部和材质做了修改，重新制作服饰、游戏骨架及动画。发布文件为 `src/art/student.glb`，不含个人照片。
+- 角色底模来自 [Snow Rig (CC) Blender Foundation | studio.blender.org](https://studio.blender.org/characters/snow/v4/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。角色对头部、发型、手部和材质做了修改，重新制作服饰、游戏骨架及动画。源模型为 `src/art/student.glb`，不含个人照片。
 - 步态使用 [Carnegie Mellon University Motion Capture Database](https://mocap.cs.cmu.edu/) 的 07_02、07_12、16_45 和 09_01，BVH 转换由 Bruce Hahne 完成。The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 - 浏览器按实际位移混合待机、步行和跑步，叠加转向、眨眼、脚底对齐、下蹲和起跳。模型站立约 1.68 米，眼高约 1.55 米。碰撞半径在室内狭窄区域约为 0.27 米，室外约为 0.34 米。跳跃保留平面碰撞，不能跨过封闭区域。
-- 构建时嵌入压缩后的 GLB，浏览器通过 Three.js 自带的 [fflate](https://github.com/101arrowz/fflate) 解压。角色署名、动作来源和解压库许可见 [student-notices.txt](src/art/student-notices.txt)。
+- 发布时使用 [sharp](https://sharp.pixelplumbing.com/) 转换 WebP 贴图，用 [gltfpack](https://github.com/zeux/meshoptimizer/tree/master/gltf) 压缩几何与动画。浏览器使用 Three.js 自带的 [fflate](https://github.com/101arrowz/fflate) 与 MeshoptDecoder 解码独立的角色资源。角色署名、动作来源和解压库许可见 [student-notices.txt](src/art/student-notices.txt)。
+- `src/art/arrival-walk.webp` 是用同一角色、游戏的行走控制器和三维灯光渲染的 27 帧循环。加载背景取自主楼广场的模型画面。预览阶段无需启动另一个 WebGL 场景。
 
 ## 软件依赖
 
-运行时使用 [Three.js](https://github.com/mrdoob/three.js)、[Lucide](https://github.com/lucide-icons/lucide) 和 [DijkstraJS](https://github.com/tcort/dijkstrajs)。各依赖的版权及许可文本在构建时嵌入 `docs/index.html`。使用 [esbuild](https://github.com/evanw/esbuild) 打包，构建时用 [polygon-clipping](https://github.com/mfogel/polygon-clipping) 裁切欣苑铺装。浏览器直接使用裁切后的轮廓。
+运行时使用 [Three.js](https://github.com/mrdoob/three.js)、[Lucide](https://github.com/lucide-icons/lucide) 和 [DijkstraJS](https://github.com/tcort/dijkstrajs)。各依赖的版权及许可文本在构建时嵌入 `docs/assets/campus-*.js`。使用 [esbuild](https://github.com/evanw/esbuild) 打包，构建时用 [polygon-clipping](https://github.com/mfogel/polygon-clipping) 裁切欣苑、西门和主楼广场铺装。浏览器直接使用裁切后的轮廓。
 
 各项数据、依赖和外部素材按上述各自的许可使用。仓库中的个人原创代码及独立美术创作未另行指定开源许可。

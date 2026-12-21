@@ -14,12 +14,8 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #269
 #campus:active,#flat:active{cursor:grabbing}#campus.hover,#flat.hover{cursor:pointer}
 #glWait{position:absolute;z-index:12;left:50%;top:32%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;padding:11px 14px;max-width:96vw;white-space:nowrap;font-size:13px}
 #stayOnMap{padding:9px;background:var(--mint);color:var(--accent);border-radius:5px}
-body[data-recovering] :is(#markers,#progress,#pad,#walkBar,#tourBar,#entryNotice){visibility:hidden}
+body[data-recovering] :is(#markers,#pad,#walkBar,#tourBar,#entryNotice){visibility:hidden}
 body[data-recovering] #flat{pointer-events:none}
-#progress{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#184739;background:#f1f5f0;z-index:9;gap:8px}
-#progress strong{font-size:30px;letter-spacing:0}#progress span{font-size:14px;color:#536f65}#progress i{width:131px;height:3px;background:#d4dfd6;margin-top:15px;border-radius:2px;overflow:hidden}
-#progress i::before{display:block;content:"";height:100%;width:45%;background:#10755e;animation:waiting 1.25s ease-in-out infinite}
-@keyframes waiting{from{transform:translateX(-100%)}to{transform:translateX(240%)}}
 #head{position:absolute;z-index:7;left:0;right:0;top:0;height:var(--top);display:flex;align-items:center;justify-content:space-between;padding:0 var(--space);pointer-events:none;gap:18px}
 #head>*{pointer-events:auto}
 #brand{gap:12px;align-items:center;flex:none;justify-content:flex-start;text-align:left}

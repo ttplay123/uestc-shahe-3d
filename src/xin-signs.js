@@ -11,7 +11,8 @@ export function signage(scene,maps){
  function sign(f,u,v,y,w,h,key,lit=false){
    const sheet=Object.hasOwn(dorm,key)?3:Object.hasOwn(dining,key)?1:0;
    const [x,z,width,height]=(sheet===3?dorm:sheet===1?dining:exterior)[key];
-   const map=maps[sheet],tw=map.image.width,th=map.image.height;
+   // Atlas coordinates refer to the original sheets at both detail levels.
+   const map=maps[sheet],tw=sheet===3?768:2048,th=sheet===3?544:1024;
    const id=sheet*2+Number(lit);
    if(!batches.has(id))batches.set(id,{position:[],uv:[],index:[],map,lit});
    const {position,uv,index}=batches.get(id),offset=position.length/3;

@@ -1,16 +1,49 @@
-import {readFile,writeFile,mkdir}from'node:fs/promises';
-import {deflateRawSync} from 'node:zlib';
+import {mkdir,readFile,readdir,unlink,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {deflateRawSync,gzipSync} from 'node:zlib';
+import sharp from 'sharp';
 import {build} from 'esbuild';
 import './catalog.mjs';
-// Bake Xinyuan's polygon cuts. The clipping library and survey operations
-// are not needed on a mobile device, nor does the site require a server.
-// Keep the map portable. Store compressed model bytes in the single HTML,
-// and only inflate them in WebGL mode. No CDN or cross-origin GLB fetch.
-const model={name:'student-glb',setup(b){
- b.onLoad({filter:/\.glb$/},async({path})=>({
-   contents:deflateRawSync(await readFile(path),{level:9}),loader:'binary'
- }))
+import {packedStudent} from './student.mjs';
+
+// Use relative, immutable URLs, including when opening docs/index.html on
+// disk. Classic scripts can pass bytes to the file:// page without fetch,
+// relaxed browser permissions, a service worker, or a second WebGL canvas.
+const read=p=>readFile(p,'utf8');
+const files=new Map();
+function asset(name,bytes,type='js'){
+ const id=createHash('sha256').update(bytes).digest('hex').slice(0,16);
+ const file=name+'-'+id+'.'+type;
+ files.set(file,bytes);
+ return './assets/'+file
+}
+function packFile(name,value){
+ return asset(name,'document.currentScript.payload='+JSON.stringify(value)+';\n')
+}
+const student=packFile('student',deflateRawSync(await packedStudent(),{level:9}).toString('base64'));
+const poster=await readFile('src/art/arrival-still.webp');
+const view=asset('view',await readFile('src/art/arrival-view.webp'),'webp');
+const walk=asset('walk',await readFile('src/art/arrival-walk.webp'),'webp');
+const previews=new Map();
+async function textures(group,items){
+ const images=await Promise.all(items.map(async ([name,width])=>{
+   const data=await readFile('src/art/'+name+'.webp');
+   const sample=await sharp(data).resize({width}).webp({quality:72,alphaQuality:78,effort:5}).toBuffer();
+   previews.set(name+'.webp',sample);
+   return 'data:image/webp;base64,'+data.toString('base64')
+ }));
+ return packFile(group,images)
+}
+const terrain=await textures('terrain',[['terrain-outside',320],['terrain-campus',800]]);
+const signs=await textures('xinyuan',[['xin-signs',512],['gui-signs',512],['dorm-signs',288]]);
+const shop=await textures('market',[['market',448]]);
+const samples={name:'preview-textures',setup(b){
+ b.onLoad({filter:/\.webp$/},({path})=>{
+   const sample=previews.get(path.split(/[\\/]/).pop());
+   if(sample)return {contents:sample,loader:'dataurl'}
+ })
 }};
+// Bake polygon cuts once. No clipping library or field calculations on a phone.
 const paving={name:'campus-surfaces',setup(build){
  build.onLoad({filter:/[\\/]south-surface-plan\.js$/},async()=>{
    const {southSurfaces}=await import('../src/south-surface-plan.js');
@@ -25,17 +58,33 @@ const paving={name:'campus-surfaces',setup(build){
    return {contents:'export const westSurfaces='+JSON.stringify(westSurfaces)+',yellowGrid='+JSON.stringify(yellowGrid)}
  })
 }};
-const result=await build({plugins:[paving,model],entryPoints:['src/app.js'],bundle:true,write:false,loader:{'.webp':'dataurl','.jpg':'dataurl'},minify:true,charset:'utf8',format:'iife',target:['chrome110','edge110','safari16'],legalComments:'none'});
-const read=p=>readFile(p,'utf8');
-const [tpl,css]=await Promise.all([read('src/site.html'),read('src/site.css')]);
-const script=result.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+const result=await build({plugins:[paving,samples],entryPoints:['src/app.js'],bundle:true,write:false,
+ define:{__CAMPUS_FILES__:JSON.stringify({student,terrain,signs,shop})},
+ loader:{'.webp':'dataurl','.jpg':'dataurl'},minify:true,charset:'utf8',format:'iife',
+ target:['chrome110','edge110','safari16'],legalComments:'none'});
 let license=await read('src/art/student-notices.txt');
 for(const lib of ['three','lucide','dijkstrajs']){
  const path='node_modules/'+lib+'/';
  const txt=await read(path+'LICENSE').catch(()=>read(path+'LICENSE.md').catch(()=>read(path+'LICENSE.txt')));
  license+='\n'+lib+'\n'+txt;
 }
-const html=tpl.replace('/*STYLE*/',()=>css).replace('/*APP*/',()=> '/*\n'+license.replace(/\*\//g,'* /')+'\n*/\n'+script);
-await mkdir('docs',{recursive:true});
-await writeFile('docs/index.html',html);await writeFile('docs/.nojekyll','');
-console.log('Built docs/index.html',Math.round(Buffer.byteLength(html)/1024),'KiB');
+const app=asset('campus','/*\n'+license.replace(/\*\//g,'* /')+'\n*/\n'+result.outputFiles[0].text);
+const [tpl,css,arrival,boot]=await Promise.all(['site.html','site.css','arrival.css','arrival.js'].map(p=>read('src/'+p)));
+const html=tpl.replace('/*STYLE*/',()=>css+'\n'+arrival)
+ .replace('/*BOOT*/',()=>boot)
+ .replaceAll('%STILL%','data:image/webp;base64,'+poster.toString('base64'))
+ .replaceAll('%VIEW%',view).replaceAll('%WALK%',walk).replaceAll('%STUDENT%',student).replaceAll('%APP%',app);
+const dir='docs/assets/';
+await mkdir(dir,{recursive:true});
+for(const [file,bytes] of files)await writeFile(dir+file,bytes);
+await writeFile('docs/index.html',html);
+await writeFile('docs/.nojekyll','');
+// Only prune obsolete assets generated by this builder.
+for(const file of await readdir(dir)){
+ if(!files.has(file)&&/^(?:campus|student|terrain|xinyuan|market|walk|view)-[a-f0-9]{16}\.(?:js|webp)$/.test(file))await unlink(dir+file)
+}
+const size=bytes=>gzipSync(bytes).length;
+const first=[html,...[app,student,walk,view].map(s=>files.get(s.slice(9)))];
+console.log('Built docs/index.html and',files.size,'assets. Estimated transfer with gzip:');
+console.log('HTML',size(html),'bytes; through first playable frame',first.reduce((sum,b)=>sum+size(b),0),'bytes.');
+for(const [name,bytes] of files)console.log(name,size(bytes),'bytes');

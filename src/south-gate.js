@@ -161,7 +161,7 @@ function boundaries({draw,put,rod,oval,caps,clear,stone,tiny,glowing,hitBox}){
        q((x+k)/2,v+.21,h+.391,.084,.084,.059,'#5e6668',tiny)
      }
    }
-   const end=a>5&&a<8?a:b;
+   const end=a>5&&a<8?b:a;
    q(end,v,.989,.201,1.84,.471,'#3e484a');
    q(end,v+.25,1.603,.169,.087,.029,'#d23229',glowing);
    hitBox('G00',main((a+b)/2,v),angle,b-a,1.94,.49,.997)
@@ -170,18 +170,18 @@ function boundaries({draw,put,rod,oval,caps,clear,stone,tiny,glowing,hitBox}){
    q(x,78.5,.114,.527,.16,.527,'#7c8280',caps);
    oval(axis,x,78.5,.449,.338,.339,.338,'#acb1ac')
  }
- for(const [a,b] of gateGlass){
+ for(const [a,b,z] of gateGlass){
    const n=Math.round((b-a)/3.41),step=(b-a)/n;
-   q((a+b)/2,79.72,.342,b-a,.613,.468,'#b5b7b1',stone);
-   q((a+b)/2,79.72,.64,b-a,.069,.519,trim);
+   q((a+b)/2,z,.342,b-a,.613,.468,'#b5b7b1',stone);
+   q((a+b)/2,z,.64,b-a,.069,.519,trim);
    for(let i=0;i<=n;i++){
      const x=a+i*step;
-     q(x,79.72,1.919,.161,2.639,.194,aluminium);
-     q(x,79.72,3.244,.198,.095,.231,steel);
+     q(x,z,1.919,.161,2.639,.194,aluminium);
+     q(x,z,3.244,.198,.095,.231,steel);
      if(i===n)continue;
-     q(x+step/2,79.72,1.872,step-.143,2.384,.057,'#a4c0bc',clear);
-     for(const [y,h] of [[.71,.046],[1.48,.14],[3.048,.059]])q(x+step/2,79.72,y,step,h,.077,'#95afad');
-     if(i%2)put('seal',axis,x+step/2,79.767,1.908,.374,.374)
+     q(x+step/2,z,1.872,step-.143,2.384,.057,'#a4c0bc',clear);
+     for(const [y,h] of [[.71,.046],[1.48,.14],[3.048,.059]])q(x+step/2,z,y,step,h,.077,'#95afad');
+     if(i%2)put('seal',axis,x+step/2,z+.047,1.908,.374,.374)
    }
  }
  for(const x of [38.28,-24.64]){

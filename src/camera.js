@@ -8,6 +8,7 @@ import {xinSurfaces} from './xin-surface-plan.js';
 import {southSurfaces} from './south-surface-plan.js';
 import {westSurfaces} from './west-surface-plan.js';
 import {parkingBays} from './xin-verges.js';
+import {campusNotice,campusRails,southernLines} from './campus-boundary.js';
 import {southNotice} from './south-layout.js';
 import {boundaryNotice,boundarySpans} from './xin-boundary.js';
 import {marketRing,marketFixtures,marketPart,marketNotice} from './market-plan.js';
@@ -19,7 +20,8 @@ import {world,terrain} from './environment.js';
 import {walkHeight,stairRim,frontPoint,dining,stair,wanPoint,wanHeight,wanSpace,wanyou} from './activity.js';
 import {standing,fronts} from './entrances.js';
 import {shops} from './loop-layout.js';
-import {student} from './student.js';
+import {details} from './bundles.js';
+import {student,readStudent} from './student.js';
 import {panelLabel,inMotion} from './xin3-panels.js';
 import {posture,outerSprint,actionKey,moveKeys} from './posture.js';
 import {walkKeys} from './walk-keys.js';
@@ -60,6 +62,7 @@ const spots={
 
  A54:[[...south.first.at(-.5,17.95),3.55],[...south.first.at(-.8,0),5.25]],
  main:[[192,-341,92],[77,-104,8]],wide:[[269,-505,243],[10,5,2]],
+ G01:[[...main(131.36,59.62),3.04],[...main(131.36,77.24),1.61]],
  G00:[[...main(12.3,114.56),2.21],[...main(5.33,71),4.67]],Y00:[[...main(1.4,55.28),2.07],[...main(.12,0),8.95]],
  A51:[[...main(13.28,48.5),3.01],[...main(0,0),9.73]],Y01:[[68.5,-56.2,21.2],[106,-139,4.8]],
  A58:[[-13.6,-184.5,11.2],[-62,-203,7]],A24:[[120,-12,46],[95,58,17]],A38:[[-141,-122,33],[-213,-45,6]],
@@ -216,10 +219,14 @@ export async function makeCamera(ui){
  const wake=()=>{if(!ticket&&performance.now()-last>55)last=performance.now()-8;dirty()};
  const inspect=()=>{const o=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));return{x:controls.target.x,y:-controls.target.z,h:controls.target.y,r:o.radius,a:o.theta,p:o.phi}};
  const isLow=matchMedia('(pointer:coarse)').matches||navigator.hardwareConcurrency<=4;
- try{engine=await world(canvas,isLow,maps)}
+ // Decode in parallel with construction. Avoid an unhandled rejection if
+ // this browser falls back to the plan while the file is in flight.
+ const actor=readStudent().catch(error=>{console.warn('人物载入失败',error);return null});
+ try{engine=await world(canvas,isLow,maps,camera,ui.loading)}
  catch(e){console.warn('二维渲染回退',e.message);plan=true;ui.noGL()}
  if(!engine)await Promise.allSettled(maps.map(image=>image.decode()));
- else await ui.loading?.('正在生成光影和首个视角…');
+ else await ui.loading?.('正在准备漫游角色');
+ const enhance=details(maps,engine?.textures,dirty);
  let shiftX=0,shiftY=0,transTime=680;
  const cssShift=()=>{
    const side=ui.overlay();
@@ -529,6 +536,8 @@ export async function makeCamera(ui){
       for(const bed of awningBeds)polygon([bed.map(p=>xin.store.at(...p))],'#8fae71','#728d61',.53/s);
       for(const bed of marketBeds)polygon([bed.map(p=>xin.guiFront.hall.at(...p))],'#8fae71','#728d61',.53/s);
       polygon([bikeScreen.map(p=>xin.guiFront.hall.at(...p))],null,'#56645c',1.02/s);
+      for(const {a,b} of campusRails)polygon([[a,b]],null,'#43574f',1.13/s);
+      for(const points of southernLines)polygon([points],null,'#43574f',1.26/s);
       for(const {a,b} of boundarySpans)polygon([[a,b]],null,'#56645c',1.06/s)
     }
     for(const b of data.buildings){
@@ -717,7 +726,13 @@ export async function makeCamera(ui){
  }
  // Only initialize the rig after WebGL succeeds. A decoder failure must
  // never take the flat map or first-person exploration down with it.
- const avatar=engine?await student(engine.scene).catch(e=>{console.warn('人物载入失败',e);return null}):null;
+ let avatar=null;
+ if(engine){
+   const model=await actor;
+   if(model)avatar=student(engine.scene,model);
+   await ui.loading?.('正在生成光影和首个视角');
+   await engine.shaders
+ }
  let third=!!avatar,running=false,actorYaw=0,nearby='';
  const pose=posture(),outer=outerSprint();
  let stickRun=false,lastLens=null;
@@ -800,7 +815,7 @@ export async function makeCamera(ui){
  }
  const steeringInput=steering(),followSwitch=document.getElementById('walkFollow');
  function manualTurn(delta){
-   theta+=delta;steeringInput.turn(delta)
+   keys.interrupt();theta+=delta;steeringInput.turn(delta)
  }
  const sprint=()=>active==='journey'?autowalk?.speed>=6:!pose.slow&&(running||stickRun||keys.sprint);
  function setLens(extra=0,near=.19){
@@ -837,7 +852,7 @@ export async function makeCamera(ui){
  }
  function changeView(){
    if(!avatar){ui.hint('人物载入失败，请刷新后再试');return}
-   third=!third;
+   third=!third;keys.view(third,performance.now());
    if(active==='walk'){
      // A high chase angle is not a natural eye direction. Keep the
      // held stroke intact across V, including when turning on a stair.
@@ -893,7 +908,7 @@ export async function makeCamera(ui){
    position=control.point;theta=control.yaw;
    if(animateDorm(dt,position))dirty();
    const closed=insideDorm(position)?dormNotice(position,control.heading):
-     (groundLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??
+     (groundLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    if(d2(position,places.G02.entry)>6.2)exitReady=true;
@@ -936,6 +951,8 @@ export async function makeCamera(ui){
    tinyMap();
    ui.renderTicks({W,H,project,plan,reservedPins,visible:(pt,h,id)=>plan||engine.visible(camera,pt,h,id),zoom:plan?scale/base:235/(camera.position.distanceTo(controls.target)||1),selection,trip,active,showPins,
      angle:plan?0:active==='walk'||active==='journey'?-theta:controls.getAzimuthalAngle(),busy:!!transition});
+   const focus=plan?mapCenter:active==='walk'||active==='journey'?position:[controls.target.x,-controls.target.z];
+   enhance(focus[0],selection?.id==='L02'||d2(focus,xin.store.center)<68);
  }
  let before=null;
  function walk(id,journey=false,leg=0,entry=''){
@@ -956,6 +973,7 @@ export async function makeCamera(ui){
    }else{
      const p=places[id]||places.Y00;
      const ready={G00:[141,-237],Y00:[138.2,-231.7],A51:[137,-228],A58:[-34,-193],A12:[91,155],A15:[9,128],B00:[-350,-108],Y01:[96,-111],S01:[-203,91],S02:[-58,70]};
+     ready.G01=main(131.35,67.4);
      ready.S05=[-84.7,-21.1];
      const court=data.edits.courts[0];
      ready.S06=basis(court.center,court.az)(-7.7,1.45);
@@ -1107,6 +1125,7 @@ export async function makeCamera(ui){
   if(!moveKeys.includes(e.code)&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
   e.preventDefault();
   if(e.repeat)return;
+  keys.view(third,e.timeStamp);
   keys.change(e.code,true,e.timeStamp);
   if(moveKeys.includes(e.code)){wheelMotion=0;steeringInput.turn()}
   wake()
@@ -1168,5 +1187,5 @@ export async function makeCamera(ui){
  resize();window.addEventListener('resize',resize);
  new ResizeObserver(()=>{cssShift()}).observe(document.querySelector('#left'));
  shot('main',true);togglePlan(!engine);dirty();
- return{dirty,resize,releaseInputs,cssShift,orient,zoom,shot,showPlace,route,fitRoute,walk,tour,leave,restart,pause,speed,changeView,changePace,action,clock,pins,togglePlan,state,restore,photo,get plan(){return plan},get can3D(){return!!engine},get active(){return active},get pose(){return poseName},get time(){return clockMode}}
+ return{dirty,resize,releaseInputs,cssShift,orient,zoom,shot,showPlace,route,fitRoute,walk,tour,leave,restart,pause,speed,changeView,changePace,action,clock,pins,togglePlan,state,restore,photo,get plan(){return plan},get can3D(){return!!engine},get hasFigure(){return !!avatar},get active(){return active},get pose(){return poseName},get time(){return clockMode}}
 }
