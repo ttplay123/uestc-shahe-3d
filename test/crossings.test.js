@@ -24,7 +24,11 @@ test('Dining branches, print services and gates have independent and searchable 
  assert.ok(contains(nw.osmPoint,places.A15.b.rings[0][0]));
  assert.ok(print.ring.every(p=>contains(p,data.campus[0][0])&&!contains(p,places.A12.b.rings[0][0])));
  for(const obj of [...data.edits.services,data.edits.grill]){
-   assert.ok(!canWalk(obj.center)&&!canWalk(obj.center,true));
+   if(obj===nw){
+     const at=basis(nw.center,nw.az);
+     assert.ok(canWalk(obj.center)&&canWalk(obj.center,true));
+     for(const x of [-6,-3,1.7,4,6])assert.ok(!canWalk(at(x,0))&&!canWalk(at(x,0),true))
+   }else assert.ok(!canWalk(obj.center)&&!canWalk(obj.center,true));
    assert.ok(!grove.filter(scenicTree).some(p=>contains(p,obj.ring)))
  }
  for(const {u,v} of planters)assert.ok(!canWalk(basis(print.center,print.az)(u,v)));

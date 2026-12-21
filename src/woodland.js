@@ -163,30 +163,60 @@ export function woodland(scene,trees,autumn,low,leaf){
        scene.add(group);
        return group
      });
-     return {x,y,trimmed}
+     return {x,y,trimmed,index:i,level:-1}
    }
-   return {x,y,m,color}
+   const reach=r*1.94;
+   const box={x,y:h*.5,z:-y,a:reach,b:h*.69,e:reach};
+   return {x,y,m,color,box,level:-1,index:i}
  });
  stem.castShadow=stem.receiveShadow=wash.receiveShadow=true;scene.add(stem,wash);
- const prev=new T.Vector3(1e5,1e5,1e5);
- return camera=>{
-   const p=camera.position;if(p.distanceToSquared(prev)<16)return;prev.copy(p);
-   for(const list of batches)for(const m of list)m.count=0;
+ const bases=[stem,wash].map(mesh=>{
+   mesh.frustumCulled=false;
+   return {mesh,matrix:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor.array.slice()}
+ });
+ const selected=new Int32Array(total).fill(-1),prev=new T.Vector3(1e5,1e5,1e5);
+ let priorCount=-1;
+ const mark=m=>{
+   m.instanceMatrix.needsUpdate=true;
+   if(m.instanceColor)m.instanceColor.needsUpdate=true
+ };
+ return (camera,test)=>{
+   const p=camera.position,move=p.distanceToSquared(prev)>3.6;
+   if(move)prev.copy(p);
+   let count=0,dirty=false;
    for(const t of records){
-     const d=(t.x-p.x)**2+(t.y+p.z)**2+(p.y-6)**2;
-     const level=d<(low?27:40)**2?2:d<(low?78:121)**2?1:0;
-     if(t.trimmed){
-       for(let j=0;j<3;j++)t.trimmed[j].visible=j===level;
-       continue
+     if(move||t.level===undefined||t.level<0){
+       const d=(t.x-p.x)**2+(t.y+p.z)**2+(p.y-6)**2;
+       const close=(low?27:40)+(t.level===2?2:0),mid=(low?78:121)+(t.level===1?4:0);
+       const level=d<close*close?2:d<mid*mid?1:0;
+       if(level!==t.level)dirty=true;
+       t.level=level
      }
-     for(const m of batches[level]){
+     if(t.trimmed){
+       for(let j=0;j<3;j++)t.trimmed[j].visible=j===t.level;
+     }else if(test&&!test(t.box))continue;
+     const i=t.index;
+     if(selected[count]!==i){selected[count]=i;dirty=true}
+     count++
+   }
+   if(count===priorCount&&!dirty)return;
+   priorCount=count;
+   for(const list of batches)for(const m of list)m.count=0;
+   for(let j=0;j<count;j++){
+     const i=selected[j],t=records[i];
+     for(const {mesh,matrix,colors} of bases){
+       const mat=mesh.instanceMatrix.array,col=mesh.instanceColor.array;
+       for(let k=0;k<16;k++)mat[j*16+k]=matrix[i*16+k];
+       for(let k=0;k<3;k++)col[j*3+k]=colors[i*3+k]
+     }
+     if(t.trimmed)continue;
+     for(const m of batches[t.level]){
        m.setMatrixAt(m.count,t.m);
        if(!m.userData.wood)m.setColorAt(m.count,t.color);
        m.count++
      }
    }
-   for(const list of batches)for(const m of list){
-     m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true
-   }
+   for(const {mesh} of bases){mesh.count=count;mark(mesh)}
+   for(const list of batches)for(const m of list)mark(m)
  }
 }

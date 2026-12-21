@@ -128,7 +128,6 @@ for(const [i,p] of glassLine.entries())if(i){
 solids.box(gardenWall.center,gardenWall.az,gardenWall.len,.23);
 for(const s of [-1,1]){
  solids.box(sideGate.at(s*2.39,0),sideGate.az,.59,.89);
- solids.disc(sideGate.at(s*1.96,1.52),.33)
 }
 export const lampSites=[[-41.59,23.48],[-8.1,12.171],[25.93,6.13],[66.55,14.35],[6.54,36.14],[95.13,6.44]];
 for(const [x,z] of lampSites)solids.disc(west.at(x,z),.165);

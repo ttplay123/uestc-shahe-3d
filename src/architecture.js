@@ -1,3 +1,4 @@
+import {staticPack} from './campus-visibility.js';
 import * as T from 'three';
 import {southZone,cornerWall} from './south-layout.js';
 import {secondCrown} from './teaching-two.js';
@@ -15,13 +16,16 @@ import {clearOfCrossing} from './crossings.js';
 import {underpass,portals,portal} from './passage.js';
 import {buildSite} from './construction.js';
 import {loopStreet} from './loop-street.js';
-import {mealFronts} from './meal-fronts.js';
+import {sunshineStreet} from './sunshine-street.js';
 import {inLoop} from './loop-layout.js';
 import {styleFor,omitted,windowPitch} from './windows.js';
 import {glazing} from './glazing.js';
 import {buildLibrary} from './library.js';
 import {localLibrary} from './library-layout.js';
 import {clearOfSite} from './worksite.js';
+import {grade} from './field-plan.js';
+import {buildNorth} from './north-scene.js';
+import {uv as streetLocal,courtFrame} from './north-grid.js';
 import {sports,basketball} from './sports.js';
 import {services} from './services.js';
 import {partitionHeight,openWalls,tables,pillars,counters,dividers} from './hall.js';
@@ -48,6 +52,17 @@ function speckle(ctx,seed,amp=15){
  ctx.putImageData(sample,0,0);
 }
 function facade(style){
+ if(style==='limestone'){
+   const c=drawing(1024,640,true),rand=prng(7911);
+   c.fillStyle='#a8a69f';c.fillRect(0,0,1024,640);
+   for(let j=0;j<10;j++)for(let i=0;i<16;i++){
+     const v=222+Math.floor(rand()*8);
+     c.fillStyle='rgb('+v+','+(v-1)+','+(v-8)+')';
+     c.fillRect(i*64+1,j*64+1,62.68,62.68)
+   }
+   speckle(c,534,6);
+   return new T.MeshLambertMaterial({map:texture(c)})
+ }
  const rand=prng(11223+style.charCodeAt(0));
  const c=drawing(768,384,true),lit=drawing(384,192),bu=192;
  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
@@ -171,14 +186,17 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
    box([(p[0]+q[0])/2,(p[1]+q[1])/2],y,d2(p,q),h,width,theta,c,store)
  }
  function label(text,xy,az,w,h,y,ink,bg,kind='sans',id){
-   const px=w<=2.7?256:w<=5.9?512:1024;
+   const px=kind==='vertical'?96:w<=2.7?256:w<=5.9?512:1024;
    const c=drawing(px,Math.max(64,Math.round(px*h/w)));
    const wh=c.canvas.height;
    if(bg){c.fillStyle=bg;c.fillRect(0,0,px,wh)}
    c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;
    c.font='bold '+Math.min(wh*.89,px*.87/text.length)+'px '+(kind==='kai'?'"STKaiti","KaiTi","Kaiti SC","Songti SC",serif':'"Microsoft YaHei","PingFang SC",sans-serif');
    const letters=Array.from(text),spacing=px*.91/letters.length;
-   if(kind==='latin'){
+   if(kind==='vertical'){
+     c.font='bold '+px*.91+'px "Microsoft YaHei",sans-serif';
+     letters.forEach((ch,i)=>c.fillText(ch,px*.5,wh*(i+.52)/letters.length,px*.99))
+   }else if(kind==='latin'){
      c.font='bold '+wh*.91+'px Arial, sans-serif';
      c.fillText(text,px/2,wh*.53,px*.95)
    }else letters.forEach((ch,i)=>c.fillText(ch,px/2+(i-(letters.length-1)/2)*spacing,wh*.53,spacing*.96));
@@ -188,12 +206,15 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
    }
    const obj=new T.Mesh(new T.PlaneGeometry(w,h),m);obj.position.copy(v3(xy,y));obj.rotation.y=az;
    if(id){obj.userData.key=id;pick.push(obj)}
-   names.push(m);scene.add(obj)
+   obj.userData.campusStatic=true;names.push(m);scene.add(obj);return obj
  }
  function finishBatch(list,geometry,mat,cast=true){
    if(!list.length)return;
    const mesh=new T.InstancedMesh(geometry,mat,list.length);
-   for(let i=0;i<list.length;i++){mesh.setMatrixAt(i,list[i][0]);mesh.setColorAt(i,list[i][1])}
+   mesh.userData.campusStatic=true;
+   if(!staticPack(mesh,list)){
+     for(let i=0;i<list.length;i++){mesh.setMatrixAt(i,list[i][0]);mesh.setColorAt(i,list[i][1])}
+   }
    // InstancedMesh now owns typed copies. Do not retain thousands of
    // temporary Matrix4 and Color objects in the scene's closures.
    list.length=0;
@@ -239,7 +260,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
    const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):b.id==='A47'?flat('#cecfc9'):fac(style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id==='B16'&&part===1?'L20':b.id;
    pick.push(mesh);scene.add(mesh);
-   if(isRoof||b.id==='A58'||b.id==='B04'||b.id==='A47'||b.id==='A51')return;
+   if(style==='limestone'||isRoof||b.id==='A58'||b.id==='B04'||b.id==='A47'||b.id==='A51')return;
    for(const ring of poly){
     for(let j=1;j<ring.length;j++){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
@@ -363,32 +384,16 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
    door(0,.802,.051,w+.28,.078,1.01,'#a59f92');
    door(0,.758,.094,w-.117,.017,.665,'#455153')
  }
- for(const id of ['A12','A15']){
-   const [p]=fronts[id];
-   const f=basis(p),q=plane(p,angle);
+ {
+   const q=plane(fronts.A15[0],angle);
    for(const s of [-1,1]){
-     q(s*4.85,2.73,3.59,.44,.54,.44,'#ac3827',posts);
-     q(s*4.85,2.73,3.12,.053,.5,.053,'#dca856')
-   }
-   if(id==='A15')continue;
-   q(0,1.28,8.58,22.6,1.51,1.95,'#e6bc68');
-   label(places[id].name,f(0,2.32),angle,10.1,1.45,8.62,'#902e24',null,'kai',id);
-   for(const x of [-12,13]){
-     q(x,1.37,5.38,4.55,10.66,2.71,'#d4a052');q(x,2.80,5.44,2.26,9.25,.17,'#304e65');
-     for(let z=1;z<9;z++)q(x,2.92,z+.5,2.31,.058,.09,'#afa891')
+    q(s*4.85,2.73,3.59,.44,.54,.44,'#ac3827',posts);
+    q(s*4.85,2.73,3.12,.053,.5,.053,'#dca856')
    }
  }
  await batch('正在铺设运动场和校园道路');
  const indoor=[];
  const sunDoors=services(scene,{plane,label,pick,boxes,posts,lobby,glowing:streetlamps,indoor});
- // Raked spectator benches and edge of the field.
- for(let k=0;k<10;k++){
-   const z=.46+(9-k)*.43;
-   box([-225+k*1.22,88],z/2,1.22,z,116.4,0,k%3?'#c3b8a2':'#c9c0af');
-   for(let i=-4;i<=4;i++)box([-224.7+k*1.22,88+i*12],z+.28,.44,.5,10.1,0,(Math.abs(i)+k)%5===0?'#dedacf':'#547f9a');
- }
- box([-222.2,88],10.65,16,.48,119,0,'#e1ded1');
- for(let z=32;z<150;z+=14)box([-228,z],5.25,.41,10.5,.51,0,'#686a68');
  const netFrames=[];
  sports(scene,{plane,segment,netFrames,posts,createTexture:texture,pick});
  // A schematic parcel kiosk follows the covered strip west of residence 14.
@@ -422,18 +427,11 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  }
  const hoops=basketball(scene,{createTexture:texture,pick,grain:speckle});
  for(const [sport,poly,area] of data.grounds){
-   if(!['basketball','soccer','tennis'].includes(sport))continue;
-   const rim=poly[0];
-   const edges=rim.slice(1).map((b,i)=>[d2(b,rim[i]),Math.atan2(b[1]-rim[i][1],b[0]-rim[i][0])]);
-   let az=edges.sort((a,b)=>b[0]-a[0])[0][1];
-   const c=Math.cos(az),s=Math.sin(az);
-   const us=rim.map(([x,y])=>x*c+y*s),vs=rim.map(([x,y])=>x*s-y*c);
-   const um=(Math.max(...us)+Math.min(...us))/2,vm=(Math.max(...vs)+Math.min(...vs))/2;
-   const mid=[um*c+vm*s,um*s-vm*c];
-   let length=Math.max(...us)-Math.min(...us),width=Math.max(...vs)-Math.min(...vs);
-   if(width>length){[length,width]=[width,length];az+=Math.PI/2}
-   if(length>45&&sport!=='soccer'||sport==='soccer'&&length<85)continue;
-   const court=plane(mid,az),f=basis(mid,az);
+   if(!['basketball','tennis'].includes(sport))continue;
+   const {center:mid,az,at:f,length,width}=courtFrame(poly[0]);
+   if(length>45)continue;
+   const courtAt=plane(mid,az);
+   const court=(u,v,z,...tail)=>courtAt(u,v,z+(sport==='basketball'?grade:0),...tail);
    if(sport==='basketball')hoops.court(mid,az);
    if(sport==='tennis'){
      for(const sv of [-1,1])court(0,sv*width*.42,.57,.095,1.16,.095,'#41524d');
@@ -441,7 +439,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
      netFrames.push([f(0,0),az+Math.PI/2,width*.84,.93,.53]);
    }
    for(const sign of [-1,1]){
-     const x=(sport==='basketball'?14:length*.447)*sign;
+     const x=14*sign;
      if(sport==='basketball'){
        court(x+sign*.84,0,1.79,.19,3.6,.32,'#163e68');
        court(x+sign*.84,0,.72,.58,1.45,.81,'#173762');
@@ -454,16 +452,8 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
        hoops.net(f(rim,0));
        for(let i=0;i<16;i++){
          const a=i*Math.PI/8,b=(i+1)*Math.PI/8;
-         segment(f(rim+.233*Math.cos(a),.233*Math.sin(a)),f(rim+.233*Math.cos(b),.233*Math.sin(b)),3.05,.034,.034,'#d44825')
+         segment(f(rim+.233*Math.cos(a),.233*Math.sin(a)),f(rim+.233*Math.cos(b),.233*Math.sin(b)),grade+3.05,.034,.034,'#d44825')
        }
-     }else if(sport==='soccer'){
-       for(const sv of [-1,1]){
-         court(x,sv*3.66,1.22,.125,2.44,.125,'#f6f6ed');
-         court(x+sign*.73,sv*3.66,.08,1.54,.08,.08,'#e3e3dd');
-         court(x+sign*1.45,sv*3.66,1.17,.055,2.34,.055,'#e3e3dd')
-       }
-       court(x,0,2.44,.12,.13,7.46,'#f4f5e9');
-       netFrames.push([f(x+sign*1.45,0),az+Math.PI/2,7.36,2.38,1.21]);
      }
    }
  }
@@ -553,9 +543,11 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  await batch('正在布置欣苑街区');
  const housing=buildXinyuan(scene,{...diningKit,localBatches,leaf,marketMap:signs[2],subway,inside:guiInside,sign:atlas.sign});
  atlas.finish();
- const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye)};
+ const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye);northCampus.doors(p,eye)};
  loopStreet(scene,diningKit);
- mealFronts(scene,diningKit);
+ sunshineStreet(scene,diningKit);
+ await batch('正在布置西操场与看台');
+ const northCampus=buildNorth({...diningKit,scene,localBatches,leaf,litPanes,indoor,pick});
  await batch('正在布置主楼广场和教学区');
  const southCampus=buildSouth({...diningKit,scene,localBatches,leaf,litPanes});
  await batch('正在准备图书馆和林荫道');
@@ -566,6 +558,11 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
     const az=Math.atan2(b[1]-y,b[0]-x),f=basis([x,y],az),len=d2([x,y],b);
     for(let d=9;d<len;d+=27){
       const p=f(d,3.33);
+      const [x0,y0]=streetLocal(p);
+      // The photographed streets have individual lights on the kerbs.
+      // A generic service-road offset would put poles in the Y junction,
+      // in front of the department entrance and through the sports fence.
+      if(x0> -241&&x0<148&&y0> -139&&y0<247)continue;
       const [u,v]=localLibrary(p);
       if(southZone(p,1)||inXinRoad(p,.45)||inLoop(p)||!clearOfSite(p,1.5)||Math.abs(u)<34&&v>3&&v<59)continue;
       if(!clearOfCrossing(p,1)||data.edits.services.some(s=>d2(p,s.center)<s.width*.62+1.4)||d2(p,center)<42||d2(p,main(0,43))<28||[...data.edits.shops,data.edits.station,data.edits.rear].some(s=>d2(p,s.center)<s.width*.6+3))continue;
@@ -644,9 +641,9 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  spr.fillStyle=gl;spr.fillRect(0,0,64,64);
  const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,p[2]??5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
- return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera);updateCrossings(camera);southCampus.update(camera)},apply(night){
+ return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera);updateCrossings(camera);southCampus.update(camera);northCampus.update(camera)},apply(night){
     glazingLOD.light(night);housing.apply(night);
-    siteTime(night);libraryTime(night);southCampus.apply(night);
+    siteTime(night);libraryTime(night);southCampus.apply(night);northCampus.apply(night);
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;
     for(const m of lit)m.emissiveIntensity=night*.96;
     for(const m of names)m.emissiveIntensity=night*.43;

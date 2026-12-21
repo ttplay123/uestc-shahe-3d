@@ -1,3 +1,4 @@
+import {branch,fork} from './north-grid.js';
 import {data,basis} from './places.js';
 import {passage} from './passage.js';
 import {bridgeZ} from './crossings.js';
@@ -13,17 +14,35 @@ export function wanLocal([x,y]){
  const dx=x-wanyou.origin[0],dy=y-wanyou.origin[1];
  return [dx*wc+dy*ws,dx*ws-dy*wc]
 }
-export const wanSide=v=>wanyou.width/2+.72*(Math.max(0,v)/wanyou.foot)**3;
+export function wanSide(v){
+ return v<fork.merge?wanyou.width*.5:v<=fork.split?3.185:branch(v)+fork.half
+}
 export function wanSpace(p,r){
- const [x,v]=wanLocal(p);
- if(v<-.24||v>wanyou.foot+r||Math.abs(x)>wanSide(v)+.22+r)return;
- return v>r+.43&&Math.abs(x)<wanSide(v)-.16-r
+ const [x,v]=wanLocal(p),u=Math.abs(x);
+ if(v<-.26||v>fork.end+r||u>wanSide(v)+.202+r)return;
+ if(v>fork.split-r-.128){
+  const b=branch(v),clear=r+.122;
+  if(u<b-fork.half-clear&&v>fork.split+clear)return;
+  return Math.abs(u-b)<fork.half-clear
+ }
+ if(v<fork.merge+r+.13)return v>.43+r&&u<wanyou.width/2-.129-r;
+ return u<3.053-r
+}
+export function wanRise(v,steps=false){
+ const {rise,top}=wanyou;
+ if(v<top)return rise;
+ if(v<=fork.merge){
+  const u=(fork.merge-v)/(fork.merge-top);
+  return fork.mid+(rise-fork.mid)*(steps?Math.ceil(u*fork.upperSteps)/fork.upperSteps:u)
+ }
+ if(v<=fork.split)return fork.mid;
+ const u=Math.max(0,(fork.end-v)/(fork.end-fork.split));
+ return fork.mid*(steps?Math.ceil(u*fork.lowerSteps)/fork.lowerSteps:u)
 }
 export function wanHeight(p,steps=false){
  const [x,v]=wanLocal(p);
- if(v<0||v>wanyou.foot||Math.abs(x)>wanSide(v))return 0;
- const t=Math.min(1,(wanyou.foot-v)/wanyou.run);
- return wanyou.rise*(steps?Math.ceil(t*wanyou.steps)/wanyou.steps:t)
+ if(v<0||v>fork.end||Math.abs(x)>wanSide(v)||v>fork.split&&Math.abs(x)<branch(v)-fork.half)return 0;
+ return wanRise(v,steps)
 }
 const c=Math.cos(az),s=Math.sin(az);
 export const entranceHalf=1.09;

@@ -6,6 +6,8 @@ import {dormRenderLayer} from './xin3-kit.js'
 import {insideMarket} from './market-plan.js'
 import {xin} from './places.js'
 import {insideDorm} from './xin3-plan.js'
+import {inFood} from './food-plan.js'
+import {inArcade} from './stand-plan.js'
 import {inHall} from './hall.js'
 import {inGui} from './gui.js'
 import {studentBytes} from './bundles.js'
@@ -117,7 +119,7 @@ export function student(scene,actor){
    const state=drive.update({x:point[0],y:point[1],speed,yaw:facing,dt:h,reverse:motor?.reverse,lead:motor?.lead||0,slope,stance})
    previous=point
    const night=hemi?.intensity<.91
-   const inside=step<-.73||insideDorm(point)||inHall(point)||inGui(point)||point[0]<-297&&point[0]>-351&&insideMarket(...xin.store.local(point))
+   const inside=step<-.73||insideDorm(point)||inFood(point)||inArcade(point)||inHall(point)||inGui(point)||point[0]<-297&&point[0]>-351&&insideMarket(...xin.store.local(point))
    // Ease the bounce at a threshold. A one-frame change is especially
    // visible in the dark when walking back and forth across a doorway.
    const bounce=night?(inside?.64:.33):inside?.15:.041

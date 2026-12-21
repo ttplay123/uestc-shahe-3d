@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {grade} from './field-plan.js';
 import {data,basis} from './places.js';
 
 // One shared surface for the ten 28 × 15 m courts. The blue run-off is part of the terrain.
@@ -37,10 +38,10 @@ export function basketball(scene,{createTexture,pick,grain}){
  let idx=0;
  return {
    court([x,y],az){
-     surface.setMatrixAt(idx++,new T.Matrix4().makeRotationY(az).setPosition(x,.024,-y))
+     surface.setMatrixAt(idx++,new T.Matrix4().makeRotationY(az).setPosition(x,grade+.033,-y))
    },
    net([x,y]){
-     const point=(i,j)=>[x+(.229-.019*j)*Math.cos(Math.PI*i/12),3.035-j*.067,-y+(.229-.019*j)*Math.sin(Math.PI*i/12)];
+     const point=(i,j)=>[x+(.229-.019*j)*Math.cos(Math.PI*i/12),grade+3.035-j*.067,-y+(.229-.019*j)*Math.sin(Math.PI*i/12)];
      for(let j=0;j<6;j++)for(let i=j%2;i<24;i+=2){
        for(const d of [-1,1])hoopNet.push(...point(i,j),...point(i+d,j+1))
      }
@@ -88,9 +89,7 @@ export function sports(scene,{plane,segment,netFrames,posts,createTexture,pick})
      q(s*x,0,2.045,.12,.13,3.13,white);
      q(s*(x+1.04),0,2.016,.08,.08,3.1,white);
      netFrames.push([f(s*(x+1.06),0),az+Math.PI/2,3,1.97,1.05]);
-     for(let j=-2;j<=2;j++)q(s*21.6,j*4.52,2.27,.093,4.54,.09,turf,posts);
-     q(s*21.6,0,4.51,.078,.078,18.15,turf);
-     wirePanels.push([f(s*21.6,0),az+Math.PI/2,18.12,4.41,2.32])
+
    }
  }
  for(const {center,az} of data.edits.courts){
@@ -117,8 +116,9 @@ export function sports(scene,{plane,segment,netFrames,posts,createTexture,pick})
        wirePanels.push([f(9*s,5*v),az,2,1,3.5],[f(3.47*s,5*v),az,5.12,3,1.54])
      }
    }
-   q(0,0,.995,.05,.063,10.04,white);
-   netFrames.push([f(0,0),az+Math.PI/2,9.99,.925,.532])
+   q(0,0,.995,.05,.063,8.54,white);
+   for(const s of [-1,1])q(0,4.24*s,.511,.074,.98,.074,metal);
+   netFrames.push([f(0,0),az+Math.PI/2,8.54,.925,.532])
  }
  function sheets(panels,mat,key){
    const mesh=new T.InstancedMesh(new T.PlaneGeometry(),mat,panels.length);

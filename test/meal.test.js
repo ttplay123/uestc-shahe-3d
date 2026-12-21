@@ -125,7 +125,8 @@ test('Court rails, garage, bus, bikes, street fixtures and stalls have solid foo
  for(const p of [...objects,...mirrors,...hoops,garageAt(0,-2),street(...bus)]){
    assert.equal(canWalk(p),false,JSON.stringify(hallLocal(p)))
  }
- for(const x of [78,79.5])assert.ok(canWalk(street(x,-136.23)));
- assert.ok(canWalk(street(38.85,-104.6)));
+ // The old shortcuts through the southern and eastern court rails are fenced.
+ for(const x of [78,79.5])assert.ok(!canWalk(street(x,-136.23)));
+ assert.ok(!canWalk(street(38.85,-104.6)));
  assert.ok(!canWalk(street(38.85,-108)))
 });

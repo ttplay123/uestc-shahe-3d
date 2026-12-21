@@ -1,3 +1,6 @@
+import {campusVisibility,viewTest} from './campus-visibility.js';
+import {fieldHeight,sportAt} from './field-plan.js';
+import {garageCutaway} from './garage-layout.js';
 import * as T from 'three';
 import {Line2} from 'three/examples/jsm/lines/Line2.js';
 import {LineGeometry} from 'three/examples/jsm/lines/LineGeometry.js';
@@ -140,6 +143,7 @@ export async function world(canvas,low,images,camera,loading){
     'diffuseColor*=mix(texture2D(map,vMapUv),texture2D(detailMap,m/detailSpan+.5),core);',
     cutawayShader(),
     pitShader(),
+    garageCutaway(),
     'float tile=texture2D(grainMap,m*.11).r;',
     'float roughnessScale=1.-smoothstep(20.,170.,-vViewPosition.z);',
     'diffuseColor.rgb*=mix(1.,tile*1.05,roughnessScale);',
@@ -208,9 +212,11 @@ export async function world(canvas,low,images,camera,loading){
  setTime(0);
  const isolated=marketVisibility(),enclosed=dormVisibility(),housing=xinyuanOcclusion(scene,eye=>westScreens(eye)??southSight(eye));
  for(const light of [hemi,sun]){light.layers.enable(shopLayer);light.layers.enable(dormRenderLayer)}
+ const campusView=campusVisibility(scene);
+ let shadowFlush=false;
  function render(camera){
    camera.layers.enable(1);
-   urban(camera);ginkgo(camera);built.update?.(camera);
+   built.update?.(camera);
    // A nearby, stable cube map keeps the entrances readable even on a
    // direct link. Hysteresis prevents a new capture on every step.
    const distance=camera.position.distanceToSquared(westFocus);
@@ -239,7 +245,19 @@ export async function world(canvas,low,images,camera,loading){
    for(const line of pathway.children)if(line.material.dashed){
      line.material.dashSize=size*8;line.material.gapSize=size*4;
    }
-   if(capture&&camera.position.distanceToSquared(probe.position)<145**2){
+   const probeDue=capture&&camera.position.distanceToSquared(probe.position)<145**2;
+   // WebGLRenderer advances its frame counter between projection and
+   // WebGLShadowMap. The next projection can therefore see an instance
+   // buffer marked as already uploaded by the previous shadow pass.
+   // Preserve both count and order for that one draw. A cube probe has
+   // already rendered five more faces after the initial shadow update.
+   const refresh=probeDue||renderer.shadowMap.needsUpdate;
+   const full=refresh||shadowFlush;
+   const test=full?null:viewTest(camera);
+   if(refresh||!shadowFlush){urban(camera,test);ginkgo(camera,test)}
+   shadowFlush=renderer.shadowMap.needsUpdate&&!probeDue;
+   if(full)campusView.apply(null);
+   if(probeDue){
      capture=false;
      const path=pathway.visible;pathway.visible=false;
      sky.position.copy(probe.position);
@@ -259,12 +277,13 @@ export async function world(canvas,low,images,camera,loading){
      if(!renderer.shadowMap.needsUpdate){
        if(isolated(camera))camera.layers.set(shopLayer);
        else if(enclosed(camera))camera.layers.set(dormRenderLayer);
-       else housing.conceal(camera.position)
+       else housing.conceal(camera.position);
+       if(test)campusView.apply(test)
      }
      renderer.render(scene,camera)
    }finally{
      camera.layers.mask=normal;
-     housing.restore()
+     campusView.restore();housing.restore()
    }
  }
  function pick(camera,x,y){
@@ -285,7 +304,7 @@ export async function world(canvas,low,images,camera,loading){
    if(data.grounds.some(([k,poly])=>k==='basketball'&&contains(q,poly[0])))return 'S02';
    const pitch=data.edits.pitches.find(p=>contains(q,p.ring));
    if(pitch)return pitch.id;
-   if(data.grounds.some(([k,poly])=>k==='padel'&&contains(q,poly[0])))return 'S06';
+   const sport=sportAt(q);if(sport)return sport;
    return Object.values(places).filter(p=>!p.b).map(p=>[p.id,Math.hypot(v.x-p.xy[0],v.z+p.xy[1])]).sort((a,b)=>a[1]-b[1]).find(([id,l])=>l<({S01:49,S02:29,Y00:16,G00:12,Y01:21,B00:35}[id]||10))?.[0]||null;
  }
  const highlight=new T.Group(),pathway=new T.Group();scene.add(highlight,pathway);
@@ -302,7 +321,7 @@ export async function world(canvas,low,images,camera,loading){
    }
    // Roof outlines float above stepped and curved facades. The selected
    // label, entrance marker and active route still identify each building.
-   if(place.b&&!['A47','A51','A54','A62','A66'].includes(place.id)){
+   if(place.b&&!['A47','A51','A54','A62','A66','A12','A15','A21','A23','A27','A33','A38','A44'].includes(place.id)){
      const parts=place.id==='B16'?xin.staffParts:place.b.rings.map(([ring])=>({ring}));
      for(const {ring,levels} of parts){
        const h=levels?height(place.b,levels)+.22:topOf(place.b)+1;
@@ -322,7 +341,7 @@ export async function world(canvas,low,images,camera,loading){
      else strips.at(-1).points.push(s.to)
    }
    for(const {key,points}of strips)for(const edge of [true,false]){
-     const geom=new LineGeometry().setPositions(points.flatMap(([x,y])=>[x,.4+Math.max(0,walkHeight([x,y])),-y]));
+     const geom=new LineGeometry().setPositions(points.flatMap(([x,y])=>[x,.4+Math.max(fieldHeight([x,y]),walkHeight([x,y])),-y]));
      const color=edge?'#ffffff':key==='bridge'?'#087c88':key==='tunnel'?'#c56d1b':key==='gap'?'#009677':'#076fe7';
      const mat=new LineMaterial({color,linewidth:edge?7.7:4.7,dashed:!edge&&key!=='normal'&&key!=='bridge',transparent:true,depthTest:false,depthWrite:false,fog:false});
      const line=new Line2(geom,mat);line.computeLineDistances();line.renderOrder=edge?4:5;pathway.add(line)

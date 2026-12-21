@@ -1,3 +1,4 @@
+import {north} from '../src/places.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {places,list,data,d2,match,itinerary,panoramaUrl,topOf,basis,xin} from '../src/places.js';
@@ -34,7 +35,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,90);
+  assert.equal(list.length,92);
   assert.equal(match('体育馆侧门')[0].id,'G05');
   assert.equal(match('眺望台')[0].id,'B04');
   assert.equal(match('阳光餐厅右侧门')[0].id,'L14');
@@ -69,9 +70,13 @@ test('Four mapped pitches stay separate, with the running track and both norther
     assert.equal(fields.filter(f=>contains(field.center,f.ring)).length,1);
     assert.ok(canWalk(places[field.id].entry));
     const end=places[field.id].entry;
-    const southMid=field.ring[1].map((n,i)=>(n+field.ring[2][i])/2);
-    assert.ok(Math.abs(d2(end,southMid)-19)<1);
-    assert.deepEqual(routeFrom('G00',field.id,true).points.at(-1),end);
+    assert.ok(contains(end,field.ring));
+    const walk=routeFrom('G00',field.id);
+    assert.equal(walk.points.at(-1),end);
+    assert.ok(walk.points.includes(data.network.nodes[north.gateNodes.F]));
+    const mapped=routeFrom('G00',field.id,true);
+    assert.equal(mapped.points.at(-1),data.network.nodes[north.recorded[field.id]]);
+    assert.ok(mapped.altered&&!mapped.segments.some(s=>s.infer));
     if(i)assert.ok(fields[i-1].center[0]<field.center[0]);
     assert.ok(field.center[1]<0);
     assert.ok(d2(field.ring[0],field.ring[1])>43);
@@ -79,7 +84,8 @@ test('Four mapped pitches stay separate, with the running track and both norther
   }
   for(const c of data.edits.courts){
     assert.ok(c.center[1]>160);
-    assert.ok(canWalk(c.center));
+    assert.ok(!canWalk(c.center)); // net down the middle
+    for(const x of [-4,4])assert.ok(canWalk(basis(c.center,c.az)(x,0)));
     assert.ok(!canWalk(basis(c.center,c.az)(10,0)));
     assert.ok(canWalk(basis(c.center,c.az)(0,5)))
   }

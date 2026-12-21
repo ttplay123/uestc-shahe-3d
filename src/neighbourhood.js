@@ -4,6 +4,7 @@ import {planters} from './crossings.js';
 export function serviceFronts({plane,label,posts,lobby,glowing,hitBox}){
  const cream='#f8e6b8',trim='#d5ba81',paper='#f7f4ec',ink='#254043';
  for(const site of data.edits.services){
+   if(site.id==='L09')continue;
    const {id,az,center,width:w,depth}=site;
    const f=plane(center,az),p=basis(center,az),printer=id==='L10',xin=id==='A14';
    if(id==='L12'){
@@ -11,13 +12,9 @@ export function serviceFronts({plane,label,posts,lobby,glowing,hitBox}){
      continue
    }
    const z=printer?depth*.5:.41;
-   const shade=printer?'#23596a':xin?'#146559':'#9e3826';
+   const shade=printer?'#b14f29':xin?'#146559':'#9e3826';
    if(printer){
      f(0,0,2.08,w,4.16,depth,'#e0d5bd');
-     f(0,z+3.37,.013,w+1.8,.05,7.07,'#b4ac9e');
-     for(let i=-10;i<=10;i++)for(let j=0;j<5;j++){
-       f(i*1.49,z+.73+j*1.39,.04,1.472,.013,1.37,(i+j)%3?'#c8c1b5':'#c1bcb1')
-     }
      for(const {u:x,v,w:pw,d} of planters){
 
        f(x,v,.34,pw-.08,.66,d-.08,'#998776');
@@ -26,8 +23,14 @@ export function serviceFronts({plane,label,posts,lobby,glowing,hitBox}){
        for(let k=-4;k<=4;k++)f(x,v+k*.28,1.03,.52,.3+(k%2)*.05,.43,'#6a7d47',posts)
      }
      f(0,0,4.27,w+.44,.31,depth+.42,'#9d9b90');
-     f(0,0,4.47,w+.56,.14,depth+.53,'#eeeade');
-     f(0,0,4.57,w-.43,.14,depth-.45,'#b1afa2');
+     f(0,0,4.47,w+.56,.14,depth+.53,'#284359');
+     f(0,z+.76,3.989,w+.79,.258,1.8,'#234668');
+     for(let j=-30;j<=30;j++)f(j*w/61,z+.76,4.131,.06,.072,1.81,'#52738a');
+     for(const s of [-1,1]){
+       f(s*(w/2+.11),0,4.11,.67,.23,depth+1.36,'#294a64');
+       f(s*(w/2+.14),z+.34,1.95,.2,3.9,.19,'#355977')
+     }
+     f(0,0,4.57,w-.43,.14,depth-.45,'#50728a');
      for(const u of [-10.2,-8.6,8.6,10.2]){
        f(u,-3.88,4.98,1.4,.72,1.52,'#cccfc8');
        for(let j=-3;j<=3;j++)f(u+j*.155,-3.88,5.35,.083,.05,1.36,'#777e7b')

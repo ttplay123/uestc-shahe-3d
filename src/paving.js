@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
 
-const facings={grass:[9.6,'#808555'],court:[3.2,'#403934'],asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
+const facings={grass:[9.6,'#808555'],court:[3.2,'#403934'],asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],garden:[2.4,'#9d776b'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
 function pavingMap(type){
  const [size,bg]=facings[type],rand=prng(5395+type.length);
  const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
@@ -55,6 +55,13 @@ function pavingMap(type){
        c.fillStyle='#ffefd030';c.fillRect(-.096,offset-.047,.192,.005)
      }
      c.restore()
+   }
+ }else if(type==='garden'){
+   for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+     const x=i*.3,z=j*.3,v=rand();
+     c.fillStyle=v<.22?'#be8e7d':v<.55?'#c19283':v<.74?'#b88b7e':'#c39785';
+     c.fillRect(x+.002,z+.002,.296,.296);
+     c.fillStyle='#ffe9c855';c.fillRect(x+.004,z+.002,.291,.004)
    }
  }else if(type==='terracotta'){
    for(let i=0;i<8;i++)for(let j=0;j<8;j++){

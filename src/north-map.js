@@ -1,0 +1,187 @@
+import {data} from './places.js';
+import {st,gates,frame,courtFrame} from './north-grid.js';
+import {northSurfaces} from './north-surface-plan.js';
+import {track,netLine,laneGeometry,plateau,tables,frames,exercise,fences,
+        ramps,poolWall,poolRings,pitchTurf,pitchWalk,pitchDoors} from './field-plan.js';
+import {carParks} from './garage-layout.js';
+import {sections,run,aisle,top,flights,walkPads} from './stand-plan.js';
+import {gymFlights,sideReaders,smallDoor,rearGym} from './gym-plan.js';
+import {sideGate} from './west-layout.js';
+import {food,fittings,foodStairs,room,turnStair,serviceAnnex,serviceBridge,fengDoor} from './food-plan.js';
+import {northFences} from './north-land-plan.js';
+import {hallDoors} from './badminton.js';
+import {third,software,gymPorch} from './academic-plan.js';
+
+// The old survey treats roofs above paths as closed buildings. Draw the
+// actual ramps, access lanes and grandstand instead of the roof outlines.
+export const replacedFootprints=new Set(['A16','A23','A31','A32','A34','A36','A37','A40','A42','A43','A45','A46']);
+const tones={asphalt:'#cdd2cd',slabs:'#efede1',plaza:'#f1eada',garden:'#e4bba2',
+ beds:'#88a975',brick:'#dbb29e',concrete:'#dedbcf',grass:'#b4cca1'};
+const fieldSet=data.grounds.filter(([kind])=>['basketball','tennis','padel','swimming_pool'].includes(kind));
+const rect=(at,x,z,X,Z)=>[at(x,z),at(X,z),at(X,Z),at(x,Z)];
+const active='#026c5a',rail='#526d63',chalk='#fffef3',step='#b2986c';
+const {radius,bend,trackWidth,footballHalfWidth:D}=laneGeometry;
+function loop(r){
+ const pts=[];
+ for(const s of [1,-1])for(let i=0;i<=38;i++){
+   const a=Math.PI*(i/38-.5);
+   pts.push(track.at(s*(bend+r*Math.cos(a)),s*r*Math.sin(a)))
+ }
+ return pts
+}
+const trackEdge=loop(radius+trackWidth),grass=loop(radius),lanes=Array.from({length:7},(_,i)=>loop(radius+(i+1)*1.218));
+// Compute linework once. Keep the overview legible, then add centre
+// lines, keys and service boxes when each court is large enough.
+const stripes=[],details=[];
+function mark(at,l,w){
+ stripes.push(rect(at,-l,-w,l,w),[at(0,-w),at(0,w)])
+}
+function circle(at,r){
+ return Array.from({length:20},(_,i)=>at(r*Math.cos(i*Math.PI/10),r*Math.sin(i*Math.PI/10)))
+}
+for(const [kind,[rim]] of fieldSet){
+ if(kind!=='basketball'&&kind!=='tennis')continue;
+ const {at,length}=courtFrame(rim);
+ if(length>45)continue;
+ if(kind==='basketball'){
+   mark(at,14,7.5);
+   details.push(circle(at,1.8));
+   for(const d of [-1,1])details.push(rect(at,d*8.2,-2.45,d*14,2.45))
+ }else{
+   mark(at,11.885,5.485);
+   details.push(rect(at,-11.885,-4.115,11.885,4.115),rect(at,-6.4,-4.115,6.4,4.115),[at(-6.4,0),at(6.4,0)])
+ }
+}
+for(const {at} of frames){
+ mark(at,10,5);
+ details.push(rect(at,-6.95,-5,6.95,5),[at(-6.95,0),at(6.95,0)])
+}
+for(const {center,az,westIndex} of data.edits.pitches){
+ const {at}=frame(center,az);
+ mark(at,19.2,westIndex===1?8.5:8.85);
+ stripes.push(circle(at,3));
+ for(const d of [-1,1])details.push(rect(at,d*19.2,-1.5,d*20.25,1.5))
+}
+export const fittingTint=kind=>({
+ kitchen:'#f0c588',fridge:'#84b7c4',counter:'#ac6f3b',stool:'#dec3a0',table:'#b67f56',
+ cornerBooth:'#7b9d90',booth:'#7b9d90',water:'#629ab6',wall:'#be935e'
+})[kind]||'#807f77';
+
+export function mapGround(polygon,s,small,id){
+ if(!small&&s>.4){
+   for(const [k,polys] of Object.entries(northSurfaces))for(const poly of polys)polygon(poly,tones[k]);
+ }
+ polygon([plateau],'#deded2');
+ polygon([pitchTurf],'#aac696');
+ polygon([poolWall],'#e0ded3');
+ polygon([trackEdge],'#b96852');
+ polygon([grass],id==='S01'?'#549360':'#89b66d');
+ if(s>1.15){
+   const L=netLine;
+   polygon([rect(track.at,-L,-D,L,D)],null, chalk,.92/s);
+   polygon([[track.at(0,D),track.at(0,-D)]],null,chalk,.83/s);
+   polygon([Array.from({length:28},(_,i)=>track.at(9.15*Math.cos(i*Math.PI/14),9.15*Math.sin(i*Math.PI/14)))],null,chalk,.78/s);
+   for(const d of [-1,1]){
+     polygon([rect(track.at,L*d,-20.1,(L-16.5)*d,20.1)],null,chalk,.75/s);
+     polygon([rect(track.at,L*d,-9.16,(L-5.5)*d,9.16)],null,chalk,.75/s)
+   }
+   if(s>2.25)for(const ring of lanes)polygon([ring],null,'#ebc2a8',.63/s)
+ }
+ for(const [kind,rings] of fieldSet){
+   const [key,tint]=kind==='basketball'?['S02','#5b9fcc']:kind==='swimming_pool'?['S03','#67b8c6']:
+     kind==='tennis'?['S04','#519c93']:['S06','#3978a7'];
+   polygon(rings,id===key?active:tint,chalk,.83/s)
+ }
+ for(const p of data.edits.pitches){
+   const selected=id===p.id||id==='S05';
+   polygon([p.ring],selected?'#418562':'#75a06b',selected?'#065d4b':chalk,(selected?1.9:.92)/s)
+ }
+ if(s>1.65&&!small){
+   for(const line of stripes)polygon([line],null,'#f8f8e9',.72/s);
+   if(s>2.62)for(const line of details)polygon([line],null,'#f9f7e8',.62/s)
+ }
+ polygon([pitchWalk],'#b5cfe5');
+ for(const {f,half,len} of ramps){
+   polygon([rect(f.at,-half,-len,half,0)],'#e1ad90',chalk,.57/s);
+   if(s>2)for(let i=0;i<Math.floor(len/2);i++){
+     const z=-(i+.5)*2;
+     polygon([[f.at(-half*.52,z-.36),f.at(0,z+.31),f.at(half*.52,z-.36)]],'#fff6e1')
+   }
+ }
+ if(s>1){
+   for(const {a,b,kind} of fences)polygon([[a,b]],null,kind==='stop'?'#9b553a':rail,(kind==='stop'?2.18:1.01)/s);
+   for(const {a,b} of northFences)polygon([[a,b]],null,'#929783',.75/s);
+   for(const f of tables)polygon([rect(f.at,-1.37,-.765,1.37,.765)],'#2476af',chalk,.45/s);
+   for(const {f,w,d} of exercise)polygon([rect(f.at,-w/2,-d/2,w/2,d/2)],'#82714d');
+   for(const {at,w,d} of poolRings){
+     for(let i=-3;i<=3;i++)polygon([[at(-w/2,i*d/8),at(w/2,i*d/8)]],null,'#caeaed',.63/s)
+   }
+   for(const {at} of frames)polygon([[at(0,-4.27),at(0,4.27)]],null,chalk,.72/s)
+ }
+ for(const {hole,f,width:w,len,booth} of carParks){
+   polygon([hole],'#849695','#536c66',.73/s);
+   polygon([rect(f.at,-w/2,-len,w/2,-len*.73)],'#647672');
+   if(booth)polygon([rect(f.at,booth[0]-1.24,booth[1]-1.35,booth[0]+1.24,booth[1]+1.35)],'#968e7a',chalk,.7/s);
+   if(s>1)for(const d of [-1,1]){
+     const x=w*.239*d;
+     polygon([[f.at(x-.74,-4-d),f.at(x,-4+d),f.at(x+.74,-4-d)]],chalk)
+   }
+ }
+}
+
+export function mapFeatures(polygon,s,small,id){
+ const fill=id==='A23'?active:'#cec6b4';
+ polygon([rect(st,.05,0,106,18.12)],fill,rail,.81/s);
+ for(const [x,z,X,Z] of walkPads)polygon([rect(st,x,z,X,Z)],'#f5eddb');
+ for(const [a,b,i,kind] of sections){
+   polygon([rect(st,a,aisle+run*i,b,top)],{blue:'#43749f',gold:'#d7a850',dark:'#724d68'}[kind])
+ }
+ if(s>1.88){
+   // The covered walk is underneath the last rows. Show it as a
+   // continuous passage to the rear exit without cutting the seat rows.
+   polygon([rect(st,-.7,11.47,34.83,11.98)],'#fff');
+   polygon([rect(st,31.28,11.77,35,18.14)],'#f9f5e9')
+ }
+ const stairs=(at,x,z,X,Z,across,n=7,color=step)=>{
+   polygon([rect(at,x,z,X,Z)],color,small?null:'#846f4e',.48/s);
+   if(s>2.14)for(let j=1;j<n;j++){
+     const v=z+(Z-z)*j/n,u=x+(X-x)*j/n;
+     polygon([across?[at(u,z),at(u,Z)]:[at(x,v),at(X,v)]],null,'#fff3d7',.58/s)
+   }
+ };
+ for(const {x,t,X,T,along} of flights)stairs(st,x,t,X,T,along);
+ for(const {f,s:dir,base,top,end,edge,width} of gymFlights){
+   stairs(f.at,dir*base,edge-width,dir*top,edge,true,10);
+   polygon([rect(f.at,dir*top,.6,dir*end,edge)],'#d6c5a4',rail,.62/s)
+ }
+ polygon([rect(serviceAnnex.at,-4.13,-4.205,4.13,4.205)],'#c7b790',rail,.61/s);
+ stairs(fengDoor.at,-8.85,.4,8.85,2.11,false,3);
+ if(s>2)polygon([rect(serviceBridge.at,-1.31,0,1.31,6.89)],'#99bcc2','#338297',.62/s);
+ for(const {f,width:w,a,b,end} of foodStairs){
+   const tint=f===turnStair?'#e3b94e':'#477c9e';
+   stairs(f.at,-w,a,0,b,false,9,tint);stairs(f.at,0,a,w,b,false,9,tint);
+   polygon([rect(f.at,-w,b,w,end)],tint)
+ }
+ if(s<=.72)return;
+ const opening=(at,x,z,r=1.5,forward=1)=>{
+   polygon([[at(x-r,z),at(x+r,z)]],null,chalk,.73+1.23/s);
+   const d=Math.max(1.4,2.9/s);
+   const t=z+forward*(.18+.7/s);
+   polygon([[at(x-d*.66,t+d*forward),at(x+d*.66,t+d*forward),at(x,t)]],active,chalk,.81/s)
+ };
+ for(const g of Object.values(gates))opening(g.at,0,0,g.half,-1);
+ if(s>1.27){
+   for(const f of pitchDoors)opening(f.at,0,0,1.11,1);
+   for(const {side,door} of hallDoors)opening(side.at,door,.17,1.96);
+   opening(gymPorch.at,0,1.35,2.77);
+   opening(rearGym.at,smallDoor,1.33,1.61);
+   opening(software.at,0,1.23,3.11);
+   opening(third.at,0,.24,3.08);
+   for(const x of sideReaders)polygon([rect(sideGate.at,x-.14,-.832,x+.14,.832)],'#2d4357')
+ }
+ if(s>2.14){
+   polygon([rect(food.at,0,-room.d/2,room.w,room.d/2)],'#fff8ec',id==='L09'?active:'#9c764a',1.18/s);
+   for(const {x,z,w,d,kind} of fittings)polygon([rect(food.at,x-w/2,z-d/2,x+w/2,z+d/2)],fittingTint(kind));
+   opening((u,v)=>food.at(v,room.entry-u),0,room.w,room.half)
+ }
+}

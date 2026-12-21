@@ -29,7 +29,8 @@ const east=data.edits.gates.find(g=>g.id==='G02'),at=basis(east.center,east.az);
 // existing parapets, leaving the whole flight and its camera envelope open.
 line([main(left[0],left[2]),...ring.slice(0,5),tunnelWorld(1.1,-portal.wall)]);
 line([tunnelWorld(15.68,portal.wall),...ring.slice(7,12),west.at(...workFence[3])]);
-line([...ring.slice(23,59),at(-3.59,-.18)]);
+line(ring.slice(23,27),'gardenWall');
+line([...ring.slice(26,59),at(-3.59,-.18)]);
 line([at(4.73,-1.54),...ring.slice(60,73),main(secondGate.r,78.5),main(secondGate.r,secondGate.z)]);
 line([main(secondGate.l,secondGate.z),main(secondGate.l,right[2])]);
 line([main(secondGate.l,secondGate.z),main(secondGate.r,secondGate.z)],'closed');
@@ -61,6 +62,18 @@ export function buildCampusRails({draw,stone,tiny,low,glowing,hitBox}){
  const iron='#314641',rim='#50615c';
  for(const {f,kind,length,half} of campusRails){
    const q=draw(f);
+   if(kind==='gardenWall'){
+     q(0,0,1.35,length+.042,2.71,.182,'#e0ddd5',stone);
+     q(0,0,2.738,length+.051,.094,.244,'#b0aca6',stone);
+     q(0,0,.154,length,.29,.208,'#b5b2a9',stone);
+     const n=Math.ceil(length/4.06);
+     for(let j=0;j<=n;j++){
+       const x=j*length/n-half;
+       q(x,0,1.377,.294,2.78,.304,'#e0ddd4',stone);
+       q(x,0,2.807,.395,.102,.386,'#aaa9a2')
+     }
+     continue
+   }
    if(kind==='low'){
      for(const h of [.24,.84,.966])q(0,0,h,length,.053,.072,rim);
      const n=Math.ceil(length/1.68);

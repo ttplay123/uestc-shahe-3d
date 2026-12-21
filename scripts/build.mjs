@@ -45,6 +45,10 @@ const samples={name:'preview-textures',setup(b){
 }};
 // Bake polygon cuts once. No clipping library or field calculations on a phone.
 const paving={name:'campus-surfaces',setup(build){
+ build.onLoad({filter:/[\\/]north-surface-plan\.js$/},async()=>{
+   const {northSurfaces}=await import('../src/north-surface-plan.js');
+   return {contents:'export const northSurfaces='+JSON.stringify(northSurfaces)}
+ })
  build.onLoad({filter:/[\\/]south-surface-plan\.js$/},async()=>{
    const {southSurfaces}=await import('../src/south-surface-plan.js');
    return {contents:'export const southSurfaces='+JSON.stringify(southSurfaces)}

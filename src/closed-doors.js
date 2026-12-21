@@ -1,3 +1,9 @@
+import {hallDoors} from './badminton.js';
+import {third,software,gymPorch} from './academic-plan.js';
+import {gymFace} from './west-layout.js';
+import {gymRise,gymFlights,rearGym,smallDoor} from './gym-plan.js';
+import {site as mapped,st,stand} from './north-grid.js';
+import {turnStair,escalator,serviceSide} from './food-plan.js';
 import {mainDoors,porchSides} from './south-layout.js';
 import {south,basis,angle,main,data,places,d2,xin} from './places.js';
 import {canWalk} from './routes.js';
@@ -25,6 +31,13 @@ for(const {id,origin,az,w} of porticos){
  const panes=Math.max(4,Math.round(w/2.7)*2);
  entrance(id,at(0,.44),az,1.8*w/panes)
 }
+for(const {side,door} of hallDoors)entrance('A21',side.at(door,.204),side.az,4.12);
+entrance('A44',third.at(0,.268),third.az,3.67);
+entrance('A27',software.at(0,1.25),software.az,4.32,'科技实验大楼');
+entrance('A38',gymPorch.at(0,1.27),gymPorch.az,5.78,'体育馆侧门',.306);
+entrance('A38',gymFace.at(1,.74),gymFace.az,5.48);
+entrance('A38',rearGym.at(smallDoor,1.3),rearGym.az,2.76,'体育馆后门',.56);
+for(const {f,landing} of gymFlights)entrance('A38',f.at(landing,1),f.az,3.05,'体育馆二层',gymRise);
 entrance('A54',south.first.at(0,-3.39),south.first.az,8.61);
 entrance('A47',south.front.at(0,.21),south.front.az,6.12);
 for(const f of south.arcades)entrance('A47',f.at(0,.27),f.az,f.width-.73,'二教 · '+f.side+'侧通道');
@@ -32,6 +45,12 @@ for(const x of mainDoors)entrance('A51',main(x,1.69),angle,x===0?5.55:2.38);
 for(const f of porchSides)entrance('A51',f.at(0,.46),f.az,2.51,'主楼侧门');
 entrance('A58',sitePoint(sideDoor.x+.448,sideDoor.z),site.az+Math.PI/2,4.1,'图书馆侧门');
 entrance('L05',dining(stair.u,1.49),stair.az,2.45,places.L05.name,stair.rise);
+entrance('A12',mapped(155,126.41),angle,5.87,'风华餐厅',.396);
+entrance('A12',serviceSide.at(-16.16,1.26),serviceSide.az,2.81,'风华餐厅后勤通道');
+entrance('L13',escalator.at(0,.28),escalator.az,2.72,'风华二楼',4.72);
+entrance('A15',turnStair.at(1.33,.32),turnStair.az,2.32,'阳光餐厅二楼',4.72);
+for(const [x,name] of [[12.7,'男卫生间'],[24.8,'女卫生间']])entrance('A23',st(x,8.62),stand.az+Math.PI,2.15,'看台下 · '+name);
+entrance('A23',st(35.45,14.8),stand.az-Math.PI/2,4.8,'健身俱乐部');
 entrance('L13',wanPoint(0,.43),wanyou.az,2.97,places.L13.name,wanyou.rise);
 for(const r of washrooms)entrance(r.name,basis(r.center,r.az)(0,stepDepth),r.az,washWidth,r.name);
 const {serviceYard,facade}=xin.guiFront;
@@ -47,6 +66,7 @@ for(const {id,center,az,width,depth,door} of data.edits.shops){
  entrance(id,basis(center,az)(u,depth/2+(drinks?.89:.38)),az,drinks?1.87:id==='L06'?1.02:1.65)
 }
 for(const {id,center,az,depth} of data.edits.services){
+ if(id==='L09')continue;
  const v=id==='L10'?depth/2+.24:id==='L12'?.42:.92;
  entrance(id,basis(center,az)(0,v),az,id==='L12'?2.32:2.72)
 }

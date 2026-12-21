@@ -1,3 +1,8 @@
+import {academicLevel} from './academic-plan.js';
+import {gymHeight,gymCeiling} from './gym-plan.js';
+import {food,foodLevel,inFood,foodStairLevel,foodCeiling,escalator} from './food-plan.js';
+import {standLayer,standSurface,standHeight,standCeiling,inArcade} from './stand-plan.js';
+import {fieldHeight} from './field-plan.js';
 import {southCeiling,southLevel} from './south-layout.js';
 import {westCeiling,gateSlide} from './west-layout.js';
 import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
@@ -37,9 +42,9 @@ export function steering(){return makeMotor(advance)}
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
 export function footLevel(p){
- const inside=dormHeight(p,true);
+ const inside=standHeight(p,true)??dormHeight(p,true)??(fieldHeight(p)||undefined);
  if(inside!==undefined)return inside;
- const exterior=wanHeight(p,true);
+ const exterior=gymHeight(p,true)||academicLevel(p,false)||foodLevel(p,true)||foodStairLevel(p,true)||wanHeight(p,true);
  if(exterior)return exterior;
  const [x,v]=localStair(p);
  if(Math.abs(x)<stair.width/2&&v>=0&&v<=stair.foot){
@@ -56,8 +61,8 @@ export function footLevel(p){
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
  return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||southLevel(p,true)||entryLevel(porch)||walkHeight(p))
 }
-export const groundLevel=p=>dormHeight(p)??(xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
-const nextSurface=(p,h)=>dormSurface(p,h)??travelSurface(p,h);
+export const groundLevel=p=>standHeight(p)??dormHeight(p)??(fieldHeight(p)||gymHeight(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
+const nextSurface=(p,h)=>standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h);
 
 // In an aisle the opposite wall can be just a few centimetres away.
 // A ring of probes there measures both walls. Instead resolve contact
@@ -66,6 +71,7 @@ const nextSurface=(p,h)=>dormSurface(p,h)??travelSurface(p,h);
 function indoorAxis(p){
  if(insideDorm(p))return xin.home.az;
  if(p[0]<-297&&p[0]>-351&&insideMarket(...xin.store.local(p)))return xin.store.az;
+ if(inFood(p))return food.az;
  if(inHall(p))return rear.az;
  if(inGui(p))return gui.axis
 }
@@ -144,12 +150,14 @@ export function advance(start,theta,forward,side,dt,running){
  }
  return p
 }
-const roofs=data.buildings.filter(b=>b.kind==='roof'&&!['A55','A48','A65','A53','A56'].includes(b.id)).map(b=>({
+const roofs=data.buildings.filter(b=>b.kind==='roof'&&!['A55','A48','A65','A53','A56','A16','A43','A31','A32','A34','A36','A37','A40','A42','A45','A46'].includes(b.id)).map(b=>({
  bounds:b.rings.map(r=>r[0]),limit:height(b)-.68
 }));
 export function cameraCeiling(p){
- const cap3=dormCeiling(p);
+ const cap3=gymCeiling(p)??foodCeiling(p)??standCeiling(p)??dormCeiling(p);
  if(cap3!==undefined)return cap3;
+ const [ex,ez]=escalator.local(p);
+ if(Math.abs(ex)<1.76&&ez>0&&ez<13.76)return foodStairLevel(p)+2.29;
  if(p[2]===pavementLayer)return underside(p);
  if(inCovered(p))return 2.91;
  const [sx,sv]=localStair(p);
@@ -208,8 +216,10 @@ export function followCamera(position,theta,pitch,extension=reach,stance,previou
  const liftBody=(stance?.lift||0)-(stance?.drop||0);
  const eye=level+1.29+liftBody*.74;
  const dorm=insideDorm(position),stairs=dorm?stairWeight(position):0;
- const entry=dormApproach(position),shop=marketApproach(position);
- const inside=Math.max(entry,shop);
+ const entry=dormApproach(position),shop=inFood(position)?1:marketApproach(position);
+ const terrace=position[2]===standLayer||inArcade(position);
+ const inside=Math.max(entry,shop,terrace?.68:0);
+ if(terrace)desired=3.06;
  if(entry)desired=Math.min(desired,reach+(armLength(position)-reach)*entry);
  if(shop)desired=Math.min(desired,reach+(2.48-reach)*shop);
  const overhead=entry?cameraCeiling(position):Infinity;

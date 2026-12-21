@@ -1,3 +1,5 @@
+import {third,software} from './academic-plan.js';
+import {site as mapped,st} from './north-grid.js';
 import {west,sideGate} from './west-layout.js';
 import {basis,data,xin} from './places.js';
 import {canWalk} from './routes.js';
@@ -28,6 +30,8 @@ for(const {id,center,az} of estimatedDoors){
    }
  }
 }
+standing.A44={pos:third.at(0,9.67),target:third.center,pitch:.149};
+standing.A27={pos:software.at(0,9.96),target:software.center,pitch:.215};
 standing.A47.pitch=.205;
 standing.A54.pitch=.165;
 standing.T02={pos:deck.at(deck.len-1.25,0),target:deck.from,pitch:-.089};
@@ -36,6 +40,11 @@ standing.G05={pos:sideGate.at(.14,5.04),target:sideGate.at(0,-6),pitch:.073};
 for(const id of ['G02','G04'])standing[id].pitch=.048;
 standing.L10.pitch=.063;
 standing.L09.pitch=.089;
+standing.A23={pos:st(46,-11),target:st(35,-1),pitch:.184};
+standing.A21={pos:st(79,49),target:st(83,41),pitch:.113};
+standing.S05={pos:mapped(-168.4,39.9),target:mapped(-160.14,35.49),pitch:.015};
+standing.S01={pos:mapped(-60.6,152.9),target:st(53,3),pitch:.02};
+standing.S02={pos:mapped(-35.1,174.58),target:mapped(-25,134),pitch:.013};
 standing.L12={pos:basis(...fronts.L12.slice(0,2))(0,14.85),target:fronts.L12[0],pitch:.038};
 standing.A14={pos:basis(...fronts.A14.slice(0,2))(7.2,4.21),target:fronts.A14[0],pitch:.04};
 standing.L11={pos:alongGui(gui.length+6.29),target:gui.street.center,pitch:.032};

@@ -1,3 +1,5 @@
+import {gymFace} from './west-layout.js';
+import {site as mapped,snackDoor} from './north-grid.js';
 import {mainPosts} from './south-layout.js';
 import {south,basis,angle,d2,indexById,places,data,center,lerpXY,xin} from './places.js';
 import {tunnel,portals} from './passage.js';
@@ -29,14 +31,14 @@ export const fronts={
  L01:[data.edits.station.center,data.edits.station.az,10.4],
  L08:[data.edits.rear.center,data.edits.rear.az,9.65],
  L14:[data.landmarks.L14[1],angle,10.8],
- A38:[[-193.9,-67.3],.741,27],
+ A38:[gymFace.at(1,.6),gymFace.az,15.31],
  A41:[[302.1,-52.1],-1.17,24],
  A47:[south.front.center,south.front.az,13.8],
  A22:[[212,78.1],.335,19],
  B09:[data.edits.gui.court.center,data.edits.gui.court.az,17.5],
  L11:[data.edits.gui.street.center,data.edits.gui.street.az,7.2],
  L21:[data.edits.gui.side.center,data.edits.gui.side.az,3.13],
- A12:[[108,171],angle,24.7],
+ A12:[mapped(155,127.02),angle,21],
  L13:[wanyou.origin,wanyou.az,21.4],
  A15:[[23.4,144.3],angle,23],
  A58:[[-59.65,-202.46],angle+Math.PI/2,33],
@@ -52,6 +54,7 @@ for(const {id,center,az} of data.edits.shops){
 for(const {id,side} of data.edits.sunshineShops){
   fronts[id]=[places[id].xy,data.edits.streetFrame.az+side*Math.PI/2,side?8.5:9.6]
 }
+fronts.L09=[snackDoor,angle+Math.PI/2,7.56];
 fronts.L05=[dining(stair.u,stair.glass),stair.az,11.8];
 for(const id of residences){
   const edge=residenceEdge(id);
@@ -64,11 +67,9 @@ for(const [id,face] of Object.entries({...xin.dorms,L02:xin.store,L20:xin.club})
 // Entry frames are shared by facade geometry, the pedestrian and the chase camera.
 export const porticos=[
  ['A58',2.44,32.32,4.91,4.28,'#e5dfd1','图书馆'],
- ['A12',2.1,17.2,4.65,4.25,'#dfcba4'],
  ['A15',2.1,18.6,4.65,4.25,'#dfcba4'],
  ['A41',.72,16.8,5.52,3.12,'#cabfae','逸夫楼'],
  ['A22',.72,15.5,4.6,3.4,'#e1dcd3','信息与软件工程学院'],
- ['A38',.72,28.8,6.1,5,'#d4d7d2','体育馆'],
  ...residences.filter(id=>fronts[id]&&!xin.dorms[id]).map(id=>[id,.69,5.1,3.46,2.7,'#c5baa6',places[id].name])
 ].map(([id,offset,w,h,d,shade,sign])=>{
  const [pt,az]=fronts[id],origin=basis(pt,az)(0,offset);

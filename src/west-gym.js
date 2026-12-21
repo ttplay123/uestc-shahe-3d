@@ -1,6 +1,7 @@
 import * as T from 'three';
+import {rearGym} from './gym-plan.js';
 import {prng} from './architecture.js';
-import {gymFace as gym,monument,sideGate,gardenWall,glassLine,run} from './west-layout.js';
+import {gymFace,monument,gardenWall,glassLine,run} from './west-layout.js';
 import {buildInscription} from './west-monument.js';
 import letters from './art/gym-letters.json' with {type:'json'};
 import inscription from './art/west-letters.json' with {type:'json'};
@@ -52,17 +53,9 @@ function glassRun({draw,stone,clear,signs},wall){
  }
 }
 function schoolWall(kit){
- const {draw,stone,glass,hitBox,posts}=kit;
+ const {draw,stone}=kit;
  buildInscription(kit,schoolName());
  for(let i=1;i<glassLine.length;i++)glassRun(kit,run(glassLine[i-1],glassLine[i]));
- const gate=draw(sideGate);
- for(const sign of pair){
-   gate(sign*2.39,0,1.637,.588,3.25,.89,'#c8c6b9',stone);
-   gate(sign*2.39,.02,3.29,.634,.115,.945,'#8c9290');
-   gate(sign*2.39,.48,1.645,.362,1.935,.071,'#3d484b',glass);
-   gate(sign*1.96,1.52,.131,.682,.22,.686,'#a29e92',posts);
-   kit.oval(sideGate,sign*1.96,1.52,.494,.336,.337,.336,'#b6b1a4')
- }
  const back=draw(gardenWall);
  back(0,0,.289,gardenWall.len,.51,.292,'#a8a497',stone);
  for(let x=-gardenWall.len/2;x<gardenWall.len/2;x+=2.38){
@@ -71,7 +64,6 @@ function schoolWall(kit){
    for(let i=.15;i<w;i+=.156)back(x+i,0,1.483,.036,1.903,.039,'#3c4846');
    for(const y of [.69,2.27])back(x+w/2,0,y,w,.07,.06,charcoal)
  }
- for(const s of pair)hitBox('G05',sideGate.at(s*2.39,0),sideGate.az,.635,3.26,.911,1.63)
 }
 
 // Silver screen over a dark recessed façade. One repeat contains a pair
@@ -100,8 +92,8 @@ function screenMaterial(){
  map.anisotropy=6;map.wrapS=map.wrapT=T.RepeatWrapping;
  return new T.MeshLambertMaterial({map,alphaTest:.32})
 }
-function screens(kit){
- const {scene,draw,rod,boxes,stone}=kit,f=draw(gym),screen=screenMaterial();
+function screens(kit,gym,screen){
+ const {scene,draw,rod,boxes,stone}=kit,f=draw(gym);
  const light=new T.MeshLambertMaterial({color:'#b2b7b8'});
  for(const s of pair){
    const inner=s>0?12.69:10.52,end=32.31;
@@ -164,8 +156,8 @@ function renderFinish(){
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  return new T.MeshLambertMaterial({map})
 }
-function wings(kit){
- const {draw,scene,glass,stone,clear,boxes,rod,incline,hitBox}=kit,b=draw(gym),finish=renderFinish();
+function wings(kit,gym,finish){
+ const {draw,scene,glass,boxes,rod}=kit,b=draw(gym);
  // Two exceptionally tall curved cheeks flank the glass wall. Each is
  // curved in plan, with a vertical strip of opening lights at the end.
  for(const s of pair){
@@ -193,37 +185,17 @@ function wings(kit){
      b(s*(edge+.131),1.81,y-.547,.183,.081,.81,aluminium);
      rod(gym,[s*(edge+.136),1.81,y-.587],[s*(edge+.441),1.81,y-1.24],.056,'#678187',boxes,.777)
    }
-   const base=right?6.35:8.92,landing=right?20.01:18.56,outer=right?24.11:23.16;
-   const length=landing-base,mid=s*(base+landing)/2,depth=right?4.64:4.725,front=right?9.98:10.24;
-   const [a,c,y,Y]=right?[base,landing,0,4.32]:[-landing,-base,4.32,0];
-   incline(gym,a,c,front-depth/2,y-.15,Y-.15,.41,depth,'#a6aca9');
-   for(let j=0;j<27;j++){
-     const u=base+length*(j+.5)/27,h=(j+1)*.16;
-     b(s*u,front-depth/2,h-.109,length/27-.001,.218,depth-.094,'#cbccc7',stone)
-   }
-   for(const v of [front,front-depth]){
-     incline(gym,a,c,v,y-.19,Y-.19,1.035,.15,white,stone);
-     incline(gym,a,c,v,y+.657,Y+.657,.71,.037,'#8faeb5',clear);
-     rod(gym,[a,v,y+1.036],[c,v,Y+1.036],.064,charcoal);
-     for(let i=0;i<10;i++)b(a+i*length/10,v,y+i*(Y-y)/10+.682,.042,.686,.052,aluminium)
-   }
-   const x=s*(landing+outer)/2,dx=outer-landing;
-   b(x,front/2,3.832,dx,1.004,front,white,stone);
-   for(let j=0;j<=3;j++)b(x+dx*(j/3-.5),front,4.849,.052,1.053,.049,aluminium);
-   b(x,front,4.86,dx,1.03,.037,'#a6b8bf',clear);
-   b(x,front,5.334,dx,.072,.073,charcoal);
-   b(s*outer,front/2,4.847,.042,1.048,front,'#99acb5',clear);
-   b(s*outer,front/2,5.334,.082,.072,front,charcoal);
-   for(let i=0;i<5;i++){
-     b(s*outer,front*(i+.5)/5,4.874,.048,.971,.055,aluminium);
-     if(i%2===0)b(x,front*(i+.48)/5,1.777,.44,3.54,.44,'#646b6b')
-   }
-   hitBox('A38',gym.at(mid,front-depth/2),gym.az,length,2.69,depth,2.257)
  }
 }
 export function gymFront(kit){
+ schoolWall(kit);
+ const screen=screenMaterial(),finish=renderFinish();
+ for(const f of [gymFace,rearGym]){
+   screens(kit,f,screen);wings(kit,f,finish);lettersAndDoors(kit,f)
+ }
+}
+function lettersAndDoors(kit,gym){
  const {draw,glass,stone,rod,scene,hitBox}=kit,b=draw(gym);
- schoolWall(kit);screens(kit);wings(kit);
  b(1,.237,11.87,15.273,8.625,.784,'#354c54');
  // The small openings are tipped out at the foot of the turquoise curtain.
  for(let j=0;j<5;j++)for(let i=0;i<14;i++){
@@ -239,6 +211,11 @@ export function gymFront(kit){
  lettering(scene,gym,1,.724,13.31,[...contours(name,1.974,1.128,1.144),...contours(sport,2.609,1.664,-1.225)],.114,'#f5d68e','#62482e');
  b(.928,.386,5.906,15.119,3.451,1.074,'#e0e3df',stone);
  b(1,.851,7.654,15.161,.142,.268,'#959e9c');
+ if(gym===rearGym){
+   b(1,.443,2.12,15.2,4.24,.38,'#373937');
+   for(let j=-2;j<=2;j++)b(1+2.37*j,.704,1.43,2.306,1.11,.095,'#1f333b',glass);
+   return
+ }
  b(1,.362,2.185,14.919,4.359,.426,'#14282b');
  for(let i=0;i<12;i++){
    const x=1+(i-5.5)*1.221;

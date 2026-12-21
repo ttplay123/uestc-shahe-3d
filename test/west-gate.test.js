@@ -56,8 +56,8 @@ test('Small stick errors and off-centre starts can clear the readers without pas
    }
  }
  for(const f of [west,sideGate])for(const d of [-1,1]){
-   const width=f===west?.217:1.09;
-   for(const x of [-width,0,width])for(let z=-7;z<=4;z+=.22){
+   const lanes=f===west?[-.217,0,.217]:[-.127,0,.127,1.207,1.36,1.512];
+   for(const x of lanes)for(let z=-7;z<=4;z+=.22){
      const p=f.at(x,z);
      assert.ok(canWalk(p));
      const lens=followCamera(p,-f.az+(d>0?0:Math.PI),-.06);

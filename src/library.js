@@ -2,6 +2,8 @@ import * as T from 'three';
 import {basis,places,height,d2} from './places.js';
 import {sitePoint,siteLocal,site} from './worksite.js';
 import {library,libraryPoint,entrance,ramp,sideDoor,rails,cases,localLibrary} from './library-layout.js';
+import {contours,lettering} from './west-gym.js';
+import inscription from './art/library-letters.json' with {type:'json'};
 import {buildPlaza} from './plaza.js';
 
 // A58 keeps the surveyed polygon as the weatherproof inner shell. The facade
@@ -129,12 +131,15 @@ export function buildLibrary(scene,kit){
    q(u,v+d/2+.014,bottom+.47*h,w*.91,h*.79,.018,idx===0?'#58808f':'#e6ece9',foyer);
    for(let i=0;i<5;i++)q(u,v+d/2+.03,bottom+(.25+.12*i)*h,w*.68,.042,.016,idx?'#627588':'#ccaa69')
  }
- // Raised lettering against the glass, just above the canopy.
- for(const [name,x,w,h,y] of [['圖書館',-3.23,9,1.88,7.38],['LIBRARY',5.04,6.67,.94,6.97]]){
-   for(const [dz,dy,color] of [[0,-.086,'#6d4a16'],[.089,0,'#edc457']])
-     label(name,f(x,3.57+dz),az,w,h,y+dy,color,null,'kai','A58');
-   for(let i=-1;i<=1;i++)q(x+i*w*.31,3.39,6.55,.036,.46,.046,'#444b48')
+ // 图书馆 — traced from the front of the three connected-script metal
+ // characters. The thin supports remain visible against the glazing.
+ const script=contours(inscription,3.12,1.869,0);
+ lettering(scene,{at:f,az},-3.23,3.562,7.393,script,.134,'#cbac72','#60462b');
+ for(let j=-1;j<=1;j++){
+   for(const s of [-1,1])q(-3.23+j*3.12+s*.408,3.49,6.693,.042,.707,.064,'#42484b')
  }
+ label('LIBRARY',f(5.04,3.651),az,6.67,.94,6.97,'#d3b77a',null,'latin','A58');
+ for(let i=-1;i<=1;i++)q(5.04+i*2.07,3.49,6.55,.036,.46,.046,'#444b48');
  hitBox('A58',f(0,1.51),az,32,1.32,4.77,5.61);
  buildRamp(q,kit);buildSide(kit,glass);
  const shade=new T.MeshPhongMaterial({transparent:true,opacity:.58,depthWrite:false,specular:0x879cb5,shininess:83,

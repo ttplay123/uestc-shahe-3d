@@ -1,5 +1,6 @@
 import {smooth} from './motor.js';
 import {followCamera,groundLevel,reach,cameraCeiling,dormApproach} from './walking.js';
+import {inFood} from './food-plan.js';
 import {stairPitch,insideDorm} from './xin3-plan.js';
 
 // Keep the viewpoint separate from the simulated feet and the student's
@@ -20,7 +21,7 @@ export function walkLens(position,yaw,pitch,third,stance,previous,dt,portrait=fa
  const incline=damp(prev?.incline,grade,9);
  const angle=pitch+incline;
  const boom=third?followCamera(position,yaw,angle,reach,stance,prev,dt):null;
- const fov=third?(portrait?72:55)+11*dormApproach(position):portrait?80:70;
+ const fov=third?(portrait?72:55)+11*Math.max(dormApproach(position),inFood(position)?.91:0):portrait?80:70;
  // In a confined corner even a legal camera can be INSIDE the skull.
  // Finish fading the actor before reaching the head, then ease the
  // viewpoint down to eye level. Never move the eye through the wall.

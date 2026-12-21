@@ -1,3 +1,4 @@
+import {cycleRow} from './north-land-plan.js';
 import {squareDisplays} from './square-type.js';
 import {cycles as southBikes} from './south-layout.js';
 import {cycles} from './loop-layout.js';
@@ -139,7 +140,7 @@ function contact(scene){
 
 function bicycleModels({plane,localBatches,posts,low}){
  const tyres=[],bars=[],o=new T.Object3D(),black='#26292a';
- for(const {p,az,type} of [...bikes,...cycles,...gateBikes,...southBikes]){
+ for(const {p,az,type} of [...bikes,...cycles,...cycleRow,...gateBikes,...southBikes]){
    const q=plane(p,az),paint=['#e9b429','#2389c5','#e2b128','#323d43','#39a2c2','#219e93'][type];
    function rod(x,y,u,v,d,col){
      o.rotation.set(0,az,Math.atan2(v-y,u-x));

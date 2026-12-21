@@ -1,3 +1,6 @@
+import {replant} from './north-land-plan.js';
+import {gymFace} from './west-layout.js';
+import {uv} from './north-grid.js';
 import {trees as southTrees,southZone} from './south-layout.js';
 import {gateTrees} from './west-layout.js';
 import {d2,angle,places,data} from './places.js';
@@ -51,7 +54,19 @@ export function scenicTree([x,y,r,h]){
  return true
 }
 export const trunkRadius=([,,r,h])=>Math.max(.108,Math.min(.32,r*.024+h*.009));
-export const trees=candidates.filter(scenicTree).concat(avenue,xinGrove,gateTrees,southTrees);
+function keep([x,y]){
+ const [u,v]=uv([x,y]);
+ // Replant the playing area, both sides of the stand and the garden
+ // according to the images instead of leaving random trunks on paving.
+ const [gx,gz]=gymFace.local([x,y]);
+ return !(u>13&&u<18&&v>21&&v<41||u>19&&u<26.85&&v> -100&&v< -81||
+   v> -35.96&&v< -24.93&&u>-205&&u<121||u>128&&v>204.31&&v<212.19||
+   v>244&&v<259&&u> -31&&u< -8||Math.abs(gx)<36.13&&gz<12.52&&gz> -60.86||u> -244&&u<18&&v>47&&v<255||u> -184&&u< -78&&v> -17&&v<=47||
+   u>=-20&&u<55&&v>181&&v<250||u>98&&u<132&&v>122&&v<204)
+}
+const previous=candidates.filter(scenicTree).concat(avenue).filter(keep).concat(xinGrove,gateTrees,southTrees);
+export const northTrees=replant(previous);
+export const trees=previous.concat(northTrees);
 const trunks=spatialIndex();
 for(const tree of trees)trunks.disc(tree,trunkRadius(tree));
 export const treeBlocked=trunks.blocked;
