@@ -1,4 +1,5 @@
-import {site,span,grid,frame,axis,gates,offset} from './north-grid.js';
+import {curbBins,noticeStrip} from './stand-layout.js';
+import {site,span,grid,frame,axis,gates,offset,stand} from './north-grid.js';
 import {groves,planters,hedges,balls,benches,northLights,boards,northFences} from './north-land-plan.js';
 import {frames} from './field-plan.js';
 import {gymFace} from './west-layout.js';
@@ -9,6 +10,33 @@ function streetFurniture(k){
  const curb=span(site(8.45,213.8),site(25.96,213.6)),lip=draw(curb);
  lip(0,0,.144,curb.len,.218,.36,'#777772',stone);
  for(let i=0;i<17;i++)lip(curb.len*((i+.5)/17-.5),0,.281,curb.len/17-.009,.068,.397,'#a5a59d',stone);
+ // Back-to-back dark panels behind the short railing, with a tree in
+ // the middle. The printed faces and weather hoods face the road.
+ const board=draw(noticeStrip);
+ for(const x of [-1.773,1.773]){
+   for(const sign of [-1,1])board(x+sign*.833,0,1.24,.089,2.409,.124,'#243036',bars);
+   board(x,0,1.439,1.656,1.28,.114,'#253234',bars);
+   board(x,.066,1.44,1.567,1.168,.032,'#d0d9d9',k.matte);
+   board(x,.089,1.909,1.556,.195,.024,'#255982',bars);
+   board(x,0,2.293,1.782,.205,.119,'#24343b');
+   board(x,.094,2.463,1.981,.074,.613,'#344144');
+   board(x,.246,2.407,1.337,.032,.085,'#dae4de',glowing);
+   for(let j=-1;j<=1;j++){
+     const a=x+j*.486;
+     board(a,.086,1.478,.438,.491,.019,['#54868d','#8d7459','#59818e'][j+1],bars);
+     for(let i=0;i<4;i++)board(a,.094,1.161-i*.059,.417-i%2*.068,.024,.017,'#455b61',fine)
+   }
+ }
+ for(let i=-7;i<=7;i++)for(const z of [-.267,.269]){
+   oval(noticeStrip,i*.36,z,.168,.293,.177+.038*Math.cos(i*3),.266,i%3?'#415731':'#546938',k.shrubs)
+ }
+ for(const [s,t] of curbBins){
+   const q=draw(stand);
+   q(s,-t,.362,.443,.638,.443,'#2365ab',posts);
+   rod(stand,[s,-t,.656],[s,-t,.714],.485,'#3077c1',k.caps);
+   rod(stand,[s,-t,.713],[s,-t,.721],.413,'#1b405d',k.caps);
+   for(const d of [-1,1])q(s+d*.241,-t,.581,.063,.055,.155,'#21589b',bars)
+ }
  for(const {p,r} of balls){
    const f=frame(p);
    draw(f)(0,0,.103,.521,.134,.521,'#aba79b',posts);

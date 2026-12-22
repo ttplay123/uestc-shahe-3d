@@ -4,6 +4,7 @@ import clip from 'polygon-clipping';
 import {compilePaving} from './paving-mesh.js';
 import {trees} from './trees.js';
 import {site,span,st,gates,uv,frame} from './north-grid.js';
+import {laneWidth,outerWalk,flank,hall,arcade,wallHedge} from './stand-layout.js';
 import {at,rearOffset} from './loop-layout.js';
 import {gymFace as gym} from './west-layout.js';
 import {westSurfaces} from './west-surface-plan.js';
@@ -151,17 +152,16 @@ for(const f of frames){
 // bleachers, then join at the pool fence. The small gate is a spur.
 const {nodes:n}=data.network;
 const lane=(ids,w,dest=asphalt)=>ribbon(dest,ids.map(p=>typeof p==='number'?n[p]:site(...p)),w);
-lane([176,374,177,[-189.8,199.9],360,113,358,112],5.06);
+ribbon(asphalt,[...outerWalk,n[358],n[112]],laneWidth);
 lane([112,[-131.58,224.91],[-124.09,228.18]],3.87,slabs);
-lane([175,176],5.11);
-// A single level forecourt joins C, the stair toe and the stand exit.
-// The bike apron is cut out of this outline before the asphalt is baked.
+// Draw a continuous edge along the oblique wall. Both ends of the
+// through lane flare into the forecourt, not into the building itself.
 const c=gates.C;
-asphalt.push([gym.at(-27.15,-66.86),c.at(-7.63,-4.77),c.at(-6.85,-.42),
- c.at(-.97,0),c.at(.97,0),st(-1.48,-.11),st(-5.08,3.72),st(-5.08,13.53),
- st(-8.88,14.08),gym.at(-44.66,-62.13),gym.at(-35.3,-62.13)]);
-const levelApron=[c.at(-7.63,-4.77),c.at(-6.85,-.42),c.at(-6.48,1.3),c.at(5.91,2.63),
- c.at(5.91,-3.82),c.at(-6.13,-5.41)];
+asphalt.push([gym.at(-27.15,-66.86),c.at(-9.37,-.06),c.at(-c.half,0),c.at(c.half,0),
+ st(0,5.16),st(0,8.68),st(2.047,9.07),st(-2.1,14.127),
+ st(-6,14.51),st(-19,3.53),gym.at(-35.3,-62.13)]);
+const levelApron=[c.at(-7.31,-2.59),c.at(-7.31,.01),c.at(c.half,.01),st(0,5.16),
+ st(0,8.68),st(3.985,8.68),st(3.985,10.96),st(.42,flank(.42)),st(-3.54,9.98),c.at(-5.42,-3.27)];
 lane([344,386,172],4.72,slabs);
 // The rear lane is straight. Its two returns stop at the stair edges.
 lane([[-177.65,35.36],[-169.1,40.7],[-165.55,35.5],[-163.4,35.5]],2.64,brick);
@@ -173,10 +173,18 @@ asphalt.push(ring(gym.at,-39.52,-65.39,-33.18,18.18),
  ring(gym.at,-42.36,-66.86,30.71,-60.39),ring(gym.at,-39.52,12.97,29.42,18.182));
 slabs.push(ring(gym.at,-40.38,-65.47,36.17,-49.67),ring(gym.at,-40.49,-51.27,-31.59,18.3),
  ring(gym.at,-37.32,-.74,37.94,15.6),ring(gym.at,31.1,-55.52,41.43,13.81),
- ring(st,-5.76,-.65,107.1,19.13),ring(st,-8.42,1.8,2.52,16.23),
- ring(st,24.53,18.86,93.69,24.9),ring(st,28.72,39.99,92.44,47.1),
- ring(st,26.8,19.1,33,46.04),ring(st,87.41,19,96,46));
-grass.push(rect(-203.82,-24.94,-160.84,96.22),rect(-227.6,62,-122.14,223.62),
+ [st(-.17,8.61),st(5.9,8.61),st(5.9,flank(5.9)+.07),st(-.17,flank(-.17)+.07)],
+ ring(st,0,-.65,107.1,11.97),ring(st,4.08,8.68,arcade.right,arcade.outer),
+ ring(st,arcade.left,arcade.outer,arcade.right,arcade.end),
+ ring(st,arcade.right,11.92,107.1,18.26),ring(st,hall.far,18.12,94.7,44.13));
+// The passage behind the club and the wide space in front of the gable
+// are connected, but have different widths. The point where the diagonal
+// ends is shared by both paving polygons.
+concrete.push([st(-1.12,11.56),st(-1.12,16.14),st(.42,flank(.42)+7.92),st(31.14,44.91),st(hall.near,45.29),
+ st(hall.near,arcade.end),st((arcade.end-flank(0))/.82,arcade.end),st(.42,flank(.42))],
+ ring(st,arcade.right,arcade.end,hall.far,hall.inner),ring(st,hall.near-.32,hall.outer,hall.far,44.21),
+ ring(st,arcade.glassEnd,18.12,hall.far,arcade.end));
+grass.push(ring(wallHedge.at,-wallHedge.len/2-1,-1.03,wallHedge.len/2+1,1.03),rect(-203.82,-24.94,-160.84,96.22),rect(-227.6,62,-122.14,223.62),
  ring(st,3.4,12.51,106.08,45.4));
 
 // Align all earlier sections to their exact outlines, never to an
@@ -200,9 +208,8 @@ function emit(rings){
  return out
 }
 // Paved parking beside the gym, kitchen and recessed annex.
-const gymBikes=span(site(-204.38,83.84),site(-207.49,91.59));
 const bikeBays=emit([ring(gym.at,21.14,-66.77,23.36,-64.72),ring(gym.at,21.14,-62.03,23.36,-60.41),
- ring(gymBikes.at,-gymBikes.len/2-1,-1.16,gymBikes.len/2+1,1.16),rect(127.57,173.55,147.66,175.94),rect(133.39,177.89,140.44,180.18)]);
+ rect(127.57,173.55,147.66,175.94),rect(133.39,177.89,140.44,180.18)]);
 const border=emit([garageBorder]);
 const gateApron=emit([levelApron]);
 const parts={

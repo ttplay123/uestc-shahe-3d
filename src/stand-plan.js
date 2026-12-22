@@ -1,4 +1,5 @@
 import {st,standLocal,stand,limit} from './north-grid.js';
+import {arcade,turnWall,shortRail,washDoors,flank} from './stand-layout.js';
 import {grade} from './field-plan.js';
 import {spatialIndex} from './solids.js';
 
@@ -9,66 +10,72 @@ const up=spatialIndex(),down=spatialIndex();
 const box=(set,x,t,X,T)=>set.box(st((x+X)/2,(t+T)/2),stand.az,X-x,T-t);
 export const rows=10,run=.84,aisle=3.1,top=aisle+rows*run,edge=16.7;
 export const sections=[
- [10.75,28.7,0,'blue'],[30.85,43.05,0,'gold'],[45.2,63.3,6,'dark'],
+ [12.15,28.7,0,'blue'],[30.85,43.05,0,'gold'],[45.2,63.3,6,'dark'],
  [65.45,77.65,0,'gold'],[79.8,103.6,0,'blue']
 ];
 export const rowHeight=i=>front+(i+1)*(rear-front)/rows;
-export const steps=[[7.2,10.75],[28.7,30.85],[43.05,45.2],[63.3,65.45],[77.65,79.8],[103.6,106]];
+export const steps=[[10.12,12.15],[28.7,30.85],[43.05,45.2],[63.3,65.45],[77.65,79.8],[103.6,106]];
 export const towers=[8.6,28.3,46.2,63.4,81.5,103.5];
 export const walkPads=[
- [29.2,-4.7,32.55,0,front],[7.2,0,106,aisle,front],[4.81,top,106,edge,rear],
- [2.46,-.34,7.2,1.96,5.49],[.07,9.95,4.81,12.28,3.66],[-2.28,.04,2.46,2.36,1.83]
+ [29.2,-4.7,32.55,0,front],[10.12,0,106,aisle,front],[8.18,top,106,edge,rear],
+ [6.14,-.23,10.12,1.96,5.49],[3.985,8.68,8.18,10.96,3.66],[1.92,1.12,6.14,3.1,1.83]
 ];
 // Four parallel runs with three reversals. Both the steps and the rails
 // take their exact endpoints from these records. Last run opens at grade.
 export const flights=[
  {x:32.55,t:-4.7,X:39.42,T:-1.96,h:front,H:grade,n:19,along:true},
- {x:4.81,t:1.96,X:7.2,T:top,h:5.49,H:rear,n:14},
- {x:2.46,t:1.96,X:4.81,T:9.95,h:5.49,H:3.66,n:12},
- {x:.07,t:2.36,X:2.46,T:9.95,h:1.83,H:3.66,n:12},
- {x:-2.28,t:2.36,X:.07,T:9.95,h:1.83,H:0,n:12}
+ {x:8.18,t:1.96,X:10.12,T:top,h:5.49,H:rear,n:14},
+ {x:6.14,t:1.96,X:8.18,T:8.68,h:5.49,H:3.66,n:12},
+ {x:3.985,t:3.1,X:6.14,T:8.68,h:1.83,H:3.66,n:12},
+ {x:1.92,t:3.1,X:3.985,T:8.68,h:1.83,H:0,n:12}
 ];
 export const balustrades=[
- [7.2,0,29.2,0,front],[32.55,0,106,0,front],
+ [10.12,0,29.2,0,front],[32.55,0,106,0,front],
  [29.2,0,29.2,-4.7,front],[29.2,-4.7,32.55,-4.7,front],[32.55,-1.96,32.55,0,front],
- [4.81,edge,106,edge,rear],[4.81,top,4.81,edge,rear],[106,top,106,edge,rear],
- [106,0,106,aisle,front],[7.2,0,7.2,aisle,front],
- [2.46,-.34,7.2,-.34,5.49],[2.46,-.34,2.46,1.96,5.49],[7.2,-.34,7.2,1.96,5.49],
- [.07,9.95,.07,12.28,3.66],[.07,12.28,4.81,12.28,3.66],[4.81,9.95,4.81,12.28,3.66],
- [-2.28,.04,2.46,.04,1.83],[-2.28,.04,-2.28,2.36,1.83],[2.46,.04,2.46,2.36,1.83]
+ [8.18,edge,106,edge,rear],[8.18,top,8.18,edge,rear],[106,top,106,edge,rear],
+ [106,0,106,aisle,front],[10.12,0,10.12,aisle,front],
+ [6.14,-.23,10.12,-.23,5.49],[6.14,-.23,6.14,1.96,5.49],[10.12,-.23,10.12,1.96,5.49],
+ [3.985,8.68,3.985,10.96,3.66],[3.985,10.96,8.18,10.96,3.66],[8.18,8.68,8.18,10.96,3.66],
+ [1.92,1.12,6.14,1.12,1.83],[1.92,1.12,1.92,3.1,1.83],[6.14,1.12,6.14,3.1,1.83],[2.46,.04,2.46,2.36,1.83]
 ];
 for(const {x,t,X,T,h,H,along} of flights){
  for(const i of along?[t,T]:[x,X])balustrades.push(along?[x,i,X,i,h,H]:[i,t,i,T,h,H])
 }
-for(const x of [7.2,106])balustrades.push([x,aisle,x,top,front,rear]);
+for(const x of [10.12,106])balustrades.push([x,aisle,x,top,front,rear]);
 for(const [x,t,X,T] of balustrades)box(up,Math.min(x,X)-.044,Math.min(t,T)-.044,Math.max(x,X)+.044,Math.max(t,T)+.044);
 for(const [x,X,i] of sections)box(up,x,aisle+i*run,X,top);
 // Allow entry from the front edge of the unseated central platform,
  // but no sideways step through the full-height end of a stepped aisle.
 for(const x of [45.21,63.29])box(up,x-.031,aisle+.51,x+.031,aisle+6*run);
 for(const x of towers)box(up,x-.64,12.44,x+.64,13.78);
-// The closed rooms under the rake. The arcade is continuous from the last
-// landing to the left turn, with the gym recessed into the long rear wall.
+// On the ground floor the diagonal is the outside of a wedge-shaped
+// room. Its inside face ends at the turn, leaving the entire passage free.
+const {mouth,inner,outer,left,right,end,glassEnd}=arcade;
+down.polygon(turnWall);
+down.box(shortRail.center,shortRail.az,shortRail.len,.082);
+for(const p of [turnWall[0],st(.42,10.6244)])down.box(p,stand.az,.22,.23);
 export const baseRooms=[
- [7.2,0,30.9,8.42],[4.95,11.92,30.9,18.12],[35.55,0,106,18.12],
- [30.9,0,35.55,8.42],[39.6,-2.58,66.4,0],[.08,16.28,4.95,18.12]
+ [10.12,0,106,9.97],[mouth,8.68,10.12,9.97],
+ [right,9.97,glassEnd,end],[glassEnd,9.97,106,18.12],[39.6,-2.58,66.4,0]
 ];
 for(const r of baseRooms)box(down,...r);
+let start=mouth;
+for(const [x,X] of washDoors){
+ box(down,start,9.97,x,inner);
+ box(down,x,9.97,X,10.38);
+ start=X
+}
+box(down,start,9.97,right,inner);
 box(down,29.2,-4.7,39.42,0);
-box(down,-2.28,0,.1,9.95);
-box(down,0,0,7.4,9.95);
-// Only the short side passage has a railing. The covered walkway
-// to the fitness club is still open between the two slender supports.
-box(down,.067,9.95,.32,10.19);
-box(down,.08,11.94,.414,12.285);
-box(down,.13,12.23,.23,16.29);
-// Coordinates here are (s,t), as on the stair landings.
-export const panelTank={s:-3.06,t:1.255,w:1.34,d:2.21};
-export const roundTank={s:1.14,t:-.73,r:.596};
+box(down,0,0,10.12,8.68);
+// Folded gate leaves stand against the jambs, outside the walking line.
+for(const x of [1.92,3.985])box(down,x-.074,8.68,x+.074,8.86);
+export const panelTank={s:1.005,t:2.07,w:1.57,d:1.86};
+export const roundTank={s:5,t:-.04,r:.768};
 const {s,t,w,d}=panelTank;
 box(down,s-w/2,t-d/2,s+w/2,t+d/2);
 down.disc(st(roundTank.s,roundTank.t),roundTank.r);
-const band=(s,t)=>s>=-5.6&&s<=107&&t>=-6&&t<=19.05;
+const band=(s,t)=>s>=-5.6&&s<=107&&t>=-6&&t<=22.8;
 const test=(s,t,x,y,X,Y)=>s>=x&&s<=X&&t>=y&&t<=Y;
 const rise=(a,b,u,n,feet)=>{
  const t=limit(u);
@@ -79,7 +86,7 @@ export function terrace(s,t,feet=false){
   if(test(s,t,x,z,X,T))return rise(h,H,along?(s-x)/(X-x):(t-z)/(T-z),n,feet)
  }
  for(const [x,z,X,T,h] of walkPads)if(test(s,t,x,z,X,T))return h;
- if(test(s,t,7.2,aisle,106,top)){
+ if(test(s,t,10.12,aisle,106,top)){
   if(s>=45.2&&s<=63.3&&t<aisle+6*run)return front;
   return rise(front,rear,(t-aisle)/(top-aisle),rows*2,feet)
  }
@@ -91,7 +98,7 @@ export function standSurface(q,h){
  if(!band(s,t))return;
  const z=terrace(s,t);
  if(z===undefined)return;
- if(h>grade+.27||t< -1.96&&s>32.54||s<.07&&t>=2.36)
+ if(h>grade+.27||t<=-1.96&&s>=32.55||test(s,t,1.92,3.1,3.985,8.68))
    return [q[0],q[1],standLayer]
 }
 export function standHeight(p,feet=false){
@@ -103,25 +110,24 @@ export function standSpace(p,r){
  if(!band(s,t))return upper?false:undefined;
  if(upper)return terrace(s,t)!==undefined&&!up.blocked(p,r);
  if(s>39.415&&s<40.24&&t>-4.7+r+.05&&t< -1.96-r-.05)return true;
- if(s<.07-r-.03&&s> -2.28+r+.03&&t>=9.95&&t<=10.6)return true;
+ if(s<3.985-r-.074&&s>1.92+r+.074&&t>=8.68&&t<=9.26)return true;
  if(down.blocked(p,r))return false;
 }
 export function standCeiling(p){
  const [s,t]=standLocal(p);
  if(!band(s,t))return;
  if(p[2]===standLayer){
-   if(s<2.46&&t>1.99&&t<9.99)return 5.77;
+   if(s<6.14&&t>=1.12&&t<=8.68)return 5.85;
    return 10.46
  }
- if(test(s,t,-.2,8.28,35.78,18.31))return 3.13
+ if(underRoof(s,t))return 3.13
 }
-export const inArcade=p=>{
- const [s,t]=standLocal(p);
- return p[2]!==standLayer&&test(s,t,-.3,8.35,35.82,18.23)
-};
+const underRoof=(s,t)=>test(s,t,mouth,9.97,right,outer)||test(s,t,left,outer,right,end)||
+ test(s,t,.42,8.68,mouth,flank(s));
+export const inArcade=p=>p[2]!==standLayer&&underRoof(...standLocal(p));
 export function standInfo(p){
  const [s,t]=standLocal(p);
- if(p[2]===standLayer)return s<7.2?'看台侧梯':t<0?'看台正面小梯':'西操场看台';
+ if(p[2]===standLayer)return s<10.12?'看台侧梯':t<0?'看台正面小梯':'西操场看台';
  if(!band(s,t))return;
- if(inArcade(p))return s>30.9?'健身俱乐部门外':'看台下檐廊'
+ if(underRoof(s,t))return s>=left?'健身俱乐部门外':s<mouth?'看台侧梯口':'看台下檐廊'
 }

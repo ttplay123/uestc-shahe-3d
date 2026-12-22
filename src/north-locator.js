@@ -1,27 +1,33 @@
+import {turnWall,shortRail,washDoors} from './stand-layout.js';
 import {stand} from './north-grid.js';
 import {inFood,food,fittings,room} from './food-plan.js';
-import {standLayer,inArcade,sections,flights,run,aisle,top,walkPads,baseRooms,panelTank,roundTank} from './stand-plan.js';
+import {standLayer,inArcade,sections,flights,run,aisle,top,walkPads,panelTank,roundTank} from './stand-plan.js';
 import {fittingTint} from './north-map.js';
 
 const ink='#264b43',teal='#08735d',blue='#116fb4',paper='#fffef7',outline='#7c948a';
 const foodBoxes=[[-room.d/2,0,room.d,room.w,paper,ink],...fittings.map(({x,z,w,d,kind})=>
  [-z-d/2,x-w/2,d,w,fittingTint(kind)]),[-room.entry-room.half,room.w-.08,room.half*2,.25,'#c6e7da']];
 const grandstand=[
- [-2.28,-18.12,108.28,18.12,'#dfddd5',outline],
+ [0,-16.7,106,16.7,'#dfddd5',outline],
  ...walkPads.map(([a,b,c,d])=>[a,-d,c-a,d-b,paper]),
  ...sections.map(([a,b,i,kind])=>[a,-top,b-a,top-aisle-run*i,{blue:'#5381a8',gold:'#dab356',dark:'#745067'}[kind]]),
  ...flights.map(({x,t,X,T})=>[x,-T,X-x,T-t,'#bf8752','#925e35'])
 ];
 const passage=[
- [-3,-19.91,46,11.87,paper,outline],
- ...baseRooms.filter(([,t])=>t>=0).map(([x,t,X,T])=>[x,-T,X-x,T-t,'#b9c7bd',outline]),
- [-2.28,-9.95,9.48,9.95,'#c78e58','#925e35'],
- [.08,-16.28,.27,4.34,'#7d9488'],
+ [-3,-24,39,24,paper,outline],
+ [5.7,-11.92,16.4,11.92,'#c4d2c9',outline],
+ [0,-8.68,5.7,8.68,'#d1d5c9',outline],
+ [1.92,-8.68,2.065,5.58,'#c78e58','#925e35'],
+ [3.985,-8.68,1.715,5.58,'#d6ad7b','#925e35'],
+ [1.92,-3.1,3.78,1.98,'#efcf97',outline],
  [panelTank.s-panelTank.w/2,-panelTank.t-panelTank.d/2,panelTank.w,panelTank.d,'#87999e',outline],
  [roundTank.s-roundTank.r,-roundTank.t-roundTank.r,roundTank.r*2,roundTank.r*2,'#87999e',outline],
- [9.76,-8.46,5.85,7.29,'#aad3df'],[21.74,-8.46,6.09,7.29,'#dfbebe'],
- [35.55,-18.12,7.45,11.57,'#81b59f']
+ [7.37,-10.38,5.38,8.53,'#aad3df'],[14.1,-10.38,5.15,8.53,'#e1c1bf'],
+ ...washDoors.map(([x,X])=>[x,-12,X-x,1.62,paper]),
+ [22.1,-21.86,13.9,21.86,'#97c6b5',outline],[22.1,-21.86,13.9,.22,'#237a91'],
+ [22.1,-19.94,.19,5.64,'#237a91']
 ];
+const wedge=turnWall.map(stand.local),rail=[-1,1].map(d=>stand.local(shortRail.at(d*shortRail.len/2,0)));
 function localPosition(p,yaw){
  if(!Number.isFinite(yaw))return;
  if(inFood(p)){
@@ -40,13 +46,18 @@ export function miniNorth(ctx,w,h,p,yaw){
  if(!here)return false;
  const {kind,boxes,x,y,angle}=here,isFood=kind==='food';
  const size=Math.min((w-8)/(isFood?15.7:47),(h-9)/(isFood?13:26));
- const mid=isFood?0:kind==='tier'?Math.max(20,Math.min(85,x)):20;
+ const mid=isFood?0:kind==='tier'?Math.max(20,Math.min(85,x)):16.5;
  ctx.fillStyle='#e6f0e6';ctx.fillRect(0,0,w,h);
  ctx.save();ctx.translate(w/2,h/2);ctx.scale(size,size);
- ctx.translate(-mid,isFood?-6.39:kind==='tier'?6.59:10);
+ ctx.translate(-mid,isFood?-6.39:kind==='tier'?6.59:12);
  for(const [u,v,a,b,color,border] of boxes){
    ctx.fillStyle=color;ctx.fillRect(u,v,a,b);
    if(border){ctx.strokeStyle=border;ctx.lineWidth=.91/size;ctx.strokeRect(u,v,a,b)}
+ }
+ if(kind==='arcade'){
+   ctx.beginPath();for(const p of wedge)ctx.lineTo(...p);
+   ctx.closePath();ctx.fillStyle='#c4d2c9';ctx.fill();ctx.strokeStyle=outline;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(...rail[0]);ctx.lineTo(...rail[1]);ctx.stroke()
  }
  ctx.translate(x,y);ctx.rotate(angle);ctx.scale(1/size,1/size);
  ctx.fillStyle='rgba(15,92,177,.34)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,14,-2.09,-1.05);ctx.closePath();ctx.fill();
@@ -92,14 +103,18 @@ export function northDiagram(p,yaw){
  b+=label(2,4.04,'侧梯',2.91)+label(34.51,7.41,'正面小梯',2.73)+label(81,4.76,'跑道一侧',2.61,ink);
  if(kind==='tier')b+=marker(here,1.348);
  b+=label(-2,15.06,'看台下方',3.26,kind==='arcade'?teal:ink,'start')+
-    label(106,15.06,'沿檐廊走到尽头，向外转',2.65,ink,'end');
- b+='<g transform="translate(5 64) scale(2.32)">';
+    label(106,15.06,'沿檐廊走到尽头，左转出门',2.65,ink,'end');
+ b+='<g transform="translate(8 64) scale(1.88)">';
  b+=passage.map(r=>shape(r,.118)).join('');
- b+=label(2.52,-4.64,'侧梯',1.228)+label(12.69,-4.8,'男厕',1.277)+label(24.75,-4.8,'女厕',1.277);
- b+=label(39.19,-12.26,'健身俱乐部',1.068)+label(15.38,-15.21,'看台下檐廊',1.134);
- b+=label(24,-19.04,'通往羽毛球馆和泳池',1.02,teal);
- b+='<path d="M-1 -9.9V-10.81H33.31V-18.39" fill="none" stroke="#268a71" stroke-dasharray="1 .48" stroke-width=".236"/>';
+ b+='<polygon points="'+wedge.join(' ')+'" fill="#c4d2c9" stroke="#7c948a" stroke-width=".11"/>';
+ b+='<polyline points="'+rail.join(' ')+'" stroke="#7c948a" stroke-width=".14"/>';
+ b+=label(3.66,-5.64,'侧梯',1.19)+label(10,-5.66,'男厕',1.28)+label(16.65,-5.66,'女厕',1.28);
+ b+=label(29,-13.96,'健身俱乐部',1.36)+label(29,-11.16,'力量训练区',1.06);
+ b+=label(20.6,-23.04,'↑ 出口',1.06,teal)+label(30,-22.98,'往羽毛球馆 →',1.03,teal);
+ b+=label(14.46,-16.68,'檐廊',1.12,ink)+'<path d="M14.46 -15.92V-14.04" stroke="#52675d" stroke-width=".084"/>';
+ b+='<path d="M-2 -9L2.94 -10.02L4.53 -12.92L5.27 -13.42H19.78L20.6 -14.25V-22.24" fill="none" stroke="#268a71" stroke-dasharray=".9 .41" stroke-width=".213"/>';
  if(kind==='arcade')b+=marker(here,.666);
- b+='</g>'+label(51.2,70.1,'蓝点是你的位置，侧梯连接两层',2.994,'#4c7061');
+ b+='</g>'+label(81,32.3,'从侧梯下楼',2.84,teal,'start')+label(81,40.1,'左转到操场 C 门',2.55,ink,'start')+
+    label(81,47.63,'右转进檐廊',2.55,ink,'start')+label(81,55.21,'出门右侧是羽毛球馆',2.28,ink,'start')+label(51.2,70.1,'蓝点是你的位置，侧梯连接两层',2.994,'#4c7061');
  return {title,plan:svg(title,'-5 -29 114 103',b)}
 }

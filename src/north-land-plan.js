@@ -1,4 +1,5 @@
-import {site,span,grid,frame,axis,gates,st,uv} from './north-grid.js';
+import {site,span,grid,frame,axis,gates,st,uv,stand} from './north-grid.js';
+import {flank,laneLine,wallHedge,curbBins,noticeStrip} from './stand-layout.js';
 import {east,eastRails} from './east-plan.js';
 import {gymFace as gym} from './west-layout.js';
 import {within,plateau,ramps,poolWall,pitchFence,fieldBlocked,frames} from './field-plan.js';
@@ -38,6 +39,7 @@ planters.push([verge(-40.43,-57.61),verge(-39.52,-57.61),verge(-39.52,11.46),ver
 // Low planting backing the blue booth on the print-shop side.
 planters.push([[8.95,-.08],[12.38,-1.09],[12.38,2.86],[10.85,2.46],[8.95,2.46]]
  .map(p=>east.at(...p)));
+planters.push([[-2.81,-.54],[2.81,-.54],[2.81,.54],[-2.81,.54]].map(p=>noticeStrip.at(...p)));
 const fixtures=spatialIndex(10);
 export const landBlocked=fixtures.blocked;
 for(const p of [...groves,...planters])fixtures.polygon(p);
@@ -52,7 +54,6 @@ export const hedges=[
  [[-158.1,42.2],[-86.11,41.75],.87,.571],
  [[-157.79,47.6],[-95.95,46.64],1.14,.921],
  [[-182.3,62],[-176.46,53.12],.823,.506],
- [[-212.64,107.51],[-221.92,127.84],1.03,.718],
  [[-197.01,203.06],[-153.26,219.46],.977,.57],
  [[-69.24,-20.48],[-66.51,-20.49],.68,.423],
  [[-53.55,-18.7],[-26.15,-18.74],.773,.54,0,true],
@@ -77,6 +78,8 @@ export const hedges=[
 ].map(([a,b,w,h,y=0,flowers=false])=>({f:span(site(...a),site(...b)),w,h,y,flowers}));
 hedges.push({f:span(verge(-39.968,-57.23),verge(-40.16,11.16)),w:.713,h:.854,y:.07});
 hedges.push({f:span(east.at(9.51,1.74),east.at(11.73,1.74)),w:1.05,h:.93,y:.11});
+hedges.push({f:wallHedge,w:.49,h:.83,y:0});
+for(const [x,t] of curbBins)fixtures.disc(st(x,t),.236);
 for(const {f,w,h} of hedges)if(h>=.48)fixtures.box(f.center,f.az,f.len,w*.78);
 
 // In the local street frame x points west, z north. 0 = +z,
@@ -142,10 +145,9 @@ function park(a,b,n,angle){
    cycleRow.push({p,az,type:i%5});fixtures.box(p,az,1.82,.49)
  })
 }
-park(uv(gates.C.at(-2.31,-1.7)),uv(gates.C.at(-5.9,-3.2)),5,gates.C.az-axis+1.15);
-// The lower stair opens onto an unobstructed landing. Bikes are
-// parked beyond it, at the outer edge of the broad gym road.
-park([-204.38,83.84],[-207.49,91.59],7,.31);
+park(uv(gates.C.at(-2.49,-1.24)),uv(gates.C.at(-6.27,-1.24)),5,gates.C.az-axis+1.32);
+park(uv(st(23.84,24.81)),uv(st(27.91,24.91)),5,.04);
+park(uv(st(71.8,41.97)),uv(st(78.4,41.97)),4,stand.az-axis-.09);
 for(const z of [-66.29,-65.34,-61.63,-60.86]){
  const p=gym.at(22.18,z),az=gym.az+.12*Math.sin(z*6);
  cycleRow.push({p,az,type:z< -64?0:2});fixtures.box(p,az,1.82,.49)
@@ -167,9 +169,9 @@ for(const [x,v,az] of [[28.96,198.76,-1.45],[129.2,200.24,-1.07],[126.26,188.25,
 }
 illumination([-164,-22.37],[-84.7,-22.73],6);
 illumination([-171.82,38.62],[-98.32,42.01],5);
-illumination([-206.24,112.045],[-210.84,123.38],2,.29);
-illumination([-216.62,145.58],[-202.49,189.49],4,-.31);
-illumination([-201.12,198.86],[-150.44,220.42],5,.34);
+illumination(uv(st(-8,laneLine(-8)+5.69)),uv(st(29.4,laneLine(29.4)+6.86)),4,.45);
+illumination(uv(st(39.8,50.22)),uv(st(86.7,50.22)),4,-.31);
+illumination(uv(st(96.8,42.88)),uv(st(127.9,6.22)),4,.34);
 illumination([114.96,202.61],[31.12,203.31],7,Math.PI);
 illumination([45.18,-87.13],[36.64,-87.13],2);
 illumination([14.65,-87.13],[-58.52,-87.16],5);
@@ -245,13 +247,16 @@ export function replant(existing){
  hedge([-160.65,50.49],[-182.79,72.68],7,'evergreen',3.14,12.7);
  row(gym.at(35.32,-47.62),gym.at(35.11,-1.72),8,'evergreen',3.01,12.68);
  row(gym.at(-24.52,-68.33),gym.at(23.75,-68.41),6,'plane',3.34,12.38);
- hedge([-214.66,109.71],[-227.61,140],7,'evergreen',3.8,14.67);
- hedge([-210.26,90.5],[-231.19,150.43],14,'evergreen',4.23,14.29);
- hedge([-227.67,152.3],[-212.36,193.49],9,'evergreen',3.92,15.66);
- hedge([-218.46,151],[-202.19,191.46],8,'plane',2.85,14.3);
- hedge([-201.68,198.45],[-150.47,219.86],10,'evergreen',3.35,13.46);
- row(st(4,21.55),st(16,23.36),3,'evergreen',2.56,11.2);
- row(st(37,22.28),st(87,22.22),9,'evergreen',2.28,10.27);
+ // No tree wells in the two-metre alley between the two buildings.
+ row(st(-9,14.62),st(7.8,29.63),4,'evergreen',3.52,13.67);
+ row(st(21.4,41.53),st(33.3,52.19),3,'evergreen',3.52,13.67);
+ add(noticeStrip.center,2.65,10.81,'evergreen',2.56);
+ for(const s of [4.7,8.3,12.6,15.85])add(st(s,flank(s)+2.38),2.83,11.49,'evergreen',2.4);
+ row(st(39,50.8),st(87.91,50.8),10,'evergreen',3.75,14.94);
+ row(st(39.2,42.19),st(68.41,42.19),6,'evergreen',2.81,10.74,2.43);
+ add(st(80.6,42.19),2.43,11.61,'evergreen',2.22);
+ add(st(88.51,42.19),2.55,12.2,'evergreen',2.53);
+ row(st(96.99,42.77),st(127.68,6.14),8,'evergreen',3.35,13.46);
  hedge([-67,-85.29],[15.99,-85.66],13,'evergreen',3.69,13.02);
  hedge([43.91,-81.5],[43.75,-42.49],6,'evergreen',3.88,12.61);
  hedge([-66.08,-42.02],[38.35,-42.05],17,'ginkgo',3.02,14.5);

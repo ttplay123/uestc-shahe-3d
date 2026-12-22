@@ -23,8 +23,8 @@ for(const sign of [-1,1]){
 }
 const end=(gate,k)=>gate.at(k*gate.half,0);
 export const sideA=[end(A,1),site(-12,180.2),site(11.7,180.1),site(17.12,173.1),site(17.49,61.86),
- site(-70.42,61.56),site(-72.14,59.11),site(-78.71,58.13),site(-79.48,64.15),site(-91.28,64.08),site(-91.26,48.91),site(-152,49.58),site(-172.6,65.3),end(C,-1)];
-export const sideC=[end(C,1),st(0,0),st(106,0),site(-145.7,207.4),end(B,-1)];
+ site(-70.42,61.56),site(-72.14,59.11),site(-78.71,58.13),site(-79.48,64.15),site(-91.28,64.08),site(-91.26,48.91),site(-152,49.58),site(-172.6,65.3),C.at(-9.35,0),end(C,-1)];
+export const sideC=[end(C,1),st(0,5.16),st(0,0),st(106,0),site(-145.7,207.4),end(B,-1)];
 export const sideB=[end(B,1),site(-132.48,216.76),site(-129.7,226.2),site(-78.21,246.39),
  splitEdge(outer,-1),splitEdge(outer,1),splitEdge(inner,-1),splitEdge(inner,1),site(-50.18,192.1),end(A,-1)];
 export const plateau=[...sideA,...sideC,...sideB];
@@ -33,11 +33,12 @@ export const plateau=[...sideA,...sideC,...sideB];
 // and rendered pavement so that even diagonal approaches stay continuous.
 const left=sideA.at(-1),right=sideC[0],lo=C.at(-C.half,1.65),hi=C.at(C.half,1.65);
 const west=lerpXY(left,sideA.at(-2),.34),east=lerpXY(right,sideC[1],.71);
-const backLeft=C.at(-6.35,7.94),backRight=C.at(6.38,7.94);
+const backLeft=C.at(-6.35,7.94),backRight=C.at(1.95,7.94);
 const bottom=new Set([left,right,lo,hi]);
-export const fieldTop=[...sideA.slice(0,-1),west,backLeft,backRight,east,...sideC.slice(1),...sideB];
+export const fieldTop=[...sideA.slice(0,-1),west,backLeft,backRight,...sideC.slice(2),...sideB];
 export const apronC=[[west,left,lo],[west,lo,backLeft],[left,lo,hi],[left,hi,right],
- [lo,hi,backRight],[lo,backRight,backLeft],[hi,east,backRight],[hi,right,east]];
+ [lo,hi,backRight],[lo,backRight,backLeft],[hi,sideC[2],backRight],[hi,east,sideC[2]],[hi,right,east],
+ [east,sideC[1],sideC[2]]];
 export const courtLevel=p=>bottom.has(p)?.042:grade;
 export const fieldRim=[...sideA.slice(0,-1),west,left,right,east,...sideC.slice(1),...sideB];
 const apronFaces=apronC.map(([a,b,c])=>{
@@ -59,7 +60,7 @@ chain(sideA.slice(0,4),'pale',grade,2.25);
 chain(sideA.slice(3,6),'basket',grade,2.46);
 chain(sideA.slice(5),'pale',grade,2.61);
 chain(sideC.slice(0,2),'pale',grade,2.53);
-chain(sideC.slice(2),'pale',grade,2.53);
+chain(sideC.slice(3),'pale',grade,2.53);
 chain(sideB.slice(0,3),'pale',grade,2.48);
 chain(sideB.slice(2,4),'chain',grade,5.03);
 chain(sideB.slice(3),'pale',grade,2.43);
@@ -124,12 +125,15 @@ for(const [k,f] of Object.entries(gates)){
  const len=k==='A'?23.6:6.75,half=k==='A'?2.35:1.42;
  if(f!==C)ramps.push({f,len,half,k});
  if(k!=='B'){
-  for(const x of k==='A'?[-2.145,-.715,.715,2.145]:[-.82,.82]){
-   barrels.push({f,k,x});solids.box(f.at(x,0),f.az,.26,.58)
+  for(const x of k==='A'?[-2.145,-.715,.715,2.145]:C.posts){
+   barrels.push({f,k,x});solids.box(f.at(x,0),f.az,k==='C'?.16:.26,.58);
+   // The comb folds against its post on the field side. Keep that
+   // narrow strip clear when entering from the track as well.
+   if(f===C)solids.box(f.at(x,C.arm/2),f.az,.054,C.arm+.038)
   }
  }
  for(const sign of [-1,1]){
-  solids.box(f.at(sign*f.half,0),f.az,.13,.19);
+  solids.box(f.at(sign*f.half,0),f.az,.13,f===C?.61:.19);
   // Ground rises behind low cheeks on the outside of the opening.
   if(f!==C)solids.box(f.at(sign*(half+.043),-len*.416),f.az,.11,len*.838)
  }

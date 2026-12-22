@@ -1,48 +1,122 @@
-import {data} from './places.js';
-import {span,offset} from './north-grid.js';
+import * as T from 'three';
+import {stand,st,offset,span} from './north-grid.js';
+import {hall,hallDoors,hallSide} from './stand-layout.js';
 
-export const hallSide=(()=>{
- const [a,b,c,d]=data.buildings.find(b=>b.id==='A21').rings[0][0];
- return span(a,d)
-})();
+const {near,far,inner,outer,door,endDoor}=hall;
+const eave=3.66,metal='#3b4952',iron='#495762',hem='#778388';
+const high=[[inner,eave],[inner+3.6,8.72],[(inner+outer)/2,hall.peak],[outer-3.6,8.72],[outer,eave]];
 
-export const hallDoors=[{side:hallSide,door:-24.78},{side:offset(hallSide,0,-17.35,Math.PI),door:-6.5}];
+// One mipmapped sheet for the blue-grey rolled steel. The crests stay
+// legible up close without hundreds of flickering strips at street scale.
+function cladding({scene}){
+ const c=document.createElement('canvas').getContext('2d');
+ c.canvas.width=64;c.canvas.height=32;
+ const g=c.createLinearGradient(0,0,64,0);
+ for(const [t,tint] of [[0,'#36444e'],[.13,'#637480'],[.27,'#697983'],[.38,'#435362'],[.55,'#3a4955'],[.96,'#3b4a55'],[1,'#36444e']])g.addColorStop(t,tint);
+ c.fillStyle=g;c.fillRect(0,0,64,32);
+ const tex=new T.CanvasTexture(c.canvas);
+ tex.wrapS=T.RepeatWrapping;tex.anisotropy=4;tex.colorSpace=T.SRGBColorSpace;
+ const v=[],uv=[];
+ function panel(f,x,X,y,h){
+  if(X<=x||h<=y)return;
+  for(const [u,t] of [[x,y],[X,y],[x,h],[X,y],[X,h],[x,h]]){
+   const p=f.at(u,0);v.push(p[0],t,-p[1]);uv.push(u/.128,t/eave)
+  }
+ }
+ function finish(){
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshPhongMaterial({map:tex,shininess:17,specular:'#262732',side:T.DoubleSide}));
+  mesh.receiveShadow=true;mesh.castShadow=true;scene.add(mesh)
+ }
+ return {panel,finish}
+}
 
 export function badminton(k){
- const {draw,pt,quad,hitBox,fine,bars,stone,litPanes,glowing,label,reveal}=k;
- const f=hallSide,q=draw(f),w=f.len,d=17.35;
- const tin='#667580',roof='#b5b7b3';
- q(0,-d/2,.21,w,.42,d,'#8c8d87',stone);
- q(0,-d/2,2.51,w,4.18,d,tin);
- q(0,-d/2,6.36,w,3.52,d,'#b4b6b3');
- const p=(s,z,h)=>pt(f.at(s*w/2,z),h);
- const upper=[[0,8.12],[-4.1,10.77],[-d+4.1,10.77],[-d,8.12]];
- for(let j=1;j<upper.length;j++){
-  const a=upper[j-1],b=upper[j];
-  quad(p(-1,...a),p(1,...a),p(1,...b),p(-1,...b),j===2?'#a6acae':roof)
+ const {draw,pt,quad,tri,hitBox,fine,bars,stone,glowing,label,rod,clear,matte}=k;
+ const q=draw(stand),length=far-near,depth=outer-inner,center=(near+far)/2;
+ const {panel,finish}=cladding(k);
+ const p=(s,t,h)=>pt(st(s,t),h);
+ const shell='#e5e2d9';
+ // The white membrane starts directly on top of the corrugated sides.
+ // The two end walls close the whole sloping profile, including the ridge.
+ for(let j=1;j<high.length;j++){
+   const a=high[j-1],b=high[j];
+   quad(p(near,...a),p(far,...a),p(far,...b),p(near,...b),j<2||j>3?'#cecfc9':'#ebebe5');
+   for(let i=0;i<=10;i++){
+     const s=near+length*i/10;
+     rod(stand,[s,-a[0],a[1]+.009],[s,-b[0],b[1]+.009],.044,'#c1c2ba',bars)
+   }
  }
- for(const s of [-1,1]){
-  quad(...upper.map(v=>p(s,...v)),'#cccac1');
-  q(s*(w/2+.04),-d/2,4.51,.114,.19,d+.16,'#8f9695');
-  for(let j=0;j<93;j++)q(s*(w/2+.036),-d*j/92,2.458,.07,4.02,.053,'#52606a',fine)
+ for(const s of [near,far]){
+   for(let j=1;j<4;j++)tri(p(s,...high[0]),p(s,...high[j]),p(s,...high[j+1]),shell);
+   for(const [t,y] of high.slice(1,-1))q(s,-t,(y+eave)/2,.052,y-eave,.041,'#c6c6be',fine);
+   for(const y of [5.96,7.92]){
+     const cut=(y-eave)*3.6/(8.72-eave);
+     q(s,-(inner+outer)/2,y,.031,.022,depth-2*cut,'#c6c7bf',fine)
+   }
+   q(s,-(inner+outer)/2,eave,.117,.119,depth+.086,hem,bars)
  }
- for(const {side,door} of hallDoors){
-  const b=draw(side);
-  for(let u=-w/2+.11;u<w/2;u+=.198){
-   if(Math.abs(u-door)<2.02)continue;
-   b(u,.022,2.487,.061,4.101,.081,'#526371',fine)
-  }
-  for(let j=-4;j<=4;j++)b(j*7.35,.082,4.8,.134,7.55,.12,'#838a8e',bars);
-  b(0,.08,4.53,w,.134,.17,'#919b9e');
-  b(0,.137,8.175,w+.4,.164,.358,'#979d9c');
-  reveal(side,door,.111,4.12,.09,3.4,litPanes,'#617980',4,'#ccceca');
-  b(door,.91,3.69,5.78,.142,2.17,'#434a4c');
-  b(door,.192,1.205,4.05,.136,.083,'#cbad4a');
-  b(door,.82,3.574,1.27,.079,.24,'#fffada',glowing);
-  label('羽毛球馆',side.at(door,.293),side.az,1.759,.32,3.182,'#e9e6db','#3d555d','sans','A21');
-  for(const x of [-16,-3,10,23])if(Math.abs(x-door)>4.6){
-   reveal(side,x,.095,3.42,3.14,1.067,k.glass,'#445b65',4)
-  }
+ const end=hallDoors[0],a=draw(end),l=endDoor-outer,r=endDoor-inner;
+ panel(end,l,-.63,.061,eave);panel(end,.63,r,.061,eave);panel(end,-.63,.63,2.45,eave);
+ a(0,-.031,1.246,1.254,2.415,.086,metal);
+ for(const x of [-.626,.626])a(x,.029,1.236,.066,2.447,.112,'#26323c');
+ a(0,.027,2.45,1.34,.089,.14,'#28353b');
+ a(.065,.025,1.616,.246,.61,.033,'#253138');
+ a(.065,.047,1.616,.176,.527,.024,'#fff4c7',glowing);
+ a(-.487,.071,1.083,.045,.267,.071,'#b3bdbd',bars);
+ const opposite=offset(stand,far,-(inner+outer)/2,Math.PI/2);
+ panel(opposite,-depth/2,depth/2,.061,eave);
+ const alley=span(st(near,inner),st(far,inner));
+ panel(alley,-length/2,length/2,.061,eave);
+ // Real openings on the outside road only. The inner wall has no canopy.
+ const road=hallSide,b=draw(road);
+ const apertures=[43.8,49.52,55.24,60.96,66.68,72.4,78.12].map(s=>[center-s,2.54,1.32,2.41]);
+ apertures.push([center-door,2.49,.055,2.64]);apertures.reverse();
+ let last=-length/2;
+ for(const [u,w,y,h] of apertures){
+   panel(road,last,u-w/2,.061,eave);
+   panel(road,u-w/2,u+w/2,.061,y);panel(road,u-w/2,u+w/2,h,eave);
+   b(u,0,(y+h)/2,w,h-y,.04,'#b1d6de',clear);
+   for(const v of [y,h])b(u,.012,v,w+.084,.087,.14,metal);
+   for(const dx of [-w/2,0,w/2])b(u+dx,.018,(y+h)/2,.071,h-y,.135,metal);
+   if(y>1){
+     for(const dx of [-w/4,w/4])b(u+dx,.021,(y+h)/2,.034,h-y,.075,hem,bars)
+   }else{
+     b(u,.036,1.326,w,.147,.102,metal);
+     b(u,.101,1.326,.264,.218,.032,'#243036');
+     label('2',road.at(u,.124),road.az,.16,.194,1.326,'#e5ebe9',null,'latin','A21');
+     for(const x of [-.097,.097])b(u+x,.125,1.025,.036,.316,.074,hem,bars)
+   }
+   last=u+w/2
  }
- hitBox('A21',f.at(0,-d/2),f.az,w,9.1,d,4.6)
+ panel(road,last,length/2,.061,eave);finish();
+ for(const t of [inner,outer]){
+   q(center,-t,eave,length,.147,.152,hem,bars);
+   q(center,-t,.066,length,.086,.095,'#606461',stone)
+ }
+ for(const x of [near,far])for(const t of [inner,outer])q(x,-t,eave/2,.108,eave,.108,iron,bars);
+ const porch=draw(hallDoors[1]);
+ porch(0,1.04,3.178,5.53,.141,2.19,'#374348');
+ porch(0,2.112,3.177,5.56,.181,.092,'#526165',bars);
+ for(const x of [-2.54,2.54])rod(hallDoors[1],[x,.11,2.41],[x,1.74,3.116],.076,iron);
+ porch(0,.623,3.069,1.36,.055,.259,'#fff4dc',glowing);
+ porch(0,.061,2.908,2.35,.386,.088,metal);
+ label('羽毛球馆',hallDoors[1].at(0,.116),hallDoors[1].az,1.48,.276,2.91,'#edf4ef',null,'sans','A21');
+ // Shallow courtside view through the closed glazed doors.
+ q(center,-(inner+outer)/2,.05,length-.14,.036,depth-.12,'#438e80',k.neon);
+ q(center,-inner-.119,1.816,length-.22,3.51,.075,'#bec8c1',k.neon);
+ for(let i=0;i<6;i++){
+   const x=44.7+7.98*i;
+   for(const d of [-1,1]){
+     q(x+d*3.04,-32.51,.076,.044,.007,13.4,'#e7e9d3',k.neon);
+     q(x,-32.51-d*6.7,.076,6.12,.007,.044,'#f5f0d6',matte);
+     q(x+d*3.08,-32.51,.835,.059,1.54,.069,'#e5b923',bars);
+     q(x,-32.51-d*3.46,3.86,2.15,.057,.17,'#fff9de',glowing)
+   }
+   q(x,-32.51,1.597,6.16,.054,.059,'#ffffff',matte);
+   k.sheet(stand,x,-32.51,.826,6.08,.757,'#4c5d5a',.086)
+ }
+ hitBox('A21',st(center,(inner+outer)/2),stand.az,length,8.68,depth,4.41)
 }

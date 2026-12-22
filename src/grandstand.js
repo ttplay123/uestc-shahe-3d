@@ -1,8 +1,9 @@
 import * as T from 'three';
-import {stand,st,offset} from './north-grid.js';
-import {front,rear,edge,rows,run,aisle,top,walkPads,flights,balustrades,steps,sections,rowHeight,towers,baseRooms,panelTank,roundTank} from './stand-plan.js';
+import {stand,st} from './north-grid.js';
+import {arcade} from './stand-arcade.js';
+import {front,rear,edge,rows,run,aisle,top,walkPads,flights,balustrades,steps,sections,rowHeight,towers,panelTank,roundTank} from './stand-plan.js';
 
-const slate='#8e8f8c',light='#c7c5ba',frame='#b8b8ae',warm='#e1ddd2';
+const slate='#8e8f8c',light='#c7c5ba',warm='#e1ddd2';
 function seating(kit){
  const {draw,stone,bars,fine,localBatches}=kit,q=draw(stand);
  const seats=[],transform=new T.Object3D();
@@ -73,49 +74,69 @@ function circulation(k){
  for(const [x,t,X,T,h,H=h] of balustrades)rail(stand,x,-t,X,-T,h,H,1.053);
  // Keep the side switchbacks in an open stairwell. The landing deck
  // covers the two lowest flights, with an open view out to the tree row.
- slab(-2.36,2.27,2.46,9.95,6.41,.244,light);
- q(3.62,-4.69,.69,7.17,1.38,9.26,'#aba896',stone);
- q(5.96,-4.69,2.29,2.29,4.58,9.24,'#c5c6c0',stone);
- for(const x of [-2.27,2.35])for(const t of [2.48,9.61]){
-   q(x,-t,3.147,.196,6.294,.252,light,stone);
-   q(x,-t,6.278,.322,.241,.351,warm);
+ slab(.03,.02,6.14,8.68,6.54,.246,light);
+ // Carry the two upper runs on a stepped plinth. This stops at their
+ // own outside stringers; it does not run under the last run to grade.
+ q(8.13,-.864,2.577,3.974,5.14,2.186,'#c3c1b7',stone);
+ q(7.165,-5.324,1.506,2.03,3.012,6.72,'#c4c3bb',stone);
+ // The bottom of this support ends at the rear face of the sinks.
+ // Only the lintel can extend beyond that line over the two doors.
+ q(9.15,-5.965,2.488,1.94,4.976,8.01,'#cbc9c1',stone);
+ q(9.15,-10.735,4.222,1.94,1.515,1.53,'#d5d3ca');
+ q(5.072,-5.89,.677,2.129,1.354,5.58,'#b8b5a9',stone);
+ q(4.02,-1.8,.681,4.17,1.362,2.49,'#b2afa5',stone);
+ q(2.96,-.42,.41,5.907,.818,.856,slate,stone);
+ q(.98,-4.285,.422,1.887,.837,8.562,'#abaa9d',stone);
+ rail(stand,.067,-.08,.067,-8.59,.851,.851,.984,'#868d87');
+ rail(stand,.088,-8.573,1.84,-8.573,.86,.86,1,'#777e78');
+ for(const x of [.16,6.018])for(const t of [.218,8.529]){
+   q(x,-t,3.147,.231,6.294,.245,light,stone);
+   q(x,-t,6.14,.337,.293,.363,warm)
  }
- for(const u of [3.36,6.58,9.43]){
-   q(.15,-u,5.984,4.81,.297,.238,light,stone);
-   q(-1.24,-u,5.817,.522,.048,.172,'#fafbee',k.glowing)
+ for(const u of [.19,4.83,8.49]){
+   q(3.08,-u,6.137,6.13,.297,.226,light,stone);
+   q(2.96,-u,5.961,.522,.048,.172,'#fafbee',k.glowing)
  }
- for(const [x,t,h] of [[7.09,.19,5.47],[2.66,-.16,5.46],[-2.06,.27,1.68],[30.04,-3.17,3.85]]){
-  q(x,-t,h/2,.37,h,.39,'#bab7aa',stone)
+ q(30.04,3.17,1.88,.37,3.76,.39,'#bab7aa',stone);
+ // The two folded leaves frame the view of the tree and narrow rail.
+ for(const x of [1.92,3.985]){
+   q(x,-8.691,1.605,.136,3.21,.192,'#253234',bars);
+   for(const dx of [-.061,.061])for(let i=0;i<6;i++){
+     q(x+dx,-8.34-i*.09,1.561,.034,3.024,.039,'#3b4441',bars)
+   }
+   for(const y of [.146,.977,1.665,2.891])q(x,-8.558,y,.156,.061,.564,'#2f3732',bars);
+   for(const y of [.186,1.515])for(const j of [-1,1])
+     rod(stand,[x,-8.56+j*.24,y],[x,-8.56-j*.24,y+1.26],.026,'#6e7973',k.stainless)
  }
- // From the stairs the round tank is straight ahead and the short
- // two-by-two panel tank sits behind the right-hand rail of the turn.
- const steel='#79817e',trim='#b5b8b1',s=roundTank.s,z=-roundTank.t;
- rod(stand,[s,z,.85],[s,z,2.86],1.124,steel,k.stainless);
- k.oval(stand,s,z,2.841,.559,.349,.559,'#9ea6a2');
- for(const h of [1.091,2.763,3.213])rod(stand,[s,z,h-.038],[s,z,h+.038],h>3?.364:1.143,trim,k.caps);
+ q(2.952,-8.609,3.322,2.23,.247,.187,'#4c5552',bars);
+ // Coming down towards the field, the cylinder is visible beyond the
+ // first rail. The embossed panel tank is inside the return on the right.
+ const steel='#707975',trim='#b1b8b3',s=roundTank.s,z=-roundTank.t,r=roundTank.r;
+ rod(stand,[s,z,.818],[s,z,2.805],r*2,steel,k.stainless);
+ k.oval(stand,s,z,2.798,r,.403,r,'#929a94');
+ for(const h of [.99,2.763,3.213])rod(stand,[s,z,h-.038],[s,z,h+.038],h>3?.364:r*2+.026,trim,k.caps);
  rod(stand,[s,z,3.15],[s,z,3.35],.277,steel,k.caps);
- for(const d of [-1,1])rod(stand,[s+d*.409,z,2.975],[s+d*.409,z,3.14],.059,steel);
- // Rolled edges and inset stamped panels on the stair side. The
- // exposed end is narrow, leaving the path beside C open to view.
+ for(const d of [-1,1])rod(stand,[s+d*.409,z,3.048],[s+d*.409,z,3.193],.059,trim);
  const {s:x,t,w,d}=panelTank;
- q(x,-t,.611,w,1.141,d,slate,stone);
- for(let j=0;j<2;j++)for(let i=0;i<2;i++){
-   const v=-t+(j-.5)*1.077,y=1.687+i*1.032;
-   q(x,v,y,1.298,1.026,1.071,'#8e9187',matte);
-   q(x+.659,v,y,.031,.949,.982,trim,matte);
-   q(x+.68,v,y,.016,.849,.901,'#8f9086',bars);
-   k.oval(stand,x+.682,v,y,.076,.397,.407,'#abae9f')
+ q(x,-t,1.091,w,.508,d,slate,stone);
+ q(x,-t,2.371,w,2.052,d,'#9b9e91',matte);
+ for(const i of [-1,1])for(const j of [-1,1]){
+   const v=-t+j*d/4,y=2.371+i*.514;
+   q(x+w/2+.012,v,y,.029,.971,d/2-.05,'#777f76',matte);
+   q(x+w/2+.03,v,y,.016,.925,d/2-.097,'#b4b7a8',bars);
+   k.oval(stand,x+w/2+.044,v,y,.096,.409,.396,'#a1a597');
+   for(const side of [-1,1]){
+     const u=x+j*w/4;
+     q(u,-t+side*(d/2+.015),y,w/2-.038,.983,.032,trim,matte);
+     k.oval(stand,u,-t+side*(d/2+.034),y,.344,.399,.069,'#92988e')
+   }
  }
  for(let i=-1;i<=1;i++){
-   q(x+.699,-t+1.069*i,2.204,.038,2.107,.041,'#c7c8bb',bars);
-   q(x+.706,-t,2.204+1.033*i,.044, .042,2.175,'#d2d2c4',bars)
+   q(x+w/2+.049,-t+d*i/2,2.371,.037,2.107,.041,'#c7c8bb',bars);
+   q(x+w/2+.053,-t,2.371+1.031*i,.044,.042,d+.093,'#d2d2c4',bars)
  }
- for(const u of [x-.32,x+.32])for(const y of [1.687,2.719]){
-   q(u,-t-1.084,y,.623,.986,.043,trim,matte);
-   k.oval(stand,u,-t-1.108,y,.253,.399,.071,'#969b8d')
- }
- rod(stand,[x-.48,-.221,3.33],[x-.48,-.221,1.19],.093,trim,k.stainless);
- rod(stand,[x-.48,-.221,1.19],[x+.79,-.221,1.19],.096,trim,k.stainless)
+ rod(stand,[x-.48,-1.004,3.41],[x-.48,-1.004,1.19],.093,trim,k.stainless);
+ rod(stand,[x-.48,-1.004,1.19],[x+.79,-1.004,1.19],.096,trim,k.stainless)
 }
 function canopy(k){
  const {quad,rod,pt,draw,stainless,glowing,cables,lights}=k,q=draw(stand);
@@ -161,103 +182,6 @@ function canopy(k){
    lights.push([...stand.at(x,z),y])
   }
  }
-}
-function arcade(k){
- const {draw,label,stone,bars,litPanes,reveal,hitBox,glowing,rod}=k,q=draw(stand);
- for(const [x,t,X,T] of baseRooms){
-  const h=t<0?front-.476:3.6;
-  q((x+X)/2,-(t+T)/2,h/2,X-x,h,T-t,'#c2bfb3',stone)
- }
- // Slabs cover only the open spans. A full-width fascia would be
- // coplanar with the masonry immediately above the white shutters.
- q(33.225,-13.27,3.45,4.65,.239,9.7,warm);
- q(19.13,-10.175,3.45,23.54,.239,3.51,warm);
- q(3.72,-9.49,1.487,7.34,2.975,.719,'#d5d5c9',stone);
- for(const x of [1.488,3.73,6.04]){
-   q(x,-9.883,2.125,1.867,.822,.08,'#718891',litPanes);
-   for(const dx of [-.911,0,.911])q(x+dx,-9.946,2.128,.053,.861,.065,'#e6ebea');
-   for(const y of [1.707,2.544])q(x,-9.949,y,1.87,.056,.074,warm)
- }
- // Daylight through high glazing and a short rail at the stair exit.
- q(.195,-10.066,1.635,.251,3.27,.235,warm,stone);
- q(.247,-12.11,1.639,.334,3.278,.341,warm,stone);
- // At the stair the high window roof stops at the landing, t=12.28.
- // Extending it under the landing exposes two identical end faces.
- q(2.51,-14.28,3.344,4.88,.394,4,'#dfddd0',stone);
- q(.246,-14.19,3.079,.318,.302,4.16,light,stone);
- q(.246,-11.103,3.05,.316,.352,1.79,light,stone);
- q(2.592,-16.188,1.57,4.69,3.14,.153,'#e1dfd3',stone);
- k.rail(stand,.183,-12.272,.183,-16.18,.121,.121,.962,'#656d69',.126);
- q(.183,-14.226,.102,.164,.171,3.909,'#8a887e',stone);
- const side=offset(stand,4.951,-14.03,-Math.PI/2);
- reveal(side,0,.08,2.236,1.753,.704,litPanes,'#bdcfd0',3);
- q(4.852,-14.031,1.701,.244,.084,2.38,'#c8c6bf');
- q(4.929,-14.084,.133,.092,.18,4.27,'#6d6b64');
- // This sign faces the steps. The matching blade over the passage
- // can be read while approaching the high window from inside.
- q(.052,-14.291,3.072,.062,.262,1.208,'#182b43');
- label('公共卫生间',st(.009,14.291),stand.az-Math.PI/2,1.071,.17,3.075,'#f3f6fa',null);
- q(2.16,-11.989,2.922,1.612,.328,.081,'#223e54');
- label('公共卫生间',st(2.16,11.934),stand.az,1.416,.23,2.926,'#f8fdff',null);
- // Folded metal grille along the wall, clear of the route to the club.
- q(1.153,-9.946,1.517,1.6,2.835,.042,'#283738');
- for(let i=0;i<=10;i++)q(.392+i*.152,-9.986,1.505,.031,2.812,.046,'#474e4b',bars);
- for(const y of [.14,1.42,2.873])q(1.155,-10.006,y,1.574,.058,.049,'#4d5853',bars);
- for(const y of [.23,1.56])for(let j=0;j<5;j++){
-   const x=.395+j*.304;
-   for(const i of [0,1])rod(stand,[x+.304*i,-10.014,y],[x+.304*(1-i),-10.014,y+1.127],.022,'#697567',k.stainless)
- }
- q(4.877,-14.94,1.381,.064,.117,.259,'#fbf8ce',glowing);
- q(2.362,-14.231,3.093,.876,.056,.294,'#fff8db',glowing);
- q(33.225,-15.025,3.214,4.65,.132,6.22,'#e2dfd6',k.matte);
- // The corridor narrows to its actual soffit beside the last two runs.
- // Keep its fascia off the exposed sides of the treads.
- q(3.715,-10.935,3.214,7.29,.132,1.97,'#e2dfd6',k.matte);
- q(21.455,-10.175,3.214,28.19,.132,3.49,'#e2dfd6',k.matte);
- q(61.48,-14.73,5.139,88.96,3.94,6.79,slate);
- q(11.16,-14.78,5.23,11.62,3.99,6.67,'#b0aea2',stone);
- for(const x of [42.67,49.45,56.46,63.24]){
-  q(x,2.65,2.067,3.27,2.67,.159,'#666862');
-  for(const s of [-1,1]){
-   q(x+s*.786,2.754,2.055,1.54,2.542,.083,'#e5e5dd');
-   q(x+s*.15,2.812,2.031,.062,.324,.057,'#595c58',bars)
-  }
- }
- for(const x of [11,17.43,23.86,69.54,75.64,81.74,87.84,94,100.25]){
-  q(x,.091,2.132,4.63,2.48,.184,slate);
-  q(x,.211,2.133,4.4,2.26,.088,'#deded8');
-  for(let i=0;i<8;i++)q(x,.256,1.121+i*.287,4.4,.018,.019,'#a4aaa4',k.fine)
- }
- for(const x of [46.23,59.86]){
-  q(x,2.66,2.17,1.49,2.06,.195,'#44535a',litPanes);
-  for(let j=-3;j<=3;j++)q(x+.195*j,2.797,2.17,.037,2.12,.038,'#e2e5df',bars)
- }
- const inside=offset(stand,0,-8.429,Math.PI);
- for(const [x,text] of [[12.7,'男卫生间'],[24.8,'女卫生间']]){
-  const d=draw(inside);
-  reveal(inside,-x,.035,2.23,.046,2.5,k.lobby,'#9ba099',1,frame);
-  d(-x,.125,2.782,1.79,.365,.074,'#1a3c57');
-  label(text,inside.at(-x,.175),inside.az,1.54,.262,2.782,'#eff4eb',null);
-  for(const z of [-1,1])d(-x+z*1.19,.096,1.306,.131,2.612,.174,warm)
- }
- for(let i=0;i<8;i++){
-  const x=6.37+i*3.43;
-  q(x,-10.16,3.115,1.12,.064,.41,'#fffff8',glowing);
-  reveal(stand,x,-11.85,2.48,2.05,.739,litPanes,'#769196',2)
- }
- const back=offset(stand,0,-18.129,Math.PI),b=draw(back);
- for(let j=0;j<11;j++){
-  const x=37.89+j*4.58;
-  for(const y of [0,3.29])reveal(back,-x,.063,4.337,y+.31,y?2.37:2.97,litPanes,'#657d85',3,'#9aa39f');
-  b(-x,.136,4.788,4.22,.093,.086,'#8f989a',bars)
- }
- b(-33.23,.109,3.522,4.81,.665,.169,warm);
- label('健身俱乐部',back.at(-33.26,.218),back.az,3.65,.416,3.532,'#20292c',null,'sans','A23');
- const club=offset(stand,35.54,-14.9,-Math.PI/2);
- reveal(club,0,.075,5.5,.072,2.59,k.lobby,'#899d94',5);
- label('力量训练区',club.at(0,.157),club.az,2.4,.272,2.891,'#16232b',null);
- for(let j=0;j<3;j++)q(33.22,-12.1-2.67*j,3.103,.71,.066,.592,'#eef0e2',glowing);
- hitBox('A23',st(53,7.65),stand.az,106,8.2,16.6,4.1)
 }
 export function grandstand(kit){
  arcade(kit);circulation(kit);seating(kit);canopy(kit)

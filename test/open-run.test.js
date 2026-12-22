@@ -71,7 +71,7 @@ test('Release, ordinary walking, reverse, crouching, and steering do not carry a
  }
 });
 test('No fast tier indoors, in the arcade, on steps, or between readers',()=>{
- for(const p of [food.at(9.699,3.42),st(14,10.36),printShop.at(printShop.door,7.25),
+ for(const p of [food.at(9.699,3.42),st(14,13.42),printShop.at(printShop.door,7.25),
    gates.C.at(0,-3),east.at(east.walk,1.7),east.at(-east.walk,2.3)]){
    assert.ok(canWalk(p));
    for(let i=0;i<8;i++)assert.equal(roomToRun(p,i*Math.PI/4),false)
@@ -79,10 +79,12 @@ test('No fast tier indoors, in the arcade, on steps, or between readers',()=>{
 });
 test('A runner brakes before the flush C turnstile and between bollards even on a slow frame',()=>{
  const {C}=gates;
- for(const [a,b] of [[C.at(0,-18.51),C.center],[site(121.41,181),site(121.41,199.86)]]){
+ // The straight 20 m run-up is on the track side. The exterior meets
+ // the campus wall after 15 m, so exercise its shorter sprint separately.
+ for(const [a,b] of [[C.at(.062,20),C.at(.062,0)],[site(121.41,181),site(121.41,199.86)]]){
    const r=runner(a,towards(a,b));
    let peak=0,ordinary=0;
-   for(let i=0;i<51;i++){
+   for(let i=0;i<58;i++){
      const speed=r.tick(.09);
      peak=Math.max(peak,speed);
      if(d2(b,r.point)<3.35){
@@ -92,6 +94,16 @@ test('A runner brakes before the flush C turnstile and between bollards even on 
    }
    assert.ok(peak>5.99&&ordinary>10);
    assert.ok(d2(a,r.point)>d2(a,b)+1)
+ }
+ for(const x of C.lanes){
+   const a=C.at(x,-13.5),b=C.at(x,0),runnerIn=runner(a,towards(a,b));
+   let peak=0;
+   for(let i=0;i<47;i++){
+     const v=runnerIn.tick(.09);
+     peak=Math.max(peak,v);
+     if(d2(b,runnerIn.point)<3.35)assert.ok(v<RUN+.001)
+   }
+   assert.ok(peak>RUN+.5&&C.local(runnerIn.point)[1]>1)
  }
  const stop=streetPosts[2],begin=site(120.69,181);
  const r=runner(begin,towards(begin,stop));

@@ -37,8 +37,8 @@ function contact(low){
  for(const [x,y,w,h] of [[114,165,6.4,17],[129,157,5.71,33],[134,126,13,6],[108,153,10,12],
   [182,126,15,8.24],[58,128,28,5],[91,198,27,5],[21,-82,28,5],[-51,-14,21,3.4]])mark(site(x,y),w,h,.62);
  for(let i=2;i<106;i+=7)mark(st(i,5),8.6,13.7,.81,axis+1.234);
- for(let i=2;i<35;i+=4.8)mark(st(i,10.52),6.1,3.95,.51,axis+1.234);
- mark(st(2.28,14.06),4.38,3.78,.42,axis+1.234);
+ for(let i=5.5;i<21;i+=4.8)mark(st(i,13.44),6.1,3.95,.51,axis+1.234);
+ mark(st(20.6,18.6),3.86,6.38,.38,axis+1.234);
  for(const z of [-54,3.2])mark(gymFace.at(0,z),41,13.8,.71,gymFace.az);
  const tex=new T.CanvasTexture(c.canvas);tex.channel=1;tex.userData={origin,span};return tex
 }

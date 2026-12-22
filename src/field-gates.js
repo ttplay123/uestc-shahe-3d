@@ -1,4 +1,5 @@
-import {gates,offset} from './north-grid.js';
+import * as T from 'three';
+import {gates,offset,limit} from './north-grid.js';
 import {passage,barrels,grade,fences,teamSeats} from './field-plan.js';
 
 export function fieldGates(kit){
@@ -48,7 +49,8 @@ export function fieldGates(kit){
   if(kind==='basket')q(0,0,y+.97,w,.071,.058,'#477898',bars)
  }
  for(const {f,x,k} of barrels){
-  const base=k==='C'?.042:grade,q=draw(f),m='#9fa6a7';
+  if(k==='C')continue;
+  const base=grade,q=draw(f),m='#9fa6a7';
   q(x,0,base+.528,.265,1.056,.638,m);
   q(x,0,base+.071,.305,.142,.668,'#485158');
   q(x,0,base+1.064,.273,.062,.645,'#455762');
@@ -71,11 +73,12 @@ export function fieldGates(kit){
     continue
    }
    if(f===C){
-    // White sliding panels sit against the fence, not across the lane.
-    const panel=offset(C,sign*(C.half+1.68),sign>0?.53:-.31,sign>0?-.385:-.108);
-    const s=draw(panel);
-    for(const y of [.147,2.452])s(0,0,y,3.34,.062,.071,milk);
-    for(let j=-10;j<=10;j++)s(.164*j,0,1.295,j%10?.031:.061,2.32,.052,milk);
+    // Short returns flank the parked sliding panels.
+    q(a,0,1.32,.106,2.54,.585,milk,bars);
+    const panel=offset(C,sign*(C.half+1.68),-.224),s=draw(panel);
+    for(const y of [.139,2.58])s(0,0,y,3.34,.071,.065,milk);
+    for(let j=-10;j<=10;j++)s(.164*j,0,1.361,j%10?.029:.066,2.431,.053,milk,bars);
+    for(const u of [-1.53,1.53])s(u,0,.093,.094,.143,.066,'#484c48');
     continue
    }
    const open=offset(f,a,0,-sign*Math.PI*.48);
@@ -125,9 +128,12 @@ export function fieldGates(kit){
  }
  {
   const q=draw(C);
-  q(-2.21,-.421,1.64,1.524,.903,.082,'#315377');
-  label('入场须知',C.at(-2.21,-.47),C.az+Math.PI,1.41,.183,1.911,'#274465','#eeede4');
-  for(let i=0;i<6;i++)q(-2.21,-.475,1.777-i*.079,1.23,.022,.017,milk,bars)
+  for(const [u,w] of [[-2.87,1.55],[3.36,1.16]]){
+    q(u,-.302,1.853,w,.817,.078,'#315377');
+    q(u,-.349,1.853,w-.068,.733,.023,'#e4e6de');
+    label('入场须知',C.at(u,-.368),C.az+Math.PI,.526,.117,2.113,'#203653',null);
+    for(let i=0;i<7;i++)q(u,-.369,1.996-i*.074,w-.18-i%3*.071,.014,.015,'#414b56',fine)
+  }
  }
  // The open-sided canopy behind the goals replaces a footprint which
  // formerly sealed the passage. It does not create a fifth playing field.
@@ -144,5 +150,41 @@ export function fieldGates(kit){
   for(const x of teamSeats){
    kit.bench(f,x,-1.87,0,3.63,true)
   }
+ }
+ return turnstiles(kit,C)
+}
+
+// Each comb turns about its own column. The third, narrower passage
+// is fixed and open. A trailing camera keeps the nearest comb clear.
+function turnstiles({scene,draw,glowing,matte,rod,stainless},gate){
+ const q=draw(gate),combs=[],metal='#a1a7a3';
+ const tube=new T.CylinderGeometry(.019,.019,gate.arm-.046,10);
+ tube.rotateZ(Math.PI/2);tube.translate(-(gate.arm+.046)/2,0,0);
+ const material=new T.MeshPhongMaterial({color:'#9ca4a5',specular:'#707777',shininess:58});
+ for(const [i,x] of gate.posts.entries()){
+  q(x,0,.972,.16,1.856,.578,metal,matte);
+  q(x,0,1.903,.181,.05,.601,'#c6ccca');
+  q(x,0,.091,.174,.089,.597,'#40464b');
+  for(const d of [-1,1]){
+    q(x,d*.298,1.641,.117,.153,.021,'#152329');
+    q(x,d*.311,1.67,.052,.022,.009,'#8cf8ce',glowing);
+    q(x,d*.298,1.048,.086,.125,.026,'#293238')
+  }
+  rod(gate,[x-.058,0,.144],[x-.058,0,1.81],.044,'#5a6363',stainless);
+  const m=new T.InstancedMesh(tube,material,6),p=gate.at(x,0);
+  m.position.set(p[0],0,-p[1]);m.rotation.y=gate.az;
+  for(let j=0;j<6;j++)m.setMatrixAt(j,new T.Matrix4().makeTranslation(0,.245+j*.271,0));
+  scene.add(m);combs.push({m,lane:gate.lanes[i]})
+ }
+ const proximity=(p,x)=>{
+  if(!p)return 0;
+  const [u,z]=gate.local(p);
+  return limit(Math.min((2.76-Math.abs(z))/1.55,(1.03-Math.abs(u-x))/.45))
+ };
+ return (p,eye)=>{
+   for(const {m,lane} of combs){
+     const t=Math.max(proximity(p,lane),proximity(eye,lane));
+     m.rotation.y=gate.az+t*t*(3-2*t)*Math.PI*.5
+   }
  }
 }

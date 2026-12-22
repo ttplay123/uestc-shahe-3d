@@ -1,4 +1,5 @@
 import {axis,site,span,gates,st,standDoor,frame,fork,branch} from './north-grid.js';
+import {hall,outerWalk,laneLine,hallRing,standRing,turnWall} from './stand-layout.js';
 import {east,printShop} from './east-plan.js';
 
 // Keep the published node numbers for links made in earlier releases.
@@ -54,18 +55,39 @@ export function northSurvey(data){
  anchors.A23=add(standDoor);
  const farStand=add(st(98,-9.5));
  link([rim,farStand,add(st(70,-9.5)),add(st(44,-9.5)),anchors.A23]);
- const out=add(C.at(0,-8.38)),through=add(C.center),inside=add(C.at(0,6.15));
+ const lane=C.lanes[1],out=add(C.at(lane,-5.82)),through=add(C.at(lane,0)),inside=add(C.at(lane,6.15));
  link([174,out,through,inside],'fieldWalk','C');
  const nearStand=add(st(3,-9.3));
  link([inside,nearStand,add(st(34,-9.4)),anchors.A23]);
  link([corner,at(-58,137),at(-72.8,96),at(-88.4,75.5),at(-110,58.6),at(-136.4,53.83),at(-162,66.1),inside]);
- // The outer walk passes the corrugated hall, outside the spectator roof.
- nodes[175]=site(-199.06,82.17);
- nodes[176]=site(-224,148.5);
- nodes[374]=site(-217.4,166.2);
- nodes[177]=site(-207.7,193.65);
- anchors.A21=at(-203.09,191.48);
+ // Use the same rings in the site database, collision index and map.
+ // Both the angled wedge and the opening to its east are significant.
+ function footprint(id,rings,center){
+   const i=data.buildings.findIndex(b=>b.id===id),b=data.buildings[i];
+   b.rings=rings.map(r=>[r]);b.xy=center;
+   b.area=Math.round(rings.reduce((sum,r)=>sum+Math.abs(r.slice(1).reduce((v,[x,y],i)=>v+r[i][0]*y-r[i][1]*x,0))/2,0));
+   data.solid.find(([index])=>index===i)[2]=b.rings
+ }
+ footprint('A21',[hallRing],st((hall.near+hall.far)/2,(hall.inner+hall.outer)/2));
+ footprint('A23',[standRing,[...turnWall,turnWall[0]]],st(53.2,9.7));
+ // The straight approach bends only after the entrance to the club.
+ nodes[175]=st(-17.2,laneLine(-17.2));
+ nodes[176]=outerWalk[1];
+ nodes[374]=outerWalk[4];
+ nodes[177]=st(hall.door,45.65);
+ cut(176,374);cut(177,360);
+ link([176,add(outerWalk[2]),add(outerWalk[3]),374],'service',698906808);
+ const poolTurn=add(outerWalk[6]);
+ link([177,poolTurn,...outerWalk.slice(7,11).map(add),360],'service',698906808);
+ anchors.A21=add(st(hall.door,43.18));
  link([177,anchors.A21]);
+ const junction=add(st(20.6,22.98)),exit=add(st(20.6,14.25)),forecourt=add(st(20.6,28.1));
+ const alley=add(st(42,22.98)),poolCorner=add(st(94.9,22.98));
+ const stair=add(st(2.94,10.02)),under=add(st(5.27,13.42));
+ const firstTurn=add(st(3.8,10.88));
+ link([out,add(st(-5.16,6.04)),add(st(-4.4,8.1)),add(st(.12,9.32)),stair,
+   firstTurn,add(st(4.53,12.92)),under,add(st(19.78,13.42)),exit,junction,forecourt,176]);
+ link([junction,alley,poolCorner,360]);
  const behind=at(-177.65,35.36),mouth=at(-169.1,40.7),iron=add(F.center);
  cut(385,381);link([385,behind,381],'service');
  anchors.S05=at(-160.14,35.49);
@@ -156,7 +178,10 @@ export function northSurvey(data){
  say(rim,b,'从网球场旁的小白门离开操场');
  say(out,through,'从体育馆旁的转闸进操场');
  say(inside,through,'从体育馆旁的转闸离开操场');
- say(through,out,'沿坡道走到体育馆旁');
+ say(through,out,'穿过平地转闸走向体育馆');
+ say(stair,firstTurn,'从楼梯旁转入看台下檐廊');
+ say(exit,junction,'经过力量训练区玻璃门，走出檐廊','从健身俱乐部门口进入檐廊');
+ say(junction,alley,'沿落地玻璃旁的小路走向泳池','沿两馆之间的小路回到俱乐部出口');
  say(inside,nearStand,'沿跑道外侧走向看台');
  say(rim,farStand,'沿跑道走向看台白门');
  for(const [i,[junction,door,id]] of pitchTurns.entries()){
@@ -165,7 +190,7 @@ export function northSurvey(data){
  }
  say(175,176,'沿羽毛球馆外侧的路直走','沿羽毛球馆外侧走向体育馆');
  say(177,anchors.A21,'走到羽毛球馆入口');
- say(177,360,'沿树下小路走向游泳池','沿树下小路走向羽毛球馆');
+ say(177,poolTurn,'沿树下小路走向游泳池','沿树下小路走向羽毛球馆');
  say(209,anchors.A44,'从石球步道对面走向三系楼正门');
  say(school,anchors.A27,'走到软件学院东侧雨棚前');
  say(452,printCrossing,'从绿篱中间的缺口走向文印中心','从绿篱中间的缺口走向餐厅外的路');

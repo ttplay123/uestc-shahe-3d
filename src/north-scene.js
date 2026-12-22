@@ -23,13 +23,13 @@ export function buildNorth(source){
  garages(kit);
  gymDetails(kit);
  fieldSurface(kit);
- fieldGates(kit);
+ const turns=fieldGates(kit);
  athletics(kit);
  natatorium(kit);
  grandstand(kit);
  badminton(kit);
  mealFronts(kit);
  eastStreet(kit);
- const doors=cafe(kit),city=cityBeyond(kit),{update,apply}=kit.finish();
- return {update,doors,apply(night){apply(night);city(night)}}
+ const slide=cafe(kit),city=cityBeyond(kit),{update,apply}=kit.finish();
+ return {update,doors(p,eye){slide(p,eye);turns(p,eye)},apply(night){apply(night);city(night)}}
 }

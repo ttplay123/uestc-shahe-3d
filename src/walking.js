@@ -105,6 +105,26 @@ function indoorAxis(p){
  if(inHall(p))return rear.az;
  if(inGui(p))return gui.axis
 }
+// A glancing hit on a C gate jamb should slide along the opening.
+ // Only resolve contact, never change the player's heading or pull a
+ // parallel passer-by into a lane. Every correction is a swept substep.
+function turnstileSlide(p,q,legal){
+ const f=sportsGates.C;
+ if(Math.abs(p[0]-f.center[0])>2.42||Math.abs(p[1]-f.center[1])>2.42)return;
+ const [x,z]=f.local(p);
+ if(z<-.79||z>f.arm+.45||Math.abs(x)>f.half)return;
+ const [u,v]=f.local(q),dz=v-z,dx=u-x;
+ if(Math.abs(dz)<Math.abs(dx)*1.52)return;
+ const lane=x<f.posts[0]?0:x<f.posts[1]?1:2;
+ const shift=f.lanes[lane]-x;
+ if(Math.abs(shift)>.36)return;
+ const step=Math.hypot(dx,dz),dir=Math.sign(shift);
+ const along=f.at(x,v);
+ if(legal(along))return along;
+ const rounded=f.at(x+dir*Math.min(Math.abs(shift),.6*step),z+Math.sign(dz)*.8*step);
+ if(legal(rounded))return rounded;
+ return f.at(x+dir*Math.min(Math.abs(shift),step),z)
+}
 function slideIndoor(p,q,axis,next,legal){
  const dx=q[0]-p[0],dy=q[1]-p[1],c=Math.cos(axis),s=Math.sin(axis);
  const a=dx*c+dy*s,b=dx*s-dy*c;
@@ -149,7 +169,7 @@ export function advance(start,theta,forward,side,dt,running){
        if(step===p)break;
        p=step;continue
      }
-     const across=height===0&&(pavementSlide(p,q)??xinStepSlide(p,q)??gateSlide(p,q,legal));
+     const across=height===0&&(pavementSlide(p,q)??xinStepSlide(p,q)??gateSlide(p,q,legal)??turnstileSlide(p,q,legal));
      if(across){
        const alongTread=next(across);
        if(legal(alongTread)){p=alongTread;continue}

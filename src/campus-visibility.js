@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {span,site,stand} from './north-grid.js';
 import {gymFace} from './west-layout.js';
-import {hallSide} from './badminton.js';
+import {hallSide} from './stand-layout.js';
 import {food} from './food-plan.js';
 
 // All occluders are deliberately inset from an opaque, ground-to-eaves
@@ -17,7 +17,8 @@ function solid(at,l,t,r,b,h){
  wall(at(l,t),at(r,t),h);wall(at(l,b),at(r,b),h)
 }
 solid(gymFace.at,-31,-49,31,-.71,15.04);
-solid(hallSide.at,-28.85,-16.81,28.85,-.51,7.95);
+const halfHall=hallSide.len/2-.39;
+solid(hallSide.at,-halfHall,-16.81,halfHall,-.51,3.45);
 solid(site,130,128.4,185.4,169.1,8.93);
 solid(site,-60.1,-80.52,35.49,-67.32,15.21);
 solid(site,20.81,-80.51,35.55,-50.21,15.23);
@@ -25,7 +26,7 @@ solid(site,-60.12,-80.32,-44.45,-50,15.27);
 solid(site,-62.14,-13.17,-26.73,4.14,11.46);
 solid(site,-54.31,27.03,10.78,44,44.81);
 solid(site,-53.91,21.13,-42.12,28,44.81);
-wall(stand.at(38,-14.8),stand.at(104,-14.8),6.81,3.6);
+wall(stand.at(38,-13.6),stand.at(104,-13.6),6.81,4.14);
 wall(food.at(.04,-7.66),food.at(.04,7.67),4.09,.71);
 wall(food.at(.21,-7.76),food.at(12.34,-7.76),4.12,.71);
 

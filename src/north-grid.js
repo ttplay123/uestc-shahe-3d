@@ -24,7 +24,8 @@ export const standLocal=p=>{const [s,z]=stand.local(p);return [s,-z]};
 export const gates={
  A:{...grid(-27.08,185.22,-.355),half:2.23,lanes:[-1.43,0,1.43]},
  B:{...grid(-136.30,214.7,.26),half:1.04,lanes:[0]},
- C:{...grid(-185.5,85.5,2.245),half:.97,lanes:[0]},
+ // Standing outside, +x is the narrow passage on the stair side.
+ C:{...frame(st(-4.62,-1.2),stand.az+Math.PI*.3),half:1.54,arm:.87,posts:[-.5,.624],lanes:[-1.02,.062,1.082]},
  F:{...grid(-163.4,35.5,Math.PI/2),half:1.55,lanes:[0]}
 };
 // Stop at the upper stringers behind the half landing. The full lower
