@@ -1,3 +1,4 @@
+import {east as schoolExit,pedestrian,printPlanters,eastBlocked} from './east-plan.js';
 import {westernGround,clearWest,bySchoolBridge} from './west-layout.js';
 import {data,basis,d2,xin} from './places.js';
 import {tunnelLocal,tunnel} from './passage.js';
@@ -223,17 +224,9 @@ export function gateLocal(g,p){
  const x=p[0]-g.center[0],y=p[1]-g.center[1];
  return [x*g.c+y*g.s,x*g.s-y*g.c]
 }
-const print=data.edits.services.find(s=>s.id==='L10');
-export const planters=[-1,1].map(sign=>({
-  u:sign*(print.width/2-.22),v:print.depth/2+2.13,w:.94,d:2.88
-}));
-const printFrame={...print,c:Math.cos(print.az),s:Math.sin(print.az)};
-export function onPlanter(p,r){
- const [x,y]=gateLocal(printFrame,p);
- return planters.some(({u,v,w,d})=>Math.abs(x-u)<w/2+r&&Math.abs(y-v)<d/2+r)
-}
-export const lane=g=>g.id==='G03'?4.85:g.id==='G02'?3.08:2.76;
-export const boothU=g=>g.booth*(lane(g)+1.52);
+export const planters=printPlanters;
+export const lane=g=>g.id==='G03'?4.85:g.id==='G02'?schoolExit.kerb:2.76;
+export const boothU=g=>g.id==='G02'?schoolExit.booth:g.booth*(lane(g)+1.52);
 export function xinStreet(p,r=0){
  const [u,v]=xin.gate.local(p);
  if(u< -5.89-r||u>40-r||v< -10.85+r||v>8)return;
@@ -258,23 +251,18 @@ export function gateAt(p,r=0){
  }
  const street=xinStreet(p,r);
  if(street!==undefined)return street;
- for(const g of gates){
-   if(g.id!=='G02')continue;
-   if(Math.abs(p[0]-g.center[0])>14||Math.abs(p[1]-g.center[1])>14)continue;
-   const [u,v]=gateLocal(g,p),w=lane(g);
-   if(Math.abs(v)<1.72+r&&Math.abs(u-boothU(g))<1.52+r)return false;
-   if(Math.abs(v)<.59+r&&Math.abs(u+g.booth*(w+.49))<.49+r)return false;
-   if(Math.abs(v)<.18+r&&Math.abs(u)>w+.4&&Math.abs(u)<g.width/2+2.1+r)return false;
-   if(Math.abs(u)<w&&v>=(g.id==='G02'?-.15:-4.5)&&v<5.2)return true
- }
+ if(eastBlocked(p,r))return false;
+ const [u,v]=schoolExit.local(p);
+ if(Math.abs(u)>schoolExit.edge||v>5.2||v< -2.1)return;
+ if(v<-.17||v<=.1+r&&!pedestrian(u))return false;
+ if(pedestrian(u))return true
 }
-const eastGate=gates[0];
-export function nearExit(p){
- const [u,v]=gateLocal(eastGate,p);
- return Math.abs(u)<lane(eastGate)&&v<=2.48&&v>=-.6
+export function nearExit(p,clearance=0){
+ const [u,v]=schoolExit.local(p);
+ return pedestrian(u,clearance)&&v<=2.48+clearance&&v>=-.6-clearance
 }
 export function leaving(previous,p){
- return nearExit(p)&&gateLocal(eastGate,previous)[1]>gateLocal(eastGate,p)[1]+.00001
+ return nearExit(p)&&schoolExit.local(previous)[1]>schoolExit.local(p)[1]+.00001
 }
 export function nearGate(p){
  return gates.find(g=>d2(p,g.center)<9.5)

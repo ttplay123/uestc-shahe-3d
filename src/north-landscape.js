@@ -5,6 +5,10 @@ import {gymFace} from './west-layout.js';
 
 function streetFurniture(k){
  const {draw,oval,rod,posts,glowing,lights,bars,fine,stone,label,bench}=k;
+ // The low stone cap belongs to the hedge, with no seats in front.
+ const curb=span(site(8.45,213.8),site(25.96,213.6)),lip=draw(curb);
+ lip(0,0,.144,curb.len,.218,.36,'#777772',stone);
+ for(let i=0;i<17;i++)lip(curb.len*((i+.5)/17-.5),0,.281,curb.len/17-.009,.068,.397,'#a5a59d',stone);
  for(const {p,r} of balls){
    const f=frame(p);
    draw(f)(0,0,.103,.521,.134,.521,'#aba79b',posts);
@@ -104,7 +108,6 @@ function planting(k){
    }
    palm(k,f)
  }
- hedge(gymFace.at(-40.01,-56.21),gymFace.at(-40.42,5.69),1.03,.974,.03);
  for(let i=0;i<groves.length;i++){
    const ring=groves[i],f=span(ring[0],ring[1]);
    if(i<2)hedge(f.at(-f.len/2+.6,.27),f.at(f.len/2-.6,.27),.62,.31)
@@ -137,6 +140,15 @@ function extraLines(k){
  line([15.36,184.42],[3.36,199.77]);curve([3.36,199.77],[1.42,202.4],[-.2,201.36]);
  curve([26.57,175.15],[26.39,203.91],[30.31,204.14]);
  line([30.31,204.14],[36.28,204.15]);
+ // Hatched exclusion zone at the fork. The painted boundary follows
+ // the diagonal, clear of both through lanes and the garden kerb.
+ line([18.36,188.2],[18.82,202.94],.155);
+ line([18.36,188.2],[7.12,202.94],.155);
+ line([7.12,202.94],[18.82,202.94],.155);
+ for(let i=1;i<=11;i++){
+   const t=i/12;
+   line([18.36-11.24*t+.12,188.2+14.74*t],[18.36+.46*t-.12,188.2+13.01*t],.325)
+ }
  line([5.29,211.83],[35.81,211.92]);
  curve([5.29,211.83],[1.42,211.85],[-3.25,220.59]);
  line([-3.25,220.59],[-17.84,246.8]);
@@ -144,9 +156,6 @@ function extraLines(k){
    const t=j*5.96;
    line([-1.99-.47*t,214.54+.884*t],[-3.16-.47*t,216.73+.884*t],.13,'#e3b44d')
  }
- line([125.24,211.72],[131.26,212.45]);
- curve([131.26,212.45],[136.24,213.11],[141.51,216.63]);
- line([125.14,206.12],[129.71,206.38]);
  // Sweeping pedestrian guide line across the ginkgo square.
  for(let i=0;i<64;i++){
    const p=j=>[-72.38+j*.37,-110.12+Math.sin(j*.093-.82)*2.61];

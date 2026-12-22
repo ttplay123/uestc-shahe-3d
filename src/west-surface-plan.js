@@ -1,6 +1,7 @@
 // Compiled into disjoint surface rings for the standalone page. The
 // first two cross-sections use the exact ends of the B04 carriageways.
 import clip from 'polygon-clipping';
+import {compilePaving} from './paving-mesh.js';
 import {west,footpath,gymFace as gym,outline,streetSections,works,gateTrees,bridgeTreePit} from './west-layout.js';
 import {lookoutRoads} from './xin-layout.js';
 import {trees} from './trees.js';
@@ -32,7 +33,6 @@ const admissions=footpath([[58.91,-11.43],[135,-10.36],[135,-3.71],[58.91,-4.78]
 const base=[footpath(drive),driveway,service,admissions,outline(gym,21.76,12.995,25.41,17.19),
  footpath([[-23.62,-3.74],[-18.62,-7.76],[-11.48,-23.74],[-9.13,-21.02],[-16.8,-4.71],[-21.87,.35]]),band(0,1),band(2,3)];
 const union=polys=>clip.union(...polys.map(p=>[p]));
-const open=polys=>polys.map(poly=>poly.map(r=>r.slice(0,-1).map(([x,y])=>[Math.fround(x),Math.fround(y)])));
 const paths=union([street,footpath([[-24,2.91],[-17.69,-17.1],[-5.49,-29.3],[-3.27,-9.11],[-1.48,-5.71],[-1.23,2.114]]),
  footpath([[-83.23,29.31],[-47.32,14.25],[-33.8,13.92],[-38.41,22.85],[-81.82,42.31]]),outline(gym,-34,.07,35.12,22.911),footpath(sidewalk),forecourt]);
 const road=union(base);
@@ -43,10 +43,10 @@ const beds=union([...[...frontageTrees,...pits].map(([x,z])=>outline(west,x-.92,
 const residence=clip.union(...Object.values(xinSurfaces).filter(s=>s.length));
 const reserved=clip.union(residence,[footpath(works)]);
 const flags=union([footpath([[-45.76,14.96],[-39.77,12.38],[-37.05,19.08],[-42.89,21.72]]),footpath(sidewalk)]);
-export const westSurfaces={
- asphalt:open(clip.difference(road,reserved,beds,flags)),
- slabs:open(clip.difference(paths,road,beds,flags,reserved)),
- plaza:open(clip.difference(flags,beds,reserved)),beds:open(clip.difference(beds,residence)),
- concrete:open(clip.difference([footpath(works)],beds))
-};
+export const westSurfaces=compilePaving({
+ asphalt:clip.difference(road,reserved,beds,flags),
+ slabs:clip.difference(paths,road,beds,flags,reserved),
+ plaza:clip.difference(flags,beds,reserved),beds:clip.difference(beds,residence),
+ concrete:clip.difference([footpath(works)],beds)
+});
 export const yellowGrid=grid;

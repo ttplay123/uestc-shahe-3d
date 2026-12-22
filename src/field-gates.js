@@ -6,7 +6,27 @@ export function fieldGates(kit){
  const steel='#9fa8aa',milk='#e7e5da',dark='#243d3b';
  for(const {f,kind,base:y,h} of fences){
   const q=draw(f),w=f.len,x=w/2;
-  const green=kind==='chain',color=green?dark:kind==='low'?'#e8e8dd':'#dfdfd5';
+  if(kind==='sliding'){
+    // The white lattice uprights carry the gate outside the stair.
+    // The rollers sit on the pavement rather than on a concrete kerb.
+    for(const sign of [-1,1]){
+      const u=sign*(x-.229);
+      for(const side of [-1,1])q(u+side*.182,0,1.465,.061,2.866,.076,steel);
+      for(let j=0;j<4;j++){
+        const y=.094+j*.69;
+        q(u,0,y,.39,.052,.067,steel);
+        for(const side of [-1,1])rod(f,[u+side*.18,0,y],[u-side*.18,0,y+.69],.042,milk)
+      }
+      q(u,0,2.882,.459,.066,.173,milk);
+      q(u,0,.107,.481,.152,.227,steel);
+      q(u-sign*.446,0,.124,.147,.131,.123,'#525758')
+    }
+    for(const y of [.191,h-.112])q(0,0,y,w-.753,.068,.065,milk);
+    const count=Math.ceil((w-.812)/.165);
+    for(let j=0;j<=count;j++)q((w-.812)*(j/count-.5),0,(h+.079)/2,.027,h-.313,.035,milk,bars);
+    continue
+  }
+  const green=kind==='chain',color=green?dark:kind==='low'?'#e8e8dd':kind==='belowStair'?'#747d79':'#dfdfd5';
   const step=green?3.62:kind==='low'?1.88:kind==='stop'?2.1:2.81;
   const n=Math.ceil(w/step);
   for(let i=0;i<=n;i++){
@@ -27,22 +47,22 @@ export function fieldGates(kit){
   for(let i=1;i<k;i++)q(-x+i*w/k,0,y+h/2+.019,.026,h-.205,.037,color,i%3===0||kind==='stop'?bars:fine);
   if(kind==='basket')q(0,0,y+.97,w,.071,.058,'#477898',bars)
  }
- for(const {f,x} of barrels){
-  const q=draw(f),m='#9fa6a7';
-  q(x,0,grade+.528,.265,1.056,.638,m);
-  q(x,0,grade+.071,.305,.142,.668,'#485158');
-  q(x,0,grade+1.064,.273,.062,.645,'#455762');
+ for(const {f,x,k} of barrels){
+  const base=k==='C'?.042:grade,q=draw(f),m='#9fa6a7';
+  q(x,0,base+.528,.265,1.056,.638,m);
+  q(x,0,base+.071,.305,.142,.668,'#485158');
+  q(x,0,base+1.064,.273,.062,.645,'#455762');
   for(const s of [-1,1]){
-   q(x,s*.327,grade+.818,.169,.186,.022,'#153038');
-   q(x,s*.34,grade+.829,.072,.05,.014,'#51d5ab',glowing);
-   q(x,.217*s,grade+1.108,.176,.052,.138,'#233b4a')
+   q(x,s*.327,base+.818,.169,.186,.022,'#153038');
+   q(x,s*.34,base+.829,.072,.05,.014,'#51d5ab',glowing);
+   q(x,.217*s,base+1.108,.176,.052,.138,'#233b4a')
   }
   // Retracted tripod arms stay against the casing during free walking.
-  rod(f,[x+.141,-.14,grade+.71],[x+.161,.28,grade+.35],.037,steel,stainless)
+  rod(f,[x+.141,-.14,base+.71],[x+.161,.28,base+.35],.037,steel,stainless)
  }
  const {A,B,C,F}=gates;
  for(const f of [A,B,C,F]){
-  const q=draw(f),g=f===F?0:grade;
+  const q=draw(f),g=f===F?0:f===C?.042:grade;
   for(const sign of [-1,1]){
    const a=f.half*sign;
    q(a,0,g+1.311,.126,2.622,.131,f===F?dark:milk);
@@ -50,7 +70,14 @@ export function fieldGates(kit){
     rail(f,a,.48,a,-2.18,grade,grade-.07,1);
     continue
    }
-   if(f===C)continue;
+   if(f===C){
+    // White sliding panels sit against the fence, not across the lane.
+    const panel=offset(C,sign*(C.half+1.68),sign>0?.53:-.31,sign>0?-.385:-.108);
+    const s=draw(panel);
+    for(const y of [.147,2.452])s(0,0,y,3.34,.062,.071,milk);
+    for(let j=-10;j<=10;j++)s(.164*j,0,1.295,j%10?.031:.061,2.32,.052,milk);
+    continue
+   }
    const open=offset(f,a,0,-sign*Math.PI*.48);
    const w=f.half*.914,d=draw(open),co=f===F?'#395349':milk;
    for(const y of [.18,1.22,2.52])d(-sign*w/2,0,g+y,w,.062,.06,co);
@@ -98,9 +125,9 @@ export function fieldGates(kit){
  }
  {
   const q=draw(C);
-  q(-1.66,0,grade+1.73,1.07,.78,.091,'#476787');
-  label('入场须知',C.at(-1.66,.052),C.az,.94,.203,grade+1.942,'#eef6fa','#326087');
-  for(let i=0;i<5;i++)q(-1.65,.054,grade+1.755-i*.069,.82,.018,.018,milk,bars)
+  q(-2.21,-.421,1.64,1.524,.903,.082,'#315377');
+  label('入场须知',C.at(-2.21,-.47),C.az+Math.PI,1.41,.183,1.911,'#274465','#eeede4');
+  for(let i=0;i<6;i++)q(-2.21,-.475,1.777-i*.079,1.23,.022,.017,milk,bars)
  }
  // The open-sided canopy behind the goals replaces a footprint which
  // formerly sealed the passage. It does not create a fifth playing field.

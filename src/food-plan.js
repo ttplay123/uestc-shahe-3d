@@ -22,8 +22,9 @@ place(10.19,-4.14,.58,.65,'column');
 place(8.655,-4.14,.502,.592,'water');
 place(9.29,-3.58,.507,.496,'bin');
 place(10.37,6.28,.65,.65,'corner');
-for(const x of [2.22,4.713,7.206,9.699]){
- for(const z of x>9?[3.42]:[-1.643,3.42]){
+// Leave the bay between the recessed door and the window seat clear.
+for(const x of [2.22,4.713,7.206]){
+ for(const z of [-1.643,3.42]){
   const f=offset(food,x,z);
   longTables.push(f);
   place(x,z,.801,3.05,'table');
@@ -35,7 +36,7 @@ for(const [x,z,turn,w] of [[11.47,-6.21,0,1.96],[11.47,-3.36,0,1.96],[11.58,3.51
  const f=offset(food,x,z,Math.PI*.5*turn);
  booths.push({f,w});place(x,z,turn?2.43:w,turn?w:2.43,'booth')
 }
-place(10.26,6.47,4.11,1.97,'cornerBooth');
+place(10.865,6.485,2.83,2.033,'cornerBooth');
 const width=room.w,D=room.d/2;
 export function inFood(p){
  const [x,z]=food.local(p);
@@ -70,8 +71,8 @@ export const turnStair=grid(101.335,151.14,Math.PI/2);
 export const escalator=grid(126.93,138.68);
 export const fengDoor=grid(155,127.02,-.011);
 export const serviceSide=grid(128.4,150.395,-1.55001);
-export const serviceAnnex=grid(134.77,184.38,-Math.PI/2);
-export const serviceBridge=grid(135.5,173.47,Math.PI);
+export const serviceAnnex=grid(141.23,184.38,-Math.PI/2);
+export const serviceBridge=grid(141.39,173.47,Math.PI);
 const rearWall=spatialIndex(6);
 rearWall.box(serviceAnnex.center,serviceAnnex.az,8.26,8.41);
 rearWall.box(serviceSide.at(-8.24,1.1),serviceSide.az,12.48,2.27);

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {clamp,angle,smooth} from './motor.js'
+import {clamp,angle,smooth,SPRINT,RUN} from './motor.js'
 const lerp=T.MathUtils.lerp, damping=(rate,dt)=>1-Math.exp(-dt*rate)
 const v=()=>new T.Vector3(),q=()=>new T.Quaternion()
 const place=(target,parent,offset,quat)=>target.copy(offset).applyQuaternion(quat).add(parent)
@@ -207,7 +207,7 @@ export function locomotion({root,mixer,actions}){
  function update({dt,x=0,y=0,yaw=0,speed=0,reverse=false,lead=0,slope=null,stance=null}){
    // Restore the unclamped pose, since AnimationMixer can elide unchanged tracks.
    for(const {b,p,r} of prior){b.position.copy(p);b.quaternion.copy(r)}
-   const h=clamp(dt,0,.1),actual=clamp(speed,0,5.60)
+   const h=clamp(dt,0,.1),actual=clamp(speed,0,SPRINT)
    const omega=h>1e-6?clamp(angle(yaw-lastYaw)/h,-10,10):0
    let raw=h>1e-6?(actual-lastSpeed)/h:0
    accel=lerp(accel,clamp(raw,-17,12),damping(12,h))
@@ -225,8 +225,9 @@ export function locomotion({root,mixer,actions}){
    run=lerp(run,goal,damping(22,h))
    if(run>.9995)run=1
    if(run<.0005)run=0
-   const stride=lerp(1.485,2.69,run)
-   const cadence=clamp(actual/stride,lerp(.69,1.21,run),lerp(1.47,1.96,run))
+   const sprint=smooth(RUN,SPRINT,actual)
+   const stride=lerp(1.485,2.69+.316*sprint,run)
+   const cadence=clamp(actual/stride,lerp(.69,1.21,run),lerp(1.47,1.96+.05*sprint,run))
    const ratio=clamp(actual/Math.max(.001,stride*cadence),0,1.18)
    // Time is locked to distance once in full swing. Finish a partial step
    // on release, retaining the previous leg order at walk/run crossfades.
@@ -249,7 +250,7 @@ export function locomotion({root,mixer,actions}){
    for(let i=0;i<eyelids.length;i++)eyelids[i].position.y=idleZ[i]+(i===0?-1:1)*.01487*blink
    const air=stance?.air||0,bend=stance?.amount||0,compress=stance?.load||0
    const back=bend*.126+compress*.28
-   const lean=clamp(direction*accel*.0063,-.058,.078)+bend*.46+compress*.97+air*.117
+   const lean=clamp(direction*accel*.0063,-.058,.078)+.047*sprint+bend*.46+compress*.97+air*.117
    // Move the hands clear of flexing knees and lift the arms on take-off.
    if(bend||air||compress){
      for(let i=0;i<arms.length;i++){

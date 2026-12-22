@@ -67,10 +67,9 @@ export function loopStreet(scene,kit){
  rule(37.67,-142.52,128,-142.52,.141,yellow);
  // The east run passes the side storefronts. The gap at the rear crossing is kept clear.
  for(const z of [-107.43,-100.71])rule(-137,z,28.79,z);
- for(const [a,b] of [[-114,-70],[-61,20]]){
-   rule(a,13.51,b,13.51);rule(a,6.64,b,6.64);
-   fromTo(a+1,b-2.4,6.4,x=>rule(x,10,x+2.49,10,.141,yellow))
- }
+ // The bend beyond this run is marked in the east gate frame.
+ for(const z of [13.51,6.64])rule(-61,z,20,z);
+ fromTo(-60,17.6,6.4,x=>rule(x,10,x+2.49,10,.141,yellow));
  for(const [a,b] of [[-133,-70.88],[-60.27,28.7]])fromTo(a,b-2.5,6.33,x=>rule(x,-104,x+2.5,-104,.145,yellow));
  for(const [a,b] of [[-219,-149],[-136,-109],[-99,-22.6]]){
    for(const x of [29.58,37.17])rule(x,a,x,b);

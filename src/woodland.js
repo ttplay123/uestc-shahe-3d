@@ -5,77 +5,106 @@ import {prng} from './architecture.js';
 import {xin} from './places.js';
 import {home,plan as P} from './xin3-plan.js';
 
-// Reuse a complete branch system, with varied aspect, azimuth and leaf colour per tree.
-function specimen(seed,level,autumn){
- const rand=prng(seed),pos=[],norm=[],rgb=[],uv=[],wood=[],twigs=[];
+// Every LOD takes a subset of the SAME specimen. Draw calls may drop
+// detail only after it has folded away in the colour and shadow passes.
+export function specimen(seed,level){
+ const rand=prng(seed),pos=[],norm=[],rgb=[],uv=[],rest=[];
  const vec=(...a)=>new T.Vector3(...a),up=vec(0,1,0),obj=new T.Object3D();
- const add=(geo,col,list)=>{
+ const center=vec(.01,.675,0);
+ const add=(geo,col,tier,anchor=center)=>{
+   if(tier>level)return;
    obj.updateMatrix();
    const g=geo.clone().applyMatrix4(obj.matrix),n=g.attributes.normal,p=g.attributes.position;
    for(let i=0;i<(g.index?.count||p.count);i++){
      const j=g.index?g.index.getX(i):i;
      pos.push(p.getX(j),p.getY(j),p.getZ(j));
      norm.push(n.getX(j),n.getY(j),n.getZ(j));
+     rest.push(anchor.x,anchor.y,anchor.z,tier);
      rgb.push(col.r,col.g,col.b);uv.push(g.attributes.uv.getX(j),g.attributes.uv.getY(j))
    }
-   list.push(pos.length/3)
  };
- const stick=new T.CylinderGeometry(.62,1,1,level===2?6:4,1,true);
- function limb(a,b,r){
+ const stick=new T.CylinderGeometry(.62,1,1,4,1,true);
+ function limb(a,b,r,tier=1){
    const d=b.clone().sub(a);
    obj.position.copy(a).lerp(b,.5);obj.scale.set(r,d.length()+.016,r);
    obj.quaternion.setFromUnitVectors(up,d.normalize());
-   add(stick,new T.Color('#594638').multiplyScalar(.8+rand()*.37),wood)
+   add(stick,new T.Color('#594638').multiplyScalar(.8+rand()*.37),tier,a)
  }
  const points=[];
  if(level){
-   for(let i=0;i<(level===2?15:9);i++){
-     const a=i*2.4+rand()*.68,t=i/(level===2?15:9),y=.23+.5*t;
+   for(let i=0;i<15;i++){
+     const a=i*2.4+rand()*.68,t=i/15,y=.23+.5*t;
      const r=(.64+.27*rand())*(1-.48*t);
      const end=vec(r*Math.cos(a),y+.185+rand()*.11,r*Math.sin(a));
      const mid=vec(end.x*.48,y+.048+rand()*.063,end.z*.48);
      limb(vec(0,y,0),mid,.027-.01*t);limb(mid,end,.016-.007*t);
-     points.push(end);
-     if(level===2)for(const sign of [-1,1]){
+     points.push([end,1]);
+     for(const sign of [-1,1]){
        const tip=mid.clone().lerp(end,.65).add(vec(-sign*Math.sin(a)*.28,.076,sign*Math.cos(a)*.28));
-       limb(mid,tip,.009);points.push(tip)
+       limb(mid,tip,.009,2);points.push([tip,2])
      }
    }
-   points.push(vec(0,.88,0))
+   points.push([vec(0,.88,0),1])
  }
  const build=()=>{
    const g=new T.BufferGeometry();
-   for(const [name,v,n] of [['position',pos,3],['normal',norm,3],['color',rgb,3],['uv',uv,2]]){
+   for(const [name,v,n] of [['position',pos,3],['normal',norm,3],['color',rgb,3],['uv',uv,2],['woodLod',rest,4]]){
      g.setAttribute(name,new T.Float32BufferAttribute(v,n));v.length=0
    }
    return g
  };
  const branches=level?build():null;
- const core=new T.IcosahedronGeometry(1,level?1:0);
- obj.rotation.set(0,0,0);obj.position.set(.01,.675,0);obj.scale.set(level?.73:1,.347,level?.73:1);
- add(core,new T.Color(level?.52:.83,level?.52:.83,level?.52:.83),twigs);
+ const core=new T.IcosahedronGeometry(1,0);
+ obj.rotation.set(0,0,0);obj.position.copy(center);obj.scale.set(1,.347,1);
+ add(core,new T.Color(.74,.74,.74),0);
  if(level){
-   const shell=new T.IcosahedronGeometry(1,0);
-   for(const p of points){
+   const shell=core;
+   for(const [p,tier] of points){
      const k=.21+.18*rand(),shade=.49+.6*p.y+.18*rand();
      obj.position.copy(p);obj.scale.set(k,.087+rand()*.078,k);obj.rotation.set(0,rand()*6.28,0);
-     add(shell,new T.Color(shade,shade,shade),twigs)
+     add(shell,new T.Color(shade,shade,shade),tier,p)
    }
  }
  const crown=build();
  if(level===2){
    const sprig=new T.PlaneGeometry(1,1);
-   for(const p of points)for(let i=0;i<7;i++){
+   for(const [p] of points)for(let i=0;i<7;i++){
      const a=rand()*6.28,t=rand()*.30;
      obj.position.copy(p).add(vec(Math.cos(a)*t,(rand()-.46)*.29,Math.sin(a)*t));
      obj.rotation.set(rand()*2.8-1.4,a,(rand()-.5)*2.17);
      obj.scale.set(.33+.34*rand(),.13+.12*rand(),1);
-     const k=.72+.44*rand();add(sprig,new T.Color(k,k,k),twigs)
+     const k=.72+.44*rand();add(sprig,new T.Color(k,k,k),2,p)
    }
  }
  return {branches,crown,sprays:level===2?build():null}
 }
-function leaves(autumn){
+// All passes (including cube/solar cameras) use the viewer's eye. Finish
+// the blend before the 1.9 m CPU resampling interval can remove a tier.
+function transition(mat,eye,fade){
+ const compile=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+ mat.customProgramCacheKey=()=>key+'-wood-transition';
+ mat.onBeforeCompile=(shader,renderer)=>{
+   compile.call(mat,shader,renderer);
+   shader.uniforms.woodEye={value:eye};
+   shader.uniforms.woodFade={value:fade};
+   shader.vertexShader=`
+     attribute vec4 woodLod;
+     uniform vec3 woodEye;
+     uniform vec4 woodFade;
+   `+shader.vertexShader.replace('#include <project_vertex>',`
+     float rangeTree=distance(woodEye,vec3(instanceMatrix[3].x,0.,instanceMatrix[3].z));
+     float midTree=smoothstep(woodFade.z,woodFade.w,rangeTree);
+     if(woodLod.w<.5){
+       transformed.xz=mix(woodLod.xz,transformed.xz,.76+.24*midTree);
+     }else{
+       float fold=woodLod.w<1.5?midTree:smoothstep(woodFade.x,woodFade.y,rangeTree);
+       transformed=mix(transformed,woodLod.xyz,fold);
+     }
+     #include <project_vertex>
+   `)
+ }
+}
+function leaves(autumn,msaa){
  const c=document.createElement('canvas').getContext('2d'),rand=prng(467);
  c.canvas.width=c.canvas.height=256;
  for(let i=0;i<190;i++){
@@ -89,7 +118,7 @@ function leaves(autumn){
    c.closePath();c.fill();c.restore()
  }
  const tex=new T.CanvasTexture(c.canvas);tex.colorSpace=T.SRGBColorSpace;
- const mat=new T.MeshLambertMaterial({map:tex,side:T.DoubleSide,alphaTest:.39,vertexColors:true});
+ const mat=new T.MeshLambertMaterial({map:tex,side:T.DoubleSide,alphaTest:msaa?.30:.39,alphaToCoverage:msaa,vertexColors:true});
  mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',
    '#include <normal_fragment_maps>\nnormal=normalize(.55*normal+mat3(viewMatrix)*vec3(0.,.82,0.));')};
  return mat
@@ -105,29 +134,37 @@ export function trimCourtyard(geometry,matrix,side='dorm'){
    const gap=value-limit;
    return gap>=.88?value:limit+.88/(2-gap/.88)
  };
- for(let i=0;i<p.count;i++){
-   q.fromBufferAttribute(p,i).applyMatrix4(matrix);
+ // Bend the rest shape as well, so interpolation stays outside the wall.
+ for(const attr of [p,g.attributes.woodLod].filter(Boolean))for(let i=0;i<attr.count;i++){
+   q.fromBufferAttribute(attr,i).applyMatrix4(matrix);
    const [x,v]=frame.local([q.x,-q.z]);
    const [a,b]=side==='dorm'?frame.at(bend(x,P.windows+.31),bend(v,1.103)):
      side==='storefront'?frame.at(x,bend(v,.39)):frame.at(-bend(-x,12.52),v);
    q.set(a,q.y,-b).applyMatrix4(inverse);
-   p.setXYZ(i,q.x,q.y,q.z)
+   attr.setXYZ(i,q.x,q.y,q.z)
  }
  g.computeVertexNormals();g.computeBoundingSphere();return g
 }
-export function woodland(scene,trees,autumn,low,leaf){
+export function woodland(scene,trees,autumn,low,leaf,msaa=false){
  const rng=prng(autumn?457:981),o=new T.Object3D(),wood=new T.MeshLambertMaterial();
  const total=trees.length,stem=new T.InstancedMesh(new T.CylinderGeometry(.41,1,1,7),wood,total);
  const wash=new T.InstancedMesh(new T.CylinderGeometry(.93,1,1,7),wood,total);
- const bark=new T.MeshLambertMaterial({vertexColors:true}),spray=leaves(autumn);
- const canopy=leaf?foliage(leaf,true):bark;
+ const closeRange=low?27:40,midRange=low?78:121;
+ const eye=new T.Vector3(),fade=new T.Vector4(closeRange*.57,closeRange-2.1,midRange*.67,midRange-2.1);
+ const bark=new T.MeshLambertMaterial({vertexColors:true}),spray=leaves(autumn,msaa);
+ // On phones the last textured tier ends at 78 m. Let its colour
+ // reach the untextured value before a change in the selected batch.
+ const canopy=leaf?foliage(leaf,true,low?68:86):bark;
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+ for(const m of new Set([bark,canopy,spray,depth]))transition(m,eye,fade);
  const batches=[0,1,2].map(level=>{
-   const parts=specimen(autumn?31:23,level,autumn),list=[];
+   const parts=specimen(autumn?31:23,level),list=[];
    for(const [name,geo] of Object.entries(parts)){
      if(!geo)continue;
      const material=name==='sprays'?spray:name==='crown'&&level?canopy:bark;
      const m=new T.InstancedMesh(geo,material,total);
      m.name='grove-'+name+'-'+level;m.castShadow=name==='crown';m.receiveShadow=true;
+     if(m.castShadow)m.customDepthMaterial=depth;
      m.frustumCulled=false;m.userData.wood=name==='branches';
      // Bind the colour buffer before Three compiles even a zero-count LOD.
      if(!m.userData.wood&&total)m.setColorAt(0,new T.Color(0xffffff));
@@ -158,6 +195,7 @@ export function woodland(scene,trees,autumn,low,leaf){
          obj.setMatrixAt(0,m);
          if(!source.userData.wood)obj.setColorAt(0,color);
          obj.castShadow=source.castShadow;obj.receiveShadow=true;
+         if(obj.castShadow)obj.customDepthMaterial=depth;
          group.add(obj)
        }
        scene.add(group);
@@ -182,12 +220,13 @@ export function woodland(scene,trees,autumn,low,leaf){
  };
  return (camera,test)=>{
    const p=camera.position,move=p.distanceToSquared(prev)>3.6;
+   eye.set(p.x,p.y-6,p.z);
    if(move)prev.copy(p);
    let count=0,dirty=false;
    for(const t of records){
      if(move||t.level===undefined||t.level<0){
        const d=(t.x-p.x)**2+(t.y+p.z)**2+(p.y-6)**2;
-       const close=(low?27:40)+(t.level===2?2:0),mid=(low?78:121)+(t.level===1?4:0);
+       const close=closeRange+(t.level===2?2:0),mid=midRange+(t.level===1?4:0);
        const level=d<close*close?2:d<mid*mid?1:0;
        if(level!==t.level)dirty=true;
        t.level=level

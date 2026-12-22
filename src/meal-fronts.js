@@ -31,8 +31,8 @@ function yellow(k){
  const {merge,split,end,mid,half,lowerSteps,upperSteps}=fork;
  const {top,rise,width}=w;
  q(0,top/2,rise-.205,width,.41,top,honey);
- q(0,(merge+split)/2,mid-.219,6.37,.439,split-merge,grey,k.stone);
- q(0,(merge+split)/2,mid/2,.96,mid,1.64,'#d0cbb9');
+ q(0,(merge+split)/2,mid-.2195,5.951,.439,split-merge,grey,k.stone);
+ q(0,(merge+split)/2,(mid-.439)/2,.96,mid-.439,1.64,'#d0cbb9');
  for(const s of [-1,1]){
   for(let i=0;i<lowerSteps;i++){
    const z=split+i*(end-split)/lowerSteps,Z=split+(i+1)*(end-split)/lowerSteps;
@@ -44,7 +44,7 @@ function yellow(k){
   },24,-.43,.938,honey);
   cheek(k,f,t=>[s*width/2,top+t*(merge-top),wanRise(top+t*(merge-top))],2,-.528,.947,honey);
   q(s*width/2,top/2,rise+.211,.218,1.473,top,honey);
-  q(s*3.08,(merge+split)/2,mid+.286,.209,1.373,split-merge,honey);
+  q(s*3.08,(merge+split)/2,mid+.272,.209,1.422,split-merge,honey);
   q(s*2.54,merge,mid+.282,1.079,1.33,.183,honey);
   q(s*1.744,.24,rise+1.5,.49,3.03,.47,honey);
   q(s*.725,.26,rise+1.32,1.43,2.65,.15,'#374d56',k.lobby);
@@ -84,7 +84,7 @@ function sideFlights(k){
    q(0,(b+end)/2,rise-.237,2*width,.474,end-b,ochre);
    q(0,end,rise+.327,2*width,.122+1.13,.18,ochre);
    for(const s of [-1,1])q(s*width,(b+end)/2,rise+.245,.195,1.317,end-b,ochre);
-   q(0,(b+end)/2,rise/2,.74,rise,.73,'#ddd6c2');
+   q(0,(b+end)/2,(rise-.474)/2,.74,rise-.474,.73,'#ddd6c2');
    q(-width*.512,a/2,.056,width,.112,a,grey);
    q(0,a/2,rise+.316,.152,2*rise+.94,a,honey);
    k.reveal(f,width/2,.22,2.21,4.76,2.62,k.glass,'#526773',2);
@@ -96,7 +96,7 @@ function sideFlights(k){
     q(s*width,a/2,rise/2,.192,rise+1.72,a,cream)
    }
    k.reveal(f,0,.136,2.76,rise,2.56,k.glass,'#5c747e',2);
-   q(0,a/2,rise-.278,2*width,.471,a,'#a08d65');
+   q(0,a/2,rise-.423,2*width,.182,a,'#a08d65');
    for(const [l,r,H,J,n] of [[0,a,rise,rise,1],[a,b,rise,0,7],[b,end,0,0,2]]){
     const crown=(i,x)=>[x*Math.cos(Math.PI*i/14),x*.336*Math.sin(Math.PI*i/14)];
     const arc=(i,z,y)=>{
@@ -233,13 +233,13 @@ function block(k){
   p(0,.313,9.33,L+1.63,.33,2.11,'#ebd9a8');
   p(0,.881,8.985,L+1.52,.827,.311,'#e1be7b');
   p(0,.211,4.39,L+1.012,1.246,1.32,'#dcaf66');
-  p(0,.134,.424,L,.778,.627,'#857965',stone);
+  p(0,.134,.424,L-.076,.778,.627,'#857965',stone);
   const n=Math.round(L/3.675);
   for(let i=0;i<n;i++){
    const x=(i+.5)*L/n-L/2;
    const back=side&&i<9;
    if(back){
-    p(x,.213,6.73,L/n,3.56,.447,'#e4c994');
+    p(x,.322,6.73,L/n-.04,3.56,.229,'#e4c994');
     p(x-L/(2*n),.52,6.69,.347,4.06,.33,'#ccaf7f');
     if(i>=6)reveal(f,x,.267,L/n-.128,1.24,1.673,glass,'#7e8d8f',2);
     p(x,.44,3.15,L/n,.41,.409,'#9e774a')

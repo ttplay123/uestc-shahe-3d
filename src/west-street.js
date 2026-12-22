@@ -141,7 +141,7 @@ export function westStreet(kit){
    const edge=s*(width/2+.046);
    for(let i=0;i<8;i++){
      const z=-i*2.893;
-     face(edge,z-1.446,33.39,.183,41.76,2.799,i%3?'#435a6b':'#4b7289',glass);
+     face(edge,z-1.446,33.39,.183,41.62,2.799,i%3?'#435a6b':'#4b7289',glass);
      face(s*(width/2+.159),z,33.39,.416,41.76,i%3?.151:.409,white)
    }
    for(let j=0;j<13;j++)

@@ -50,15 +50,24 @@ for(const x of towers)box(up,x-.64,12.44,x+.64,13.78);
 // The closed rooms under the rake. The arcade is continuous from the last
 // landing to the left turn, with the gym recessed into the long rear wall.
 export const baseRooms=[
- [7.2,0,30.9,8.42],[.08,11.92,30.9,18.12],[35.55,0,106,18.12],
- [30.9,0,35.55,8.42],[39.6,-2.58,66.4,0]
+ [7.2,0,30.9,8.42],[4.95,11.92,30.9,18.12],[35.55,0,106,18.12],
+ [30.9,0,35.55,8.42],[39.6,-2.58,66.4,0],[.08,16.28,4.95,18.12]
 ];
 for(const r of baseRooms)box(down,...r);
 box(down,29.2,-4.7,39.42,0);
 box(down,-2.28,0,.1,9.95);
 box(down,0,0,7.4,9.95);
-box(down,.08,9.95,.47,10.34);
-box(down,-4.54,1.24,-2.41,5.95);
+// Only the short side passage has a railing. The covered walkway
+// to the fitness club is still open between the two slender supports.
+box(down,.067,9.95,.32,10.19);
+box(down,.08,11.94,.414,12.285);
+box(down,.13,12.23,.23,16.29);
+// Coordinates here are (s,t), as on the stair landings.
+export const panelTank={s:-3.06,t:1.255,w:1.34,d:2.21};
+export const roundTank={s:1.14,t:-.73,r:.596};
+const {s,t,w,d}=panelTank;
+box(down,s-w/2,t-d/2,s+w/2,t+d/2);
+down.disc(st(roundTank.s,roundTank.t),roundTank.r);
 const band=(s,t)=>s>=-5.6&&s<=107&&t>=-6&&t<=19.05;
 const test=(s,t,x,y,X,Y)=>s>=x&&s<=X&&t>=y&&t<=Y;
 const rise=(a,b,u,n,feet)=>{

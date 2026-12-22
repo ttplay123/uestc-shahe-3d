@@ -29,7 +29,7 @@ export function xinFronts(kit,scene){
    const q=draw(f);
    strip(f,a,b,1.94,1.86,n,['#949d9e','#aeb4b4','#969fa4','#828f98'],cream);
    q((a+b)/2,.277,.975,b-a+.14,.09,.28,'#aba594');
-   q((a+b)/2,.321,2.83,b-a+.1,.061,.13,'#acaea7')
+   q((a+b)/2,.321,2.8035,b-a+.1,.061,.13,'#acaea7')
  }
  // The back of Xin 2 faces Xin 3. The actual front of Xin 2 faces Xin 1.
  for(const [f,w,x] of [[home,60.1,-.92],[xin.backs[0],59.54,0],[xin.one,59.24,-.23],[xin.two,58.75,-.24],[xin.backs[1],66.81,0]]){

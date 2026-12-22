@@ -1,13 +1,14 @@
 import {data,lerpXY} from './places.js';
 import {spatialIndex} from './solids.js';
-import {grid,site,gates,st,span,gymBarrier,limit,frame,offset} from './north-grid.js';
+import {grid,site,gates,st,span,gymBarrier,gymReturn,limit,frame,offset} from './north-grid.js';
 
 // The high side of the retaining kerb is the entire playing surface.
 // This is a relative rise estimated from the brick approach, not GPS altitude.
 export const grade=.78;
 export const track=grid(-116.23,136.8,1.231);
 export const netLine=51;
-export const laneGeometry={radius:34.88,bend:43.42,trackWidth:9.87,footballHalfWidth:32.78};
+// The two D-shaped aprons are red. Turf ends just beyond the back nets.
+export const laneGeometry={turfEnd:netLine+3,radius:34.88,bend:43.42,trackWidth:9.87,footballHalfWidth:32.78};
 
 const solids=spatialIndex(10);
 export const fieldBlocked=solids.blocked;
@@ -27,6 +28,26 @@ export const sideC=[end(C,1),st(0,0),st(106,0),site(-145.7,207.4),end(B,-1)];
 export const sideB=[end(B,1),site(-132.48,216.76),site(-129.7,226.2),site(-78.21,246.39),
  splitEdge(outer,-1),splitEdge(outer,1),splitEdge(inner,-1),splitEdge(inner,1),site(-50.18,192.1),end(A,-1)];
 export const plateau=[...sideA,...sideC,...sideB];
+// C is level with the street. The grade changes on the broad infield
+// apron behind the turnstile. Its triangles are used by the feet, camera
+// and rendered pavement so that even diagonal approaches stay continuous.
+const left=sideA.at(-1),right=sideC[0],lo=C.at(-C.half,1.65),hi=C.at(C.half,1.65);
+const west=lerpXY(left,sideA.at(-2),.34),east=lerpXY(right,sideC[1],.71);
+const backLeft=C.at(-6.35,7.94),backRight=C.at(6.38,7.94);
+const bottom=new Set([left,right,lo,hi]);
+export const fieldTop=[...sideA.slice(0,-1),west,backLeft,backRight,east,...sideC.slice(1),...sideB];
+export const apronC=[[west,left,lo],[west,lo,backLeft],[left,lo,hi],[left,hi,right],
+ [lo,hi,backRight],[lo,backRight,backLeft],[hi,east,backRight],[hi,right,east]];
+export const courtLevel=p=>bottom.has(p)?.042:grade;
+export const fieldRim=[...sideA.slice(0,-1),west,left,right,east,...sideC.slice(1),...sideB];
+const apronFaces=apronC.map(([a,b,c])=>{
+ const u=b[0]-a[0],v=b[1]-a[1],s=c[0]-a[0],t=c[1]-a[1],det=u*t-v*s;
+ const h=p=>bottom.has(p)?0:grade;
+ return ([x,y])=>{
+   const p=((x-a[0])*t-(y-a[1])*s)/det,q=((y-a[1])*u-(x-a[0])*v)/det;
+   if(p>=-1e-7&&q>=-1e-7&&p+q<=1.0000001)return grade*limit((h(a)*(1-p-q)+h(b)*p+h(c)*q)/grade)
+ }
+});
 function chain(points,kind,base=0,h=2.3,thickness=.105){
  for(let i=1;i<points.length;i++){
   const a=points[i-1],b=points[i],f=span(a,b);
@@ -56,8 +77,9 @@ for(const f of frames){
 // Short removable railing separates games, not an extra outside gate.
 chain([site(-44.93,164.25),site(-45.34,140),site(-45.58,119)],'low',grade,1.07);
 chain([site(-46,112),site(-46.26,101),site(-57,100.3)],'low',grade,1.07);
-chain(gymBarrier,'stop',0,2.75);
-chain([gymBarrier[1],site(-163.75,8.22),site(-163.61,11.38)],'stop',0,2.75);
+chain(gymBarrier.slice(0,2),'sliding',0,2.75);
+chain(gymBarrier.slice(1),'stop',0,2.75);
+chain(gymReturn,'belowStair',0,2.26);
 const southWest=site(-163.73,-14.08),northWest=site(-163.41,39.48);
 // The blue walkway starts at the iron gate. Its infield edge meets the
 // last fence at the same point in the renderer, the paving cut and the map.
@@ -99,8 +121,8 @@ for(const [i,f] of uprights.entries()){
 }
 for(const [k,f] of Object.entries(gates)){
  if(k==='F')continue;
- const len={A:23.6,B:6.75,C:8.38}[k],half=k==='A'?2.35:k==='B'?1.42:1.63;
- ramps.push({f,len,half,k});
+ const len=k==='A'?23.6:6.75,half=k==='A'?2.35:1.42;
+ if(f!==C)ramps.push({f,len,half,k});
  if(k!=='B'){
   for(const x of k==='A'?[-2.145,-.715,.715,2.145]:[-.82,.82]){
    barrels.push({f,k,x});solids.box(f.at(x,0),f.az,.26,.58)
@@ -109,7 +131,7 @@ for(const [k,f] of Object.entries(gates)){
  for(const sign of [-1,1]){
   solids.box(f.at(sign*f.half,0),f.az,.13,.19);
   // Ground rises behind low cheeks on the outside of the opening.
-  solids.box(f.at(sign*(half+.043),-len*.416),f.az,.11,len*.838)
+  if(f!==C)solids.box(f.at(sign*(half+.043),-len*.416),f.az,.11,len*.838)
  }
 }
 solids.box(A.at(-4.02,-.63),A.az,3.08,3.45);
@@ -168,6 +190,12 @@ export function fieldHeight(p){
   const [u,v]=f.local(p);
   if(Math.abs(u)<=half+.08&&v<.01&&v>=-len)return grade*limit(1+v/len)
  }
+ if(Math.abs(x-C.center[0])<12&&Math.abs(y-C.center[1])<12){
+   for(const height of apronFaces){
+     const h=height(p);
+     if(h!==undefined)return h
+   }
+ }
  return within(p,plateau)?grade:0
 }
 export function onPitch(p){return within(p,pitchFence)}
@@ -180,5 +208,5 @@ export function sportAt(q){
    const [x,z]=f.local(q);
    if(Math.abs(x)<=13.86&&Math.abs(z)<=9.29)return 'S06'
  }
- if(fieldHeight(q)>0)return 'S01'
+ if(within(q,plateau)||fieldHeight(q)>0)return 'S01'
 }

@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import clip from 'polygon-clipping';
 import {ShapeUtils,Vector2,BoxGeometry,MeshBasicMaterial,InstancedMesh,Matrix4,Color,PerspectiveCamera} from 'three';
 import {data,north,places,d2,lerpXY} from '../src/places.js';
-import {site,uv,st,gymBarrier,branch,fork} from '../src/north-grid.js';
+import {site,uv,st,gymBarrier,gymReturn,gates,branch,fork} from '../src/north-grid.js';
 import {at,bus} from '../src/loop-layout.js';
 import {canWalk,routeFrom,sampleRoute,turns} from '../src/routes.js';
 import {advance,runningSpeed,walkingSpeed,groundLevel,followCamera} from '../src/walking.js';
 import {approachingDoor} from '../src/closed-doors.js';
 import {fences,pitchFence,pitchTurf,pitchWalk,passage,ramps,sideA,sideB,sideC,poolWall,grade,pitchDoors,within} from '../src/field-plan.js';
 import {balustrades,standLayer,standInfo,aisle,run,front,rear} from '../src/stand-plan.js';
-import {gymFlights,rearGym,sideLanes,smallDoor,gymRise} from '../src/gym-plan.js';
-import {sideGate} from '../src/west-layout.js';
+import {gymFlights,rearGym,sideLanes,smallDoor,gymRise,gymApproach} from '../src/gym-plan.js';
+import {sideGate,gymFace} from '../src/west-layout.js';
+import {east,printShop} from '../src/east-plan.js';
 import {food,turnStair,escalator,longTables,booths,room,fengDoor,serviceAnnex,serviceSide} from '../src/food-plan.js';
 import {wanPoint} from '../src/activity.js';
 import {carParks} from '../src/garage-layout.js';
@@ -61,14 +62,24 @@ function walkBoth(points){
 }
 
 test('Sports perimeter, gym end barrier, pool, internal mesh and terrace rails have no passable seams',()=>{
- for(const path of [sideA,sideB,sideC,pitchFence,poolWall,gymBarrier])
+ for(const path of [sideA,sideB,sideC,pitchFence,poolWall,gymBarrier,gymReturn])
    for(let i=1;i<path.length;i++)checkEdge(path[i-1],path[i]);
  for(const {a,b} of fences)checkEdge(a,b);
  for(const [a,b,c,d] of balustrades)checkEdge(st(a,b),st(c,d),false,standLayer)
 });
 
-test('Three approaches climb to the same track. All lanes can be used from either side',()=>{
- assert.deepEqual(ramps.map(r=>r.k).sort(),['A','B','C']);
+test('Only A and B have exterior ramps. C is a flush turnstile with a continuous infield transition',()=>{
+ assert.deepEqual(ramps.map(r=>r.k).sort(),['A','B']);
+ const {C}=gates;
+ for(let x=-.31;x<=.31;x+=.31){
+   walkBoth([C.at(x,-14),C.at(x,9)]);
+   for(let z=-14;z<1.6;z+=.1)assert.equal(groundLevel(C.at(x,z)),0);
+   for(let z=1.6;z<8;z+=.1){
+     const dh=groundLevel(C.at(x,z+.1))-groundLevel(C.at(x,z));
+     assert.ok(dh>=0&&dh<.013)
+   }
+   assert.equal(groundLevel(C.at(x,8)),grade)
+ }
  for(const {k,f,len} of ramps){
    assert.equal(f.lanes.length,k==='A'?3:1);
    for(const lane of f.lanes){
@@ -109,6 +120,51 @@ test('From the back of the gym enter by the iron gate, then reach each of the fo
      if(!canWalk(p))assert.fail(id+' crossing '+location(p))
    }
  }
+});
+
+test('The white fence meets the rear flight beyond its first landing. The road can reach the whole lower stair',()=>{
+ const l=gymFlights[3],g=gymFace,x=p=>g.local(p)[0];
+ const fence=x(gymBarrier[0]),base=x(l.f.at(l.x(0),l.mid));
+ assert.ok(fence<base-l.breaks[1][1]);
+ assert.ok(fence>x(l.f.at(l.landing,l.mid)));
+ assert.ok(Math.abs(x(gymReturn[1])-fence)<.02);
+ for(const shift of [-1.18,0,1.18]){
+   const stair=t=>l.f.at(l.x(t),l.mid+shift);
+   assert.ok(gymApproach(stair(-1.3)));
+   assert.ok(!gymApproach(stair(-5.4)));
+   walkBoth([stair(-5.4),stair(0),l.f.at(l.landing,l.mid+shift)])
+ }
+ for(const z of [-63.46,-53.2])assert.equal(canWalk(g.at(fence,z)),false);
+ for(const x of [-38.8,-36.38,-34.1]){
+   for(let z=-57;z<=10;z+=.25){
+     const p=g.at(x,z);
+     assert.ok(surfaceAt(p,'asphalt')&&canWalk(p)&&groundLevel(p)===0,location(p))
+   }
+   walkBoth([g.at(x,-57),g.at(x,10)])
+ }
+});
+
+test('Both east sidewalks lead to the readers. The four print shop treads face the canteen',()=>{
+ assert.equal(places.G02.name,'东门');
+ for(const sign of [-1,1]){
+   const lane=z=>east.at(sign*east.walk,z);
+   walkBoth([lane(12),lane(.21)]);
+   for(let z=.21;z<12;z+=.12)assert.ok(surfaceAt(lane(z),'brick'));
+   assert.equal(canWalk(lane(-.38)),false);
+   assert.equal(canWalk(east.at(sign*1.75,.92)),false)
+ }
+ const {at,door,rise,toe,lip,steps}=printShop;
+ const front=at(door,6.94),low=at(door,toe);
+ walkBoth([site(121.44,196.98),site(126.12,196.98),low,front]);
+ assert.equal(steps,4);
+ assert.ok(Math.abs(groundLevel(front)-rise)<1e-8&&groundLevel(low)<.001);
+ for(let i=0;i<=steps;i++){
+   const p=at(door,toe+(lip-toe)*i/steps);
+   assert.ok(Math.abs(groundLevel(p)-i*rise/steps)<1e-6)
+ }
+ assert.ok(d2(front,places.L10.entry)<.01);
+ assert.ok(d2(low,places.L09.entry)<d2(front,places.L09.entry));
+ for(const part of routeFrom('L09','G02').segments)checkEdge(part.from,part.to,true)
 });
 
 test('The covered blue pavement starts at the gate and meets the turf along a shared edge',()=>{
@@ -161,7 +217,9 @@ test('All four gym flights reach the glazed upper landing. Both campus side turn
 });
 
 test('Glass shop door, dining aisles and noodle counter can be approached without walking through furniture',()=>{
- assert.equal(longTables.length,7);
+ assert.equal(longTables.length,6);
+ walkBoth(here(food,[[11,1],[9.699,1],[9.699,4.91],[8.62,4.91],[8.62,6.61]]));
+ assert.equal(canWalk(food.at(10.36,6.26)),false);
  for(const f of [...longTables,...booths.map(b=>b.f)])assert.equal(canWalk(f.center),false);
  assert.equal(groundLevel(food.at(8.5,1)),room.floor);
  walkBoth(here(food,[[16,1],[8.5,1],[8.5,-3.29],[7.44,-4.19],[5.77,-4.19],[5.77,-5.26]]));

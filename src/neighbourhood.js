@@ -1,56 +1,18 @@
 import {basis,data,d2} from './places.js';
-import {planters} from './crossings.js';
 
 export function serviceFronts({plane,label,posts,lobby,glowing,hitBox}){
  const cream='#f8e6b8',trim='#d5ba81',paper='#f7f4ec',ink='#254043';
  for(const site of data.edits.services){
-   if(site.id==='L09')continue;
-   const {id,az,center,width:w,depth}=site;
-   const f=plane(center,az),p=basis(center,az),printer=id==='L10',xin=id==='A14';
+   if(site.id==='L09'||site.id==='L10')continue;
+   const {id,az,center,width:w}=site;
+   const f=plane(center,az),p=basis(center,az),xin=id==='A14';
    if(id==='L12'){
      campusShop(site,{f,p,plane,label,glowing,hitBox,lobby});
      continue
    }
-   const z=printer?depth*.5:.41;
-   const shade=printer?'#b14f29':xin?'#146559':'#9e3826';
-   if(printer){
-     f(0,0,2.08,w,4.16,depth,'#e0d5bd');
-     for(const {u:x,v,w:pw,d} of planters){
-
-       f(x,v,.34,pw-.08,.66,d-.08,'#998776');
-       f(x,v,.702,pw,.115,d,'#dfd3bc');
-       f(x,v,.83,.76,.26,2.68,'#708540');
-       for(let k=-4;k<=4;k++)f(x,v+k*.28,1.03,.52,.3+(k%2)*.05,.43,'#6a7d47',posts)
-     }
-     f(0,0,4.27,w+.44,.31,depth+.42,'#9d9b90');
-     f(0,0,4.47,w+.56,.14,depth+.53,'#284359');
-     f(0,z+.76,3.989,w+.79,.258,1.8,'#234668');
-     for(let j=-30;j<=30;j++)f(j*w/61,z+.76,4.131,.06,.072,1.81,'#52738a');
-     for(const s of [-1,1]){
-       f(s*(w/2+.11),0,4.11,.67,.23,depth+1.36,'#294a64');
-       f(s*(w/2+.14),z+.34,1.95,.2,3.9,.19,'#355977')
-     }
-     f(0,0,4.57,w-.43,.14,depth-.45,'#50728a');
-     for(const u of [-10.2,-8.6,8.6,10.2]){
-       f(u,-3.88,4.98,1.4,.72,1.52,'#cccfc8');
-       for(let j=-3;j<=3;j++)f(u+j*.155,-3.88,5.35,.083,.05,1.36,'#777e7b')
-     }
-     for(const s of [-1,1]){
-       for(let i=-1;i<=1;i++){
-         f(s*(w/2+.01),i*3.3,1.8,.11,1.71,2.84,'#47616a',lobby);
-         for(let j=-1;j<=1;j++)f(s*(w/2+.089),i*3.3+j*.69,1.8,.084,1.77,.05,paper);
-         f(s*(w/2+.09),i*3.3,1.01,.23,.13,2.91,'#aa9e88')
-       }
-       f(s*(w/2+.034),0,3.43,.25,.82,depth+.3,shade);
-       label('文印中心',p(s*(w/2+.174),0),az+s*Math.PI/2,3.54,.69,3.44,paper,null,'sans',id)
-     }
-     for(let i=-4;i<=4;i++){
-       f(3.1*i,-z,1.72,2.72,1.72,.09,ink,lobby);
-       f(3.1*i,-z-.062,1.72,.07,1.73,.06,cream)
-     }
-   }
-   hitBox(id,center,az,w,4.13,printer?depth:1.35,2.07);
-   if(!printer){
+   const z=.41,shade=xin?'#146559':'#9e3826';
+   hitBox(id,center,az,w,4.13,1.35,2.07);
+   {
      const h=xin?4.85:5.8;
      f(0,z+h/2,.012,w+.67,.045,h,'#b5ac9e');
      for(let j=0;j<Math.round(w);j++){
@@ -62,46 +24,27 @@ export function serviceFronts({plane,label,posts,lobby,glowing,hitBox}){
    f(0,z,1.72,w,3.41,.2,'#bfa481');
    f(0,z+.21,1.39,w-.32,2.75,.35,'#243839');
    f(0,z+.55,.048,w+.23,.095,1.57,'#aea598');
-   f(0,z+.36,.28,w-.03,.42,.15,printer?'#777a73':'#79412c');
-   const size=printer?20:xin?6:12,dx=(w-.48)/size;
+   f(0,z+.36,.28,w-.03,.42,.15,'#79412c');
+   const size=xin?6:12,dx=(w-.48)/size;
    for(let i=0;i<size;i++){
      const u=(i+.5-size/2)*dx,door=Math.abs(u)<1.39;
      f(u,z+.403,door?1.33:1.62,dx-.035,door?2.51:2.19,.11,door?'#365052':i%3===1?'#577072':'#40565b',lobby);
-     f(u+dx/2,z+.481,1.47,.058,2.89,.058,printer?'#d6dcdd':trim);
+     f(u+dx/2,z+.481,1.47,.058,2.89,.058,trim);
      if(door){
        f(u,z+.5,.44,dx-.03,.14,.038,trim);
        if(Math.abs(u)<dx)f(Math.sign(u)*.13,z+.57,1.27,.043,.55,.07,paper)
      }else{
        f(u,z+.53,.97,dx,.083,.44,trim);
-       if(!printer){
-         f(u,z+.48,.75,dx-.06,.45,.05,shade);
-         for(let j=-1;j<=1;j++)f(u+.24*j,z+.521,.76,.064,.22,.056,trim)
-       }else if(i%2){
-         f(u,z+.59,1.06,1.1,.15,.43,'#b8b9b3');
-         f(u,z+.602,1.17,.86,.12,.39,'#fffdf8');
-         f(u,z+.696,1.27,.38,.055,.21,'#dbd7ca')
-       }
+       f(u,z+.48,.75,dx-.06,.45,.05,shade);
+       for(let j=-1;j<=1;j++)f(u+.24*j,z+.521,.76,.064,.22,.056,trim)
      }
    }
    f(0,z+.48,2.23,w-.26,.08,.076,trim);
    f(0,z+.74,2.82,w+.33,.1,1.19,'#9c896c');
    for(let u=1.46-w/2;u<w/2;u+=2.6)f(u,z+.93,2.749,1.06,.049,.13,'#ffe5ae',glowing);
    f(0,z+.68,3.35,w+.18,1.04,.24,shade);
-   for(const y of [2.88,3.82])f(0,z+.84,y,w+.19,.056,.12,printer?paper:trim);
-   if(printer){
-     label('文印中心',p(0,z+.832),az,5.75,.89,3.35,paper,null,'sans',id);
-     for(const [u,text] of [[-7.08,'打印复印'],[7.08,'学生卡补办']]){
-       f(u,z+.59,2.48,4.33,.48,.12,'#edf0e4');
-       label(text,p(u,z+.665),az,3.5,.43,2.48,'#184b5e',null,'sans',id);
-       for(let j=0;j<3;j++)f(u+j*.46-.46,z+.502,1.66,.36,.53,.034,paper)
-     }
-     for(const s of [-1,1]){
-       f(s*12.77,z+.52,1.49,1.65,2.77,.19,'#d4cdbb');
-       f(s*12.77,z+.707,1.58,1.26,1.18,.21,shade);
-       f(s*12.77,z+.837,1.6,.99,.98,.064,paper);
-       for(let j=0;j<6;j++)f(s*12.77,z+.878,1.25+j*.129,.8,.034,.025,'#757f7d')
-     }
-   }else{
+   for(const y of [2.88,3.82])f(0,z+.84,y,w+.19,.056,.12,trim);
+   {
      label(xin?'风华餐厅  新疆菜':'西北美食屋',p(0,z+.85),az,xin?5.61:6.47,.89,3.35,cream,null,'kai',id);
      for(const s of [-1,1]){
        f(s*(w/2-.125),z+.48,1.44,.28,2.9,.33,shade);

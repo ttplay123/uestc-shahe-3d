@@ -8,6 +8,7 @@ import {sections,run,aisle,top,flights,walkPads} from './stand-plan.js';
 import {gymFlights,sideReaders,smallDoor,rearGym} from './gym-plan.js';
 import {sideGate} from './west-layout.js';
 import {food,fittings,foodStairs,room,turnStair,serviceAnnex,serviceBridge,fengDoor} from './food-plan.js';
+import {east,printShop as print} from './east-plan.js';
 import {northFences} from './north-land-plan.js';
 import {hallDoors} from './badminton.js';
 import {third,software,gymPorch} from './academic-plan.js';
@@ -16,20 +17,20 @@ import {third,software,gymPorch} from './academic-plan.js';
 // actual ramps, access lanes and grandstand instead of the roof outlines.
 export const replacedFootprints=new Set(['A16','A23','A31','A32','A34','A36','A37','A40','A42','A43','A45','A46']);
 const tones={asphalt:'#cdd2cd',slabs:'#efede1',plaza:'#f1eada',garden:'#e4bba2',
- beds:'#88a975',brick:'#dbb29e',concrete:'#dedbcf',grass:'#b4cca1'};
+ soil:'#ab987d',beds:'#88a975',brick:'#dbb29e',concrete:'#dedbcf',grass:'#b4cca1'};
 const fieldSet=data.grounds.filter(([kind])=>['basketball','tennis','padel','swimming_pool'].includes(kind));
 const rect=(at,x,z,X,Z)=>[at(x,z),at(X,z),at(X,Z),at(x,Z)];
 const active='#026c5a',rail='#526d63',chalk='#fffef3',step='#b2986c';
 const {radius,bend,trackWidth,footballHalfWidth:D}=laneGeometry;
-function loop(r){
+function loop(r,end=Infinity){
  const pts=[];
  for(const s of [1,-1])for(let i=0;i<=38;i++){
    const a=Math.PI*(i/38-.5);
-   pts.push(track.at(s*(bend+r*Math.cos(a)),s*r*Math.sin(a)))
+   pts.push(track.at(s*Math.min(end,bend+r*Math.cos(a)),s*r*Math.sin(a)))
  }
  return pts
 }
-const trackEdge=loop(radius+trackWidth),grass=loop(radius),lanes=Array.from({length:7},(_,i)=>loop(radius+(i+1)*1.218));
+const trackEdge=loop(radius+trackWidth),grass=loop(radius,laneGeometry.turfEnd),lanes=Array.from({length:7},(_,i)=>loop(radius+(i+1)*1.218));
 // Compute linework once. Keep the overview legible, then add centre
 // lines, keys and service boxes when each court is large enough.
 const stripes=[],details=[];
@@ -109,7 +110,10 @@ export function mapGround(polygon,s,small,id){
    }
  }
  if(s>1){
-   for(const {a,b,kind} of fences)polygon([[a,b]],null,kind==='stop'?'#9b553a':rail,(kind==='stop'?2.18:1.01)/s);
+   for(const {a,b,kind} of fences){
+     const closed=kind==='stop'||kind==='sliding'||kind==='belowStair';
+     polygon([[a,b]],null,closed?'#9b553a':rail,(closed?2.18:1.01)/s)
+   }
    for(const {a,b} of northFences)polygon([[a,b]],null,'#929783',.75/s);
    for(const f of tables)polygon([rect(f.at,-1.37,-.765,1.37,.765)],'#2476af',chalk,.45/s);
    for(const {f,w,d} of exercise)polygon([rect(f.at,-w/2,-d/2,w/2,d/2)],'#82714d');
@@ -155,6 +159,11 @@ export function mapFeatures(polygon,s,small,id){
    polygon([rect(f.at,dir*top,.6,dir*end,edge)],'#d6c5a4',rail,.62/s)
  }
  polygon([rect(serviceAnnex.at,-4.13,-4.205,4.13,4.205)],'#c7b790',rail,.61/s);
+ polygon([rect(print.at,-print.width/2,print.depth/2,print.width/2,print.lip)],'#d4bda1',rail,.46/s);
+ stairs(print.at,print.door-print.half,print.lip,print.door+print.half,print.toe,false,print.steps);
+ for(const d of [-1,1]){
+   polygon([rect(east.at,d*3.86,-1.86,d*9.03,2.92)],id==='G02'?active:'#4076a0',chalk,.66/s)
+ }
  stairs(fengDoor.at,-8.85,.4,8.85,2.11,false,3);
  if(s>2)polygon([rect(serviceBridge.at,-1.31,0,1.31,6.89)],'#99bcc2','#338297',.62/s);
  for(const {f,width:w,a,b,end} of foodStairs){
@@ -169,6 +178,8 @@ export function mapFeatures(polygon,s,small,id){
    const t=z+forward*(.18+.7/s);
    polygon([[at(x-d*.66,t+d*forward),at(x+d*.66,t+d*forward),at(x,t)]],active,chalk,.81/s)
  };
+ opening(print.at,print.door,print.depth/2,1.09);
+ for(const d of [-1,1])opening(east.at,d*east.walk,1.76,.89);
  for(const g of Object.values(gates))opening(g.at,0,0,g.half,-1);
  if(s>1.27){
    for(const f of pitchDoors)opening(f.at,0,0,1.11,1);

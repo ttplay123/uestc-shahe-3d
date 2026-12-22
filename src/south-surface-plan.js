@@ -3,10 +3,11 @@
 // The browser receives only open rings in campus coordinates.
 import clip from 'polygon-clipping';
 import {main} from './places.js';
+import {compilePaving} from './paving-mesh.js';
 import {avenue as a,pits,secondGate} from './south-layout.js';
 const rect=(l,t,r,b)=>[[l,t],[r,t],[r,b],[l,b]];
 const union=shapes=>clip.union(...shapes.map(ring=>[ring]));
-const emit=areas=>areas.map(poly=>poly.map(ring=>ring.slice(0,-1).map(p=>main(...p).map(Math.fround))));
+const emit=areas=>areas.map(poly=>poly.map(ring=>ring.map(p=>main(...p))));
 const {west,east,z,half,square,corner}=a;
 const north=z-half,south=z+half;
 const streets=[
@@ -68,11 +69,11 @@ for(const [l,r] of rails){
 const border=union(strips);
 const asphalt=union(streets),beds=union(pits.map(([x,z])=>rect(x-.71,z-.71,x+.71,z+.71)));
 const flags=clip.difference(squarePaving,library,asphalt);
-export const southSurfaces={
+export const southSurfaces=compilePaving({
  asphalt:emit(clip.difference(asphalt,library)),
  slabs:emit(clip.difference(aprons,asphalt,flags,beds,library)),
  plaza:emit(clip.difference(flags,border)),
  bands:emit(strips.map(r=>[[...r,r[0]]])),
  lawn:emit(clip.difference(lawn,asphalt,aprons,flags,library,beds)),
  beds:emit(beds)
-};
+});

@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {track,grade,plateau,netLine,ramps,laneGeometry} from './field-plan.js';
-import {grid,offset,span,site} from './north-grid.js';
+import {track,grade,fieldRim,courtLevel,netLine,ramps,laneGeometry} from './field-plan.js';
+import {grid,offset,span,site,gates} from './north-grid.js';
 
 // The lines, lane numbers and mowing stripes all share one filtering
 // footprint. This avoids coplanar white strips flickering on long views.
@@ -34,8 +34,10 @@ function ovalMap(low){
    stroke(-33+j*12,d+.05,-33+j*12,d+.205)
   }
  }
- oval(r-.06,'#467348');
+ oval(r-.06,'#ad534a');
  ctx.save();ctx.clip();
+ const {turfEnd}=laneGeometry;
+ ctx.beginPath();ctx.rect(-turfEnd,-r,turfEnd*2,r*2);ctx.clip();
  for(let i=-10;i<=10;i++){
   ctx.fillStyle=i%2?'#6f9d59':'#447349';
   ctx.fillRect((i-.5)*6.01,-35,6.022,70)
@@ -84,11 +86,22 @@ function goals(kit){
 }
 function foundations(kit){
  const {patch,draw,incline,rail,stone,bars,fine}=kit;
- const pairs=ramps.map(r=>r.f);
- for(let i=0;i<plateau.length;i++){
-  const f=span(plateau[i],plateau[(i+1)%plateau.length]);
+ const pairs=[...ramps.map(r=>r.f),gates.C];
+ for(let i=0;i<fieldRim.length;i++){
+  const a=fieldRim[i],b=fieldRim[(i+1)%fieldRim.length],f=span(a,b);
   if(pairs.some(g=>Math.hypot(g.center[0]-f.center[0],g.center[1]-f.center[1])<.01))continue;
-  draw(f)(0,0,grade/2-.03,f.len+.04,grade+.06,.198,'#928e86',stone)
+  const h=courtLevel(a),k=courtLevel(b);
+  if(h!==k){
+    kit.quad(kit.pt(a,0),kit.pt(b,0),kit.pt(b,k),kit.pt(a,h),'#928e86');
+    // The standing fence extends down to the sloping plinth.
+    const q=draw(f);
+    q(0,0,.71,f.len,.051,.061,'#dfdfd5',bars);
+    const n=Math.ceil(f.len/.145);
+    for(let j=1;j<n;j++){
+     const y=h+(k-h)*j/n;
+     q(f.len*(j/n-.5),0,(y+.98)/2,.026,.98-y,.037,'#dfdfd5',fine)
+    }
+  }else draw(f)(0,0,grade/2-.035,f.len,grade+.046,.198,'#928e86',stone)
  }
  for(const {f,len,half,k} of ramps){
   const g=offset(f,0,0,-Math.PI/2),r=grade/len;

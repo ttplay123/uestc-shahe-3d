@@ -1,8 +1,9 @@
 // Compiled once to non-overlapping metre-scale polygons. All changes of
 // material, including the ramps below ground, terminate at a shared edge.
 import clip from 'polygon-clipping';
-import {ShapeUtils,Vector2} from 'three';
-import {site,span,st} from './north-grid.js';
+import {compilePaving} from './paving-mesh.js';
+import {trees} from './trees.js';
+import {site,span,st,gates,uv,frame} from './north-grid.js';
 import {at,rearOffset} from './loop-layout.js';
 import {gymFace as gym} from './west-layout.js';
 import {westSurfaces} from './west-surface-plan.js';
@@ -10,8 +11,9 @@ import {southSurfaces} from './south-surface-plan.js';
 import {sitePoint} from './worksite.js';
 import {libraryPoint} from './library-layout.js';
 import {data} from './places.js';
-import {plateau,ramps,poolWall,pitchFence,frames} from './field-plan.js';
+import {plateau,ramps,poolWall,pitchFence,frames,within} from './field-plan.js';
 import {carParks} from './garage-layout.js';
+import {east,gatePaving} from './east-plan.js';
 import {garden,groves,planters,garageBorder} from './north-land-plan.js';
 
 const ring=(f,l,t,r,b)=>[f(l,t),f(r,t),f(r,b),f(l,b)];
@@ -52,7 +54,7 @@ function ribbon(dest,points,w){
  path(126.34,-222.8,128.43,-147.1);
  road(29.26,-223.97,37.42,13.47);
  road(-137,-107.74,29.98,-100.38);
- road(-141,6.32,37.36,13.84);
+ road(-66,6.32,37.36,13.84);
  road(-69.49,-104.11,-62.13,7.35);
  path(37.4,-223.59,41.8,-149.8);
  path(25.55,-221.9,29.31,-146.9);
@@ -65,13 +67,16 @@ function ribbon(dest,points,w){
  plaza(-146.3,-100.44,-69.39,-71.63);
  plaza(15.62,-34.1,25.68,5.89);
  plaza(12.26,-68.99,25.7,-34.03);
- plaza(-51,.11,15.71,6.38);
+ plaza(-51,.11,22.91,6.38);
  path(39.95,-205.3,69.22,-193.54);
+ // Paved returns support the entire bicycle, including both wheels.
+ path(92.81,-219.75,106.35,-217.43);
+ path(41.82,-195.02,44.19,-178.82);
 }
 // Side street along the three departments, and the stone-ball walk
 // leading to the circle behind the main building.
 asphalt.push(rect(50.58,-96.84,58.62,-31.57));
-slabs.push(rect(46.62,-94.46,62.48,-32.56),rect(16.6,-89.47,26.71,-81.27),
+slabs.push(rect(46.62,-94.46,62.48,-32.56),rect(37.22,-89.28,46.72,-86.79),rect(16.6,-89.47,26.71,-81.27),
  rect(-72.86,-102.62,112.17,-99.68),rect(-75.03,-126.57,-70.7,-97.01),
  rect(-46.68,-102.34,-43.19,-88.2),rect(-49.47,-123.83,-46,-99.62),
  rect(-72.97,-123.52,-46.28,-121.54),rect(-69.14,-29,-55.83,-21.5),rect(-66.13,-21.56,-63.72,-14.93),
@@ -96,17 +101,36 @@ for(const {f,len,width,name} of carParks){
 grass.push(rect(-177.9,-26.35,-78.07,-12.9),rect(-171.2,38.25,-78.1,64.19));
 // The middle apron has no painted traffic lane between the shops.
 slabs.push(rect(98.99,116.27,130.19,181.42),rect(104,171.16,140,205.24),
- rect(136.19,187.9,170.01,197),rect(46.13,211.36,117.72,218.18),
+ rect(131.28,181.5,148,202.52),rect(46.13,211.36,117.72,218.18),
  rect(41.76,210,48.74,254.38),rect(26.44,239.15,46.77,245.29),
  rect(112.07,204.83,130.13,243.21),rect(120,211.48,148.32,217.48));
-asphalt.push(rect(117.22,93.76,124.75,207.8),uvRing([[119.4,201.2],[126.47,201.42],[132.61,204.34],[145.41,211.21],
- [147.88,213.1],[144.8,218.55],[138.14,214.67],[130.01,212.16],[119.4,210.51]]));
+asphalt.push(rect(117.22,93.76,124.75,206.81),gatePaving);
+// Keep the view through the barrier open to the tree-lined side road.
+// It follows the mapped bend along the river outside the walkable campus.
+// The cross street ends on the matching road in the city texture.
+const approach=[[-47,19.61],[-34,12.32],[-21,3.74],[-10.36,-5.27],
+ [-5.12,-8.71],[0,-10.19],[21,-17.6],[39,-20.39],[59,-27.49]];
+for(const [dest,r] of [[asphalt,3.14],[slabs,4.35]]){
+ const edge=side=>approach.map(([x,z])=>east.at(x,z+side*r*(x<0?1.15:1.06)));
+ dest.push([...edge(-1),...edge(1).reverse()])
+}
+ribbon(asphalt,[east.at(-1.13,-10),east.at(-5.44,-19.77)],5.21);
+brick.push(ring(east.at,-east.edge,-3.52,east.edge,13.77),
+ uvRing([[125.08,195.16],[132.67,195.16],[132.67,201.1],[139.7,203.7],
+ [135.22,209.4],[124.98,204.2]]),
+ // The footway wraps the print shop and abuts the small planted
+ // corner at the guardhouse. No exposed wedge of the base map here.
+ [east.at(7.38,13.77),site(138.36,201.52),site(148.31,201.52),
+  east.at(12.38,2.86),east.at(10.85,2.46),east.at(8.91,2.46),east.at(7.38,2.46)]);
+slabs.push(ring(east.at,-9.69,-3.8,east.edge,16.18));
+grass.push(ring(east.at,-13.9,-8.18,17.6,13.34));
 plazaTiles.push(rect(97.41,102.97,119.34,134.31),rect(122.9,104.5,194.1,128.21),
  rect(95.25,188.96,116.08,204.45),rect(41.89,198.45,113.18,205.33));
-grass.push(rect(24,98,113,206),rect(126.41,171.19,191.28,204.48),rect(112.05,219.92,148.86,249.8));
+grass.push(rect(24,98,113,206),rect(126.41,171.19,191.28,204.48),uvRing([[112.05,219.92],[148.86,219.92],[148.86,239.78],
+ [133.05,249.8],[112.05,249.8]]));
 // Loading lane below the high bridge between kitchen and annex.
 asphalt.push(rect(124.5,150.16,126.14,173.49),rect(124.24,173.46,171.06,177.59),
- rect(125.56,177.33,139.31,179.93));
+ rect(124.61,177.33,148.31,180.18));
 // The diagonal branch is a filled fork, all the way up to the right
 // hand lane. Keep the road continuous across the former triangular island.
 asphalt.push(uvRing([[18.69,174.05],[26.77,175.18],[28.44,204.86],[37.86,208.09],
@@ -129,16 +153,24 @@ const {nodes:n}=data.network;
 const lane=(ids,w,dest=asphalt)=>ribbon(dest,ids.map(p=>typeof p==='number'?n[p]:site(...p)),w);
 lane([176,374,177,[-189.8,199.9],360,113,358,112],5.06);
 lane([112,[-131.58,224.91],[-124.09,228.18]],3.87,slabs);
-lane([174,175],4.77);
 lane([175,176],5.11);
-lane([174,[-193.35,90.46],[-199.8,109],[-205.5,129],[-219.5,132.7]],4.33);
+// A single level forecourt joins C, the stair toe and the stand exit.
+// The bike apron is cut out of this outline before the asphalt is baked.
+const c=gates.C;
+asphalt.push([gym.at(-27.15,-66.86),c.at(-7.63,-4.77),c.at(-6.85,-.42),
+ c.at(-.97,0),c.at(.97,0),st(-1.48,-.11),st(-5.08,3.72),st(-5.08,13.53),
+ st(-8.88,14.08),gym.at(-44.66,-62.13),gym.at(-35.3,-62.13)]);
+const levelApron=[c.at(-7.63,-4.77),c.at(-6.85,-.42),c.at(-6.48,1.3),c.at(5.91,2.63),
+ c.at(5.91,-3.82),c.at(-6.13,-5.41)];
 lane([344,386,172],4.72,slabs);
-lane([174,381,[-177.65,35.36],385,384],5.69);
+// The rear lane is straight. Its two returns stop at the stair edges.
 lane([[-177.65,35.36],[-169.1,40.7],[-165.55,35.5],[-163.4,35.5]],2.64,brick);
-lane([[-173.01,9.35],172,[-175.52,-14.12],[-179.51,-24.14]],5.32);
+lane([172,[-175.52,-14.12],[-179.51,-24.14]],5.32);
+asphalt.push([gym.at(25.32,-66.86),gym.at(34.47,-66.86),gym.at(43.95,-54.24),
+ gym.at(43.19,-51.62),gym.at(38.96,-51.88),gym.at(32.16,-60.39),gym.at(25.32,-60.39)]);
 lane([[-240.28,-23.88],[-236.47,-20],[-211,-24.8],[-179.51,-24.14]],4.92,slabs);
-asphalt.push(ring(gym.at,-38.65,-65.39,-35.04,16.16),
- ring(gym.at,-37.92,-66.47,30.71,-60.39),ring(gym.at,-38.54,12.82,29.42,18.33));
+asphalt.push(ring(gym.at,-39.52,-65.39,-33.18,18.18),
+ ring(gym.at,-42.36,-66.86,30.71,-60.39),ring(gym.at,-39.52,12.97,29.42,18.182));
 slabs.push(ring(gym.at,-40.38,-65.47,36.17,-49.67),ring(gym.at,-40.49,-51.27,-31.59,18.3),
  ring(gym.at,-37.32,-.74,37.94,15.6),ring(gym.at,31.1,-55.52,41.43,13.81),
  ring(st,-5.76,-.65,107.1,19.13),ring(st,-8.42,1.8,2.52,16.23),
@@ -162,65 +194,34 @@ const reserved=[
 const snap=([x,y])=>[Math.round(x*10000)/10000,Math.round(y*10000)/10000];
 const union=rings=>clip.union(...rings.map(r=>[r.map(snap)]));
 let occupied=clip.union(previous,union(reserved));
-// Earcut can bridge a hairpin backwards at float32 precision (notably
-// the very long, narrow sliver beside the existing west gym paving).
-// Validate the triangles Three will actually receive. Rotate the start
-// of the ring if necessary, without moving a single shared edge.
-function checkedBoundary([rim,...holes]){
- const loop=r=>r.map(([x,y])=>new Vector2(x,y));
- const area=r=>Math.abs(ShapeUtils.area(loop(r)));
- const expected=area(rim)-holes.reduce((sum,r)=>sum+area(r),0);
- for(let i=0;i<rim.length;i++){
-   const start=i%2===0?i/2:rim.length-(i+1)/2;
-   const outer=start?rim.slice(start).concat(rim.slice(0,start)):rim;
-   const border=loop(outer),inner=holes.map(loop);
-   const triangles=ShapeUtils.triangulateShape(border,inner);
-   const vertices=[border,...inner].flat();
-   let actual=0;
-   for(const face of triangles){
-     const a=ShapeUtils.area(face.map(k=>vertices[k]));
-     if(a<=0){actual=NaN;break}
-     actual+=a
-   }
-   if(Math.abs(actual-expected)<1e-7)return [outer,...holes]
- }
- throw new Error('Invalid paving near '+rim[0])
-}
 function emit(rings){
  const part=union(rings),out=clip.difference(part,occupied);
  occupied=clip.union(occupied,part);
  return out
 }
-// The two parking shoulders sit against the kitchen and the annex.
-const bikeBays=emit([rect(127.57,173.55,138.79,175.94),rect(130.46,178.21,135.03,180.15)]);
+// Paved parking beside the gym, kitchen and recessed annex.
+const gymBikes=span(site(-204.38,83.84),site(-207.49,91.59));
+const bikeBays=emit([ring(gym.at,21.14,-66.77,23.36,-64.72),ring(gym.at,21.14,-62.03,23.36,-60.41),
+ ring(gymBikes.at,-gymBikes.len/2-1,-1.16,gymBikes.len/2+1,1.16),rect(127.57,173.55,147.66,175.94),rect(133.39,177.89,140.44,180.18)]);
 const border=emit([garageBorder]);
+const gateApron=emit([levelApron]);
 const parts={
  asphalt:emit(asphalt),beds:[...border,...emit([...groves,...planters.filter(p=>p!==garageBorder)])],garden:emit(gardenTiles),
- brick:emit(brick),plaza:emit(plazaTiles),slabs:emit(slabs),concrete:[...bikeBays,...emit(concrete)],grass:emit(grass)
+ brick:emit(brick),plaza:emit(plazaTiles),slabs:emit(slabs),concrete:[...bikeBays,...gateApron,...emit(concrete)],grass:emit(grass)
 };
 
-// Split long edges at shared junctions BEFORE conversion to GPU floats.
-// Otherwise a separately rounded pavement end can poke into the tarmac.
-const points=Array.from(new Map(Object.values(parts).flat(3).map(p=>[p.join(','),p])).values());
-function sharedEdge([x,y],[u,v]){
- const dx=u-x,dy=v-y,length=Math.hypot(dx,dy),extra=[];
- if(length<.00001)return [[x,y]];
- for(const p of points){
-   const a=p[0]-x,b=p[1]-y;
-   if(Math.abs(a*dy-b*dx)>1e-8*length)continue;
-   const along=(a*dx+b*dy)/length;
-   if(along>1e-8&&along<length-1e-8)extra.push([along,p])
+// Cut the soil into the ground before triangulation. A stone rim no
+// longer has to conceal another layer of unbroken pavement underneath.
+const paved=Object.entries(parts).filter(([k])=>k!=='grass'&&k!=='beds').flatMap(([,v])=>v);
+const pits=[];
+for(const p of trees){
+ const [u,v]=uv(p);
+ if(u< -275||u>214||v< -150||v>260)continue;
+ if(paved.some(([outer,...holes])=>within(p,outer)&&!holes.some(r=>within(p,r)))){
+   pits.push(ring(frame(p).at,-.653,-.653,.653,.653))
  }
- return [[x,y],...extra.sort((a,b)=>a[0]-b[0]).map(o=>o[1])]
 }
-function joined(r){
- return r.slice(0,-1).flatMap((p,i)=>sharedEdge(p,r[i+1])).map(p=>p.map(Math.fround))
-   .filter(([x,y],i,a)=>{
-     const prev=a[(i+a.length-1)%a.length];return x!==prev[0]||y!==prev[1]
-   })
-}
-export const northSurfaces=Object.fromEntries(Object.entries(parts).map(([kind,area])=>{
- const shapes=area.map(poly=>poly.map(joined)).filter(([r])=>r.length>2)
-   .map(poly=>poly.filter(r=>r.length>2)).map(checkedBoundary);
- return [kind,shapes]
-}));
+const soil=clip.difference(union(pits),previous,union(reserved));
+for(const kind of Object.keys(parts))parts[kind]=clip.difference(parts[kind],soil);
+parts.soil=soil;
+export const northSurfaces=compilePaving(parts);

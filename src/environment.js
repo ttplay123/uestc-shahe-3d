@@ -181,7 +181,8 @@ export async function world(canvas,low,images,camera,loading){
  scene.traverse(o=>{
    if(o.isMesh&&[o.material].flat().some(m=>m?.envMap===reflection.texture))reflective.push(o)
  });
- const urban=woodland(scene,streetTrees,false,low,leaf),ginkgo=woodland(scene,golden,true,low);
+ const msaa=!!gl.getContextAttributes()?.antialias;
+ const urban=woodland(scene,streetTrees,false,low,leaf,msaa),ginkgo=woodland(scene,golden,true,low,null,msaa);
  const litter=fallenLeaves(scene);
  // An emissive pool at the base of each symbolic street light.
  const poolGeom=new T.PlaneGeometry(13,13);

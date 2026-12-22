@@ -46,9 +46,10 @@ export function surface(scene,parts,kind,base,size,ao,level=.042){
  for(const [outer,...holes] of parts){
    const points=pts=>pts.map(p=>new T.Vector2(...p));
    const start=positions.length/3;
-   for(const [x,y] of [outer,...holes].flat()){
+   for(const point of [outer,...holes].flat()){
+     const [x,y]=point;
      const [u,v]=base?base.local([x,y]):[x,-y];
-     positions.push(x,level,-y);uv.push(u/size,-v/size);
+     positions.push(x,typeof level==='function'?level(point):level,-y);uv.push(u/size,-v/size);
      if(ao){const span=ao.userData.span??256;aux.push((x+ao.userData.origin[0])/span,1-(y+ao.userData.origin[1])/span)}
    }
    for(const tri of T.ShapeUtils.triangulateShape(points(outer),holes.map(points))){

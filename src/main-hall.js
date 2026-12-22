@@ -170,7 +170,7 @@ function entry(k){
 function gallery(k,f,width,count,kind,phase){
  const q=k.draw(f),pavilion=kind==='end',long=kind==='wing',half=width/2;
  q(0,-.153,8.511,width,17.06,.498,cream,k.block);
- q(0,.105,2.195,width,4.39,.188,'#c8bcad',k.block);
+ q(0,.147,2.195,width-.064,4.39,.104,'#c8bcad',k.block);
  q(0,.19,.236,width,.413,.163,'#9b968b');
  q(0,.228,4.349,width,.26,.425,'#bdb4a4');
  q(0,.244,4.586,width+.126,.127,.571,'#faf6e9');
@@ -215,7 +215,7 @@ function sidePorch(k,f,i){
    k.put('plaque0',f,0,.4,5.066,.956,.382)
  }
  q(0,.18,1.84,4.613,3.58,.219,'#b5a891',k.stone);
- q(0,.297,1.573,2.783,3.1,.169,'#1a2424');
+ q(0,.318,1.573,2.783,3.1,.127,'#1a2424');
  for(const s of pair){
    q(s*.654,.4,1.458,1.215,2.69,.073,'#344345',k.panes);
    q(s*.071,.461,1.324,.033,.482,.054,'#c2afa2');

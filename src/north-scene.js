@@ -5,6 +5,7 @@ import {northGround} from './north-ground.js';
 import {garages} from './north-garage.js';
 import {gymDetails} from './north-gym.js';
 import {mealFronts} from './meal-fronts.js';
+import {eastStreet} from './east-scene.js';
 import {cafe} from './north-cafe.js';
 import {northKit} from './north-kit.js';
 import {fieldGates} from './field-gates.js';
@@ -28,6 +29,7 @@ export function buildNorth(source){
  grandstand(kit);
  badminton(kit);
  mealFronts(kit);
+ eastStreet(kit);
  const doors=cafe(kit),city=cityBeyond(kit),{update,apply}=kit.finish();
  return {update,doors,apply(night){apply(night);city(night)}}
 }

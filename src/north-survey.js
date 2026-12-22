@@ -1,4 +1,5 @@
 import {axis,site,span,gates,st,standDoor,frame,fork,branch} from './north-grid.js';
+import {east,printShop} from './east-plan.js';
 
 // Keep the published node numbers for links made in earlier releases.
 // Aerial footprints locate a pitch, but they do not imply an entrance.
@@ -16,6 +17,8 @@ export function northSurvey(data){
  // White fence between the last rear flight and the garage. The service
  // road on either side remains usable, but never crosses the barrier.
  cut(172,384);
+ nodes[384]=site(-173.8326,23.6977);
+ nodes[173]=site(-174.9715,26.1355);
  // Reach the front apron from inside campus, without exiting and
  // re-entering through the two campus gates.
  link([58,at(-211,-24.8),344]);
@@ -111,11 +114,25 @@ export function northSurvey(data){
   ring:[[-7.8,0],[7.8,0],[7.8,-12.5],[-7.8,-12.5],[-7.8,0]].map(p=>wall.at(...p))});
  data.landmarks.L09[1]=site(109.55,168);
  nodes[451]=site(118.7,167);nodes[453]=site(121.38,167);
- // Turn at the gap in the planting strip, beyond the bicycle row.
+ const box=(obj,f,w,d)=>{
+   const {at,center,az}=f,l=w/2,h=d/2;
+   Object.assign(obj,{center,az,width:w,depth:d,ring:[at(-l,-h),at(l,-h),at(l,h),at(-l,h),at(-l,-h)]})
+ };
+ const print=data.edits.services.find(b=>b.id==='L10');
+ box(print,printShop,printShop.width,printShop.depth);
+ print.source='依据风华餐厅后巷、文印中心和东门的连续实拍估算。';
+ data.landmarks.L10[1]=print.center;
+ box(data.edits.gates.find(b=>b.id==='G02'),east,east.edge*2,4.2);
  cut(30,454);
- nodes[452]=site(121.44,192.54);nodes[455]=site(135.72,195.35);
- const printCrossing=at(134.74,192.54);
- link([30,455],'plaza');link([452,printCrossing,455],'plaza');
+ nodes[452]=site(121.44,196.98);
+ nodes[455]=site(130.19,196.98);
+ nodes[454]=printShop.at(printShop.door,6.94);
+ nodes[29]=site(128.29,202.48);
+ nodes[30]=east.at(east.walk,11.14);
+ nodes[31]=east.at(east.walk,1.31);
+ const printCrossing=at(126.12,196.98);
+ const pathTurn=at(126.55,200.41);
+ link([29,pathTurn,printCrossing],'plaza');link([452,printCrossing,455],'plaza');
  // Instructions are directed edges. A landmark may be approached from
  // either side, and the return leg must not invite another ascent.
  const directions=new Map();
@@ -152,7 +169,9 @@ export function northSurvey(data){
  say(209,anchors.A44,'从石球步道对面走向三系楼正门');
  say(school,anchors.A27,'走到软件学院东侧雨棚前');
  say(452,printCrossing,'从绿篱中间的缺口走向文印中心','从绿篱中间的缺口走向餐厅外的路');
- say(455,454,'沿门前广场走向文印中心');
+ say(455,454,'上四级台阶到文印中心门前','下台阶，穿过两侧绿篱');
+ say(29,30,'沿弯道右侧人行道走向东门','沿文印中心旁的人行道回校内');
+ say(30,31,'沿白色护栏外侧到东门蓝棚','从东门蓝棚沿人行道走向文印中心');
  say(453,451,'走到西北美食屋的玻璃门前','从西北美食屋走向风华餐厅一侧');
  say(w.approach,curve[1],'沿黄色弧梯上到汇合平台');
  say(w.footNode,wanBend,'从平台走右侧弧梯下楼');

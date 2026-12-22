@@ -1,5 +1,5 @@
 import {places,data} from './places.js';
-import {routeFrom} from './routes.js';
+import {routeFrom,canWalk} from './routes.js';
 import {makeCamera,shots,titleFor,narrow,libraryView} from './camera.js';
 import {$,all,icon,mount,escapeText as esc,toast,download,setIcon,makeLabels,symbol} from './ui.js';
 import {panels} from './panels.js';
@@ -119,7 +119,14 @@ function makeLink(){
  else if(Object.hasOwn(places,pose)||shots.includes(pose))hash.set('shot',pose);
  if(rig.time)hash.set('light',rig.time);
  if(!pins)hash.set('labels','0');
- hash.set('view',rig.state().map(n=>typeof n==='number'?Math.round(n*1000)/1000:n).join(','));
+ const state=rig.state();
+ const view=state.map(n=>typeof n==='number'?Math.round(n*1000)/1000:n);
+ // Rounding a point against a rail or a landing to millimetres can put
+ // it just inside the collider. Preserve the exact pair only in that case.
+ if(view[0]==='w'&&!canWalk([view[1],view[2],view[7]])){
+   view[1]=state[1];view[2]=state[2]
+ }
+ hash.set('view',view.join(','));
  const site=location.protocol==='file:'?pages:location.origin+location.pathname;
  return site+'#'+hash
 }

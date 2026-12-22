@@ -13,8 +13,8 @@ export function badminton(k){
  const f=hallSide,q=draw(f),w=f.len,d=17.35;
  const tin='#667580',roof='#b5b7b3';
  q(0,-d/2,.21,w,.42,d,'#8c8d87',stone);
- q(0,-d/2,2.49,w,4.22,d,tin);
- q(0,-d/2,6.36,w,3.58,d,'#b4b6b3');
+ q(0,-d/2,2.51,w,4.18,d,tin);
+ q(0,-d/2,6.36,w,3.52,d,'#b4b6b3');
  const p=(s,z,h)=>pt(f.at(s*w/2,z),h);
  const upper=[[0,8.12],[-4.1,10.77],[-d+4.1,10.77],[-d,8.12]];
  for(let j=1;j<upper.length;j++){

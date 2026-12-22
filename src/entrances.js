@@ -1,3 +1,4 @@
+import {east,printShop} from './east-plan.js';
 import {third,software} from './academic-plan.js';
 import {site as mapped,st} from './north-grid.js';
 import {west,sideGate} from './west-layout.js';
@@ -37,8 +38,9 @@ standing.A54.pitch=.165;
 standing.T02={pos:deck.at(deck.len-1.25,0),target:deck.from,pitch:-.089};
 standing.G03={pos:west.at(-.31,7.96),target:west.at(0,-2),pitch:.1};
 standing.G05={pos:sideGate.at(.14,5.04),target:sideGate.at(0,-6),pitch:.073};
-for(const id of ['G02','G04'])standing[id].pitch=.048;
-standing.L10.pitch=.063;
+standing.G04.pitch=.048;
+standing.G02={pos:east.at(east.walk,13.2),target:east.at(east.walk,0),pitch:.048};
+standing.L10={pos:printShop.at(printShop.door,19.42),target:printShop.at(printShop.door,5.05),pitch:.083};
 standing.L09.pitch=.089;
 standing.A23={pos:st(46,-11),target:st(35,-1),pitch:.184};
 standing.A21={pos:st(79,49),target:st(83,41),pitch:.113};

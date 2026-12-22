@@ -6,7 +6,7 @@ import {southBlocked,firstLanding} from './south-layout.js';
 import {body} from './posture.js';
 import {campusRailBlocked} from './campus-boundary.js';
 import dijkstra from 'dijkstrajs';
-import {bridge,bridgeAt,bridgeNode,gateAt,onPlanter,surface,pavementLayer} from './crossings.js';
+import {bridge,bridgeAt,bridgeNode,gateAt,surface,pavementLayer} from './crossings.js';
 import {foodSpace,foodStairSpace} from './food-plan.js';
 import {fieldBlocked} from './field-plan.js';
 import {standSpace} from './stand-plan.js';
@@ -358,7 +358,7 @@ function freeSpace(p,eye,padding){
  if(blockedBy(p,station,r))return false;
  for(const b of shops)if(blockedBy(p,b,r))return false;
  const gate=gateAt(p,r);
- if(gate===false||onPlanter(p,r))return false;
+ if(gate===false)return false;
  for(const b of services)if(blockedBy(p,b,r))return false;
  if(blockedBy(p,grill,r))return false;
  const gui=guiSpace(p,eye,padding),path=bridgeAt(p,-r);

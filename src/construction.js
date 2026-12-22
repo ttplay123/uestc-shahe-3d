@@ -97,7 +97,7 @@ function excavation({part,beam,lamp,low}){
  for(const [x,z,dx,dz,length] of [[west,north,1,0,w],[west,south,1,0,w],[west,north,0,1,d],[east,north,0,1,d]]){
    const along=(a,y,b,h,t,col)=>part(x+dx*a,z+dz*a,y,dx*b+dz*t,h,dx*t+dz*b,col);
    along(length/2,floor/2,length,-floor,.38,'#786f62');
-   for(let j=.5;j<length;j+=1.6)along(j,floor/2,.54,-floor,.68,'#8c8273');
+   for(let j=.5;j<length;j+=1.6)along(j,(floor+.062)/2,.54,.062-floor,.68,'#8c8273');
    for(const y of [-4.15,-1.54,.08])along(length/2,y,length+.6,.54,.99,'#b0a797');
    along(length/2,1.11,length,.068,.068,'#c6c1ac');
    along(length/2,.76,length,.61,.043,'#24588b');
@@ -168,7 +168,7 @@ function excavation({part,beam,lamp,low}){
  for(const [x,z] of [[27.5,-8.6],[40,-17.8],[47,-13.3],[61,-13],[76,-7.7],[82,-20]]){
    for(let i=0;i<13;i++){
      const shift=i%5*.25;
-     part(x+i%3*.17,z+shift,-1.03+Math.floor(i/5)*.14,4.45,.135,.21,i%3?'#af8e5e':'#bda67f',.08*(i%2))
+     part(x+i%3*.17,z+shift,-1.03+Math.floor(i/5)*.14,4.45,.135,.21,i%3?'#af8e5e':'#bda67f',.012*Math.floor(i/5))
    }
  }
  // Container cabins, material shelters and a stair tower against the retaining wall.
@@ -322,7 +322,7 @@ function hoardings({part,beam,panel,lamp,hitBox,group}){
      part(px,pz,H-.25,len,.46,.17,'#1e5d8d',t);
      part(px,pz,.16,len,.32,.19,'#435867',t)
    }
-   part(px,pz,H+.012,len+.12,.09,.17,green?'#315c4e':'#235775',t);
+   part(px,pz,H+.012,len+.12,.09,.194,green?'#315c4e':'#235775',t);
    for(let j=0;j<=span;j++){
      const a=x+dx*j/span,b=z+dz*j/span;
      part(a,b,H/2,.11,H+.07,.13,green?'#17483c':'#637887',t);

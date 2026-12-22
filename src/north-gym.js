@@ -12,7 +12,10 @@ function stair(k,l){
  for(const [lo,hi,m,n] of breaks){
    const first=x(lo),last=x(hi),a=Math.min(first,last),b=Math.max(first,last);
    const h=(first<last?m:n)*.16,H=(first<last?n:m)*.16;
-   incline(f,a,b,mid,h-.19,H-.19,.45,width-.22,'#9ca19b',stone);
+   // The slab supports the treads. It cannot peek above the nosings,
+   // and the level rest has a single exposed top and front edge.
+   const inset=m===n?.182:.014;
+   incline(f,a,b,mid,h-inset-.178,H-inset-.178,.356,width-.22,'#9ca19b',stone);
    for(let j=0;j<Math.max(n-m,1);j++){
      const d=(hi-lo)/Math.max(n-m,1),u=x(lo+d*(j+.5)),y=(n===m?m:m+j+1)*.16;
      q(u,mid,y-.091,d,.182,width-.14,j%3?'#b6b8b4':'#babbb7',stone);

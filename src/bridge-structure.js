@@ -44,7 +44,7 @@ export function bridgeStructure(kit){
  }
  function rail(leg,a,b,side,first=true){
    const z0=stepZ(leg,a),z1=stepZ(leg,b),v=side*k;
-   incline(leg,a,b,v,z0-.164,z1-.164,.346,.167,'#838480');
+   incline(leg,a,b,v,z0-.164,z1-.164,.346,.184,'#838480');
    incline(leg,a,b,v,z0+.067,z1+.067,.132,.182,kerb,stone);
    incline(leg,a,b,v,z0+.134,z1+.134,.023,.201,'#414442');
    if(leg===guiSteps&&z1<4.03){

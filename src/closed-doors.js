@@ -1,3 +1,4 @@
+import {printShop} from './east-plan.js';
 import {hallDoors} from './badminton.js';
 import {third,software,gymPorch} from './academic-plan.js';
 import {gymFace} from './west-layout.js';
@@ -67,7 +68,11 @@ for(const {id,center,az,width,depth,door} of data.edits.shops){
 }
 for(const {id,center,az,depth} of data.edits.services){
  if(id==='L09')continue;
- const v=id==='L10'?depth/2+.24:id==='L12'?.42:.92;
+ if(id==='L10'){
+   entrance(id,printShop.at(printShop.door,depth/2+.17),az,2.33,undefined,printShop.rise);
+   continue
+ }
+ const v=id==='L12'?.42:.92;
  entrance(id,basis(center,az)(0,v),az,id==='L12'?2.32:2.72)
 }
 const kiosk=data.edits.station;

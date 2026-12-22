@@ -51,13 +51,25 @@ function woodTables(k){
  }
  // Fixed bench wrapping the column at the glazed corner.
  for(const s of [-1,1]){
-  q(10.32,6.52+s*.846,y+.273,3.88,.514,.599,leather,matte);
-  q(10.32,6.52+s*1.039,y+.792,3.88,.822,.143,leather,matte);
-  q(10.34+s*1.15,6.52,y+.382,.11,.742,.11,trim,posts)
+  q(10.85,6.49+s*.754,y+.196,2.756,.391,.484,'#331d18',matte);
+  q(10.85,6.49+s*.754,y+.429,2.81,.135,.515,leather,matte);
+  q(10.85,6.49+s*.951,y+.782,2.81,.754,.128,leather,matte);
+  q(10.85,6.49+s*.951,y+1.165,2.78,.047,.12,'#754b3b',matte)
  }
- q(12.003,6.44,y+.55,.526,1.09,1.42,leather,matte);
- q(10.13,6.437,y+.809,3.01,.08,.901,'#fffcef',marble);
- q(8.62,6.437,y+.809,.891,.081,.901,'#e6d0a3',posts);
+ q(12.041,6.49,y+.233,.417,.47,1.01,leather,matte);
+ q(12.198,6.49,y+.788,.131,.762,1.76,leather,matte);
+ // Small, round-ended stone top wrapping the existing structural column.
+ const top=[food.at(9.52,6.003),food.at(9.52,6.865)];
+ for(let j=0;j<=12;j++){
+   const a=Math.PI*(j/12-.5);
+   top.push(food.at(11.206+.431*Math.cos(a),6.434-.431*Math.sin(a)))
+ }
+ k.patch(top,y+.795,'#f0e6ca');
+ for(let j=0;j<top.length;j++){
+   const a=top[j],b=top[(j+1)%top.length];
+   k.quad(k.pt(a,y+.735),k.pt(b,y+.735),k.pt(b,y+.795),k.pt(a,y+.795),'#8b7957')
+ }
+ q(11.12,6.438,y+.369,.095,.738,.095,trim,posts);
  q(8.655,-4.15,y+.59,.433,1.141,.51,metal,matte);
  q(8.655,-3.889,y+.856,.355,.305,.029,'#39546e',matte);
  q(9.25,-3.61,y+.246,.396,.462,.404,'#696260',matte);

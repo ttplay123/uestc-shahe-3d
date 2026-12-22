@@ -45,21 +45,15 @@ const samples={name:'preview-textures',setup(b){
 }};
 // Bake polygon cuts once. No clipping library or field calculations on a phone.
 const paving={name:'campus-surfaces',setup(build){
- build.onLoad({filter:/[\\/]north-surface-plan\.js$/},async()=>{
-   const {northSurfaces}=await import('../src/north-surface-plan.js');
-   return {contents:'export const northSurfaces='+JSON.stringify(northSurfaces)}
- })
- build.onLoad({filter:/[\\/]south-surface-plan\.js$/},async()=>{
-   const {southSurfaces}=await import('../src/south-surface-plan.js');
-   return {contents:'export const southSurfaces='+JSON.stringify(southSurfaces)}
- })
- build.onLoad({filter:/[\\/]xin-surface-plan\.js$/},async()=>{
-   const {xinSurfaces}=await import('../src/xin-surface-plan.js');
-   return {contents:'export const xinSurfaces='+JSON.stringify(xinSurfaces)}
- })
- build.onLoad({filter:/[\\/]west-surface-plan\.js$/},async()=>{
-   const {westSurfaces,yellowGrid}=await import('../src/west-surface-plan.js');
-   return {contents:'export const westSurfaces='+JSON.stringify(westSurfaces)+',yellowGrid='+JSON.stringify(yellowGrid)}
+ build.onLoad({filter:/[\\/](north|south|west|xin)-surface-plan\.js$/},async({path})=>{
+   const {campusPaving}=await import('../src/campus-paving.js');
+   const district=path.split(/[\\/]/).pop().split('-')[0];
+   let contents='export const '+district+'Surfaces='+JSON.stringify(campusPaving[district]);
+   if(district==='west'){
+     const {yellowGrid}=await import('../src/west-surface-plan.js');
+     contents+=',yellowGrid='+JSON.stringify(yellowGrid)
+   }
+   return {contents}
  })
 }};
 const result=await build({plugins:[paving,samples],entryPoints:['src/app.js'],bundle:true,write:false,

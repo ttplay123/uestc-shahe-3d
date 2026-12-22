@@ -78,6 +78,15 @@ export function gymHeight(p,steps=false){
  if(p[0]<-299||p[0]>-150||p[1]<-139||p[1]>23)return 0;
  return atFlight(p,0,true,steps)??doorStep(p,steps)
 }
+// At the rear stair the road also passes near the west pedestrian gate.
+ // Use the stair mouth itself before applying a general proximity label.
+export function gymApproach(p){
+ if(p[0]<-311||p[0]>-146||p[1]<-148||p[1]>23)return false;
+ return gymFlights.some(({f,s,base,dir,width,edge})=>{
+   const [x,z]=f.local(p),t=(x*s-base)*dir;
+   return t>=-3.6&&t<=0&&z>=edge-width&&z<=edge
+ })
+}
 export function gymCeiling(p){
  const [x,z]=sideGate.local(p);
  if(Math.abs(x)<2.64&&Math.abs(z)<1.62)return 2.629;

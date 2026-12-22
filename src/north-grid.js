@@ -27,7 +27,10 @@ export const gates={
  C:{...grid(-185.5,85.5,2.245),half:.97,lanes:[0]},
  F:{...grid(-163.4,35.5,Math.PI/2),half:1.55,lanes:[0]}
 };
-export const gymBarrier=[site(-184.4,14.09),site(-168.6,9.1)];
+// Stop at the upper stringers behind the half landing. The full lower
+// flight and its approach are in front of the gate on the street side.
+export const gymBarrier=[site(-176.4587,21.5472),site(-170.56,24.15),site(-163.52,22.21)];
+export const gymReturn=[site(-185.6293,17.5097),site(-180.623,19.7138)];
 export const standDoor=st(40.8,-6.1);
 export const snackDoor=site(115.8,167);
 export const fork={merge:6.96,split:9.11,end:13.82,half:1.442,mid:2.42,lowerSteps:15,upperSteps:14};

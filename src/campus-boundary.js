@@ -30,8 +30,8 @@ const east=data.edits.gates.find(g=>g.id==='G02'),at=basis(east.center,east.az);
 line([main(left[0],left[2]),...ring.slice(0,5),tunnelWorld(1.1,-portal.wall)]);
 line([tunnelWorld(15.68,portal.wall),...ring.slice(7,12),west.at(...workFence[3])]);
 line(ring.slice(23,27),'gardenWall');
-line([...ring.slice(26,59),at(-3.59,-.18)]);
-line([at(4.73,-1.54),...ring.slice(60,73),main(secondGate.r,78.5),main(secondGate.r,secondGate.z)]);
+line([...ring.slice(26,58),at(-8.87,-.18)]);
+line([at(8.87,-.18),...ring.slice(60,73),main(secondGate.r,78.5),main(secondGate.r,secondGate.z)]);
 line([main(secondGate.l,secondGate.z),main(secondGate.l,right[2])]);
 line([main(secondGate.l,secondGate.z),main(secondGate.r,secondGate.z)],'closed');
 // Bring each end of the glazed wings back to a solid booth. Join the

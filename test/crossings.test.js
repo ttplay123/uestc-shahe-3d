@@ -150,14 +150,22 @@ test('Gate booths and columns stop people. Only an outward movement at the east 
      }
    }else{
      assert.ok(!canWalk(g.at(boothU(g),0)));
-     assert.ok(canWalk(g.at(0,0)))
+     if(g.id==='G02'){
+      for(const sign of [-1,1])assert.ok(canWalk(g.at(sign*5.55,0)));
+      assert.ok(!canWalk(g.at(0,.922)))
+    }else assert.ok(canWalk(g.at(0,0)))
    }
-   assert.equal(leaving(g.at(0,3),g.at(0,2)),g.id==='G02');
+   for(const side of [-5.55,5.55])assert.equal(leaving(g.at(side,3),g.at(side,2)),g.id==='G02');
+   assert.equal(leaving(g.at(0,3),g.at(0,2)),false);
    assert.ok(!leaving(g.at(0,2),g.at(0,3)));
    assert.ok(!leaving(g.at(0,2),g.at(0,2)));
  }
  const g=gates[0];
  assert.equal(nearExit(standing.G02.pos),false);
+ // After "continue exploring", a small backwards step stays in the buffer.
+ assert.equal(nearExit(g.at(5.55,2.89)),false);
+ assert.equal(nearExit(g.at(5.55,2.89),1.1),true);
+ assert.equal(nearExit(g.at(5.55,4.11),1.1),false);
  const p=advance(standing.G02.pos,-g.az,1,0,11.4/runningSpeed,true);
  assert.ok(nearExit(p)&&leaving(standing.G02.pos,p))
 })

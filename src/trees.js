@@ -1,6 +1,7 @@
 import {replant} from './north-land-plan.js';
 import {gymFace} from './west-layout.js';
 import {uv} from './north-grid.js';
+import {east} from './east-plan.js';
 import {trees as southTrees,southZone} from './south-layout.js';
 import {gateTrees} from './west-layout.js';
 import {d2,angle,places,data} from './places.js';
@@ -64,9 +65,18 @@ function keep([x,y]){
    v>244&&v<259&&u> -31&&u< -8||Math.abs(gx)<36.13&&gz<12.52&&gz> -60.86||u> -244&&u<18&&v>47&&v<255||u> -184&&u< -78&&v> -17&&v<=47||
    u>=-20&&u<55&&v>181&&v<250||u>98&&u<132&&v>122&&v<204)
 }
-const previous=candidates.filter(scenicTree).concat(avenue).filter(keep).concat(xinGrove,gateTrees,southTrees);
+// Preserve the gap in the canopies over the bend beyond the east gate.
+const previous=candidates.filter(scenicTree).concat(avenue).filter(keep).map(t=>{
+ const [u,v]=east.local(t);
+ if(Math.abs(u)>=2.1||v>=-10||v<=-26)return t;
+ return [...(v< -19?east.at(-9.36,-21.39):east.at(2.04,-17.69)),...t.slice(2)]
+}).concat(xinGrove,gateTrees,southTrees);
 export const northTrees=replant(previous);
-export const trees=previous.concat(northTrees);
+const riverTrees=[[-11.87,2.32,4.74,14.8],[-17.48,-9.14,4.83,14.48],
+ [-7.9,-15.27,4.78,12.41],[12.2,-6.65,5.07,14.3],[16.25,-8.4,4.41,13.79],
+ [15.26,-23.52,4.74,14.17],[20.79,-25.05,5.14,12.27]]
+ .map(([x,z,r,h])=>[...east.at(x,z),r,h,'evergreen',2.62]);
+export const trees=previous.concat(northTrees,riverTrees);
 const trunks=spatialIndex();
 for(const tree of trees)trunks.disc(tree,trunkRadius(tree));
 export const treeBlocked=trunks.blocked;

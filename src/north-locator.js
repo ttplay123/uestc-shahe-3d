@@ -1,6 +1,6 @@
 import {stand} from './north-grid.js';
 import {inFood,food,fittings,room} from './food-plan.js';
-import {standLayer,inArcade,sections,flights,run,aisle,top,walkPads,baseRooms} from './stand-plan.js';
+import {standLayer,inArcade,sections,flights,run,aisle,top,walkPads,baseRooms,panelTank,roundTank} from './stand-plan.js';
 import {fittingTint} from './north-map.js';
 
 const ink='#264b43',teal='#08735d',blue='#116fb4',paper='#fffef7',outline='#7c948a';
@@ -14,8 +14,11 @@ const grandstand=[
 ];
 const passage=[
  [-3,-19.91,46,11.87,paper,outline],
- ...baseRooms.slice(0,4).map(([x,t,X,T])=>[x,-T,X-x,T-t,'#b9c7bd',outline]),
+ ...baseRooms.filter(([,t])=>t>=0).map(([x,t,X,T])=>[x,-T,X-x,T-t,'#b9c7bd',outline]),
  [-2.28,-9.95,9.48,9.95,'#c78e58','#925e35'],
+ [.08,-16.28,.27,4.34,'#7d9488'],
+ [panelTank.s-panelTank.w/2,-panelTank.t-panelTank.d/2,panelTank.w,panelTank.d,'#87999e',outline],
+ [roundTank.s-roundTank.r,-roundTank.t-roundTank.r,roundTank.r*2,roundTank.r*2,'#87999e',outline],
  [9.76,-8.46,5.85,7.29,'#aad3df'],[21.74,-8.46,6.09,7.29,'#dfbebe'],
  [35.55,-18.12,7.45,11.57,'#81b59f']
 ];

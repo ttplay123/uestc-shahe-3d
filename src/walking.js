@@ -2,14 +2,16 @@ import {academicLevel} from './academic-plan.js';
 import {gymHeight,gymCeiling} from './gym-plan.js';
 import {food,foodLevel,inFood,foodStairLevel,foodCeiling,escalator} from './food-plan.js';
 import {standLayer,standSurface,standHeight,standCeiling,inArcade} from './stand-plan.js';
-import {fieldHeight} from './field-plan.js';
+import {printLevel} from './east-plan.js';
+import {grade,fieldHeight} from './field-plan.js';
+import {gates as sportsGates} from './north-grid.js';
 import {southCeiling,southLevel} from './south-layout.js';
 import {westCeiling,gateSlide} from './west-layout.js';
 import {walkHeight,localStair,stair,stairHeight,wanHeight} from './activity.js';
 import {canWalk,lensSpace,contains,perimeterStep} from './routes.js';
 import {hallLocal,hall,inHall,rear} from './hall.js';
 import {tunnel,tunnelLocal,levelAt} from './passage.js';
-import {bridgeZ,travelSurface,pavementLayer,underside,pavementSlide,xinStepSlide} from './crossings.js';
+import {nearGate,bridgeZ,travelSurface,pavementLayer,underside,pavementSlide,xinStepSlide} from './crossings.js';
 import {insideMarket} from './market-plan.js';
 import {dormHeight,dormSurface,dormCeiling,insideDorm,dormPace,armLength,dormGuide,stairWeight} from './xin3-plan.js';
 import {data,height,xin} from './places.js';
@@ -38,13 +40,41 @@ export function stickAxes(x,y,radius){
 }
 
 // Keyboard and touch share the same screen-relative motor.
-export function steering(){return makeMotor(advance)}
+export function steering(){return makeMotor(advance,roomToRun)}
+
+// Hold ordinary pace through a gate even when the camera points out
+// towards open ground while the runner is still between the fences.
+const portals=Object.values(sportsGates);
+const restricted=p=>p[2]||indoorAxis(p)!==undefined||inArcade(p)||inCovered(p)||nearGate(p)||
+ portals.some(({center:[x,y]})=>(p[0]-x)**2+(p[1]-y)**2<3.5**2);
+
+// A clearance check is advisory only. Footsteps still go through the
+// ordinary swept collision solver in increments of at most 12 cm.
+// The overlapping samples cover both shoulders and 5 m of braking room.
+export function roomToRun(p,yaw){
+ if(restricted(p))return false;
+ const level=groundLevel(p);
+ if((level!==0&&level!==grade)||cameraCeiling(p)-level<4)return false;
+ const s=Math.sin(yaw),c=Math.cos(yaw);
+ for(const d of [0,1.2,2.4,3.6,4.8]){
+   const x=p[0]+d*s,y=p[1]+d*c;
+   for(const a of [0,-1.23,1.23]){
+     const q=[x+a*c,y-a*s];
+     if(!lensSpace(q,.636)||Math.abs(groundLevel(q)-level)>.035)return false
+   }
+   if(d===4.8){
+     const end=[x,y];
+     if(restricted(end)||cameraCeiling(end)-level<4)return false
+   }
+ }
+ return true
+}
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
 export function footLevel(p){
  const inside=standHeight(p,true)??dormHeight(p,true)??(fieldHeight(p)||undefined);
  if(inside!==undefined)return inside;
- const exterior=gymHeight(p,true)||academicLevel(p,false)||foodLevel(p,true)||foodStairLevel(p,true)||wanHeight(p,true);
+ const exterior=gymHeight(p,true)||printLevel(p,true)||academicLevel(p,false)||foodLevel(p,true)||foodStairLevel(p,true)||wanHeight(p,true);
  if(exterior)return exterior;
  const [x,v]=localStair(p);
  if(Math.abs(x)<stair.width/2&&v>=0&&v<=stair.foot){
@@ -61,7 +91,7 @@ export function footLevel(p){
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
  return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||southLevel(p,true)||entryLevel(porch)||walkHeight(p))
 }
-export const groundLevel=p=>standHeight(p)??dormHeight(p)??(fieldHeight(p)||gymHeight(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
+export const groundLevel=p=>standHeight(p)??dormHeight(p)??(fieldHeight(p)||gymHeight(p)||printLevel(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
 const nextSurface=(p,h)=>standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h);
 
 // In an aisle the opposite wall can be just a few centimetres away.

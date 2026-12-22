@@ -2,9 +2,9 @@ import * as T from 'three';
 
 // The leaf-only swatch from the hedge opposite Guiyuan is a modulation
 // texture. The base colours still come from the individual plants.
-export function foliage(map,tree=false){
+export function foliage(map,tree=false,fadeEnd=86){
  const mat=new T.MeshLambertMaterial({map,vertexColors:tree});
- mat.customProgramCacheKey=()=>tree?'xin-canopies':'xin-hedges';
+ mat.customProgramCacheKey=()=>tree?'xin-canopies-'+fadeEnd:'xin-hedges';
  mat.onBeforeCompile=s=>{
    s.vertexShader='varying vec4 plantDetail;\n'+s.vertexShader.replace('#include <begin_vertex>',`
      #include <begin_vertex>
@@ -13,7 +13,7 @@ export function foliage(map,tree=false){
      vec3 worldPos=(instanceMatrix*vec4(position,1.)).xyz;
      float radius=length(instanceMatrix[0].xyz);
      float reach=distance(cameraPosition,origin);
-     float strength=enabled*(1.-smoothstep(29.,86.,reach));
+     float strength=enabled*(1.-smoothstep(29.,${fadeEnd.toFixed(1)},reach));
      vec3 n=normalize(mat3(instanceMatrix)*normal);
      vec2 offset=(origin.xz+origin.yy)*.27;
      vMapUv=uv*clamp(radius*${tree?'.69':'2.68'},.49,4.8)+offset;

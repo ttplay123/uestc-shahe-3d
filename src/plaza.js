@@ -1,3 +1,4 @@
+import {shopCycles} from './east-plan.js';
 import {cycleRow} from './north-land-plan.js';
 import {squareDisplays} from './square-type.js';
 import {cycles as southBikes} from './south-layout.js';
@@ -140,17 +141,17 @@ function contact(scene){
 
 function bicycleModels({plane,localBatches,posts,low}){
  const tyres=[],bars=[],o=new T.Object3D(),black='#26292a';
- for(const {p,az,type} of [...bikes,...cycles,...cycleRow,...gateBikes,...southBikes]){
-   const q=plane(p,az),paint=['#e9b429','#2389c5','#e2b128','#323d43','#39a2c2','#219e93'][type];
+ for(const {p,az,type,lift=0} of [...bikes,...cycles,...cycleRow,...gateBikes,...southBikes,...shopCycles]){
+   const draw=plane(p,az),q=(x,z,y,...args)=>draw(x,z,y+lift,...args),paint=['#e9b429','#2389c5','#e2b128','#323d43','#39a2c2','#219e93'][type];
    function rod(x,y,u,v,d,col){
      o.rotation.set(0,az,Math.atan2(v-y,u-x));
      const m=(x+u)/2;
-     o.position.set(p[0]+m*Math.cos(az),(y+v)/2,-p[1]-m*Math.sin(az));
+     o.position.set(p[0]+m*Math.cos(az),(y+v)/2+lift,-p[1]-m*Math.sin(az));
      o.scale.set(Math.hypot(u-x,v-y),d,d);o.updateMatrix();
      bars.push([o.matrix.clone(),new T.Color(col)])
    }
    for(const x of [-.529,.529]){
-     o.position.set(p[0]+Math.cos(az)*x,.379,-p[1]-Math.sin(az)*x);
+     o.position.set(p[0]+Math.cos(az)*x,.379+lift,-p[1]-Math.sin(az)*x);
      o.rotation.set(0,az,0);o.scale.setScalar(1);o.updateMatrix();
      tyres.push([o.matrix.clone(),new T.Color(black)]);
      const spokes=low?3:6;

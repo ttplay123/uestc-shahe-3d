@@ -6,9 +6,9 @@ import {miniNorth} from './north-locator.js';
 import {miniDorm} from './xin3-map.js';
 import {standLayer,standInfo} from './stand-plan.js';
 import {mapGround,mapFeatures,replacedFootprints} from './north-map.js';
-import {gymHeight,gymRise} from './gym-plan.js';
+import {gymHeight,gymRise,gymApproach} from './gym-plan.js';
 import {fieldHeight,onPitch,sportAt,ramps as fieldRamps} from './field-plan.js';
-import {uv,st,branch,fork,site as mapped} from './north-grid.js';
+import {uv,st,branch,fork,gates as sportsGates,site as mapped} from './north-grid.js';
 import {food,inFood,foodStairLevel,escalator,atFengDoor} from './food-plan.js';
 import {dormAt,dormLayer,dormNotice,dormLocation,insideDorm,dormAction,useDormAction,animateDorm,resetDorm} from './xin3-plan.js';
 import {xinSurfaces} from './xin-surface-plan.js';
@@ -42,7 +42,7 @@ import {tunnelLocal,tunnel} from './passage.js';
 import {site,sitePoint,siteLocation,siteRect,bypass,corners,osmanthus} from './worksite.js';
 import {entryAt} from './porticos.js';
 import {west,sideGate,nameWall,gatePlan,footpath,works,westSites,westNotice,pavementRails,forecourtGarden,glassLine,monument} from './west-layout.js';
-import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates,xinApron,apronStrips,pavementLayer} from './crossings.js';
+import {surface,bridgeAt,onBridge,nearGate,leaving,ramps,deck,flights,gates,nearExit,xinApron,apronStrips,pavementLayer} from './crossings.js';
 export const narrow=()=>!rotated()&&matchMedia('(max-width:720px) and (orientation:portrait)').matches;
 const rad=(a)=>a*Math.PI/180;
 const clamp=T.MathUtils.clamp;
@@ -121,7 +121,7 @@ spots.B16=[[...xin.club.at(-3.94,-10.21),2.15],[...xin.club.at(.97,-18.97),2.87]
 // would put it in a canopy, behind the shop, or inside the opposite building.
 const streetViews={
  L09:[[122.38,167,1.91],[115.8,167,2.67],11.8,6.03],
- L10:[[153.3,197.54,2.12],[154.28,189.8,2.29],14.8,5.39],
+ L10:[[121.92,198.22,2.24],[136.8,196.39,2.65],13.63,5.42],
  L13:[[180,104.55,3.16],[180.85,119.4,3.54],24.55,11.88],
  A12:[[135.12,108.48,2.87],[152,127,4.82],38.5,13.5],
  A27:[[54,20,23.14],[11.53,36.61,25],35.5,55],
@@ -605,6 +605,7 @@ export async function makeCamera(ui){
       }
     }
     for(const {id,ring,center} of [...data.edits.shops,...newSites]){
+      if(id==='G02')continue;
       const active=selection?.id===id;
       polygon([ring],active?'#006c59':id.startsWith('G')?'#447f76':'#be642b','#f9fbef',.65/s);
       if(!small&&s>2.4){
@@ -791,10 +792,13 @@ export async function makeCamera(ui){
    const terrace=standInfo(p);if(terrace)return terrace;
    const level=gymHeight(p);
    if(level>0)return level>=gymRise-.01?'体育馆 · 二层平台':level>.56?'体育馆 · 室外楼梯':'体育馆 · 台阶';
+   if(gymApproach(p))return '体育馆 · 室外楼梯口';
+   const [cx,cz]=sportsGates.C.local(p);
+   if(Math.abs(cx)<1.92&&cz>=-3&&cz<=2.41)return '西操场 · 体育馆旁转闸';
    for(const {f,k,len,half} of fieldRamps){
      const [across,z]=f.local(p);
      if(Math.abs(across)<=half+.08&&z>=-len-.5&&z<=2.4)
-       return k==='A'?(z< -3?'小花园旁 · 操场上坡':'西操场 · 乒乓球台旁闸机'):k==='B'?'西操场 · 网球场旁小门':'西操场 · 体育馆旁转闸'
+       return k==='A'?(z< -3?'小花园旁 · 操场上坡':'西操场 · 乒乓球台旁闸机'):'西操场 · 网球场旁小门'
    }
    if(fieldHeight(p)>0){
      const [u,v]=uv(p);
@@ -894,7 +898,7 @@ export async function makeCamera(ui){
    }else avatar?.hide();
    if(active==='walk')nearby=placeAt(position)||nearby;
    const panel=active==='walk'&&dormAction(position,theta);
-   ui.walkState({third,running:!!sprint(),nearby,crouched:stance.crouched,jumping:stance.jumping,
+   ui.walkState({third,running:!!sprint(),fast:!!sprint()&&steeringInput.receipt?.real>4.79,nearby,crouched:stance.crouched,jumping:stance.jumping,
      auto:stickRun&&!running&&!pose.slow,interact:panel?panelLabel(panel):'',busy:!!panel&&inMotion(panel)});
  }
  function changeView(){
@@ -958,7 +962,9 @@ export async function makeCamera(ui){
      (groundLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
-   if(d2(position,places.G02.entry)>6.2)exitReady=true;
+   // Re-arm only after clearing the reader. A short shuffle after
+   // cancelling the dialog should not immediately ask to exit again.
+   if(!exitReady&&!nearExit(position,1.1))exitReady=true;
    if(exitReady&&leaving(previous,position)){
      exitReady=false;releaseInputs();ui.exitCampus()
    }

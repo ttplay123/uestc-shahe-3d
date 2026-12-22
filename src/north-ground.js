@@ -2,7 +2,7 @@ import * as T from 'three';
 import {surface} from './xin-ground.js';
 import {northSurfaces} from './north-surface-plan.js';
 import {trees} from './trees.js';
-import {grade,plateau,within as inside,pitchTurf,pitchWalk,frames,exercise,tables,lights} from './field-plan.js';
+import {fieldTop,apronC,courtLevel,within as inside,pitchTurf,pitchWalk,frames,exercise,tables,lights} from './field-plan.js';
 import {groves,planters,cycleRow} from './north-land-plan.js';
 import {axis,grid,site,span,st,uv} from './north-grid.js';
 import {carParks} from './garage-layout.js';
@@ -37,6 +37,8 @@ function contact(low){
  for(const [x,y,w,h] of [[114,165,6.4,17],[129,157,5.71,33],[134,126,13,6],[108,153,10,12],
   [182,126,15,8.24],[58,128,28,5],[91,198,27,5],[21,-82,28,5],[-51,-14,21,3.4]])mark(site(x,y),w,h,.62);
  for(let i=2;i<106;i+=7)mark(st(i,5),8.6,13.7,.81,axis+1.234);
+ for(let i=2;i<35;i+=4.8)mark(st(i,10.52),6.1,3.95,.51,axis+1.234);
+ mark(st(2.28,14.06),4.38,3.78,.42,axis+1.234);
  for(const z of [-54,3.2])mark(gymFace.at(0,z),41,13.8,.71,gymFace.az);
  const tex=new T.CanvasTexture(c.canvas);tex.channel=1;tex.userData={origin,span};return tex
 }
@@ -44,11 +46,11 @@ const sizes={grass:9.6,slabs:4.8,asphalt:4,garden:2.4,plaza:4.8,concrete:9,brick
 export function northGround(kit){
  const {scene,low,draw,stone,glowing}=kit,base=grid(0,0),ao=contact(low);
  for(const [kind,parts] of Object.entries(northSurfaces)){
-   const k=kind==='beds'?'grass':kind;
+   const k=kind==='beds'||kind==='soil'?'grass':kind;
    const m=surface(scene,parts,k,base,sizes[k],ao);
-   if(k==='grass')m.material.color.set('#e7efd3')
+   if(k==='grass')m.material.color.set(kind==='soil'?'#8b7767':'#e7efd3')
  }
- surface(scene,[[plateau]],'concrete',base,9,ao,grade).material.color.set('#c8c6c7');
+ surface(scene,[[fieldTop],...apronC.map(tri=>[tri])],'concrete',base,9,ao,courtLevel).material.color.set('#c8c6c7');
  // Four pitches share one outer perimeter. The strip behind the
  // benches leads to all four corner gates.
  surface(scene,[[pitchTurf]],'grass',base,9.6,ao,.024).material.color.set('#7cd997');
@@ -67,11 +69,8 @@ export function northGround(kit){
  }
  for(const t of trees){
    const [u,v]=uv(t);if(u< -275||u>214||v< -150||v>260)continue;
-   const needsPit=Object.entries(northSurfaces).some(([k,polys])=>k!=='grass'&&k!=='beds'&&polys.some(([r,...holes])=>
-     inside(t,r)&&!holes.some(h=>inside(t,h))));
-   if(!needsPit)continue;
+   if(!northSurfaces.soil.some(([r,...holes])=>inside(t,r)&&holes.every(h=>!inside(t,h))))continue;
    const q=draw({center:t,az:axis});
-   q(0,0,.052,1.28,.022,1.28,'#453e33');
    for(const s of [-1,1]){
      q(s*.665,0,.066,.076,.048,1.406,'#9b9890',stone);
      q(0,s*.665,.066,1.25,.048,.076,'#9b9890',stone)

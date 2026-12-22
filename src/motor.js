@@ -1,6 +1,6 @@
 // Shared drive for the campus and the character viewer.
 // The distance for a cycle is measured between two contacts of the same heel.
-export const WALK=1.65, RUN=2.69/.60
+export const WALK=1.65, RUN=2.69/.60, SPRINT=6
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 export const approach=(a,b,v)=>a+clamp(b-a,-v,v)
 export const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
@@ -24,16 +24,36 @@ function turnStep(delta,dt){
 // Joystick steering is sampled in the visible frame and has a fixed
 // world-space destination. Never feed the camera's own rotation back into
 // a held direction: holding Right turns the corner once, not in circles.
-export function makeMotor(advance){
+export function makeMotor(advance,roomToRun){
  let body=null,speed=0,receipt=null,follow=false
  let base=null,aim=null,previous=0,age=0,override=false,travel=null
+ // Acceleration is an extra gear of an existing forward run. Neither
+ // camera steering nor route playback reads back the changing speed.
+ let straight=0,clear=false,probeIn=0,initialYaw=null
+ function coast(){
+   straight=probeIn=0;initialYaw=null;clear=false
+ }
+ function openPace(p,yaw,wanted,dt){
+   if(!roomToRun||!wanted||yaw===null||dt<=0){coast();return RUN}
+   if(initialYaw!==null&&Math.abs(angle(yaw-initialYaw))>.12)coast()
+   if(initialYaw===null)initialYaw=yaw
+   probeIn-=dt
+   if(probeIn<=0){
+     clear=roomToRun(p,yaw)
+     probeIn=.09
+   }
+   straight=clear?Math.min(1.54,straight+dt):0
+   return RUN+(SPRINT-RUN)*smooth(.62,1.54,straight)
+ }
  function release(){
+   coast()
    base=null;previous=0;age=0;override=false;speed=0
  }
  function reset(){
    release();body=receipt=aim=travel=null
  }
  function manualTurn(){
+   coast()
    aim=base=travel=null;age=0;override=true
  }
  function moveFeet(p,heading,target,dt){
@@ -44,6 +64,7 @@ export function makeMotor(advance){
    const dx=point[0]-p[0],dy=point[1]-p[1]
    const real=Math.hypot(dx,dy)/Math.max(1e-6,dt)
    if(real<.001&&dt>.001&&avg>.04)speed=0
+   if(avg>RUN&&real<avg*.8){coast();speed=Math.min(speed,RUN)}
    return {point,dx,dy,real}
  }
  // Physical keys turn the student and lens together. Only W/S move the
@@ -55,7 +76,8 @@ export function makeMotor(advance){
    const reverse=forward<0
    const heading=forward?body+(reverse?Math.PI:0):null
    const bearing=heading===null?null:heading-turn*.5
-   const {point,real}=moveFeet(p,bearing,pace*(running?RUN:WALK),dt)
+   const top=openPace(p,bearing,running&&pace===1&&forward>0&&Math.abs(turn)<1e-6,dt)
+   const {point,real}=moveFeet(p,bearing,pace*(running?top:WALK),dt)
    receipt={yaw:body,lead:0,speed,real,reverse,keyed:true}
    return {point,yaw:body,settling:!!forward,heading,receipt}
  }
@@ -95,7 +117,9 @@ export function makeMotor(advance){
    // reach the next flight before the camera has finished turning.
    // A manual look or a lateral step never imposes this speed limit.
    const bend=running&&base!==null?smooth(.12,.94,Math.abs(angle(desired-theta))):0
-   const target=pace*Math.min((running?RUN:WALK)*k,RUN-(RUN-WALK)*bend)
+   const straightAhead=stick&&forward>.9&&Math.abs(side)<.15&&!manual&&bend===0
+   const top=openPace(p,heading,running&&pace===1&&straightAhead,dt)
+   const target=pace*Math.min((running?top:WALK)*k,top-(top-WALK)*bend)
    const {point,dx,dy,real}=moveFeet(p,heading,target,dt)
    if(held&&(real>.015||aim!==null)&&!manual&&!override)travel=heading
    // Finish a deliberate look even if the feet have stopped on the
