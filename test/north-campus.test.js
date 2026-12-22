@@ -4,7 +4,7 @@ import clip from 'polygon-clipping';
 import {Group,ShapeUtils,Vector2,BoxGeometry,MeshBasicMaterial,InstancedMesh,Matrix4,Color,PerspectiveCamera} from 'three';
 import {data,north,places,d2,lerpXY} from '../src/places.js';
 import {site,uv,st,stand,gymBarrier,gymReturn,gates,branch,fork} from '../src/north-grid.js';
-import {arcade,washDoors,flank,clubDoor,hall,hallDoors,outerWalk,laneLine} from '../src/stand-layout.js';
+import {arcade,washDoors,flank,clubDoor,roomDoor,hall,hallDoors,outerWalk,laneLine} from '../src/stand-layout.js';
 import {at,bus} from '../src/loop-layout.js';
 import {canWalk,routeFrom,sampleRoute,turns} from '../src/routes.js';
 import {advance,runningSpeed,walkingSpeed,groundLevel,followCamera} from '../src/walking.js';
@@ -279,7 +279,38 @@ test('White corridor wall ends at the left turn. Only the two tiled recesses ope
  checkEdge(st(22.52,21.86),st(76.9,21.86))
 });
 
+test('The small room faces the weights. The pool-facing gable has its own left door',()=>{
+ const opposite=roomDoor.local(clubDoor.center),pool=hallDoors[2];
+ assert.ok(opposite[1]>2.9&&opposite[1]<3.1);
+ assert.ok(Math.cos(roomDoor.az-clubDoor.az)<-.999);
+ assert.ok(roomDoor.atT-roomDoor.width/2>17.2&&roomDoor.atT+roomDoor.width/2<arcade.end);
+ assert.equal(hallDoors.length,3);
+ assert.ok(pool.local(st(hall.far,hall.inner))[0]<-pool.width/2);
+ assert.ok(pool.local(st(hall.far,(hall.outer+hall.inner)/2))[0]>4);
+ for(const [f,name] of [[roomDoor,'小房间'],[pool,'羽毛球馆']]){
+   for(const x of [-.3,0,.3]){
+     for(const z of [.61,.85,1.53]){
+       const p=f.at(x,z);
+       assert.ok(canWalk(p));
+       assert.ok(approachingDoor(p,-f.az)?.name.includes(name));
+       assert.ok(!approachingDoor(p,Math.PI/2-f.az)?.name.includes(name))
+     }
+     let face=f.at(x,1.53);
+     for(let i=0;i<36;i++)face=advance(face,-f.az,1,0,1/30,true);
+     const [,gap]=f.local(face);
+     assert.ok(gap>.21&&gap<.57&&canWalk(face));
+     assert.ok(approachingDoor(face,-f.az)?.name.includes(name));
+     assert.equal(canWalk(f.at(x,-.04)),false)
+   }
+   walkBoth([f.at(-1.46,.62),f.at(1.46,.62)])
+ }
+ checkEdge(st(21.44,17.54),st(21.44,25.38),true)
+});
+
 test('The club looks onto open pavement. The gable is on the right and both paths reach the pool',()=>{
+ assert.equal(standInfo(st(51,56.6)),'羽毛球馆旁草坪');
+ assert.equal(standInfo(st(51,98)),undefined);
+ assert.equal(standInfo(st(93,31.6)),'羽毛球馆 · 泳池一侧');
  assert.ok(hall.near-29.15>=10&&Math.abs(hall.far-90.2)<.01);
  for(const x of [19.64,20.6,21.57])checkEdge(st(x,13.57),st(x,laneLine(x)),true);
  for(const t of [25.5,28.1,32.77,37.6]){

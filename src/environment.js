@@ -1,3 +1,6 @@
+import {shortGrass} from './lawn-blades.js';
+import {groundLawn} from './lawn-surface.js';
+import {unpackLawn} from './lawn-grid.js';
 import {campusVisibility,viewTest} from './campus-visibility.js';
 import {fieldHeight,sportAt} from './field-plan.js';
 import {garageCutaway} from './garage-layout.js';
@@ -129,6 +132,7 @@ export async function world(canvas,low,images,camera,loading){
  const uni={dayTex:{value:day},duskTex:{value:dusk},amber:{value:0},night:{value:0},haze:{value:scene.fog.color}};
  const sky=new T.Mesh(new T.SphereGeometry(1970,52,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:uni,vertexShader:skyVertex,fragmentShader:skyFragment}));
  sky.renderOrder=-2;sky.frustumCulled=false;scene.add(sky);
+ const atlas=unpackLawn(__LAWN_ATLAS__),paintLawn=groundLawn(scene,atlas);
  const litGround={value:0},noise=roadNoise();
  const groundMat=new T.MeshLambertMaterial({map:ground});
  groundMat.onBeforeCompile=shader=>{
@@ -141,6 +145,7 @@ export async function world(canvas,low,images,camera,loading){
     'vec2 margin=detailSpan*.5-abs(m);',
     'float core=smoothstep(0.,18.,min(margin.x,margin.y));',
     'diffuseColor*=mix(texture2D(map,vMapUv),texture2D(detailMap,m/detailSpan+.5),core);',
+    '/* mapped lawns */',
     cutawayShader(),
     pitShader(),
     garageCutaway(),
@@ -150,6 +155,7 @@ export async function world(canvas,low,images,camera,loading){
     'vec2 q=m-vec2(120.18,-179.4);q=vec2(q.x*.94556+q.y*.32550,q.x*.3255-q.y*.94556);',
     'if(abs(q.x)<24.3&&q.y>0.&&q.y<88.){vec2 z=abs(fract(q*vec2(.66667,1.))-.5);vec2 fw=max(fwidth(q),vec2(.001));vec2 gap=1.-smoothstep(vec2(.003),fw+vec2(.004),vec2(.5)-z);diffuseColor.rgb*=1.-.20*max(gap.x,gap.y)*(1.-smoothstep(.12,.58,max(fw.x,fw.y)));}',
    ].join('\n').replaceAll('-vViewPosition.z','vViewPosition.z'));
+   paintLawn(shader)
  };
  const floor=new T.Mesh(new T.PlaneGeometry(extent,extent),groundMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const far=new T.Mesh(new T.PlaneGeometry(6400,6400),new T.MeshLambertMaterial({color:'#9ca995'}));far.position.y=-8;far.rotation.x=-Math.PI/2;scene.add(far);
@@ -183,7 +189,7 @@ export async function world(canvas,low,images,camera,loading){
  });
  const msaa=!!gl.getContextAttributes()?.antialias;
  const urban=woodland(scene,streetTrees,false,low,leaf,msaa),ginkgo=woodland(scene,golden,true,low,null,msaa);
- const litter=fallenLeaves(scene);
+ const litter=fallenLeaves(scene),grass=shortGrass(scene,atlas,low);
  // An emissive pool at the base of each symbolic street light.
  const poolGeom=new T.PlaneGeometry(13,13);
  const glows=new T.InstancedMesh(poolGeom,new T.ShaderMaterial({
@@ -271,6 +277,7 @@ export async function world(canvas,low,images,camera,loading){
        pathway.visible=path
      }
    }
+   grass(camera,test??viewTest(camera),glows.visible);
    sky.position.copy(camera.position);
    // A changed time of day must still repopulate the outdoor shadow map.
    const normal=camera.layers.mask;

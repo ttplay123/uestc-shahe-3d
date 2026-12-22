@@ -1,3 +1,4 @@
+import {lawnFinish} from './lawn-surface.js';
 import * as T from 'three';
 import {xin} from './places.js';
 import {awningBeds,marketBeds,bikeScreen,lawn,hedges,palms,plantFront,cycadsByTank,homeBushes} from './xin-layout.js';
@@ -99,13 +100,13 @@ export function gardens(scene,kit){
  }
  // Batch the soil and turf from all beds into one mesh. Trunk positions,
  // kerbstones and the adjoining ground all use the same surveyed outlines.
- const soil=[],tint=[],uv=[];
+ const soil=[],tint=[];
  function bed(f,outline,level=.117,color='#677447'){
    const ring=outline.map(([x,v])=>f.at(x,v)),c=new T.Color(color);
    const path=ring.map(p=>new T.Vector2(...p));
    for(const tri of T.ShapeUtils.triangulateShape(path,[]))for(const j of tri){
      const [x,y]=ring[j];
-     soil.push(x,level,-y);uv.push(x*.247,y*.247);tint.push(c.r,c.g,c.b)
+     soil.push(x,level,-y);tint.push(c.r,c.g,c.b)
    }
    for(let i=0;i<ring.length;i++){
      const a=ring[i],b=ring[(i+1)%ring.length];
@@ -374,21 +375,11 @@ export function gardens(scene,kit){
    }
  }
  for(const x of homeBushes)bush(xin.home,x,15.419,.606,.873,'#5a7538');
- // Speckled ground cover is projected continuously in metres, with no
- // visible reset between the triangles of a concave tree island.
- const tile=new Uint8Array(192*192*4);
- for(let j=0;j<tile.length;j+=4){
-   const value=144+rand()*110;
-   tile.set([value,value,Math.max(0,value-rand()*48),255],j)
- }
- const cover=new T.DataTexture(tile,192,192);
- cover.wrapS=cover.wrapT=T.RepeatWrapping;cover.generateMipmaps=true;
- cover.minFilter=T.LinearMipmapLinearFilter;cover.magFilter=T.LinearFilter;cover.needsUpdate=true;
  const base=new T.BufferGeometry();
  base.setAttribute('position',new T.Float32BufferAttribute(soil,3));
  base.setAttribute('color',new T.Float32BufferAttribute(tint,3));
- base.setAttribute('uv',new T.Float32BufferAttribute(uv,2));base.computeVertexNormals();
- const vegetation=new T.Mesh(base,new T.MeshLambertMaterial({vertexColors:true,map:cover}));
+ base.computeVertexNormals();
+ const vegetation=new T.Mesh(base,lawnFinish(scene,new T.MeshLambertMaterial({vertexColors:true}),true));
  vegetation.receiveShadow=true;scene.add(vegetation);
  const sphere=new T.IcosahedronGeometry(1,1),position=sphere.attributes.position;
  for(let i=0;i<position.count;i++){

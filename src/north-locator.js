@@ -1,4 +1,4 @@
-import {turnWall,shortRail,washDoors} from './stand-layout.js';
+import {turnWall,shortRail,washDoors,roomDoor,arcade} from './stand-layout.js';
 import {stand} from './north-grid.js';
 import {inFood,food,fittings,room} from './food-plan.js';
 import {standLayer,inArcade,sections,flights,run,aisle,top,walkPads,panelTank,roundTank} from './stand-plan.js';
@@ -27,6 +27,7 @@ const passage=[
  [22.1,-21.86,13.9,21.86,'#97c6b5',outline],[22.1,-21.86,13.9,.22,'#237a91'],
  [22.1,-19.94,.19,5.64,'#237a91']
 ];
+const smallDoor=[arcade.left-.16,-roomDoor.atT-roomDoor.width/2,.26,roomDoor.width,'#75614b'];
 const wedge=turnWall.map(stand.local),rail=[-1,1].map(d=>stand.local(shortRail.at(d*shortRail.len/2,0)));
 function localPosition(p,yaw){
  if(!Number.isFinite(yaw))return;
@@ -57,6 +58,7 @@ export function miniNorth(ctx,w,h,p,yaw){
  if(kind==='arcade'){
    ctx.beginPath();for(const p of wedge)ctx.lineTo(...p);
    ctx.closePath();ctx.fillStyle='#c4d2c9';ctx.fill();ctx.strokeStyle=outline;ctx.stroke();
+   ctx.fillStyle=smallDoor[4];ctx.fillRect(...smallDoor.slice(0,4));
    ctx.beginPath();ctx.moveTo(...rail[0]);ctx.lineTo(...rail[1]);ctx.stroke()
  }
  ctx.translate(x,y);ctx.rotate(angle);ctx.scale(1/size,1/size);
@@ -107,6 +109,7 @@ export function northDiagram(p,yaw){
  b+='<g transform="translate(8 64) scale(1.88)">';
  b+=passage.map(r=>shape(r,.118)).join('');
  b+='<polygon points="'+wedge.join(' ')+'" fill="#c4d2c9" stroke="#7c948a" stroke-width=".11"/>';
+ b+=shape(smallDoor,0)+label(16.61,-19.37,'小房间',.88);
  b+='<polyline points="'+rail.join(' ')+'" stroke="#7c948a" stroke-width=".14"/>';
  b+=label(3.66,-5.64,'侧梯',1.19)+label(10,-5.66,'男厕',1.28)+label(16.65,-5.66,'女厕',1.28);
  b+=label(29,-13.96,'健身俱乐部',1.36)+label(29,-11.16,'力量训练区',1.06);

@@ -139,7 +139,7 @@ export function southGround(kit){
  const ao=contact();
  for(const [key,type,size,tint] of [
    ['asphalt','asphalt',4,'#b1b8c4'],['slabs','slabs',4.8,'#fafafa'],['plaza','plaza',6.4,'#fffbed'],
-   ['bands','plaza',6.4,'#989b9e'],['lawn','grass',9.6,'#fffce5'],['beds','grass',5.5,'#857567']
+   ['bands','plaza',6.4,'#989b9e'],['lawn','lawn',1,'#ffffff'],['beds','grass',5.5,'#857567']
  ]){
    const mesh=surface(kit.scene,southSurfaces[key],type,axis,size,ao,.036);
    mesh.material.color.set(tint);mesh.name='south-'+key

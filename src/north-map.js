@@ -10,7 +10,7 @@ import {sideGate} from './west-layout.js';
 import {food,fittings,foodStairs,room,turnStair,serviceAnnex,serviceBridge,fengDoor} from './food-plan.js';
 import {east,printShop as print} from './east-plan.js';
 import {northFences} from './north-land-plan.js';
-import {hallDoors,standRing,turnWall,shortRail,arcade,washDoors} from './stand-layout.js';
+import {hallDoors,standRing,turnWall,shortRail,arcade,washDoors,roomDoor} from './stand-layout.js';
 import {third,software,gymPorch} from './academic-plan.js';
 
 // The old survey treats roofs above paths as closed buildings. Draw the
@@ -150,6 +150,7 @@ export function mapFeatures(polygon,s,small,id){
    polygon([rect(st,right,end-.23,glassEnd,end)],'#318398');
    polygon([[shortRail.at(-shortRail.len/2,0),shortRail.at(shortRail.len/2,0)]],null,rail,.84/s);
    for(const [x,X] of washDoors)polygon([rect(st,x,10.38,X,inner)],'#fffef7');
+   polygon([rect(roomDoor.at,-roomDoor.width/2,-.19,roomDoor.width/2,.029)],'#716957');
    for(const x of gates.C.posts)polygon([rect(gates.C.at,x-.103,-.32,x+.103,.32)],rail)
  }
  const stairs=(at,x,z,X,Z,across,n=7,color=step)=>{
@@ -189,7 +190,7 @@ export function mapFeatures(polygon,s,small,id){
  for(const g of Object.values(gates))opening(g.at,0,0,g.half,-1);
  if(s>1.27){
    for(const f of pitchDoors)opening(f.at,0,0,1.11,1);
-   for(const [i,f] of hallDoors.entries())opening(f.at,0,.08,i===0?.63:1.245);
+   for(const f of hallDoors)opening(f.at,0,.08,f.width/2);
    opening(gymPorch.at,0,1.35,2.77);
    opening(rearGym.at,smallDoor,1.33,1.61);
    opening(software.at,0,1.23,3.11);

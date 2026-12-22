@@ -186,12 +186,17 @@ concrete.push([st(-1.12,11.56),st(-1.12,16.14),st(.42,flank(.42)+7.92),st(31.14,
  ring(st,arcade.glassEnd,18.12,hall.far,arcade.end));
 grass.push(ring(wallHedge.at,-wallHedge.len/2-1,-1.03,wallHedge.len/2+1,1.03),rect(-203.82,-24.94,-160.84,96.22),rect(-227.6,62,-122.14,223.62),
  ring(st,3.4,12.51,106.08,45.4));
+ // Follow the campus wall past the badminton hall. The old bounding
+ // rectangle ended in the middle of an uninterrupted lawn. The pool
+ // perimeter, the lane and the flagstones are cut out by emit below.
+ const verge=ring(st,21,40,100,91);
+ for(const [strip] of clip.intersection([verge],data.campus[0]))grass.push(strip);
 
 // Align all earlier sections to their exact outlines, never to an
 // approximate bounding box. Narrow slivers from CSV source precision
 // are discarded before sending the opaque geometry to the browser.
 const previous=[...Object.values(westSurfaces),...Object.values(southSurfaces)].flat();
-const reserved=[
+export const reservedGround=[
  ...carParks.map(c=>c.hole),plateau,poolWall,pitchFence,
  ...ramps.map(({f,half,len})=>ring(f.at,-half,-len,half,0)),
  ring(libraryPoint,-31.72,5.08,32.68,40.24),
@@ -201,7 +206,7 @@ const reserved=[
 ];
 const snap=([x,y])=>[Math.round(x*10000)/10000,Math.round(y*10000)/10000];
 const union=rings=>clip.union(...rings.map(r=>[r.map(snap)]));
-let occupied=clip.union(previous,union(reserved));
+let occupied=clip.union(previous,union(reservedGround));
 function emit(rings){
  const part=union(rings),out=clip.difference(part,occupied);
  occupied=clip.union(occupied,part);
@@ -228,7 +233,7 @@ for(const p of trees){
    pits.push(ring(frame(p).at,-.653,-.653,.653,.653))
  }
 }
-const soil=clip.difference(union(pits),previous,union(reserved));
+const soil=clip.difference(union(pits),previous,union(reservedGround));
 for(const kind of Object.keys(parts))parts[kind]=clip.difference(parts[kind],soil);
 parts.soil=soil;
 export const northSurfaces=compilePaving(parts);

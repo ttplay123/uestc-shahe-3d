@@ -2,7 +2,7 @@ import * as T from 'three';
 import {stand,st,offset,span} from './north-grid.js';
 import {hall,hallDoors,hallSide} from './stand-layout.js';
 
-const {near,far,inner,outer,door,endDoor}=hall;
+const {near,far,inner,outer,door}=hall;
 const eave=3.66,metal='#3b4952',iron='#495762',hem='#778388';
 const high=[[inner,eave],[inner+3.6,8.72],[(inner+outer)/2,hall.peak],[outer-3.6,8.72],[outer,eave]];
 
@@ -58,16 +58,28 @@ export function badminton(k){
    }
    q(s,-(inner+outer)/2,eave,.117,.119,depth+.086,hem,bars)
  }
- const end=hallDoors[0],a=draw(end),l=endDoor-outer,r=endDoor-inner;
- panel(end,l,-.63,.061,eave);panel(end,.63,r,.061,eave);panel(end,-.63,.63,2.45,eave);
- a(0,-.031,1.246,1.254,2.415,.086,metal);
- for(const x of [-.626,.626])a(x,.029,1.236,.066,2.447,.112,'#26323c');
- a(0,.027,2.45,1.34,.089,.14,'#28353b');
- a(.065,.025,1.616,.246,.61,.033,'#253138');
- a(.065,.047,1.616,.176,.527,.024,'#fff4c7',glowing);
- a(-.487,.071,1.083,.045,.267,.071,'#b3bdbd',bars);
- const opposite=offset(stand,far,-(inner+outer)/2,Math.PI/2);
- panel(opposite,-depth/2,depth/2,.061,eave);
+ // Seen from outside, the forecourt door is on the right. The pool
+ // return has a separate door on the left, towards the grandstand.
+ for(const f of [hallDoors[0],hallDoors[2]]){
+   const a=draw(f),r=f.width/2;
+   const [l,R]=[inner,outer].map(t=>f.local(st(f===hallDoors[0]?near:far,t))[0]).sort((a,b)=>a-b);
+   for(const [u,v] of [[l,-r],[r,R]]){
+     panel(f,u,v,.129,eave);
+     a((u+v)/2,-.022,.072,v-u,.144,.167,'#999b93',stone);
+     a((u+v)/2,.011,.15,v-u,.054,.069,hem,bars)
+   }
+   panel(f,-r,r,2.45,eave);
+   a(0,-.046,1.246,f.width-.012,2.415,.086,metal);
+   a(0,-.015,.047,f.width,.024,.202,'#878d89',stone);
+   for(const x of [-r,r])a(x,.029,1.236,.066,2.447,.112,'#26323c');
+   a(0,.027,2.45,f.width+.08,.089,.14,'#28353b');
+   a(.065,.025,1.616,.246,.61,.033,'#253138');
+   a(.065,.047,1.616,.176,.527,.024,'#fff4c7',glowing);
+   a(-.487,.014,1.069,.068,.234,.033,'#242e35',bars);
+   a(-.487,.046,1.105,.033,.035,.069,'#929b9e',bars);
+   a(-.427,.087,1.105,.151,.031,.027,'#b3bdbd',bars);
+   for(const y of [.261,1.996])a(.576,.012,y,.034,.123,.052,hem,bars)
+ }
  const alley=span(st(near,inner),st(far,inner));
  panel(alley,-length/2,length/2,.061,eave);
  // Real openings on the outside road only. The inner wall has no canopy.

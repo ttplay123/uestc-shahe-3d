@@ -4,6 +4,7 @@ import {deflateRawSync,gzipSync} from 'node:zlib';
 import sharp from 'sharp';
 import {build} from 'esbuild';
 import './catalog.mjs';
+import {packedLawn} from './lawn.mjs';
 import {packedStudent} from './student.mjs';
 
 // Use relative, immutable URLs, including when opening docs/index.html on
@@ -57,7 +58,7 @@ const paving={name:'campus-surfaces',setup(build){
  })
 }};
 const result=await build({plugins:[paving,samples],entryPoints:['src/app.js'],bundle:true,write:false,
- define:{__CAMPUS_FILES__:JSON.stringify({student,terrain,signs,shop})},
+ define:{__LAWN_ATLAS__:JSON.stringify(await packedLawn()),__CAMPUS_FILES__:JSON.stringify({student,terrain,signs,shop})},
  loader:{'.webp':'dataurl','.jpg':'dataurl'},minify:true,charset:'utf8',format:'iife',
  target:['chrome110','edge110','safari16'],legalComments:'none'});
 let license=await read('src/art/student-notices.txt');

@@ -1,5 +1,5 @@
 import {printShop} from './east-plan.js';
-import {hallDoors,washDoors,clubDoor} from './stand-layout.js';
+import {hallDoors,washDoors,clubDoor,roomDoor} from './stand-layout.js';
 import {third,software,gymPorch} from './academic-plan.js';
 import {gymFace} from './west-layout.js';
 import {gymRise,gymFlights,rearGym,smallDoor} from './gym-plan.js';
@@ -32,7 +32,7 @@ for(const {id,origin,az,w} of porticos){
  const panes=Math.max(4,Math.round(w/2.7)*2);
  entrance(id,at(0,.44),az,1.8*w/panes)
 }
-for(const [i,f] of hallDoors.entries())entrance('A21',f.at(0,.08),f.az,i===0?1.26:2.49);
+for(const f of hallDoors)entrance('A21',f.at(0,.08),f.az,f.width);
 entrance('A44',third.at(0,.268),third.az,3.67);
 entrance('A27',software.at(0,1.25),software.az,4.32,'科技实验大楼');
 entrance('A38',gymPorch.at(0,1.27),gymPorch.az,5.78,'体育馆侧门',.306);
@@ -51,6 +51,7 @@ entrance('A12',serviceSide.at(-16.16,1.26),serviceSide.az,2.81,'风华餐厅后�
 entrance('L13',escalator.at(0,.28),escalator.az,2.72,'风华二楼',4.72);
 entrance('A15',turnStair.at(1.33,.32),turnStair.az,2.32,'阳光餐厅二楼',4.72);
 for(const [x,X,name] of washDoors)entrance('A23',st((x+X)/2,10.4),stand.az+Math.PI,X-x,'看台下 · '+name);
+entrance('A23',roomDoor.at(0,.02),roomDoor.az,roomDoor.width,'看台下 · 小房间');
 entrance('A23',clubDoor.at(0,.081),clubDoor.az,2.12,'健身俱乐部 · 力量训练区');
 entrance('L13',wanPoint(0,.43),wanyou.az,2.97,places.L13.name,wanyou.rise);
 for(const r of washrooms)entrance(r.name,basis(r.center,r.az)(0,stepDepth),r.az,washWidth,r.name);

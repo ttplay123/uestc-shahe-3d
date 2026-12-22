@@ -42,13 +42,14 @@ function contact(low){
  for(const z of [-54,3.2])mark(gymFace.at(0,z),41,13.8,.71,gymFace.az);
  const tex=new T.CanvasTexture(c.canvas);tex.channel=1;tex.userData={origin,span};return tex
 }
-const sizes={grass:9.6,slabs:4.8,asphalt:4,garden:2.4,plaza:4.8,concrete:9,brick:3.2};
+const sizes={lawn:1,grass:9.6,slabs:4.8,asphalt:4,garden:2.4,plaza:4.8,concrete:9,brick:3.2};
 export function northGround(kit){
  const {scene,low,draw,stone,glowing}=kit,base=grid(0,0),ao=contact(low);
  for(const [kind,parts] of Object.entries(northSurfaces)){
-   const k=kind==='beds'||kind==='soil'?'grass':kind;
+   const k=kind==='grass'||kind==='beds'?'lawn':kind==='soil'?'grass':kind;
    const m=surface(scene,parts,k,base,sizes[k],ao);
-   if(k==='grass')m.material.color.set(kind==='soil'?'#8b7767':'#e7efd3')
+   if(kind==='soil')m.material.color.set('#8b7767');
+   if(kind==='beds')m.material.color.set('#dbe5c9')
  }
  surface(scene,[[fieldTop],...apronC.map(tri=>[tri])],'concrete',base,9,ao,courtLevel).material.color.set('#c8c6c7');
  // Four pitches share one outer perimeter. The strip behind the

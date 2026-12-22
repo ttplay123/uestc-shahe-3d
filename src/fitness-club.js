@@ -9,8 +9,13 @@ const paper='#e6e6de',metal='#53605f',white='#f8f7ef',rubber='#283036',tubing='#
 export function fitnessClub(k){
  const {draw,matte,bars,clear,glowing,rod,stainless,label}=k;
  const q=draw(stand),f=clubDoor,d=draw(f),center=(right+glassEnd)/2,w=glassEnd-right;
- const jamb=(t,T)=>q(right+.109,-(t+T)/2,3.397,.218,6.79,T-t,paper,matte);
- jamb(9.97,doorGlass.start);jamb(doorGlass.end,end);
+ // Stop the concrete base, fascia and glass at the first mullion.
+ // The return used to overlap all three at the corner. At a grazing
+ // angle its outside face was less than a millimetre from the plinth.
+ const pier=.243,paneStart=right+.42,paneEnd=glassEnd-.238-pier/2;
+ const span=(paneEnd-paneStart)/10,bayCenter=(paneStart+paneEnd)/2,bayW=paneEnd-paneStart;
+ const jamb=(t,T,width=.218)=>q(right+width/2,-(t+T)/2,3.397,width,6.79,T-t,paper,matte);
+ jamb(9.97,doorGlass.start);jamb(doorGlass.end,end,paneStart-pier/2-right);
  q(right+.109,-(doorGlass.start+doorGlass.end)/2,4.696,.218,4.17,doorGlass.end-doorGlass.start,paper,matte);
  const mullions=[16.57-doorGlass.end,-2.21,-1.05,0,1.05,16.57-doorGlass.start];
  for(const [i,x] of mullions.entries()){
@@ -33,13 +38,16 @@ export function fitnessClub(k){
  for(let i=0;i<11;i++)d(2.75,.119,2.068-i*.072,.554-i%3*.032,.014,.014,'#59646a',k.fine);
  // Make the piers stop on the tiled plinth. An upper strip of clear
  // panes and the cream eaves continue all the way down the alley.
- const paneStart=right+.42,span=(glassEnd-paneStart)/10;
- q(center,-end+.105,.252,w,.504,.212,'#c8cbc7',k.stone);
- q(center,-end+.085,4.997,w,.656,.173,paper);
- q(center,-end+.088,6.774,w,.417,.183,'#d5d6cf',matte);
+ q(bayCenter,-end+.105,.252,bayW,.504,.212,'#c8cbc7',k.stone);
+ q(bayCenter,-end+.085,4.997,bayW,.656,.173,paper);
+ q(bayCenter,-end+.088,6.774,bayW,.417,.183,'#d5d6cf',matte);
+ // A slim downpipe follows the outside of the solid pier.
+ const drain=right+.154;
+ rod(stand,[drain,-end-.081,.176],[drain,-end-.081,6.836],.101,'#b9beb9',stainless);
+ for(const y of [.41,2.637,4.77,6.44])q(drain,-end-.066,y,.132,.047,.139,'#777f7c',bars);
  for(let i=0;i<=10;i++){
    const x=paneStart+span*i;
-   q(x,-end+.083,3.397,.243,6.79,.274,metal);
+   q(x,-end+.083,3.397,pier,6.79,.274,metal);
    if(i===10)continue;
    const m=x+span/2;
    for(const y of [.495,2.291,3.065,4.661,5.343,6.555])q(m,-end+.011,y,span-.166,.077,.151,metal,bars);
@@ -52,7 +60,7 @@ export function fitnessClub(k){
    q(m,-end+.046,5.952,span-.231,1.148,.036,'#bad2d5',clear)
  }
  q(center,-10.083,3.44,w,6.87,.226,'#c9d3ce',k.neon);
- q(glassEnd-.119,-15.92,3.41,.238,6.813,11.873,paper,matte);
+ q(glassEnd-.119,-(9.97+end)/2,3.41,.238,6.813,end-9.97,paper,matte);
  q(center,-15.914,.081,w-.011,.076,11.762,'#51565a',bars);
  q(center,-16.705,6.896,w, .238,11.31,paper,matte);
  q(center,-22.316,6.946,w,.213,.157,'#d7dcd9',bars);
@@ -61,7 +69,7 @@ export function fitnessClub(k){
  q(center,-11.567,5.146,w,3.367,.142,paper,matte);
  q(center,-10.79,3.371,w,.212,1.447,paper,matte);
  for(let i=0;i<10;i++){
-   const s=paneStart+(i+.5)*span;
+   const s=right+(i+.5)*w/10;
    q(s,-16.39,6.662,.14,.267,10.59,'#b7b9b4',matte);
    q(s,-16.58,6.466,2.681,.09,.299,white,glowing);
    q(s,-11.081,2.942,2.794,.082,.331,white,glowing);

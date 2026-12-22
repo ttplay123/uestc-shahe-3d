@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {st,stand,span,offset} from './north-grid.js';
-import {arcade as plan,turnWall,shortRail,washDoors} from './stand-layout.js';
+import {arcade as plan,turnWall,shortRail,washDoors,roomDoor} from './stand-layout.js';
 import {fitnessClub} from './fitness-club.js';
 
 const {mouth,inner,outer,left,right,end,glassEnd}=plan;
 const white='#e8e7e1',paper='#f3f1e8',sill='#777872',steel='#656e6e',navy='#1b3249';
-const soffit=3.15;
+const soffit=3.15,returnDepth=.152;
 
 // The high window faces the landing. The long corridor and the short
 // return at the club are different walls, with different openings.
@@ -16,14 +16,41 @@ function caged(k,f,x,b,w=1.47,h=1.46){
  for(let i=-4;i<=4;i++)q(x+i*w/9,.173,b+h/2,.023,h,.034,'#3e4948',k.fine);
  for(const a of [.07,h-.07])q(x,.166,b+a,w,.05,.058,'#4f5551',k.bars)
 }
+// Split the return around a real reveal. Keep the sill, door and window
+// on the same face, with no plaster or skirting through the opening.
+function roomFront(k,roof){
+ const a=k.draw(roomDoor),r=roomDoor.width/2,H=2.24;
+ const panel=(u,v,y,h)=>{
+   a((u+v)/2,-returnDepth/2,(y+h)/2,v-u,h-y,returnDepth,white,k.matte);
+   if(y<.1)a((u+v)/2,.011,.136,v-u,.194,.028,sill,k.bars)
+ };
+ panel(outer+.116-roomDoor.atT,-r,0,roof);
+ panel(r,end-roomDoor.atT,0,roof);
+ panel(-r,r,H,roof);
+ for(const s of [-1,1]){
+   a(s*(r-.028),-.035,H/2,.056,H,.144,'#888f8a',k.bars);
+   a(s*(r-.011),.025,H/2,.073,H,.044,'#c1c6bd',k.bars)
+ }
+ a(0,.014,H-.025,roomDoor.width+.05,.063,.069,'#c1c6bd',k.bars);
+ a(0,-.104,.048,roomDoor.width,.037,.249,'#97998f',k.stone);
+ a(0,-.069,1.137,roomDoor.width-.103,2.14,.042,'#38413e');
+ a(0,-.033,1.136,roomDoor.width-.138,2.104,.037,'#c6c9c2',k.matte);
+ a(0,-.009,.218,roomDoor.width-.155,.257,.015,'#a4aaa4',k.bars);
+ for(const y of [.262,1.2,1.98])a(r-.071,.005,y,.022,.105,.034,steel,k.bars);
+ a(.258,.017,2.078,.25,.071,.053,steel,k.bars);
+ a(.306,.043,2.149,.32,.018,.027,'#8e948f',k.bars);
+ a(-.343,.003,1.054,.061,.211,.035,'#5a635f',k.bars);
+ a(-.343,.041,1.091,.027,.034,.054,'#b1b9b4',k.bars);
+ a(-.29,.07,1.091,.142,.033,.029,steel,k.bars)
+}
 function wedge(k){
  const {pt,quad,patch,draw,matte,bars}=k,q=draw(stand);
- const [a,b,c,d]=turnWall;
+ const [a,b]=turnWall;
  const wall=(p,P,y,h,color)=>quad(pt(p,y),pt(P,y),pt(P,h),pt(p,h),color);
  const roof=7.17;
  for(const [i,p] of turnWall.entries()){
-   const P=turnWall[(i+1)%4];
-   if(i===3)continue;
+   if(i>=2)continue;
+   const P=i===1?st(left-returnDepth,end):b;
    wall(p,P,.018,roof,i===0?'#e6e4dc':'#e9e8e2');
    const f=span(p,P);
    draw(f)(0,0,.122,f.len,.219,.055,sill,bars)
@@ -37,6 +64,7 @@ function wedge(k){
    caged(k,street,x,1.061,1.44,1.32);
    caged(k,street,x,4.379,1.46,1.53)
  }
+ roomFront(k,roof);
  const side=offset(stand,left,-16.31,Math.PI/2);
  caged(k,side,0,1.31,1.62,1.24);
  const back=offset(stand,16.64,-end,Math.PI);
@@ -114,7 +142,6 @@ function passage(k){
    for(const s of [-1,1])q(20.98+s*.081,-(16.14+1.27*i),.088,.117,.006,.078,'#c5ad70',fine)
  }
  q(19.72,-18.313,3.051,.245,.198,6.958,white,matte);
- q(19.226,-19.3,.925,.106,1.85,.238,'#d6d8d3',matte)
 }
 // Bake the window light, kickboard shadows and doorway spill onto a
 // single surface. All three arms meet edge to edge, including the two

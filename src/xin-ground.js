@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {xinSurfaces} from './xin-surface-plan.js';
 import {xin,data,d2,lerpXY} from './places.js';
+import {lawnFinish} from './lawn-surface.js';
 import {pavementMaterial} from './paving.js';
 import {lookoutRoads,xinGrove,parkedCars} from './xin-layout.js';
 import {arrows,centerDashes} from './xin-markings.js';
@@ -60,11 +61,14 @@ export function surface(scene,parts,kind,base,size,ao,level=.042){
  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  g.setIndex(indices);g.computeVertexNormals();
- let mat=pavementMaterial(kind);
+ const turf=kind==='lawn';
+ let mat=turf?new T.MeshLambertMaterial():pavementMaterial(kind);
  if(ao){
    g.setAttribute('uv1',new T.Float32BufferAttribute(aux,2));
-   mat=mat.clone();mat.aoMap=ao;mat.aoMapIntensity=.82
+   if(!turf)mat=mat.clone();
+   mat.aoMap=ao;mat.aoMapIntensity=.82
  }
+ if(turf)lawnFinish(scene,mat);
  const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;scene.add(mesh);return mesh
 }
 

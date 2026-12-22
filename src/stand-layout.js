@@ -21,10 +21,17 @@ export const turnWall=[
 export const shortRail=span(st(.42,flank(.42)),turnWall[0]);
 export const noticeStrip=offset(shortRail,0,-1.862,Math.PI);
 export const clubDoor=offset(stand,arcade.right,-16.57,-Math.PI/2);
+// The barred window is closer to the turn. The room door is beyond it,
+// opposite the last glazed bay on the way to the street.
+export const roomDoor={...offset(stand,arcade.left,-19.3,Math.PI/2),atT:19.3,width:1.034};
 export const doorGlass={start:14.3,end:19.94};
-export const hall={near:40.25,far:90.2,inner:24,outer:41.35,door:84.5,endDoor:25.86,peak:9.69};
+export const hall={near:40.25,far:90.2,inner:24,outer:41.35,door:84.5,endDoor:25.86,poolEndDoor:26.11,peak:9.69};
 export const hallSide=span(st(hall.far,hall.outer),st(hall.near,hall.outer));
-export const hallDoors=[offset(stand,hall.near,-hall.endDoor,-Math.PI/2),offset(stand,hall.door,-hall.outer,Math.PI)];
+export const hallDoors=[
+ {...offset(stand,hall.near,-hall.endDoor,-Math.PI/2),width:1.26},
+ {...offset(stand,hall.door,-hall.outer,Math.PI),width:2.49},
+ {...offset(stand,hall.far,-hall.poolEndDoor,Math.PI/2),width:1.26}
+];
 export const hallRing=[
  st(hall.far,hall.outer),st(hall.far,hall.inner),st(hall.near,hall.inner),st(hall.near,hall.outer),st(hall.far,hall.outer)
 ];

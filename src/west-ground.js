@@ -171,9 +171,8 @@ export function westGround(kit){
  surface(scene,slabs,'slabs',west,4.8,ao);
  surface(scene,plaza,'plaza',gymFace,4.8,ao);
  surface(scene,concrete,'concrete',west,9,ao);
- const soil=new T.MeshLambertMaterial({color:'#656842'});
- for(const [outer,...holes] of beds){
-   surfaceSheet(scene,outer,.057,soil,null,false,holes);
+ surface(scene,beds,'lawn',west,1,ao,.057).material.color.set('#ced4a9');
+ for(const [outer] of beds){
    if(outer.length>9)continue;
    for(let j=0;j<outer.length;j++)segment(outer[j],outer[(j+1)%outer.length],.122,.119,.188,'#a5a08e',kit.stone)
  }

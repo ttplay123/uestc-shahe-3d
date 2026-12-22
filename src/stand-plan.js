@@ -1,6 +1,6 @@
 import {st,standLocal,stand,limit} from './north-grid.js';
-import {arcade,turnWall,shortRail,washDoors,flank} from './stand-layout.js';
-import {grade} from './field-plan.js';
+import {arcade,turnWall,shortRail,washDoors,flank,hall} from './stand-layout.js';
+import {grade,poolWall,within} from './field-plan.js';
 import {spatialIndex} from './solids.js';
 
 // A layer is needed only where spectators are walking over the arcade.
@@ -128,6 +128,14 @@ export const inArcade=p=>p[2]!==standLayer&&underRoof(...standLocal(p));
 export function standInfo(p){
  const [s,t]=standLocal(p);
  if(p[2]===standLayer)return s<10.12?'看台侧梯':t<0?'看台正面小梯':'西操场看台';
+ // The HUD keeps the last known location between named areas. Refresh it
+ // on the other side of the lane rather than leaving visitors "inside" the club.
+ if(s>34&&s<hall.far+5&&t>18.12&&t<89.2&&!within(p,poolWall)){
+   if(t>=48.73&&s<88)return '羽毛球馆旁草坪';
+   if(t>=hall.inner&&s>=hall.far&&t<=hall.outer)return '羽毛球馆 · 泳池一侧';
+   if(t>hall.outer&&t<=48.73)return '羽毛球馆外侧';
+   if(s>=hall.near&&t<hall.inner)return '羽毛球馆与看台之间'
+ }
  if(!band(s,t))return;
  if(underRoof(s,t))return s>=left?'健身俱乐部门外':s<mouth?'看台侧梯口':'看台下檐廊'
 }
