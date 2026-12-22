@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {frameOverview} from './overview.js';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {south,data,places,topOf,center,main,basis,angle,d2,lerpXY,xin} from './places.js';
 import {miniMarket,shelfColour} from './market-view.js';
@@ -31,6 +32,9 @@ import {details} from './bundles.js';
 import {student,readStudent} from './student.js';
 import {panelLabel,inMotion} from './xin3-panels.js';
 import {posture,outerSprint,actionKey,moveKeys} from './posture.js';
+import {bicycleScene} from './bicycle-view.js';
+import {mountBike,cycleAt,pedalStep,dismountBike,brakeToRest,canRide} from './cycling.js';
+import {parking,fleetColors} from './bike-parking.js';
 import {walkKeys} from './walk-keys.js';
 import {rotated,screenAxes} from './walk-display.js';
 import {walkLens} from './walk-lens.js';
@@ -319,6 +323,7 @@ export async function makeCamera(ui){
    const reframing=W>0&&(camera.fov===63)!==narrow();
    W=w;H=h;ratio=dpr;
    camera.aspect=W/H;camera.fov=narrow()?63:51;
+   if(!active&&!plan)frameOverview(camera,controls.target);
    base=Math.min((W-55)/870,(H-132)/732);
    if(plan&&scale<base*.7)scale=base;
    cssShift();
@@ -756,10 +761,12 @@ export async function makeCamera(ui){
  }
  // Only initialize the rig after WebGL succeeds. A decoder failure must
  // never take the flat map or first-person exploration down with it.
- let avatar=null;
+ let avatar=null,drawBikes=null,bike=null,walkingPace=false;
+ const brakes=new Set();
  if(engine){
    const model=await actor;
    if(model)avatar=student(engine.scene,model);
+   drawBikes=bicycleScene(engine.scene,isLow,dirty);
    await ui.loading?.('正在生成光影和首个视角');
    await engine.shaders
  }
@@ -768,19 +775,49 @@ export async function makeCamera(ui){
  let stickRun=false,lastLens=null;
  const headroom=()=>cameraCeiling(position)-groundLevel(position);
  function resetWalk(){
+   if(bike)running=walkingPace;
+   bike=null;parking.reset();bikeNotice.message='';
    releaseInputs();pose.reset();resetDorm();avatar?.hide();lastLens=null;
    groundPitch=0
+ }
+ function toggleBike(source){
+   if(bike){
+     const message=dismountBike(bike);
+     if(message)ui.hint(message);
+     return
+   }
+   if(pose.airborne){ui.hint('落地后再骑车');return}
+   const result=mountBike(position,theta,source);
+   if(!result.bike){ui.hint(result.message);return}
+   releaseInputs();pose.reset();walkingPace=running;running=false;
+   bike=result.bike;keys.view(false,performance.now());
+   ui.doorNotice(null,false);
+   pitch=third?-.045:-.158;
+   ui.hint(pad.hidden?'W 踩踏 · A / D 转向 · S 或空格刹车 · B 下车':'上推骑行，左右转向，下拉刹车')
  }
  function action(kind){
    if(active!=='walk'||document.querySelector('dialog[open]'))return;
    wake();
+   if(kind==='cycle'||bike&&kind==='use'){
+     toggleBike(bike?null:cycleAt(position,theta));dirty();return
+   }
+   if(bike){
+     if(kind==='brake')brakes.add('touch');
+     if(kind==='release')brakes.delete('touch');
+     dirty();return
+   }
    if(kind==='crouch'){
      pose.crouch()
    }else if(kind==='jump'){
      if(!pose.jump(headroom())&&!pose.airborne&&headroom()<1.89)ui.hint('头顶空间不足')
    }else if(kind==='use'){
      const item=dormAction(position,theta);
-     if(!item||inMotion(item))return;
+     if(!item){
+       const source=cycleAt(position,theta);
+       if(source)toggleBike(source);
+       return
+     }
+     if(inMotion(item))return;
      if(!useDormAction(position,theta))ui.hint('请让开门口，再试一次')
    }
    dirty()
@@ -866,6 +903,7 @@ export async function makeCamera(ui){
  }
  const steeringInput=steering(),followSwitch=document.getElementById('walkFollow');
  function manualTurn(delta){
+   if(bike){bike.look=wrap(bike.look+delta);theta=bike.yaw+bike.look;return}
    keys.interrupt();theta+=delta;steeringInput.turn(delta)
  }
  const sprint=()=>active==='journey'?autowalk?.speed>=6:!pose.slow&&(running||stickRun||keys.sprint);
@@ -877,6 +915,7 @@ export async function makeCamera(ui){
  function aimWalk(previous=position,dt=0){
    const stance=pose.update(dt,headroom()),dist=d2(position,previous);
    const journey=active==='journey';
+   if(bike)stance.bike=bike;
    const lens=walkLens(position,theta,pitch+(journey?groundPitch:0),third,stance,lastLens,dt,narrow(),journey);
    if(stance.changing||lens.changing)dirty();
    lastLens=lens;
@@ -890,25 +929,28 @@ export async function makeCamera(ui){
    engine.doorway(position,third?lens.point:undefined);
    camera.position.copy(v3(lens.point,lens.eye));
    camera.rotation.set(lens.tilt,-theta,0,'YXZ');camera.updateMatrixWorld();
-   if(third){
+   if(third||bike&&avatar){
      if(dist>.0001)actorYaw=Math.atan2(position[0]-previous[0],position[1]-previous[1]);
      else if(!dt)actorYaw=theta;
-     if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,coverage:lens.coverage,
-       motor:active==='walk'?steeringInput.receipt:null,redraw:dirty,continuous:active==='walk'&&!reduced(),stance}))dirty()
+     if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,coverage:third?lens.coverage:1,pov:!third,
+       bike,motor:active==='walk'&&!bike?steeringInput.receipt:null,redraw:dirty,continuous:active==='walk'&&!reduced(),stance}))dirty()
    }else avatar?.hide();
    if(active==='walk')nearby=placeAt(position)||nearby;
-   const panel=active==='walk'&&dormAction(position,theta);
+   const panel=!bike&&active==='walk'&&dormAction(position,theta);
+   const cycle=!panel&&!bike&&active==='walk'&&!pose.airborne&&cycleAt(position,theta);
    ui.walkState({third,running:!!sprint(),fast:!!sprint()&&steeringInput.receipt?.real>4.79,nearby,crouched:stance.crouched,jumping:stance.jumping,
-     auto:stickRun&&!running&&!pose.slow,interact:panel?panelLabel(panel):'',busy:!!panel&&inMotion(panel)});
+     auto:stickRun&&!running&&!pose.slow,bike,braking:!!bike&&(brakes.size>0||keys.braking||joy[1]>.14||bike.stopping),
+     interact:panel?panelLabel(panel):cycle?'骑单车':'',busy:!!panel&&inMotion(panel)});
  }
  function changeView(){
    if(!avatar){ui.hint('人物载入失败，请刷新后再试');return}
-   third=!third;keys.view(third,performance.now());
+   third=!third;keys.view(third&&!bike,performance.now());
    if(active==='walk'){
      // A high chase angle is not a natural eye direction. Keep the
      // held stroke intact across V, including when turning on a stair.
-     if(!third)theta=steeringInput.sight(theta);
-     pitch=third?-.126:-.044
+     if(!third&&!bike)theta=steeringInput.sight(theta);
+     if(bike){bike.look=0;theta=bike.yaw}
+     pitch=bike?(third?-.045:-.158):third?-.126:-.044
    }
    lastLens=null;dirty()
  }
@@ -918,8 +960,30 @@ export async function makeCamera(ui){
    dirty()
  }
  let joy=[0,0],yawOffset=0,wheelMotion=0,groundPitch=0,exitReady=true;
+ const bikeNotice={name:'单车骑行',message:''};
+ function ride(dt,time){
+   const input=keys.sample(time),forward=clamp(input.forward-joy[1]+wheelMotion,-1,1);
+   const turn=input.turn/(Math.max(dt,.005)*2.618);
+   stickRun=outer.update(Math.max(0,-joy[1]),dt);
+   wheelMotion*=Math.pow(.02,dt);
+   if(Math.abs(wheelMotion)<.02)wheelMotion=0;
+   if(pedalStep(bike,dt,{throttle:Math.max(forward,0),fast:sprint(),steering:turn+joy[0],
+     brake:brakes.size>0||keys.braking||forward<-.11,looking:fingers.size>0}))dirty();
+   theta=bike.yaw+bike.look;position=bike.point;
+   if(bike.message!==bikeNotice.message){
+     bikeNotice.message=bike.message;ui.doorNotice(bike.message?{...bikeNotice}:null,false)
+   }
+   if(bike.done){
+     actorYaw=bike.yaw;bike=null;running=walkingPace;releaseInputs();
+     keys.view(third,time);pitch=third?-.126:-.044
+   }
+ }
  function move(dt,time=performance.now()){
    const previous=position;
+   if(bike){
+     ride(dt,time);
+     aimWalk(bike?previous:position,dt);return
+   }
    if(active==='journey'&&autowalk){
      if(!autowalk.paused){
        run=Math.min(trip.length,run+dt*autowalk.speed);
@@ -1000,7 +1064,7 @@ export async function makeCamera(ui){
    }
    if(plan){
      prepareMap();paintMap(flatctx,W,H,mapCenter,scale)
-   }else if(engine)engine.render(camera);
+   }else if(engine){drawBikes?.(camera,bike);engine.render(camera)}
    tinyMap();
    ui.renderTicks({W,H,project,plan,reservedPins,visible:(pt,h,id)=>plan||engine.visible(camera,pt,h,id),zoom:plan?scale/base:235/(camera.position.distanceTo(controls.target)||1),selection,trip,active,showPins,
      angle:plan?0:active==='walk'||active==='journey'?-theta:controls.getAzimuthalAngle(),busy:!!transition});
@@ -1115,7 +1179,7 @@ export async function makeCamera(ui){
    if(active==='walk'||active==='journey'){
      const sensitivity=e.pointerType==='touch'?clamp(3.95/Math.max(1,W),.0052,.009):.0046;
      if(active==='walk')manualTurn(dx*sensitivity);else yawOffset+=dx*.004;
-     pitch=clamp(pitch-dy*sensitivity*.82,-1.19,1.09);dirty()
+     pitch=clamp(pitch-dy*sensitivity*.82,bike&&!third?-.796:-1.19,1.09);dirty()
    }else if(plan){
      if(fingers.size===1){
        mapCenter[0]-=dx/scale;mapCenter[1]+=dy/scale;
@@ -1174,6 +1238,10 @@ export async function makeCamera(ui){
     e.preventDefault();if(!e.repeat)(e.code==='KeyV'?changeView:changePace)();return
   }
   if(active!=='walk')return;
+  if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)action('cycle');return}
+  if(bike&&e.code==='Space'){
+    e.preventDefault();brakes.add(e.code);wake();return
+  }
   const kind=actionKey(e.code);
   if(kind){
     e.preventDefault();if(!e.repeat)action(kind);return
@@ -1181,18 +1249,20 @@ export async function makeCamera(ui){
   if(!moveKeys.includes(e.code)&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
   e.preventDefault();
   if(e.repeat)return;
-  keys.view(third,e.timeStamp);
+  keys.view(third&&!bike,e.timeStamp);
   keys.change(e.code,true,e.timeStamp);
   if(moveKeys.includes(e.code)){wheelMotion=0;steeringInput.turn()}
   wake()
  });
  window.addEventListener('keyup',e=>{
+   if(brakes.delete(e.code)){dirty();return}
    if(!moveKeys.includes(e.code)&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
    keys.change(e.code,false,e.timeStamp);
    if(!joy.some(Boolean)&&!keys.moving)steeringInput.release();
    dirty()
  });
  function releaseInputs(){
+   brakes.clear();if(bike)brakeToRest(bike);
    if(padPointer!=null&&pad.hasPointerCapture(padPointer))pad.releasePointerCapture(padPointer);
    padPointer=null;keys.reset();steeringInput.reset();outer.reset();stickRun=false;joy=[0,0];wheelMotion=0;press=null;fingers.clear();nub.style.transform='';dirty()}
  window.addEventListener('blur',releaseInputs);
@@ -1201,10 +1271,11 @@ export async function makeCamera(ui){
  controls.addEventListener('change',()=>{if(!active&&controls.enabled){
    const t=controls.target,rx=clamp(t.x,-465,449)-t.x,rz=clamp(t.z,-456,450)-t.z;
    camera.position.x+=rx;camera.position.z+=rz;t.x+=rx;t.z+=rz;
-   if(camera.position.y<1.4)camera.position.y=1.4;
+   frameOverview(camera,t);
  }dirty()});
  function state(){
    if(plan)return ['m',...mapCenter,scale];
+   if(bike)return ['r',...bike.bikePoint,bike.yaw,pitch,Number(third),Number(running),0,bike.look,bike.type];
    if(active==='walk'||active==='journey')return ['w',position[0],position[1],theta,pitch,Number(third),Number(running),...(position[2]?[position[2]]:[])];
    return ['b',...camera.position.toArray(),...controls.target.toArray()]
  }
@@ -1213,6 +1284,18 @@ export async function makeCamera(ui){
    if(type==='m'&&number.length===3&&number[2]>0){togglePlan(true);mapCenter=number.slice(0,2);scale=clamp(number[2],base*.5,base*14);dirty();return true}
    if(type==='b'&&number.length===6&&number[1]>0&&engine){
      const pos=new T.Vector3(...number.slice(0,3)),target=new T.Vector3(...number.slice(3));transition=null;setOrbit(pos,target);return true
+   }
+   if(type==='r'&&engine&&[6,9].includes(number.length)&&number.slice(4,6).every(v=>v===0||v===1)){
+     const [x,y,yaw,tilt,chase,fast,layer=0,look=0,color=0]=number;
+     const p=[x,y];
+     if(layer||!Number.isInteger(color)||fleetColors[color]===undefined||!canRide(p,yaw))return false;
+     ui.resumeWalk();releaseInputs();pose.reset();
+     const restored=mountBike(p,wrap(yaw),null,true);
+     if(!restored.bike)return false;
+     bike=restored.bike;bike.type=color;bike.look=wrap(look);
+     position=p;theta=bike.yaw+bike.look;pitch=clamp(tilt,-1.19,1.09);
+     third=!!avatar&&!!chase;walkingPace=false;running=!!fast;
+     keys.view(false,performance.now());lastLens=null;avatar?.hide();aimWalk();dirty();return true
    }
    const layer=number[6];
    const saved=layer===1?surface(number.slice(0,2)):layer===pavementLayer||layer===standLayer||dormLayer(layer)?[number[0],number[1],layer]:number.slice(0,2);

@@ -5,7 +5,7 @@ import {
  School, Building2, BedDouble, Utensils, Trees, Goal, DoorOpen, ChevronsUpDown, ArrowDownUp, Circle,
  Flag, Play, Pause, SkipBack, SkipForward, RotateCcw, MoveUp, CornerUpLeft, CornerUpRight, ArrowDownToLine,
  Milestone, Camera, Box, Target, GraduationCap, Trophy, Waves, Check, Move3d, StepForward, CircleDot,
- ShoppingBasket, ShoppingBag, Church, ArrowUpRight, Navigation, ArrowUpFromLine, Package, Volleyball, Coffee, CupSoda, Eye, PersonStanding, Gauge, Printer, Construction, Keyboard, Hand
+ ShoppingBasket, ShoppingBag, Church, ArrowUpRight, Navigation, ArrowUpFromLine, Package, Volleyball, Coffee, CupSoda, Eye, PersonStanding, Bike, CircleStop, Gauge, Printer, Construction, Keyboard, Hand
 } from 'lucide';
 import {list,places,popular,topOf,data} from './places.js';
 const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags,Scissors,Banknote,Smartphone,House,Plus,Minus,
@@ -13,7 +13,7 @@ const icons={Landmark,Search,X,Sun,Sunset,Moon,Share2,Info,Navigation2,Scan,Tags
  Github,Download,Copy,ImageDown,ArrowLeft,ExternalLink,LibraryBig,School,Building2,BedDouble,Utensils,
  Trees,Goal,DoorOpen,ChevronsUpDown,ArrowDownUp,Circle,Flag,Play,Pause,SkipBack,SkipForward,RotateCcw,
  MoveUp,CornerUpLeft,CornerUpRight,ArrowDownToLine,Milestone,Camera,Box,Target,GraduationCap,Trophy,Waves,
- Check,Move3d,StepForward,CircleDot,ShoppingBasket,ShoppingBag,Church,ArrowUpRight,Navigation,ArrowUpFromLine,Package,Volleyball,Coffee,CupSoda,Eye,PersonStanding,Gauge,Printer,Construction,Keyboard,Hand};
+ Check,Move3d,StepForward,CircleDot,ShoppingBasket,ShoppingBag,Church,ArrowUpRight,Navigation,ArrowUpFromLine,Package,Volleyball,Coffee,CupSoda,Eye,PersonStanding,Bike,CircleStop,Gauge,Printer,Construction,Keyboard,Hand};
 export const $=s=>document.querySelector(s);
 export const all=s=>[...document.querySelectorAll(s)];
 export const escapeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));

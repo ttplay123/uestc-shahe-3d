@@ -140,7 +140,7 @@ export const gateBikes=[
  {p:west.at(26.58,-2.12),az:west.az+.027,type:4},
  {p:west.at(28.71,-2.22),az:west.az+.095,type:3}
 ];
-for(const {p,az} of gateBikes)solids.box(p,az,1.77,.546);
+for(const bike of gateBikes)solids.box(bike.p,bike.az,1.77,.546,bike);
 export const blockedWest=solids.blocked;
 export function westernGround(p,r){
  if(blockedWest(p,r))return false;

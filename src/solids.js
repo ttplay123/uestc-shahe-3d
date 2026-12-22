@@ -12,9 +12,9 @@ export function spatialIndex(size=8) {
      }
  }
  function disc([x,y],radius){put(x,y,radius,radius,{x,y,radius})}
- function box([x,y],a,w,d){
+ function box([x,y],a,w,d,owner){
    const c=Math.cos(a),s=Math.sin(a);
-   put(x,y,(Math.abs(c*w)+Math.abs(s*d))/2,(Math.abs(s*w)+Math.abs(c*d))/2,{x,y,c,s,u:w/2,v:d/2})
+   put(x,y,(Math.abs(c*w)+Math.abs(s*d))/2,(Math.abs(s*w)+Math.abs(c*d))/2,{x,y,c,s,u:w/2,v:d/2,owner})
  }
  // A raised planting bed blocks its whole footprint, including points
  // restored from old shared links. Check the individual kerbs for disk contact.
@@ -31,6 +31,7 @@ export function spatialIndex(size=8) {
    const cell=cells.get(hash(Math.floor(x/size),Math.floor(y/size)));
    if(!cell)return false;
    for(const b of cell){
+     if(b.owner?.away)continue;
      if(b.ring){
        let inside=false;
        for(let i=0,j=b.ring.length-1;i<b.ring.length;j=i++){

@@ -98,7 +98,7 @@ const nextSurface=(p,h)=>standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h)
 // A ring of probes there measures both walls. Instead resolve contact
 // on the building's own axes, retaining the full parallel displacement
 // and only the legal part of the component into the wall.
-function indoorAxis(p){
+export function indoorAxis(p){
  if(insideDorm(p))return xin.home.az;
  if(p[0]<-297&&p[0]>-351&&insideMarket(...xin.store.local(p)))return xin.store.az;
  if(inFood(p))return food.az;
@@ -262,7 +262,7 @@ function shoulderLimit(q,d,limit,desired,margin){
 }
 export function followCamera(position,theta,pitch,extension=reach,stance,previous,dt=0){
  const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position);
- let desired=reach;
+ let desired=stance?.bike?extension:reach;
  const liftBody=(stance?.lift||0)-(stance?.drop||0);
  const eye=level+1.29+liftBody*.74;
  const dorm=insideDorm(position),stairs=dorm?stairWeight(position):0;

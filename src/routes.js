@@ -1,3 +1,4 @@
+import {parkedObstacle} from './bike-parking.js';
 import {academicBlocked} from './academic-plan.js';
 import {landBlocked} from './north-land-plan.js';
 import {garageBlocked} from './garage-layout.js';
@@ -330,9 +331,12 @@ export function canWalk(p,camera=false){
 export function lensSpace(p,padding){
  return freeSpace(p,true,padding)
 }
-function freeSpace(p,eye,padding){
+// The bike being retrieved must not collide with itself.
+export const cycleSpace=p=>freeSpace(p,false,0,true);
+function freeSpace(p,eye,padding,cycle=false){
  const[x,y]=p;
  const r=eye?.16+padding:body.street;
+ if(!eye&&!cycle&&parkedObstacle(p,r))return false;
  const dorm=dormSpace(p,eye,eye?.135+padding:undefined);
  if(dorm!==undefined)return dorm&&!xinBlocked(p,r);
  const shop=foodSpace(p,eye,padding)??foodStairSpace(p,r);

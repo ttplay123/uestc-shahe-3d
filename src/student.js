@@ -1,5 +1,6 @@
 import {grassContact} from './lawn-surface.js'
 import * as T from 'three'
+import {rider} from './rider.js'
 import {locomotion} from './locomotion.js'
 import {groundLevel,footLevel} from './walking.js'
 import {shopLayer} from './market-view.js'
@@ -43,7 +44,7 @@ export function student(scene,actor){
  avatar.name='ShaheStudent'
  scene.add(avatar)
  avatar.add(visual);visual.rotation.y=Math.PI
- const soft={value:.04},visibility={value:1}
+ const soft={value:.04},visibility={value:1},onBoard={value:false}
  const shadow=new T.Mesh(new T.PlaneGeometry(.88,.65),new T.ShaderMaterial({
    uniforms:{visibility},transparent:true,depthWrite:false, vertexShader:'varying vec2 v; void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'uniform float visibility;varying vec2 v;void main(){gl_FragColor=vec4(.024,.019,.012,visibility*.4*(1.-smoothstep(.03,.5,length(v))));}'
@@ -58,9 +59,17 @@ export function student(scene,actor){
    x.material.onBeforeCompile=(s)=>{
     s.uniforms.shadeLift=soft
     s.uniforms.studentVisibility=visibility
+    s.uniforms.onBoard=onBoard
+    // In the saddle render the actual animated hands, sleeves and legs.
+    // Mask the face and upper jacket in bind space, independent of lean.
+    s.vertexShader='varying float rideClip;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+      rideClip=max(.985-position.y,min(abs(position.x)-.14,1.275-position.y));
+      #include <begin_vertex>
+    `)
     // An identical fixed coverage mask on every part preserves opaque
     // depth ordering. Alpha blending would reveal eyeballs through skin.
-    s.fragmentShader='uniform float shadeLift, studentVisibility;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    s.fragmentShader='varying float rideClip;uniform bool onBoard;uniform float shadeLift, studentVisibility;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+     if(onBoard && rideClip < 0.)discard;
      if(studentVisibility < 1.0){
        float threshold = fract(52.982 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056,.00583715))));
        if(threshold >= studentVisibility)discard;
@@ -72,26 +81,27 @@ export function student(scene,actor){
  })
  avatar.traverse(x=>{x.layers.enable(shopLayer);x.layers.enable(dormRenderLayer)})
  avatar.visible=false
- const drive=locomotion(actor)
+ const pedal=rider(visual),drive=locomotion(actor)
  let facing=0,age=0,low=0,previous=null,finalH=0,timer=0,lastNight=null
  const disable=()=>{
    avatar.visible=false;contact.z=0;previous=null;clearTimeout(timer)
    if(document.body.dataset.figure!=='hidden')document.body.dataset.figure='hidden'
  }
- const pose=({point,height,yaw,distance,dt,running,visible,coverage=1,motor,redraw,continuous,stance})=>{
+ const pose=({point,height,yaw,distance,dt,running,visible,coverage=1,motor,redraw,continuous,stance,bike,pov=false})=>{
    if(!visible){disable();return false}
    const reset=!previous||!avatar.visible||distance>1.8||Math.hypot(point[0]-previous[0],point[1]-previous[1])>1.8
    if(reset){facing=yaw;low=height;drive.reset(yaw);finalH=height;age=0}
    avatar.visible=true
    // Keep animating while occluded; making room for the camera must not
    // restart the gait or reset the stairs when the avatar returns.
+   onBoard.value=pov
    visibility.value=coverage
    visual.visible=shadow.visible=coverage>0
    let h=reset?0:Math.min(.1,Math.max(0,dt))
    const vel=h>1e-6?distance/h:0
-   const speed=vel<.016?0:vel
-   const aim=motor?.yaw??yaw
-   if(motor?.keyed)facing=aim
+   const speed=bike||vel<.016?0:vel
+   const aim=bike?bike.yaw:motor?.yaw??yaw
+   if(bike||motor?.keyed)facing=aim
    else facing+=wrap(aim-facing)*(1-Math.exp(-h*31))
    if(Math.abs(wrap(aim-facing))<.003)facing=aim
    const step=groundLevel(point)
@@ -114,14 +124,16 @@ export function student(scene,actor){
    const target=height+(step-height)*Math.min(1,speed/.40)
    low=Math.abs(target-low)>.39?target:low+(target-low)*(1-Math.exp(-h*34))
    if(Math.abs(target-low)<.0008)low=target
-   avatar.position.set(point[0],low+stance.lift,-point[1]);avatar.rotation.y=-facing
+   avatar.position.set(point[0],bike?bike.height:low+stance.lift,-point[1]);avatar.rotation.y=-facing
    // The usual ground shadow sits below the grass. Shade and bend only
    // the fibres beneath the feet, leaving the collision height unchanged.
    contact.set(point[0],-point[1],coverage*Math.max(0,1-Math.abs(height+stance.lift)*2.9))
    shadow.position.y=height-low-stance.lift+.0105
    shadow.scale.setScalar(1-.18*stance.air)
+   if(bike)shadow.visible=false
    finalH=height
    const state=drive.update({x:point[0],y:point[1],speed,yaw:facing,dt:h,reverse:motor?.reverse,lead:motor?.lead||0,slope,stance})
+   if(bike)pedal(bike)
    previous=point
    const night=hemi?.intensity<.91
    const inside=step<-.73||insideDorm(point)||inFood(point)||inArcade(point)||inHall(point)||inGui(point)||point[0]<-297&&point[0]>-351&&insideMarket(...xin.store.local(point))
@@ -131,7 +143,7 @@ export function student(scene,actor){
    soft.value=reset||night!==lastNight?bounce:bounce+(soft.value-bounce)*Math.exp(-h*10)
    if(Math.abs(soft.value-bounce)<.001)soft.value=bounce
    lastNight=night
-   const desc=stance.jumping?'jump':stance.crouched?'crouch':speed?(running?'jog':'walk'):'idle'
+   const desc=bike?'cycle':stance.jumping?'jump':stance.crouched?'crouch':speed?(running?'jog':'walk'):'idle'
    if(document.body.dataset.figure!==desc)document.body.dataset.figure=desc
    const moving=!!(soft.value!==bounce||stance.changing||state.settling||speed||Math.abs(low-target)>.001||Math.abs(wrap(aim-facing))>.002||age>0)
    // Render idle breathing at a lower rate. Never drive autonomous movement on a hidden tab.

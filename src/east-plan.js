@@ -37,7 +37,7 @@ for(const p of streetPosts)blocks.disc(p,.121);
 export const shopCycles=[[-5.25,6.32,.04,2],[-4.83,7.25,-.21,4],
   [2.24,6.65,-.09,0],[3.56,7.62,-.29,1],[4.87,6.48,.14,2]].map(([x,z,yaw,type])=>
   ({p:P.at(x,z),az:P.az+yaw,type,lift:P.rise-.046}));
-for(const {p,az} of shopCycles)blocks.box(p,az,1.81,.48);
+for(const bike of shopCycles)blocks.box(bike.p,bike.az,1.81,.48,bike);
 // Blue pedestrian canopies flank two vehicle lanes. The lowered arms
 // close the vehicle lanes only. A visitor leaves via either reader.
 export const readers=[4.43,6.67];

@@ -27,8 +27,37 @@ export function movement(rig,app){
  }
  bindGame(use,()=>rig.action('use'));
  bindGame(run,rig.changePace);
- bindGame(bend,()=>rig.action('crouch'));
- bindGame(jump,()=>rig.action('jump'));
+ const riding=()=>document.body.hasAttribute('data-cycling');
+ bindGame(bend,()=>rig.action(riding()?'cycle':'crouch'));
+ let braking=null;
+ jump.addEventListener('pointerdown',e=>{
+   if(e.button!==0||braking!==null)return;
+   e.preventDefault();
+   if(!riding()){rig.action('jump');return}
+   braking=e.pointerId;jump.setPointerCapture(e.pointerId);
+   rig.action('brake')
+ });
+ function releaseBrake(e){
+   if(braking!==e.pointerId)return;
+   braking=null;rig.action('release')
+ }
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])jump.addEventListener(name,releaseBrake);
+ jump.onclick=e=>{
+   if(e.detail!==0)return;
+   if(riding()){rig.action('brake');setTimeout(()=>rig.action('release'),750)}
+   else rig.action('jump')
+ };
+ function controls(on){
+   document.body.toggleAttribute('data-cycling',on);
+   braking=null;
+   jump.innerHTML=icon(on?'CircleStop':'ArrowUpFromLine',24)+'<span>'+(on?'刹车':'跳跃')+'</span>';
+   jump.ariaLabel=on?'按住刹车':'跳跃';
+   jump.setAttribute('aria-keyshortcuts',on?'Space S ArrowDown':'Space 3');
+   bend.innerHTML=icon(on?'Footprints':'ArrowDownToLine',19)+'<span></span>';
+   bend.setAttribute('aria-keyshortcuts',on?'B E 1':'C 2');
+   run.ariaLabel=on?'切换骑行加速':'切换跑步';
+   mount(jump);mount(bend)
+ }
  let currentDoor=null,noticeTimer=0;
  function clearNotice(){
    clearTimeout(noticeTimer);noticeTimer=0;currentDoor=null;
@@ -48,9 +77,17 @@ export function movement(rig,app){
    notice.querySelector('span').textContent=door.message||'室内场景暂未开放';
    notice.hidden=false
  }
- function walkState({third,running,fast,nearby,crouched,jumping,auto,interact,busy}){
-   const flags=[third,running,fast,nearby,crouched,jumping,auto,interact,busy].join();
-   if(walkBar.hidden||flags===lastState)return;
+ function walkState({third,running,fast,nearby,crouched,jumping,auto,interact,busy,bike,braking}){
+   if(walkBar.hidden)return;
+   const on=!!bike;
+   if(on!==riding())controls(on);
+   if(!wasJourney){
+     const label=on?Math.round(bike.speed*3.6)+' km/h':'自由漫游';
+     const station=$('#stationTitle');
+     if(station.textContent!==label)station.textContent=label
+   }
+   const flags=[third,running,fast,nearby,crouched,jumping,auto,interact,busy,on,braking,bike?.stopping].join();
+   if(flags===lastState)return;
    lastState=flags;
    function set(btn,on,glyph,text,action){
      btn.setAttribute('aria-pressed',String(on));btn.title=action;btn.ariaLabel=action;
@@ -59,16 +96,19 @@ export function movement(rig,app){
    }
    set($('#perspective'),third,third?'PersonStanding':'Eye',third?'第三人称':'第一人称',third?'切换到第一人称':'切换到第三人称');
    if(wasJourney)return;
-   set($('#gait'),running,running?'Gauge':'Footprints',fast?'加速跑':running?'跑步':crouched?'蹲行':'步行',running?'切换到步行':'切换到跑步');
+   const toggle=$('#cycleToggle');
+   set(toggle,on,'Bike',bike?.stopping?'停车':on?'下车':'单车',on?'停车下车 (B)':'骑单车 (B)');
+   if(on)set($('#gait'),running,'Gauge',running?'加速中':'加速',running?'切回巡航速度 (R)':'加速骑行 (R)');
+   else set($('#gait'),running,running?'Gauge':'Footprints',fast?'加速跑':running?'跑步':crouched?'蹲行':'步行',running?'切换到步行':'切换到跑步');
    run.setAttribute('aria-pressed',String(running));
-   run.querySelector('span').textContent=auto?(fast?'加速跑':'自动跑'):running?'步行':'跑步';
+   run.querySelector('span').textContent=on?(auto?'加速中':running?'巡航':'加速'):auto?(fast?'加速跑':'自动跑'):running?'步行':'跑步';
    bend.setAttribute('aria-pressed',String(crouched));
-   bend.ariaLabel=bend.querySelector('span').textContent=crouched?'起身':'蹲下';
-   jump.setAttribute('aria-pressed',String(jumping));
+   bend.ariaLabel=bend.querySelector('span').textContent=on?'下车':crouched?'起身':'蹲下';
+   jump.setAttribute('aria-pressed',String(on?!!braking:jumping));
    use.querySelector('span').textContent=interact;
    use.disabled=busy;use.hidden=!interact;
    if(interact&&currentDoor)clearNotice();
-   $('#distance').textContent=nearby||startName
+   $('#distance').textContent=on?(bike.stopping?'正在停车':braking?'刹车':running?'加速骑行':'单车骑行'):nearby||startName
  }
  // On some touch browsers releasing the joystick suppresses the next
  // synthetic click. Use a completed tap on the button itself, preserving
@@ -84,7 +124,7 @@ export function movement(rig,app){
  }
  function bindExit(){bindAction($('#stopMode'),()=>stop())}
  function stop(restore=true){
-   clearNotice();use.hidden=true;
+   clearNotice();use.hidden=true;if(riding())controls(false);
    if(!rig.active)return;
    clearTimeout(timer);playing=false;
    const showRoute=wasJourney&&restore;
@@ -112,11 +152,14 @@ export function movement(rig,app){
    walkBar.innerHTML='<div class="station"><span id="stationTitle">'+(journey?'沿路漫游':'自由漫游')+'</span><small id="distance">'+
      (journey?'':esc(startName))+'</small></div>'+
      (journey?iconButton('pauseWalk','暂停','Pause','icon green')+'<button class="icon speed" id="pace" title="漫游速度" aria-label="漫游速度">1×</button>':
-      toggle('gait','R'))+toggle('perspective','V')+
+      toggle('cycleToggle','B')+toggle('gait','R'))+toggle('perspective','V')+
      (journey?'':iconButton('returnSpot','回到步行起点','RotateCcw'))+exit+(journey?bar:'');
    mount(walkBar);
    bindAction($('#perspective'),rig.changeView);
-   if(!journey)bindAction($('#gait'),rig.changePace);
+   if(!journey){
+     bindAction($('#gait'),rig.changePace);
+     bindAction($('#cycleToggle'),()=>rig.action('cycle'))
+   }
    bindExit();
    if(journey){
     $('#pauseWalk').onclick=resume;

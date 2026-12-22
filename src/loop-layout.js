@@ -99,7 +99,7 @@ function park(x,z,n,turn){
  for(let i=0;i<n;i++){
    const p=at(x+(turn?0:i*.99),z+(turn?i*.99:0)),angle=az+Math.PI/2*(1-turn)+.103*Math.sin(i*3.71);
    if(!traces.blocked(p,1.46)&&!fixtures.blocked(p,1.06)&&!avenue.some(tree=>d2(tree,p)<1.52)){
-     cycles.push({p,az:angle,type:(i+turn*2)%5});fixtures.box(p,angle,1.81,.49)
+     const bike={p,az:angle,type:(i+turn*2)%5};cycles.push(bike);fixtures.box(p,angle,1.81,.49,bike)
    }
  }
 }

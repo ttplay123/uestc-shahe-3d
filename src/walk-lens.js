@@ -19,9 +19,11 @@ export function walkLens(position,yaw,pitch,third,stance,previous,dt,portrait=fa
  }
  const grade=room&&!journey?stairPitch(position,yaw)*(third?.82:.87):0;
  const incline=damp(prev?.incline,grade,9);
- const angle=pitch+incline;
- const boom=third?followCamera(position,yaw,angle,reach,stance,prev,dt):null;
- const fov=third?(portrait?72:55)+11*Math.max(dormApproach(position),inFood(position)?.91:0):portrait?80:70;
+ const bike=stance.bike;
+ const angle=bike&&!third?Math.max(pitch,-.796):pitch+incline;
+ const pace=bike?smooth(0,9,bike.speed):0;
+ const boom=third?followCamera(position,yaw,angle,bike?4.7+.69*pace:reach,stance,prev,dt):null;
+ const fov=bike?(third?(portrait?74:57):(portrait?84:79))+pace*5:third?(portrait?72:55)+11*Math.max(dormApproach(position),inFood(position)?.91:0):portrait?80:70;
  // In a confined corner even a legal camera can be INSIDE the skull.
  // Finish fading the actor before reaching the head, then ease the
  // viewpoint down to eye level. Never move the eye through the wall.
@@ -31,7 +33,7 @@ export function walkLens(position,yaw,pitch,third,stance,previous,dt,portrait=fa
  // following a handrail. Never leave a half-transparent actor at rest.
  const obscured=dist<(prev?.obscured?.66:.555);
  const coverage=dist<=.49?0:Math.min(smooth(.49,.555,dist),damp(prev?.coverage,obscured?0:1,23,.01));
- const eyes=groundLevel(position)+stance.eye;
+ const eyes=bike?bike.height+1.524-.42*(1-Math.cos(bike.lean)):groundLevel(position)+stance.eye;
  const target=third?eyes+(boom.y-eyes)*roomForBack:eyes;
  const limit=boom?.limit??cameraCeiling(position);
  // Keep the requested pitch in first person. A wall or a rotating
@@ -40,6 +42,13 @@ export function walkLens(position,yaw,pitch,third,stance,previous,dt,portrait=fa
  const aim=third?angle+(boom.pitch-angle)*roomForBack:angle;
  const tilt=third?damp(prev?.tilt,aim,19):angle;
  const field=damp(prev?.field,fov,8,.012);
- return {third,eye,tilt,incline,field,point:boom?.pt??position,dist,coverage,obscured,
+ let point=boom?.pt??position;
+ if(!third&&bike){
+   // Keep the horizon level while the rider shifts across the frame.
+   const s=Math.sin(bike.yaw),c=Math.cos(bike.yaw),x=Math.sin(bike.lean)*1.11;
+   const f=-.092+.147*smooth(-.11,-.74,angle);
+   point=[position[0]+f*s+x*c,position[1]+f*c-x*s]
+ }
+ return {third,eye,tilt,incline,field,point,dist,coverage,obscured,
    changing:changing||!!boom?.extending}
 }

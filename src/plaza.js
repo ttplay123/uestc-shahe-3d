@@ -1,13 +1,8 @@
-import {shopCycles} from './east-plan.js';
-import {cycleRow} from './north-land-plan.js';
 import {squareDisplays} from './square-type.js';
-import {cycles as southBikes} from './south-layout.js';
-import {cycles} from './loop-layout.js';
-import {gateBikes} from './west-layout.js';
 import * as T from 'three';
 import {pavement} from './paving.js';
 import {prng} from './architecture.js';
-import {library,libraryPoint as f,news,bikes,lamps,trees,decor,cedar} from './library-layout.js';
+import {library,libraryPoint as f,news,lamps,trees,decor,cedar} from './library-layout.js';
 import {sitePoint,site} from './worksite.js';
 
 export function buildPlaza(scene,kit){
@@ -106,7 +101,6 @@ export function buildPlaza(scene,kit){
  const flat=new T.MeshLambertMaterial();
  finishBatch(wood,new T.CylinderGeometry(.49,1,1,7),flat);
  finishBatch(leaves,new T.IcosahedronGeometry(1,0),flat);
- bicycleModels(kit);
  contact(scene)
 }
 
@@ -120,7 +114,6 @@ function contact(scene){
    o.position.set(p[0],y,-p[1]);o.rotation.set(-Math.PI/2,rot,0,'YXZ');
    o.scale.set(w,d,1);o.updateMatrix();shadows.push(o.matrix.clone())
  }
- for(const {p,az} of [...bikes,...cycles])add(p,2.43,.95,az);
  for(const [u,v] of news)add(f(u,v),2.5,6.4);
  for(const [u,v] of lamps)add(f(u,v),1.15,1.2);
  for(const [u,v] of decor)add(f(u,v),10,2.9);
@@ -137,39 +130,4 @@ function contact(scene){
  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(c.canvas),transparent:true,depthWrite:false});
  const mesh=new T.InstancedMesh(new T.PlaneGeometry(),mat,shadows.length);
  shadows.forEach((m,i)=>mesh.setMatrixAt(i,m));scene.add(mesh)
-}
-
-function bicycleModels({plane,localBatches,posts,low}){
- const tyres=[],bars=[],o=new T.Object3D(),black='#26292a';
- for(const {p,az,type,lift=0} of [...bikes,...cycles,...cycleRow,...gateBikes,...southBikes,...shopCycles]){
-   const draw=plane(p,az),q=(x,z,y,...args)=>draw(x,z,y+lift,...args),paint=['#e9b429','#2389c5','#e2b128','#323d43','#39a2c2','#219e93'][type];
-   function rod(x,y,u,v,d,col){
-     o.rotation.set(0,az,Math.atan2(v-y,u-x));
-     const m=(x+u)/2;
-     o.position.set(p[0]+m*Math.cos(az),(y+v)/2+lift,-p[1]-m*Math.sin(az));
-     o.scale.set(Math.hypot(u-x,v-y),d,d);o.updateMatrix();
-     bars.push([o.matrix.clone(),new T.Color(col)])
-   }
-   for(const x of [-.529,.529]){
-     o.position.set(p[0]+Math.cos(az)*x,.379+lift,-p[1]-Math.sin(az)*x);
-     o.rotation.set(0,az,0);o.scale.setScalar(1);o.updateMatrix();
-     tyres.push([o.matrix.clone(),new T.Color(black)]);
-     const spokes=low?3:6;
-     for(let j=0;j<spokes;j++){
-       const a=j*Math.PI/spokes,dx=.298*Math.cos(a),dy=.298*Math.sin(a);
-       rod(x-dx,.379-dy,x+dx,.379+dy,.009,'#757d7f')
-     }
-     q(x,0,.38,.09,.09,.16,paint)
-   }
-   rod(-.529,.379,-.18,.831,.031,paint);rod(-.528,.381,.02,.32,.058,paint);
-   rod(.02,.321,-.18,.944,.054,paint);rod(.02,.32,.39,.79,.082,paint);
-   rod(.529,.38,.342,1.15,.049,paint);rod(.342,1.15,.237,1.15,.038,black);
-   q(.237,0,1.15,.047,.047,.528,black);q(-.184,0,.94,.287,.081,.169,black);
-   q(.579,0,.854,.33,.208,.31,'#444a4a');
-   q(.579,0,.952,.362,.034,.334,paint);
-   q(.018,.02,.322,.145,.119,.283,black)
- }
- const mat=new T.MeshLambertMaterial();
- localBatches(tyres,new T.TorusGeometry(.303,.026,low?4:6,low?15:21),mat,true,78);
- localBatches(bars,new T.BoxGeometry(),mat,true,78)
 }

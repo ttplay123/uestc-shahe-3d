@@ -46,7 +46,7 @@ solids.disc(libraryPoint(-28.8,23.84),1.21);
 solids.box(sitePoint(52.34,41.79),site.az,2.3,2.31);
 for(const x of [55.35,56.84])solids.box(sitePoint(x,42.63),site.az,1.36,.71);
 function cycle(p,az,type){
- bikes.push({p,az,type});solids.box(p,az,1.76,.45)
+ const bike={p,az,type};bikes.push(bike);solids.box(p,az,1.76,.45,bike)
 }
 for(const [u,v,n] of [[9.4,7.79,8],[16.73,13.71,10],[24.06,14.19,9],[-28.82,13.84,11],[-28.53,16.65,8],[22.97,22.5,6]]){
  for(let i=0;i<n;i++){

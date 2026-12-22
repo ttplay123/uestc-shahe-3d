@@ -9,6 +9,7 @@ import {dormDiagram} from './xin3-map.js';
 import {floorOf} from './xin3-plan.js';
 import {walkDisplay} from './walk-display.js';
 import {movement} from './movement.js';
+import {canRide} from './cycling.js';
 
 const body=document.body,left=$('#left'),query=$('#query'),presets=$('#presets');
 const pages=$('link[rel="canonical"]').href;
@@ -125,6 +126,9 @@ function makeLink(){
  // it just inside the collider. Preserve the exact pair only in that case.
  if(view[0]==='w'&&!canWalk([view[1],view[2],view[7]])){
    view[1]=state[1];view[2]=state[2]
+ }
+ if(view[0]==='r'&&!canRide([view[1],view[2]],view[3])){
+   view[1]=state[1];view[2]=state[2];view[3]=state[3]
  }
  hash.set('view',view.join(','));
  const site=location.protocol==='file:'?pages:location.origin+location.pathname;

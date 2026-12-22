@@ -142,7 +142,7 @@ function park(a,b,n,angle){
  string(site(...a),site(...b),n,(p,i)=>{
    if(!clear(p,.88)||fixtures.blocked(p,.67))return;
    const az=axis+angle+.125*Math.sin(i*9.78);
-   cycleRow.push({p,az,type:i%5});fixtures.box(p,az,1.82,.49)
+   const bike={p,az,type:i%5};cycleRow.push(bike);fixtures.box(p,az,1.82,.49,bike)
  })
 }
 park(uv(gates.C.at(-2.49,-1.24)),uv(gates.C.at(-6.27,-1.24)),5,gates.C.az-axis+1.32);
@@ -150,7 +150,7 @@ park(uv(st(23.84,24.81)),uv(st(27.91,24.91)),5,.04);
 park(uv(st(71.8,41.97)),uv(st(78.4,41.97)),4,stand.az-axis-.09);
 for(const z of [-66.29,-65.34,-61.63,-60.86]){
  const p=gym.at(22.18,z),az=gym.az+.12*Math.sin(z*6);
- cycleRow.push({p,az,type:z< -64?0:2});fixtures.box(p,az,1.82,.49)
+ const bike={p,az,type:z< -64?0:2};cycleRow.push(bike);fixtures.box(p,az,1.82,.49,bike)
 }
 park([-24.18,201.01],[-21.87,207.2],5,-.33);
 park([134.09,178.96],[139.82,178.96],6,1.56);

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {packedStudent} from '../scripts/student.mjs'
+import {rider} from '../src/rider.js'
 import {locomotion} from '../src/locomotion.js'
 import {WALK,RUN,accelerate} from '../src/motor.js'
 import fs from 'node:fs'
@@ -33,6 +34,7 @@ for(const packed of [false,true])test((packed?'Published':'Original')+' characte
  const {scene:root,animations}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(nb.buffer.slice(nb.byteOffset,nb.byteOffset+nb.length),'')
  const mixer=new T.AnimationMixer(root)
  const actions=Object.fromEntries(animations.map(clip=>[clip.name,mixer.clipAction(clip)]))
+ const ride=rider(root)
  const driver=locomotion({root,mixer,actions})
  const shoe=[[],[]]
  root.traverse(m=>{
@@ -111,4 +113,34 @@ for(const packed of [false,true])test((packed?'Published':'Original')+' characte
    const floor=Math.min(...shoe.map(hit))
    assert.ok(floor>-.009&&floor<.013,'reverse step at '+i+' height '+floor)
  }
+
+ // Check the actual skinned soles against both finite pedal decks, across
+ // a complete crank turn, with alternating roll and steering lock.
+ const b={pose:1,foot:0,elapsed:0,speed:6.4,effort:1,look:0,braking:0}
+ const axis=new T.Vector3(0,1,0),bike=new T.Quaternion(),inv=new T.Quaternion()
+ driver.reset()
+ for(let k=0;k<28;k++){
+   const t=k*2*Math.PI/28
+   Object.assign(b,{phase:t,steer:.41*Math.sin(2*t),lean:.324*Math.sin(t),grade:.053*Math.cos(t)})
+   driver.update({dt,x:0,y:0});ride(b);root.updateMatrixWorld(true)
+   bike.setFromEuler(new T.Euler(-b.grade,0,b.lean));inv.copy(bike).invert()
+   for(const s of [1,-1]){
+     const wrist=bone(s===1?'HandL':'HandR').getWorldPosition(new T.Vector3()).applyQuaternion(inv)
+     const grip=new T.Vector3(s*.235,.33,-.17).applyAxisAngle(axis,-b.steer)
+     grip.add(new T.Vector3(0,.776,.416))
+     assert.ok(grip.distanceTo(wrist)<.012,'wrist missed handlebar by '+grip.distanceTo(wrist))
+     let contact=Infinity
+     for(const [m,i] of shoe[s>0?0:1]){
+       m.getVertexPosition(i,P).applyQuaternion(inv)
+       if(Math.abs(P.x-s*.148)<.046&&Math.abs(P.z+.042-s*.16*Math.sin(t))<.05)
+         contact=Math.min(contact,P.y-.319-s*.16*Math.cos(t))
+     }
+     assert.ok(Math.abs(contact)<.005,'pedal gap '+contact)
+   }
+ }
+ ride({...b,foot:1,phase:2.14,steer:0,grade:0,lean:-.064,speed:0,effort:0})
+ root.updateMatrixWorld(true)
+ assert.ok(Math.abs(hit(shoe[0]))<.006)
+ driver.update({dt});root.updateMatrixWorld(true)
+ assert.ok(Math.abs(bone('Pelvis').position.z)<.08,'riding offsets leaked into walking')
 })

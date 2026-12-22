@@ -65,6 +65,7 @@ export function walkKeys(){
    forward=direction=start=applied=pending=0
  }
  return {change,sample,reset,view,interrupt,
+   get braking(){return pressed.has('KeyS')||pressed.has('ArrowDown')},
    get sprint(){return pressed.has('ShiftLeft')||pressed.has('ShiftRight')},
    get moving(){return !!pivot||moveKeys.some(k=>pressed.has(k))}}
 }

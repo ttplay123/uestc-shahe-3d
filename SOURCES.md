@@ -166,6 +166,11 @@
 - 发布时使用 [sharp](https://sharp.pixelplumbing.com/) 转换 WebP 贴图，用 [gltfpack](https://github.com/zeux/meshoptimizer/tree/master/gltf) 压缩几何与动画。浏览器使用 Three.js 自带的 [fflate](https://github.com/101arrowz/fflate) 与 MeshoptDecoder 解码独立的角色资源。角色署名、动作来源和解压库许可见 [student-notices.txt](src/art/student-notices.txt)。
 - `src/art/arrival-walk.webp` 是用同一角色、游戏的行走控制器和三维灯光渲染的 27 帧循环。加载背景取自主楼广场的模型画面。预览阶段无需启动另一个 WebGL 场景。
 
+## 校园单车
+
+- 单车为本项目用 Blender Python 创建的低跨车架模型，包含车筐、车锁、反光片、挡泥板、传动和可单独控制的轮组等部件。脚本见 [scripts/bicycle.py](scripts/bicycle.py)。
+- 骑姿设计参考了 [Summer Haven](https://github.com/Token-Gremlin/summer-haven) 中通过握把、踏板和座垫确定姿势的思路。本项目按现有角色的骨骼和新车的尺寸独立实现动作、碰撞与镜头控制。车轮转速由实际位移决定，滑行时踏板保持原位。
+
 ## 软件依赖
 
 运行时使用 [Three.js](https://github.com/mrdoob/three.js)、[Lucide](https://github.com/lucide-icons/lucide) 和 [DijkstraJS](https://github.com/tcort/dijkstrajs)。各依赖的版权及许可文本在构建时嵌入 `docs/assets/campus-*.js`。使用 [esbuild](https://github.com/evanw/esbuild) 打包，构建时用 [polygon-clipping](https://github.com/mfogel/polygon-clipping) 裁切欣苑、西门和主楼广场铺装。浏览器直接使用裁切后的轮廓。

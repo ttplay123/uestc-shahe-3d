@@ -14,10 +14,11 @@ function readBundle(key){
    document.head.append(el)
  })
 }
-export async function studentBytes(){
- // The model was preloaded alongside the app. Retry a transient failure
- // once; a missing character should not prevent using the campus map.
- const blob=await readBundle('student').catch(()=>readBundle('student'));
+export const studentBytes=()=>modelBytes('student');
+export const bicycleBytes=()=>modelBytes('bicycle');
+async function modelBytes(key){
+ // Retry a transient failure once. Both models have independent fallbacks.
+ const blob=await readBundle(key).catch(()=>readBundle(key));
  const src=atob(blob),bytes=new Uint8Array(src.length);
  for(let i=0;i<bytes.length;i++)bytes[i]=src.charCodeAt(i);
  return bytes

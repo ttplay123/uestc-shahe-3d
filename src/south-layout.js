@@ -44,8 +44,9 @@ function hedge(x,z,w,d,h){
 }
 function cycle(x,z,a,n,scooter=false){
  const p=main(x,z),az=angle+a;
- (scooter?mopeds:cycles).push({p,az,type:(n*7+Math.floor(z*3)+300)%6});
- solids.box(p,az,scooter?1.78:1.7,scooter?.56:.417)
+ const vehicle={p,az,type:(n*7+Math.floor(z*3)+300)%6};
+ (scooter?mopeds:cycles).push(vehicle);
+ solids.box(p,az,scooter?1.78:1.7,scooter?.56:.417,scooter?undefined:vehicle)
 }
 function bin(x,z,a=0){
  const f=face(x,z,a);bins.push(f);solids.box(f.center,f.az,2.04,.56)
