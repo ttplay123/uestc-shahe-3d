@@ -30,11 +30,11 @@ export function northSurvey(data){
  link([57,apronTurn,apronPath,392]);
  anchors.A38=346;
  anchors.A44=208;
- const school=at(23.07,35.36);
- anchors.A27=at(15.2,35.36);
- link([18,school,anchors.A27]);link([19,school]);
- anchors.A12=at(155,122.6);
- link([368,at(155,116.9),anchors.A12],'plaza');
+ const school=at(-9.043,55.244);
+ anchors.A27=at(-9.09,49.078);
+ cut(19,359);link([19,school,359],'service');link([school,anchors.A27]);
+ anchors.A12=at(169,122.6);
+ link([368,at(169,116.9),anchors.A12],'plaza');
  // Walk around the car-park indicator to reach the mapped kerb point.
  const canopy=data.buildings.find(b=>b.id==='A16').rings[0][0];
  const driveway=span(canopy[0],canopy[2]);
@@ -49,7 +49,7 @@ export function northSurvey(data){
  anchors.S01=at(-71,198);
  link([bend,at(-58.1,189.5),anchors.S01]);
  const b=add(B.center),rim=add(B.at(0,5.2));
- const whiteOutside=add(B.at(0,-6.75));
+ const whiteOutside=add(B.at(0,-B.approach));
  link([112,whiteOutside,b,rim],'fieldWalk','B');
  link([rim,at(-121.2,207.8),at(-100,213.76),at(-83,209.2),anchors.S01]);
  anchors.A23=add(standDoor);
@@ -119,7 +119,9 @@ export function northSurvey(data){
  wing.splice(3,0,...bay.slice().reverse());
  const w=data.edits.wanyou;
  w.run=fork.merge-w.top;w.foot=fork.merge;w.steps=fork.upperSteps;
+ w.origin=site(181.25,127);w.az=axis;
  const wan=frame(w.origin,w.az);
+ nodes[anchors.L13]=wan.at(0,w.top);data.landmarks.L13[1]=wan.at(0,1.16);
  cut(w.approach,w.footNode);
  nodes[w.footNode]=wan.at(0,w.foot);
  nodes[w.approach]=wan.at(-4.25,fork.end+1.9);
@@ -147,10 +149,10 @@ export function northSurvey(data){
  box(data.edits.gates.find(b=>b.id==='G02'),east,east.edge*2,4.2);
  cut(30,454);
  nodes[452]=site(121.44,196.98);
- nodes[455]=site(130.19,196.98);
- nodes[454]=printShop.at(printShop.door,6.94);
- nodes[29]=site(128.29,202.48);
- nodes[30]=east.at(east.walk,11.14);
+ nodes[455]=site(135.25,196.98);
+ nodes[454]=printShop.at(printShop.door,7.25);
+ nodes[29]=site(128.29,203.47);
+ nodes[30]=east.at(east.walk,9.63);
  nodes[31]=east.at(east.walk,1.31);
  const printCrossing=at(126.12,196.98);
  const pathTurn=at(126.55,200.41);
@@ -192,9 +194,9 @@ export function northSurvey(data){
  say(177,anchors.A21,'走到羽毛球馆入口');
  say(177,poolTurn,'沿树下小路走向游泳池','沿树下小路走向羽毛球馆');
  say(209,anchors.A44,'从石球步道对面走向三系楼正门');
- say(school,anchors.A27,'走到软件学院东侧雨棚前');
+ say(school,anchors.A27,'从操场一侧走到蓝色横字下的正门','沿台阶回到操场旁的横路');
  say(452,printCrossing,'从绿篱中间的缺口走向文印中心','从绿篱中间的缺口走向餐厅外的路');
- say(455,454,'上四级台阶到文印中心门前','下台阶，穿过两侧绿篱');
+ say(455,454,'穿过单车停放带到文印中心门前','穿过绿篱回到餐厅外的路');
  say(29,30,'沿弯道右侧人行道走向东门','沿文印中心旁的人行道回校内');
  say(30,31,'沿白色护栏外侧到东门蓝棚','从东门蓝棚沿人行道走向文印中心');
  say(453,451,'走到西北美食屋的玻璃门前','从西北美食屋走向风华餐厅一侧');

@@ -36,10 +36,14 @@ test('The auditorium entrance, approach, title and walk start face the library, 
  assert.equal(places.A54.entry,nodes[south.steps]);
  near(first.local(places.A54.entry)[0],0);
  assert.ok(first.local(places.A54.entry)[1]>1.74);
- assert.equal(closedDoors.filter(d=>d.id==='A54').length,1);
+ const entries=closedDoors.filter(d=>d.id==='A54');
+ assert.equal(entries.length,3);
+ assert.equal(entries.filter(d=>d.az===first.az).length,1);
+ assert.equal(entries.filter(d=>d.az===south.returnBay.az).length,2);
  assert.equal(approachingDoor(first.at(0,-2.1),-first.az,.9)?.id,'A54');
  assert.equal(approachingDoor(first.at(0,-2.1),Math.PI-first.az,.9),undefined);
- assert.equal(approachingDoor(south.returnBay.at(4,-1.72),-south.returnBay.az),undefined);
+ assert.equal(approachingDoor(south.returnBay.at(4,-1.72),-south.returnBay.az)?.id,'A54');
+ assert.equal(approachingDoor(south.returnBay.at(4,-1.72),Math.PI-south.returnBay.az),undefined);
  assert.ok(canWalk(south.returnBay.at(4,-1.72)));
  assert.ok(!canWalk(south.returnBay.at(4,-3.48)));
  assert.ok(!canWalk(south.returnBay.at(1.156,.011)));

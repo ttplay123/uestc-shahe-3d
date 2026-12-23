@@ -26,7 +26,9 @@ test('Every closed door is reachable and ignores idle, outward and parallel gest
 });
 
 test('Unsurveyed named entrances can be approached from the walking start',()=>{
- assert.ok(estimatedDoors.some(d=>d.id==='A33'));
+ assert.ok(estimatedDoors.some(d=>d.id==='A07'));
+ assert.ok(!estimatedDoors.some(d=>d.id==='A33'));
+ assert.equal(closedDoors.filter(d=>d.id==='A33').length,3);
  for(const {id,center,az} of estimatedDoors){
    const start=standing[id].pos,steer=steering();
    assert.ok(canWalk(start),id);

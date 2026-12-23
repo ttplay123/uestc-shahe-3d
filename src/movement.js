@@ -108,7 +108,7 @@ export function movement(rig,app){
    use.querySelector('span').textContent=interact;
    use.disabled=busy;use.hidden=!interact;
    if(interact&&currentDoor)clearNotice();
-   $('#distance').textContent=on?(bike.stopping?'正在停车':braking?'刹车':running?'加速骑行':'单车骑行'):nearby||startName
+   $('#distance').textContent=on?(bike.stopping?'正在停车':braking?'刹车':running?'加速骑行':nearby||'单车骑行'):nearby||startName
  }
  // On some touch browsers releasing the joystick suppresses the next
  // synthetic click. Use a completed tap on the button itself, preserving

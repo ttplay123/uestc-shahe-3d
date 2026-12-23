@@ -1,6 +1,6 @@
 import {curbBins,noticeStrip} from './stand-layout.js';
 import {site,span,grid,frame,axis,gates,offset,stand} from './north-grid.js';
-import {groves,planters,hedges,balls,benches,northLights,boards,northFences} from './north-land-plan.js';
+import {planters,hedges,balls,benches,northLights,boards,northFences} from './north-land-plan.js';
 import {frames} from './field-plan.js';
 import {gymFace} from './west-layout.js';
 
@@ -136,10 +136,7 @@ function planting(k){
    }
    palm(k,f)
  }
- for(let i=0;i<groves.length;i++){
-   const ring=groves[i],f=span(ring[0],ring[1]);
-   if(i<2)hedge(f.at(-f.len/2+.6,.27),f.at(f.len/2-.6,.27),.62,.31)
- }
+
 }
 function palm(k,f){
  const {draw,posts,quad,pt}=k,q=draw(f);
@@ -164,26 +161,20 @@ function extraLines(k){
      line(prev,p,w);prev=p
    }
  }
- curve([19.08,175.12],[19.05,180.31],[15.36,184.42]);
- line([15.36,184.42],[3.36,199.77]);curve([3.36,199.77],[1.42,202.4],[-.2,201.36]);
+ curve([19.08,175.12],[19.05,183.92],[16.31,187.62]);
+ line([16.31,187.62],[4.11,201.51]);curve([4.11,201.51],[2.9,202.4],[1.54,201.86]);
  curve([26.57,175.15],[26.39,203.91],[30.31,204.14]);
  line([30.31,204.14],[36.28,204.15]);
  // Hatched exclusion zone at the fork. The painted boundary follows
  // the diagonal, clear of both through lanes and the garden kerb.
- line([18.36,188.2],[18.82,202.94],.155);
- line([18.36,188.2],[7.12,202.94],.155);
- line([7.12,202.94],[18.82,202.94],.155);
+ line([18.36,188.2],[18.815,202.671],.155);
+ line([18.36,188.2],[7.12,202.671],.155);
+ line([7.12,202.671],[18.815,202.671],.155);
  for(let i=1;i<=11;i++){
    const t=i/12;
    line([18.36-11.24*t+.12,188.2+14.74*t],[18.36+.46*t-.12,188.2+13.01*t],.325)
  }
- line([5.29,211.83],[35.81,211.92]);
- curve([5.29,211.83],[1.42,211.85],[-3.25,220.59]);
- line([-3.25,220.59],[-17.84,246.8]);
- for(let j=0;j<7;j++){
-   const t=j*5.96;
-   line([-1.99-.47*t,214.54+.884*t],[-3.16-.47*t,216.73+.884*t],.13,'#e3b44d')
- }
+ line([26.49,211.83],[35.81,211.92]);
  // Sweeping pedestrian guide line across the ginkgo square.
  for(let i=0;i<64;i++){
    const p=j=>[-72.38+j*.37,-110.12+Math.sin(j*.093-.82)*2.61];

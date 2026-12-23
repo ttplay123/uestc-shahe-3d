@@ -9,65 +9,46 @@ function copyShop(k){
  const wall=d/2;
  hitBox('L10',p.center,az,w,4.29,d,2.15);
  q(0,0,2.137,w,4.264,d,'#dcb772');
- // Recessed forecourt and the four treads aligned with the hedge break.
- q(0,(wall+lip)/2,h*.5,w,h,lip-wall,'#a6a298',stone);
- for(let i=0;i<steps;i++){
-   const dy=h*(i+1)/steps,z=toe-(toe-lip)*(i+.5)/steps;
-   q(door,z,dy/2,half*2,dy,(toe-lip)/steps,'#aaa69a',stone);
-   q(door,z+.15,dy+.006,2*half-.12,.012,.056,'#d8d1bf',matte)
- }
- for(const s of [-1,1]){
-   const f=offset(p,door+s*half,0,-Math.PI/2);
-   k.incline(f,lip,toe,0,h-.034,.059,.194,.145,'#b7ae97',stone)
- }
+ q(door,(wall+lip)/2,h*.5,half*2,h,lip-wall,'#a6a298',stone);
+ k.incline(offset(p,door,0,-Math.PI/2),lip,toe,0,h-.041,-.016,.082,half*2,'#beb9ac',stone);
  for(const {u,v,w,d} of printPlanters){
-   q(u,v,h+.16,w,.312,d,'#97958c',stone);
-   q(u,v,h+.308,w+.046,.074,d+.065,'#ccc3ae');
-   q(u,v,h+.483,w-.083,.266,d-.076,'#445739');
-   for(let j=-3;j<=3;j++)k.oval(p,u,v+j*.52,h+.631,.306,.242,.341,'#56703c',k.shrubs)
+   q(u,v,.168,w,.332,d,'#989584',stone);
+   k.tuft(p,u,v,.41,.315,.283,.35,'#658348')
  }
- q(0,0,4.26,w+.27,.17,d+.35,'#6b7776');
- q(0,wall+.515,4.229,w+.43,.227,1.387,'#224860');
- q(0,wall+1.243,4.266,w+.49,.313,.092,'#214c77');
- for(let j=-44;j<=44;j++)q(.157*j,wall+1.306,4.271,.029,.305,.038,'#365d7a',k.fine);
- for(const x of [-4.73,-1.54,2.21,5.1])q(x,wall+.812,4.087,1.164,.049,.168,'#eee0b9',glowing);
- // The lettering is deliberately above the blue eave, not on the shutter.
- q(-3.03,wall+.971,4.479,6.99,.073,.116,'#383e40');
- for(const x of [-6.21,-3.39,.06])q(x,wall+.934,4.628,.058,.698,.077,navy);
- const cx=-6.119,cy=4.956;
- rod(p,[cx,wall+.976,cy],[cx,wall+1.088,cy],.81,'#f4e5bf',k.caps);
- rod(p,[cx,wall+1.089,cy],[cx,wall+1.097,cy],.686,'#40627d',k.caps);
- rod(p,[cx,wall+1.099,cy],[cx,wall+1.107,cy],.611,'#f2e1b9',k.caps);
- // An aperture mark inside the small round photo-shop crest.
+ q(0,0,4.21,w+.25,.147,d+.358,'#76847c');
+ q(0,wall+.866,3.785,w+.247,.119,1.84,'#3d6971');
+ q(0,wall+1.793,3.784,w+.274,.242,.109,'#308297');
+ for(const x of [-3.23,-1.514,.339,2.202,3.369]){
+   rod(p,[x,wall+.12,3.214],[x,wall+1.762,3.699],.05,navy);
+   q(x,wall+.918,3.698,.047,.055,1.796,navy)
+ }
+ q(-1.089,wall+1.511,3.965,4.417,.071,.119,'#383e40');
+ for(const x of [-3.035,-1.26,.94])q(x,wall+1.475,4.141,.045,.469,.057,navy);
+ const cx=-3.018,cy=4.226;
+ rod(p,[cx,wall+1.493,cy],[cx,wall+1.587,cy],.552,'#f4e5bf',k.caps);
+ rod(p,[cx,wall+1.588,cy],[cx,wall+1.617,cy],.471,'#40627d',k.caps);
  for(let i=0;i<6;i++){
    const a=i*Math.PI/3;
-   const point=(r,b)=>k.pt(at(cx+r*Math.cos(a+b),wall+1.113),cy+r*Math.sin(a+b));
-   k.tri(point(.108,0),point(.259,.17),point(.248,.99),i%2?blue:'#9c3d30')
+   const point=(r,b)=>k.pt(at(cx+r*Math.cos(a+b),wall+1.631),cy+r*Math.sin(a+b));
+   k.tri(point(.055,0),point(.197,.17),point(.178,.99),i%2?milk:'#bd4d39')
  }
- label('星海',at(-4.51,wall+1.063),az,2.12,1.04,4.92,'#ffe6b2',null,'sans','L10');
- label('图片社',at(-1.689,wall+1.063),az,3.51,1.06,4.92,'#b73036',null,'sans','L10');
- q(-4.849,wall+.168,3.374,3.873,1.234,.271,'#763822');
- for(let i=0;i<4;i++){
-   const x=-6.286+i*.959;
-   q(x,wall+.322,3.365,.94,1.197,.086,i%2?'#d6702c':'#ce5e21');
-   for(const y of [2.926,3.017])q(x,wall+.382,y,.804,.041,.045,y<3?blue:yellow,bars)
- }
- label('文印中心',at(-4.86,wall+.4),az,4.067,.779,3.512,milk,null,'kai','L10');
- q(door,wall+.122,1.86,2.329,2.512,.224,navy);
- reveal(p,door,wall+.242,2.248,h+.008,2.443,k.lobby,'#34484f',2,'#868d8b');
+ label('星海',at(-1.931,wall+1.648),az,1.38,.74,4.254,'#ffe6b2',null,'sans','L10');
+ label('图片社',at(-.017,wall+1.648),az,2.126,.728,4.268,'#b73036',null,'sans','L10');
+ q(-2.143,wall+.122,3.021,2.543,.91,.242,'#934724');
+ label('文印中心',at(-2.143,wall+.263),az,2.479,.651,3.018,milk,'#bc7625','kai','L10');
+ for(const x of [-2.61,-1.31])for(let i=0;i<4;i++)q(x,wall+.489,3.533-i*.175,.161,.139,.161,i%2?'#ad2821':'#8e2f21',k.caps);
+ q(door,wall+.083,1.339,2.253,2.433,.142,navy);
+ reveal(p,door,wall+.185,2.164,h+.013,2.374,k.lobby,'#34484f',3,'#d4d5ca');
  for(const s of [-1,1]){
-   q(door+s*.106,wall+.393,1.64,.054,.517,.068,steel,posts);
-   q(door+s*.562,wall+.363,.768,1.059,.261,.036,'#626f70',matte)
+   q(door+s*.123,wall+.317,1.237,.047,.567,.061,steel,posts);
+   q(door+s*.527,wall+.289,.284,1.033,.189,.048,'#646e73',matte)
  }
- q(door,wall+.303,2.673,2.287,.047,.076,steel);
- q(door,wall+.197,3.54,2.559,.85,.29,'#842725');
- label('星海图片社',at(door,wall+.382),az,2.31,.393,3.5,'#f9cc93',null,'sans','L10');
- q(-2.936,wall+.07,2.311,.294,.492,.126,navy);
- reveal(p,1.102,wall+.079,2.674,1.149,1.788,k.lobby,'#42545a',3);
- q(1.102,wall+.204,1.11,2.81,.093,.364,'#beb8a8',stone);
- q(4.593,wall+.052,1.981,3.827,2.729,.097,'#293d3d');
- for(let i=0;i<29;i++)q(4.59,wall+.123,.699+i*.092,3.787,.03,.035,'#435351',k.fine);
- q(4.593,wall+.201,3.596,4.146,.742,.415,'#2b4d49')
+ q(door,wall+.119,2.963,2.262,.817,.246,'#93392b');
+ label('星海图片社',at(door,wall+.279),az,2.216,.365,2.963,'#f9dfb7',null,'sans','L10');
+ q(1.974,wall+.097,2.369,.914,1.816,.155,navy);
+ for(let j=0;j<11;j++)q(1.955,wall+.185,1.699+j*.132,j%4?.671:.498,.043,.028,'#cacac2',k.fine);
+ q(2.988,wall+.052,1.812,.954,3.551,.094,navy);
+ for(let i=0;i<37;i++)q(2.988,wall+.121,.107+i*.092,.946,.029,.039,'#435351',k.fine)
 }
 
 function shelter(k,sign){

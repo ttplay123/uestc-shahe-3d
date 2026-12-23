@@ -1,3 +1,4 @@
+import {uv} from './north-grid.js';
 import {data,d2,basis,main,xin,lerpXY} from './places.js';
 import {tunnelWorld,portal} from './passage.js';
 import {spatialIndex} from './solids.js';
@@ -30,8 +31,8 @@ const east=data.edits.gates.find(g=>g.id==='G02'),at=basis(east.center,east.az);
 line([main(left[0],left[2]),...ring.slice(0,5),tunnelWorld(1.1,-portal.wall)]);
 line([tunnelWorld(15.68,portal.wall),...ring.slice(7,12),west.at(...workFence[3])]);
 line(ring.slice(23,27),'gardenWall');
-line([...ring.slice(26,58),at(-8.87,-.18)]);
-line([at(8.87,-.18),...ring.slice(60,73),main(secondGate.r,78.5),main(secondGate.r,secondGate.z)]);
+line([...ring.slice(26,60),at(-8.87,-.18)]);
+line([at(8.87,-.18),...ring.slice(62,75),main(secondGate.r,78.5),main(secondGate.r,secondGate.z)]);
 line([main(secondGate.l,secondGate.z),main(secondGate.l,right[2])]);
 line([main(secondGate.l,secondGate.z),main(secondGate.r,secondGate.z)],'closed');
 // Bring each end of the glazed wings back to a solid booth. Join the
@@ -59,8 +60,9 @@ export function campusNotice(p,heading){
 // Long rail sections share instanced boxes with the street. Keep the
 // stone footing, posts and rails at distance; only thin pickets fade out.
 export function buildCampusRails({draw,stone,tiny,low,glowing,hitBox}){
- const iron='#314641',rim='#50615c';
  for(const {f,kind,length,half} of campusRails){
+   const [u,v]=uv(f.center),silver=u>345||u< -92&&u> -109&&v>322&&v<351;
+   const iron=silver?'#bdc4c4':'#314641',rim=silver?'#e1e3df':'#50615c';
    const q=draw(f);
    if(kind==='gardenWall'){
      q(0,0,1.35,length+.042,2.71,.182,'#e0ddd5',stone);
@@ -85,7 +87,7 @@ export function buildCampusRails({draw,stone,tiny,low,glowing,hitBox}){
      continue
    }
    const closed=kind==='closed',count=Math.ceil(length/(closed?3.23:3.09)),w=length/count;
-   const top=closed?2.057:1.871,bottom=closed?.131:.313;
+   const top=closed?2.057:silver?2.162:1.871,bottom=closed?.131:.313;
    if(!closed){
      q(0,0,.117,length+.01,.266,.182,'#908e86',stone);
      q(0,0,.271,length+.02,.057,.227,'#babbb5')

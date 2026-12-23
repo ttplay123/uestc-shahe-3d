@@ -3,7 +3,9 @@ import {surface} from './xin-ground.js';
 import {northSurfaces} from './north-surface-plan.js';
 import {trees} from './trees.js';
 import {fieldTop,apronC,courtLevel,within as inside,pitchTurf,pitchWalk,frames,exercise,tables,lights} from './field-plan.js';
-import {groves,planters,cycleRow} from './north-land-plan.js';
+import {gardenHeight} from './garden-plan.js';
+import {carts,laneFootprints,switches} from './lane-plan.js';
+import {planters,cycleRow} from './north-land-plan.js';
 import {axis,grid,site,span,st,uv} from './north-grid.js';
 import {carParks} from './garage-layout.js';
 import {gymFace} from './west-layout.js';
@@ -14,7 +16,7 @@ import {data} from './places.js';
 // rounds a corner, even on devices without dynamic shadow maps.
 function contact(low){
  const c=document.createElement('canvas').getContext('2d');
- const size=low?1024:1536,span=640,origin=[389,263];
+ const size=low?1024:1536,span=811,origin=[389,285];
  c.canvas.width=c.canvas.height=size;c.fillStyle='white';c.fillRect(0,0,size,size);
  c.scale(size/span,size/span);c.translate(...origin);
  function mark([x,y],w,d,opacity,az=axis){
@@ -25,10 +27,15 @@ function contact(low){
    c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
  }
  for(const t of trees){
-   const [u,v]=uv(t);if(u< -281||u>214||v< -206||v>268)continue;
+   const [u,v]=uv(t);if(u< -285||u>350||v< -283||v>395)continue;
    mark(t,t[2]*1.66,t[2]*1.36,.4);mark(t,1.12,1.12,.62)
  }
  for(const {p,az} of [...cycles,...cycleRow])if(p)mark(p,1.24,.47,.68,az);
+ for(const f of carts){
+   mark(f.at(-.324,0),2.41,1.148,.726,f.az);
+   for(const [x,z] of [[-1.578,0],[.473,.521],[.473,-.521]])mark(f.at(x,z),.576,.431,.846,f.az)
+ }
+ for(const {f,w,d} of [...laneFootprints,...switches])mark(f.center,w*.735+1,d*.736+.86,.661,f.az);
  for(const {f} of lights)mark(f.center,1.4,1.4,.61);
  for(const f of tables)mark(f.center,2.55,1.87,.72);
  for(const {f,w,d} of exercise)mark(f.center,w,d,.57,f.az);
@@ -46,9 +53,10 @@ const sizes={lawn:1,grass:9.6,slabs:4.8,asphalt:4,garden:2.4,plaza:4.8,concrete:
 export function northGround(kit){
  const {scene,low,draw,stone,glowing}=kit,base=grid(0,0),ao=contact(low);
  for(const [kind,parts] of Object.entries(northSurfaces)){
-   const k=kind==='grass'||kind==='beds'?'lawn':kind==='soil'?'grass':kind;
-   const m=surface(scene,parts,k,base,sizes[k],ao);
+   const k=kind==='inlay'?'slabs':kind==='grass'||kind==='beds'?'lawn':kind==='soil'?'grass':kind;
+   const m=surface(scene,parts,k,base,sizes[k],ao,kind==='garden'||kind==='inlay'?.042+gardenHeight:.042);
    if(kind==='soil')m.material.color.set('#8b7767');
+   if(kind==='inlay')m.material.color.set('#d0cfca');
    if(kind==='beds')m.material.color.set('#dbe5c9')
  }
  surface(scene,[[fieldTop],...apronC.map(tri=>[tri])],'concrete',base,9,ao,courtLevel).material.color.set('#c8c6c7');
@@ -62,14 +70,14 @@ export function northGround(kit){
    const q=draw({center,az});
    for(let i=-4;i<=4;i++)q(i*4.31,0,.023,4.31,.021,17.71,i%2?'#4d8659':'#548e63')
  }
- for(const p of [...groves,...planters]){
+ for(const p of planters){
    for(let i=0;i<p.length;i++){
      const f=span(p[i],p[(i+1)%p.length]);
      draw(f)(0,0,.092,f.len+.06,.148,.16,'#b0aca3',stone)
    }
  }
  for(const t of trees){
-   const [u,v]=uv(t);if(u< -275||u>214||v< -150||v>260)continue;
+   const [u,v]=uv(t);if(u< -285||u>350||v< -283||v>395)continue;
    if(!northSurfaces.soil.some(([r,...holes])=>inside(t,r)&&holes.every(h=>!inside(t,h))))continue;
    const q=draw({center:t,az:axis});
    for(const s of [-1,1]){

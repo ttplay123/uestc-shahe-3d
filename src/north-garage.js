@@ -1,3 +1,4 @@
+import {poolParking,cornerSign} from './racket-plan.js';
 import {carParks} from './garage-layout.js';
 import {offset} from './north-grid.js';
 
@@ -104,7 +105,22 @@ function parking(k,car){
    }
  }
  if(booth)attendant(k,f,booth);
- if(garden)screen(k,f,island);
+ if(garden){
+   // Booth on the island. The separate rate display and public notice
+   // board stand to its left when looking down the ramp.
+   q(island,1.628,.114,1.416,.205,3.04,'#929794',stone);
+   q(island,1.441,.693,1.267,1.043,1.729,'#b8b6a5',stone);
+   q(island,1.441,1.814,1.237,1.259,1.705,'#6b8182',glass);
+   for(const s of [-1,1]){
+     q(island+s*.609,1.441,1.817,.055,1.287,.055,pale);
+     q(island,1.441+s*.843,1.818,.056,1.31,.055,pale);
+     for(const t of [-1,1])q(island+s*.621,1.44+t*.854,1.816,.071,1.307,.073,pale)
+   }
+   q(island,1.452,2.542,1.518,.173,1.949,'#d5d2bd');
+   q(island,2.299,2.465,1.163,.067,.15,'#fff0cb',k.glowing);
+   screen(k,offset(poolParking,0,-.854),0)
+ }
+ if(short)screen(k,offset(cornerSign,0,-.854),0);
  const pivot=short?3.36:island,z=short?.174:.141;
  q(pivot,z,.723,.326,1.446,.441,steel);
  q(pivot,z+.244,1.205,.224,.167,.063,'#506f7c',glass);

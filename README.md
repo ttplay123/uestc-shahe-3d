@@ -196,14 +196,14 @@
 
 ## 校园生活
 
-[校园文创店](https://uestcmap.cn/#place=L12)在风华餐厅新疆菜小餐厅旁。可从[两店之间的步行路线](https://uestcmap.cn/#from=A14&to=L12)前往门前，或[查看夜间招牌](https://uestcmap.cn/#place=L12&light=2)。
+[校园文创店](https://uestcmap.cn/#place=L12)紧挨校园超市一分店，与风华的新疆菜小屋隔巷相望。可从[两店之间的步行路线](https://uestcmap.cn/#from=A14&to=L12)前往门前，或[查看夜间招牌](https://uestcmap.cn/#place=L12&light=2)。
 
 [阳光餐厅](https://uestcmap.cn/#place=A15)正面左侧是[瑞幸咖啡](https://uestcmap.cn/#place=L03)。瑞幸右侧的粉色墙面上有斜线装饰和金色的「学生活动中心」。[玻璃门](https://uestcmap.cn/#place=L05&view=w,14.04266,134.2155,-0.3315,0.073,0,0)与瑞幸的店门齐平，进门后才到[室内楼梯](https://uestcmap.cn/#place=L05&view=w,12.00527,140.13467,-0.3315,0.182,0,0)。楼梯通向二楼[学生活动中心](https://uestcmap.cn/#place=L05)，可以[从正门沿楼梯上楼](https://uestcmap.cn/#from=A15&to=L05)。[好邻居校园超市](https://uestcmap.cn/#place=L04)面朝[蓝色篮球场](https://uestcmap.cn/#place=S02)，风华餐厅东侧另有[校园超市](https://uestcmap.cn/#place=A17)。
 
-[风华餐厅](https://uestcmap.cn/#place=A12)旁的[新疆菜小餐厅](https://uestcmap.cn/#place=A14)门口有烧烤架。沿[风华的黄色室外楼梯](https://uestcmap.cn/#from=A12&to=L13)可走到二楼[万友餐厅](https://uestcmap.cn/#place=L13)门前，餐厅通常不对外开放。餐厅后方靠近东门的是[文印中心](https://uestcmap.cn/#place=L10)，可搜索“打印”或“补办学生卡”。[西北美食屋](https://uestcmap.cn/#place=L09)在阳光餐厅的东侧单层凸出部分，搜索“西北美食坊”也能找到。
+[风华餐厅](https://uestcmap.cn/#place=A12)旁的[新疆菜小餐厅](https://uestcmap.cn/#place=A14)侧面有烧烤架。沿[风华的黄色室外楼梯](https://uestcmap.cn/#from=A12&to=L13)可走到二楼[万友餐厅](https://uestcmap.cn/#place=L13)门前，餐厅通常不对外开放。餐厅后方靠近东门的是[文印中心](https://uestcmap.cn/#place=L10)，可搜索“打印”或“补办学生卡”。[西北美食屋](https://uestcmap.cn/#place=L09)在阳光餐厅的东侧单层凸出部分，搜索“西北美食坊”也能找到。
 
 
-[校园超市三分店](https://uestcmap.cn/#place=L02)位于欣5底层。[欣苑顺丰驿站](https://uestcmap.cn/#place=L06)在欣6对面，可查看[从地下通道欣苑口到顺丰的路线](https://uestcmap.cn/#from=T01&to=L06)。主区学生宿舍 14 栋西北角、步道靠楼一侧为[菜鸟驿站](https://uestcmap.cn/#place=L01)。
+[校园超市三分店](https://uestcmap.cn/#place=L02)位于欣5底层。[欣苑顺丰驿站](https://uestcmap.cn/#place=L06)在欣6对面，可查看[从地下通道欣苑口到顺丰的路线](https://uestcmap.cn/#from=T01&to=L06)。从主区学生宿舍 14 栋沿花园边走，经过顺丰，就到蓝色铁皮房里的[菜鸟驿站](https://uestcmap.cn/#place=L01)。
 
 [![瑞幸和学活玻璃门、室内楼梯、阳光餐厅后门和前厅、书亦烧仙草与菜鸟驿站](preview/walking.jpg)](https://uestcmap.cn/#place=L05&view=w,13.60389,123.75307,-0.3315,0.185,0,0)
 
@@ -212,6 +212,16 @@
 ### 从风华到西北美食屋
 
 在文创店和新疆菜旁，两股黄色楼梯先汇合，再直上万友餐厅。靠近[西北美食屋](https://uestcmap.cn/#place=L09)的折返梯和风华正面的蓝棚扶梯各有独立的落脚平台。点「进店看看」可从[玻璃门内](https://uestcmap.cn/#place=L09&labels=0&view=w,53.347,194.978,-1.902,-0.142,1,0)开始走，打开「店内图」查看长桌、窗边座位和打餐台。
+
+### 穿过风华一楼，沿后巷去东门
+
+从[风华餐厅一楼](https://uestcmap.cn/#place=A12&labels=0&view=w,117.26098,178.5871,-0.13971,0.021,1,0)沿窗口走，经过绿色 8 号档和拐角的 7 号早餐，沿长边走到 2 号档。绕过饮料柜到小厅，穿过[蓝棚下的帘门](https://uestcmap.cn/#place=A12&labels=0&view=w,79.71889,205.9271,-0.3315,0.021,1,0)，右手台阶上是校园卡窗口。往另一侧的巷口走，隔着单车停放带能看到向后退进的文印中心。
+
+### 从宿舍区到泳池
+
+- 在[菜鸟驿站](https://uestcmap.cn/#place=L01&labels=0&view=w,-82.75481,291.79035,2.21225,0.021,1,0)沿货架走到尽头，绕回相邻通道。收银台旁另有玻璃门通向林间步道。风华和菜鸟室内都能点地图查看布局。
+- 从 [16 栋到网球场](https://uestcmap.cn/#from=A05&to=S04)可走白门。切换到[夜景](https://uestcmap.cn/#from=A05&to=S04&light=2)，白门上锁，导航自动改走球场之间的步道。站在门扇旁切换时段时，先让开门扇的活动范围。
+- 从[网球场旁骑向白门](https://uestcmap.cn/#place=S04&labels=0&light=0&view=r,-206.79092,223.97149,0.89657,0.021,1,0)，也能在岔口穿过半开的铁门去[清运小院](https://uestcmap.cn/#place=S04&labels=0&light=1&view=w,-231.56434,212.27924,-0.87833,0.021,1,0)。沿砖柱围墙左转到铁皮房，尽头需要原路返回。
 
 ## 西操场
 
@@ -230,13 +240,15 @@
 ## 复原依据
 
 - 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。84 条现状主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆及一教、二教的入口和局部构件结合现场素材与公开资料制作。
-- 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，店面已校正到相邻矮楼西端，朝向两楼之间的小路。
+- 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，独立小屋的店门朝万友外梯前的广场。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站的名称参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
-- 校准后的路网含 593 个节点、643 条边。默认允许部分推定广场通路、西门校名墙外侧步道、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
+- 校准后的路网含 673 个节点、731 条边。默认允许部分推定广场通路、西门校名墙外侧步道、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
 - 作品为个人项目，与学校无隶属或背书关系。详细数据说明、授权和素材链接见 [SOURCES.md](SOURCES.md)。
 
 ## 构建与测试
+
+修改校内道路、白门或室内布局时，可先运行 `node --test test/video-survey.test.js`，检查实拍路线、各入口、门扇避让、室内绕行和夜间导航，再运行完整测试。
 
 仓库包含单车模型，日常构建无需 Blender。调整车架或部件时，可用 Blender 5.2 执行 `blender -b --factory-startup --python-exit-code 1 --python scripts/bicycle.py -- ../shahe-bike.blend`，同时写出可编辑的工程和网页用的 `src/art/bicycle.glb`。踏板、车轮和握把的轴心需与骑姿目标一致。正式模型在首帧后加载，下载期间可以用轻量模型骑行。
 
@@ -302,7 +314,10 @@ npm run build
 | `src/west-monument.js`、`src/art/west-letters.json` | 西门斜面石碑、花岗岩材质与凹刻校名 |
 | `src/west-ground.js`、`src/west-surface-plan.js`、`src/west-garden.js`、`src/west-kit.js` | 西门铺装、路面标线、灯具、绿化与共用材质 |
 | `src/west-sight.js`、`src/xin-occlusion.js` | 西门、体育馆与欣苑的静态遮挡判断，保留玻璃和通道的视线 |
-| `src/neighbourhood.js`、`src/north-cafe.js` | 新疆菜小餐厅、西北美食屋和校园文创店 |
+| `src/neighbourhood.js`、`src/north-cafe.js`、`src/feng-street.js` | 校园文创、超市一分店、新疆菜、西北美食屋与风华后巷 |
+| `src/video-survey.js`、`src/video-districts.js`、`src/sector.js` | 实拍路网、各区铺装与可通行范围、镜头边界 |
+| `src/video-rooms.js`、`src/feng-hall.js`、`src/parcel-room.js`、`src/north-locator.js` | 风华和菜鸟的室内布局、陈设与地图 |
+| `src/swim-lane.js`、`src/lane-plan.js`、`src/lane-scene.js` | 泳池旁白门的状态、小院和铁门的通行范围 |
 | `src/east-plan.js`、`src/east-scene.js` | 东门人车通道、岗亭、升降柱和文印中心 |
 | `src/paving-mesh.js`、`src/campus-paving.js` | 构建时统一铺地交界处的顶点并校验三角形 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |

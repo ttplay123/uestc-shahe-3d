@@ -1,3 +1,6 @@
+import {leafBlocked,afterDark} from './swim-lane.js';
+import {districtBlocked} from './video-districts.js';
+import {roomSpace,serviceBlock} from './video-rooms.js';
 import {parkedObstacle} from './bike-parking.js';
 import {academicBlocked} from './academic-plan.js';
 import {landBlocked} from './north-land-plan.js';
@@ -80,7 +83,7 @@ const mealLegs=[
  ['从图书馆正门穿过小广场','图书馆小广场',[anchors.A58,462,204,120]],
  ['左转，沿绿围挡走','施工便道',[119,118,465,10,117,63]],
  ['直行，经过五人制足球场','五人制足球场',[116,115,380,114]],
- ['右转，沿篮球场白色围栏走','篮球场',[359,19]],
+ ['右转，沿篮球场白色围栏走','篮球场',[359,north.mealStops.school,19]],
  ['左转，走到阳光餐厅前路口','篮球场东侧',[20]],
  ['右转，走到餐厅前广场','阳光餐厅前广场',[370]],
  ['左转，走向瑞幸咖啡','瑞幸咖啡',[371]],
@@ -91,8 +94,8 @@ const mealLegs=[
  ['左转，穿过美食休闲广场和后厅','阳光餐厅后门',[438,anchors.L08]],
  ['左转，经过书亦、炸鸡店和自助银行','阳光餐厅后门',[anchors.L07,anchors.L15,anchors.L16,data.edits.hall.shopCorner]],
  ['左转，沿电信、小卖部、理发店和好邻居走向篮球场','好邻居 · 篮球场',[anchors.L17,anchors.L18,anchors.L19,anchors.L04,data.edits.hall.frontCorner,20,19]],
- ['继续直行到路尽头','科技实验大楼旁',[18,17]],
- ['右转，经过第四教学楼','第四教学楼',[387,382,63]],
+ ['继续直行到路尽头','科技实验大楼旁',[north.mealStops.cross,18,17]],
+ ['右转，经过第四教学楼','第四教学楼',[387,382,north.mealStops.four,63]],
  ['左转，沿绿围挡原路返回','施工便道',[117,10,465,118,119,120]],
  ['右转，回到图书馆小广场','图书馆小广场',[204,462,anchors.A58]]
 ];
@@ -121,8 +124,15 @@ export function routeFrom(a,b,mapped=false,via=''){
  // back again just to save a few metres between the gym and library.
  const sameCampus=places[a].zone==='沙河主区'&&places[b].zone==='沙河主区';
  const roads=via?(mapped?recorded:ways)[via]:mapped?strict:atGui?courtyard:local(a)&&local(b)?diningGraph:sameCampus?ways.gate:graph;
- const vertex=dijkstra.find_path(roads,from,to).map(Number);
+ const graphAtTime=afterDark()?withoutPoolGate(roads):roads;
+ const vertex=dijkstra.find_path(graphAtTime,from,to).map(Number);
  return assemble(a,b,mapped,via,vertex)
+}
+function withoutPoolGate(g){
+ const [u,v]=north.poolGate;
+ if(!g[u]?.[v])return g;
+ const edges={...g,[u]:{...g[u]},[v]:{...g[v]}};
+ delete edges[u][v];delete edges[v][u];return edges
 }
 function assemble(a,b,mapped,via,vertex){
  const from=vertex[0],to=vertex.at(-1);
@@ -264,7 +274,7 @@ export function contains(pt,ring){
 }
 const walls=[];
 for(const b of data.buildings){
- if(b.kind==='roof'||['A49','A50','A23','A31','A32','A34','A36','A37','A40','A42','A45','A46'].includes(b.id))continue;
+ if(b.kind==='roof'||['A49','A50','A23','A29','A31','A32','A34','A36','A37','A40','A42','A45','A46'].includes(b.id))continue;
  for(const poly of b.rings){
    const xs=poly[0].map(p=>p[0]),ys=poly[0].map(p=>p[1]);
    walls.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),poly,b.id])
@@ -316,7 +326,6 @@ function bounds(ring,extra){
  }
  return {left,right,low,high,ring,extra}
 }
-const station=bounds(data.edits.station.ring,.46);
 const shops=data.edits.shops.filter(s=>s.id!=='L02').map(s=>bounds(s.ring,s.id==='L03'||s.id==='L07'?.89:.38));
 const services=data.edits.services.filter(s=>s.id!=='L09').map(s=>bounds(s.ring,.24));
 const grill=bounds(data.edits.grill.ring,0);
@@ -339,6 +348,9 @@ function freeSpace(p,eye,padding,cycle=false){
  if(!eye&&!cycle&&parkedObstacle(p,r))return false;
  const dorm=dormSpace(p,eye,eye?.135+padding:undefined);
  if(dorm!==undefined)return dorm&&!xinBlocked(p,r);
+ const meal=roomSpace(p,eye?r:body.radius);
+ if(meal!==undefined)return meal;
+ if(serviceBlock(p,r)||districtBlocked(p,r)||leafBlocked(p,r))return false;
  const shop=foodSpace(p,eye,padding)??foodStairSpace(p,r);
  if(shop!==undefined)return shop;
  const gym=gymSpace(p,r);
@@ -359,7 +371,6 @@ function freeSpace(p,eye,padding,cycle=false){
  if(entrySolid(entryAt(p),r))return false;
  const room=hallSpace(p,eye,padding);
  if(room!==undefined)return room;
- if(blockedBy(p,station,r))return false;
  for(const b of shops)if(blockedBy(p,b,r))return false;
  const gate=gateAt(p,r);
  if(gate===false)return false;

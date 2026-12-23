@@ -1,4 +1,5 @@
-import {third,fourth,software,gymPorch,gardenSeats,gardenArt} from './academic-plan.js';
+import {softwareEnd} from './college-plan.js';
+import {third,fourth,gymPorch,gardenSeats,gardenArt} from './academic-plan.js';
 import {site,span,grid,offset} from './north-grid.js';
 import {windows} from './windows.js';
 import {places} from './places.js';
@@ -23,8 +24,8 @@ function lectureBays(k){
    q(0,.113,y+h/2,w+.15,.094,.259,'#ccc9c1',stone);
    if(ground)for(let j=-3;j<=3;j++)q(j*w/8,.168,y-h*.168,.018,h*.63,.022,'#656d6d',fine)
  }
- for(const id of ['A33','A44']){
-   const r=places[id].b.rings[0][0],high=id==='A44'?15.57:11.79;
+ for(const id of ['A33','A44','A27']){
+   const r=places[id].b.rings[0][0],high=id==='A44'?15.57:id==='A27'?45.81:11.79;
    for(let i=1;i<r.length;i++){
      const f=span(r[i-1],r[i]),q=draw(f);
      q(0,0,high+.224,f.len+.02,.447,.219,'#d2cfc7',stone);
@@ -66,14 +67,16 @@ function thirdDepartment(k){
 }
 
 function fourthTeaching(k){
- const f=fourth,q=k.draw(f),{stone,bars,glowing,litPanes,glass,label,shrubs,oval}=k;
+ const f=fourth,q=k.draw(f),{stone,bars,glowing,glass}=k;
  const span=f.len/9;
  for(let floor=0;floor<3;floor++){
    const y=floor*3.93;
    q(0,1.43,y+.134,f.len,.263,2.86,'#c4c2b5',stone);
    q(0,1.391,y+3.782,f.len+.18,.29,2.944,ivory,stone);
-   q(0,2.754,y+.664,f.len,1.026,.224,'#ddd9cb',stone);
-   q(0,2.757,y+1.216,f.len,.085,.312,'#b6b0a2',stone);
+   if(floor){
+     q(0,2.754,y+.664,f.len,1.026,.224,'#ddd9cb',stone);
+     q(0,2.757,y+1.216,f.len,.085,.312,'#b6b0a2',stone)
+   }
    q(0,.061,y+2.01,f.len,3.56,.132,'#b9b5aa',stone);
    for(let j=0;j<=9;j++){
      const x=(j-4.5)*span;
@@ -81,10 +84,11 @@ function fourthTeaching(k){
      q(x,2.864,y+1.953,.363,3.874,.08,'#e0dfd6');
      if(j===9)continue;
      const u=x+.5*span;
-     k.reveal(f,u,.17,2.948,y+1.022,1.901,floor?glass:litPanes,floor?'#43515b':'#a9bcb6',4,'#939e9c');
-     q(u,.244,y+2.503,2.92,.055,.048,'#afb2ab',bars);
-     q(u,.26,y+1.029,3.08,.094,.339,ivory,stone);
-     if(!floor){
+     if(floor){
+       k.reveal(f,u,.17,2.948,y+1.022,1.901,glass,'#43515b',4,'#939e9c');
+       q(u,.244,y+2.503,2.92,.055,.048,'#afb2ab',bars);
+       q(u,.26,y+1.029,3.08,.094,.339,ivory,stone)
+     }else{
        q(u,1.56,y+3.588,1.23,.075,.415,'#fff4ca',glowing);
        q(u,1.56,y+3.542,1.18,.033,.091,'#ddd6c5',bars)
      }
@@ -92,19 +96,14 @@ function fourthTeaching(k){
  }
  q(0,1.46,12.08,f.len+.54,.703,3.05,ivory,stone);
  q(0,2.995,12.492,f.len+.69,.133,.29,'#c0c4b9',stone);
- q(0,3.371,.301,f.len-1.13,.592,1.02,'#b0a69b',stone);
- q(0,3.83,.612,f.len-1.09,.129,.151,'#ded7c8',stone);
- for(let j=-11;j<=11;j++)oval(f,j*1.524,3.408,.854,.581,.43,.491,j%2?'#415529':'#57643a',shrubs);
- label('第四教学楼',f.at(0,3.018),f.az,4.15,.485,12.07,'#4b463e',null,'sans','A33')
 }
 
 function softwareSchool(k){
- const f=software,q=k.draw(f),{stone,glass,bars,litPanes,fine,posts,label,glowing}=k;
+ const f=softwareEnd,q=k.draw(f),{stone,glass,bars,litPanes,fine,label}=k;
  const width=f.len;
  q(0,.473,22.896,width,45.798,.962,'#dbd9cd',stone);
  for(let floor=0;floor<12;floor++){
    const y=floor*3.8175;
-   if(!floor)continue;
    const high=floor>=4,wide=high?15.77:17.95;
    q(-.927,1.02,y+2.033,wide,high?2.122:1.716,.147,'#254042',glass);
    for(let i=0;i<8;i++){
@@ -131,17 +130,6 @@ function softwareSchool(k){
  label('信息与软件工程学院︵示范性软件学院︶',f.at(8.562,1.435),f.az,1.196,23.41,33.67,'#203b53',null,'vertical','A27');
  label('SCHOOL OF INFORMATION AND SOFTWARE ENGINEERING',f.at(7.49,1.437),f.az,23.13,.646,33.72,'#1f3849',null,'latin','A27').rotateZ(-Math.PI/2);
 
- q(0,2.669,4.335,11.18,.82,5.48,'#6b7984',stone);
- q(0,5.414,4.748,11.32,.113,.168,'#d0d3d0',bars);
- q(0,5.405,4.006,11.27,.124,.181,charcoal,bars);
- for(const s of [-1,1]){
-   q(4.09*s,4.13,2.024,.663,4,.677,'#aaa697',stone);
-   q(6.7*s,1,2.1,4.14,2.702,.16,'#374d4c',glass)
- }
- for(const x of [-3,-1,1,3]){
-   k.reveal(f,x,1.118,1.955,.16,3.39,k.lobby,'#23434a',2,charcoal);
-   q(x,2.687,3.9,.673,.06,.3,'#f4ebd3',glowing)
- }
 }
 
 function sculpture(k){
@@ -149,11 +137,6 @@ function sculpture(k){
  q(0,0,.174,2.736,.27,1.675,'#443f3b',stone);
  q(0,0,.451,2.618,.36,1.521,'#383636',stone);
  q(0,0,.653,2.43,.075,1.39,'#484742',stone);
- for(let j=0;j<17;j++){
-   const part=offset(f,Math.sin(j*.524)*.356,Math.cos(j*.524)*.097,1.91+j*.177);
-   draw(part)(0,0,.74+j*.147,1.027+.14*Math.sin(j),.146,.7,j%2?'#373d39':'#2a3030')
- }
- for(let j=-1;j<=1;j++)for(let i=-6;i<=6;i++)q(i*.125,.763,.456+.092*j,.076,.049,.015,'#c5b99d',bars);
  for(const f of gardenSeats)bench(f,0,0,.048,2.9,true);
  const hydrant=grid(17.39,-113.3),b=draw(hydrant);
  b(0,0,.409,.234,.78,.234,'#a53829',posts);

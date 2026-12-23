@@ -1,3 +1,6 @@
+import {fixtureTint} from './survey-map.js';
+import {counterLine,videoRoom,roomBoxes,frontDoors,shopFronts,parcel,stalls} from './video-rooms.js';
+import {uv,axis} from './north-grid.js';
 import {turnWall,shortRail,washDoors,roomDoor,arcade} from './stand-layout.js';
 import {stand} from './north-grid.js';
 import {inFood,food,fittings,room} from './food-plan.js';
@@ -29,8 +32,25 @@ const passage=[
 ];
 const smallDoor=[arcade.left-.16,-roomDoor.atT-roomDoor.width/2,.26,roomDoor.width,'#75614b'];
 const wedge=turnWall.map(stand.local),rail=[-1,1].map(d=>stand.local(shortRail.at(d*shortRail.len/2,0)));
+const symbols=kind=>roomBoxes[kind].map(([u,v,w,h,t])=>[u-w/2,-v-h/2,w,h,fixtureTint(t)]);
+const fengBoxes=[
+ [128.45,-148.42,counterLine-128.45,21.42,paper,ink],[128.45,-170.1,16.5,21.74,paper,ink],
+ ...symbols('feng'),[counterLine-.52,-142.52,1.31,15.52,'#cd974e'],[143.69,-148.97,22.48,1.27,'#cd974e'],
+ [137.3,-144.49,1.01,5.638,'#63a9b5'],
+ ...frontDoors.map(({u,w})=>[u-w/2,-127.16,w,.44,teal]),[141.125,-170.32,2.55,.49,teal],
+ ...Array.from({length:11},(_,i)=>[165.62+i*(counterLine-166.08)/10,-149+i*.564,1.334,1.257,'#cd974e'])
+];
+const parcelBoxes=[[0,-7.7,25.2,7.7,paper,ink],...symbols('parcel'),...shopFronts.map(x=>[x-.94,-.153,1.87,.263,teal])];
 function localPosition(p,yaw){
  if(!Number.isFinite(yaw))return;
+ const kind=videoRoom(p);
+ if(kind==='feng'){
+   const [u,v]=uv(p);
+   return {kind,x:u,y:-v,angle:yaw+axis,boxes:fengBoxes}
+ }
+ if(kind==='parcel'){
+   const [x,y]=parcel.local(p);return {kind,boxes:parcelBoxes,x,y,angle:yaw+parcel.az}
+ }
  if(inFood(p)){
    const [x,z]=food.local(p);
    return {kind:'food',boxes:foodBoxes,x:-z,y:x,angle:yaw+food.az+Math.PI/2}
@@ -46,11 +66,13 @@ export function miniNorth(ctx,w,h,p,yaw){
  const here=localPosition(p,yaw);
  if(!here)return false;
  const {kind,boxes,x,y,angle}=here,isFood=kind==='food';
- const size=Math.min((w-8)/(isFood?15.7:47),(h-9)/(isFood?13:26));
+ const plan=kind==='parcel'?[26.3,9.1,12.6,3.86]:kind==='feng'?[Math.min(46,w*29/h),29,
+   Math.min(157,Math.max(143,x)),Math.min(156,Math.max(141,-y))]:null;
+ const size=plan?Math.min((w-8)/plan[0],(h-9)/plan[1]):Math.min((w-8)/(isFood?15.7:47),(h-9)/(isFood?13:26));
  const mid=isFood?0:kind==='tier'?Math.max(20,Math.min(85,x)):16.5;
  ctx.fillStyle='#e6f0e6';ctx.fillRect(0,0,w,h);
  ctx.save();ctx.translate(w/2,h/2);ctx.scale(size,size);
- ctx.translate(-mid,isFood?-6.39:kind==='tier'?6.59:12);
+ if(plan)ctx.translate(-plan[2],plan[3]);else ctx.translate(-mid,isFood?-6.39:kind==='tier'?6.59:12);
  for(const [u,v,a,b,color,border] of boxes){
    ctx.fillStyle=color;ctx.fillRect(u,v,a,b);
    if(border){ctx.strokeStyle=border;ctx.lineWidth=.91/size;ctx.strokeRect(u,v,a,b)}
@@ -78,6 +100,23 @@ export function northDiagram(p,yaw){
  const here=localPosition(p,yaw);
  if(!here)return;
  const {kind,boxes}=here;
+ if(kind==='feng'||kind==='parcel'){
+   const meal=kind==='feng',title=meal?'风华餐厅 · 一楼':'菜鸟驿站 · 取件区';
+   let b=boxes.map(r=>shape(r,meal?.164:.068)).join('');
+   if(meal){
+     for(const {n,f} of stalls){
+       const [u,v]=uv(f.center);
+       b+=label(u+(n===1?-2.1:n>7||n===0?2.46:0),-v-(n>=2&&n<=7?2.086:0),n===0?'东坡肉':n===1?'水吧':n+' 号',1.11,'#754418')
+     }
+     for(const [i,{u}] of frontDoors.entries())b+=label(u,-125.43,(i+1)+' 号门',1.23,teal);
+     b+=label(142,-171.9,'3 号帘门 · 蓝棚',1.246,teal)+label(133,-142.42,'饮料柜 →',1.064)+
+       label(153.9,-161.14,'← 小厅',1.667)+label(157.4,-156.55,'主厅 ↓',1.65);
+   }else{
+     b+=label(1.37,1.09,'收银门',.831,teal)+label(11,1.09,'取件门',.831,teal)+label(21.76,1.09,'往顺丰 →',.774)+
+       label(2.73,-2.82,'收银',.515)+label(16.3,-6.83,'包裹架',.768)+label(23.4,-6.91,'大件',.782)
+   }
+   return {title,plan:svg(title,meal?'126 -174 52 51':'-1 -8.75 27 11',b+marker(here,meal?.698:.303))}
+ }
  if(kind==='food'){
    const title='西北美食屋';
    let b=boxes.map(r=>shape(r,.084)).join('');

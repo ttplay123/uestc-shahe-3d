@@ -24,7 +24,7 @@ for(const car of carParks){
  for(const sign of [-1,1])objects.box(f.at(sign*(w/2-.091),-len/2),f.az,.222,len+.062);
  if(booth)objects.box(f.at(...booth),f.az,2.52,2.671);
  if(name==='corner')continue;
- if(name==='garden')objects.box(f.at(x,1.603),f.az,.896,3.023);
+ if(name==='garden')objects.box(f.at(x,1.603),f.az,1.422,3.023);
  else objects.box(f.at(x,.832),f.az,.417,2.064)
 }
 export const garageBlocked=objects.blocked;

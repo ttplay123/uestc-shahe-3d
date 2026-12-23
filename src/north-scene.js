@@ -1,3 +1,15 @@
+import {campusCollege} from './college-scene.js';
+import {residenceGarden} from './residence-garden.js';
+import {rearGarden} from './rear-garden.js';
+import {eastCampus} from './east-campus.js';
+import {districtsScene} from './sector-scene.js';
+import {foodStreet} from './feng-street.js';
+import {standApproach} from './stand-approach.js';
+import {racketStreet} from './racket-scene.js';
+import {swimLane} from './lane-scene.js';
+import {movingDoors,plaques} from './video-kit.js';
+import {fengHall} from './feng-hall.js';
+import {parcelRoom} from './parcel-room.js';
 import {cityBeyond} from './north-context.js';
 import {academics} from './north-academics.js';
 import {landscape} from './north-landscape.js';
@@ -19,8 +31,12 @@ export function buildNorth(source){
  const kit=northKit(source);
  northGround(kit);
  landscape(kit);
- academics(kit);
+ districtsScene(kit);eastCampus(kit);rearGarden(kit);residenceGarden(kit);
+ academics(kit);campusCollege(kit);
  garages(kit);
+ const labels=plaques(kit),gate=swimLane(kit,labels);
+ racketStreet(kit,labels);standApproach(kit,labels);
+ labels.flush();
  gymDetails(kit);
  fieldSurface(kit);
  const turns=fieldGates(kit);
@@ -29,7 +45,9 @@ export function buildNorth(source){
  grandstand(kit);
  badminton(kit);
  mealFronts(kit);
+ const entries=movingDoors(kit);
+ foodStreet(kit);fengHall(kit,entries);parcelRoom(kit,entries);
  eastStreet(kit);
  const slide=cafe(kit),city=cityBeyond(kit),{update,apply}=kit.finish();
- return {update,doors(p,eye){slide(p,eye);turns(p,eye)},apply(night){apply(night);city(night)}}
+ return {update(cam){gate();update(cam)},doors(p,eye){slide(p,eye);turns(p,eye);entries.update(p,eye)},apply(night){gate();apply(night);city(night)}}
 }

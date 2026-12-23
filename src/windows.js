@@ -1,3 +1,7 @@
+import {frontageBays} from './east-campus-plan.js';
+import {sportsWindows,utilityWindows} from './lane-plan.js';
+import {fourthPanes} from './college-plan.js';
+import {portalBay} from './video-districts.js';
 import {customBay} from './academic-plan.js';
 import {data,basis,d2,height,xin} from './places.js';
 import {cornerWall} from './south-layout.js';
@@ -10,18 +14,18 @@ import {xin3Skin,xin3Opening} from './xin3-skin.js';
 
 export function styleFor(b){
  if(b.kind==='roof')return'flat';
- if(b.id==='A44'||b.id==='A33')return'limestone';
+ if(b.id==='A44'||b.id==='A33'||b.id==='A27')return'limestone';
  if(b.kind==='dormitory'||b.kind==='apartments')return'dorm';
  if(b.id==='A51')return'main';
  if(b.id==='A12'||b.id==='A15')return'cafe';
  if(b.id==='A58')return'library';
  if(b.id==='A38')return'gym';
  if(b.id==='A41'||b.id==='A47'||b.id==='B09'||b.id==='A54')return'hall';
- if(['A24','A27','A22'].includes(b.id))return'office';
+ if(['A24','A22'].includes(b.id))return'office';
  return b.kind==='school'?'hall':'sand'
 }
 export const windowPitch=style=>style==='limestone'?3.16:style==='dorm'?3.28:style==='cafe'?4.12:3.85;
-export const omitted=['A48','A53','A56','A60','A63','A65','A61','A55','A23','A49','A50','A57','A40','A42','A45','A46','A12','A16','A21','A31','A38','A32','A34','A36','A37','A43'];
+export const omitted=['A48','A53','A56','A60','A63','A65','A61','A55','A23','A49','A50','A57','A40','A42','A45','A46','A12','A14','A16','A21','A29','A31','A38','A32','A34','A36','A37','A43'];
 export const windows=[];
 const solids=spatialIndex();
 export const windowBlocked=solids.blocked;
@@ -68,7 +72,8 @@ function facade(b,poly,part){
              return Math.abs(v)<.25&&Math.abs(u)<(f===xin.sign?7:f===xin.store||f===xin.tea||f===xin.college||f===xin.home||f===xin.platform?60:b.id==='B05'?14:5)
            }))continue
          }
-         if(cornerWall(b.id,center)||customBay(b.id,center)&&(b.id!=='A44'||i===0))continue;
+         if(b.id==='A33'&&i===0&&fourthPanes.some(({f,w})=>{const [x,z]=f.local(center);return Math.abs(x)<w*.5+1.043&&Math.abs(z)<.551}))continue;
+         if(portalBay(b.id,center,i)||cornerWall(b.id,center)||customBay(b.id,center)&&(b.id!=='A44'||i===0))continue;
          windows.push({id:b.id,center,az,w,h,y,style,ground:i===0});
          if(i===0)solids.box(point(s,.144),az,w+.14,.29)
        }
@@ -84,7 +89,21 @@ for(const [index,part,polys] of data.solid){
    else facade(b,poly,part)
  }
 }
+for(const [frames,w,h,y] of [[sportsWindows,1.777,1.429,1.818],[utilityWindows,1.284,.891,2.361]]){
+ for(const f of frames){
+   windows.push({id:'S04',center:f.center,az:f.az,w,h,y,style:'sand',ground:true});
+   solids.box(f.at(0,.144),f.az,w+.14,.29)
+ }
+}
+for(const {f,w} of fourthPanes){
+ windows.push({id:'A33',center:f.center,az:f.az,w,h:1.962,y:2.019,style:'limestone',ground:true});
+ solids.box(f.at(0,.144),f.az,w+.14,.29)
+}
 for(const {id,face,x,y,w,h} of courtWindows){
  windows.push({id,center:face.at(x,0),az:face.az,w,h,y,style:'court',ground:true});
  solids.box(face.at(x,.144),face.az,w+.221,.29)
+}
+for(const {id,f,x,y,w,h,ground} of frontageBays){
+ windows.push({id,center:f.at(x,0),az:f.az,w,h,y,style:'sand',ground});
+ if(ground)solids.box(f.at(x,.144),f.az,w+.14,.29)
 }

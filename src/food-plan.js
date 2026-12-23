@@ -69,25 +69,18 @@ export function foodCeiling(p){
 // at the supported landing and ends against the upper facade.
 export const turnStair=grid(101.335,151.14,Math.PI/2);
 export const escalator=grid(126.93,138.68);
-export const fengDoor=grid(155,127.02,-.011);
-export const serviceSide=grid(128.4,150.395,-1.55001);
-export const serviceAnnex=grid(141.23,184.38,-Math.PI/2);
-export const serviceBridge=grid(141.39,173.47,Math.PI);
-const rearWall=spatialIndex(6);
-rearWall.box(serviceAnnex.center,serviceAnnex.az,8.26,8.41);
-rearWall.box(serviceSide.at(-8.24,1.1),serviceSide.az,12.48,2.27);
-rearWall.box(serviceSide.at(-16.16,.61),serviceSide.az,3.36,1.286);
-rearWall.box(serviceSide.at(-17.59,1.26),serviceSide.az,.188,1.78);
+export const fengDoor=grid(169,127);
+export const serviceSide=grid(128.45,150.395,-Math.PI/2);
+export const serviceBridge=grid(142.4,170.1,Math.PI);
 export function atFengDoor(p){
  const [x,z]=fengDoor.local(p);
- return z>=0&&z<=2.13&&Math.abs(x)<8.85+Math.max(0,Math.floor((z-.86)/.42)+1)*.68
+ return z>=0&&z<=2.25&&(Math.abs(x)<4.32||Math.abs(x+28.15)<3.57)
 }
 export const foodStairs=[
  {f:turnStair,width:2.61,a:2.06,b:7.67,end:10.2,steps:14,rise:2.36},
  {f:escalator,width:1.58,a:1.93,b:11.78,end:13.7,steps:28,rise:4.72}
 ];
 export function foodStairSpace(p,r){
- if(rearWall.blocked(p,r))return false;
  for(const {f,width:w,a,end} of foodStairs){
   const [x,z]=f.local(p);
   if(Math.abs(x)>w+.145+r||z<-.096||z>end+.142+r)continue;
@@ -99,10 +92,7 @@ export function foodStairSpace(p,r){
  }
 }
 export function foodStairLevel(p,steps=false){
- if(atFengDoor(p)){
-   const v=limit((2.12-fengDoor.local(p)[1])/1.26);
-   return .396*(steps?Math.ceil(v*3)/3:v)
- }
+
  for(const {f,width,a,b,end,steps:n,rise} of foodStairs){
   const [x,z]=f.local(p);
   if(Math.abs(x)>width||z<0||z>end)continue;

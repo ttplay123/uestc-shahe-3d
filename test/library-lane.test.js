@@ -55,11 +55,11 @@ test('The campus gift shop occupies its own A17 frontage by the Xinjiang counter
  for(const term of ['文创','文创店','校园文创店'])assert.equal(match(term)[0].id,'L12');
  assert.equal(match('校园超市')[0].id,'A17');
  assert.equal(shop.facade,'A17');
- assert.ok(d2(places.A14.label,shop.center)<25);
+ assert.ok(d2(places.A14.label,shop.center)>30&&d2(places.A14.label,shop.center)<36);
  assert.ok(canWalk(standing.L12.pos)&&canWalk(places.L12.entry));
  assert.ok(!canWalk(shop.center)&&!canWalk(shop.center,true));
  const at=basis(shop.center,shop.az);
- for(let k=-4.6;k<=4.6;k+=.25)assert.ok(!canWalk(at(k,.44)));
+ for(let k=-shop.width/2;k<=shop.width/2;k+=.25)assert.ok(!canWalk(at(k,.44)));
  for(const [a,b] of [['A14','L12'],['A17','L12'],['L12','A14']]){
     const r=routeFrom(a,b);
     assert.equal(r.points.at(-1),places[b].entry);

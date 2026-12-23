@@ -1,3 +1,5 @@
+import {mappedSurvey} from './survey-map.js';
+import {deliveryWing,frontDoors,parcel,shopFronts,cardWindow,cardSteps} from './video-rooms.js';
 import {data} from './places.js';
 import {st,gates,frame,courtFrame} from './north-grid.js';
 import {northSurfaces} from './north-surface-plan.js';
@@ -7,16 +9,16 @@ import {carParks} from './garage-layout.js';
 import {sections,run,aisle,top,flights,walkPads} from './stand-plan.js';
 import {gymFlights,sideReaders,smallDoor,rearGym} from './gym-plan.js';
 import {sideGate} from './west-layout.js';
-import {food,fittings,foodStairs,room,turnStair,serviceAnnex,serviceBridge,fengDoor} from './food-plan.js';
+import {food,fittings,foodStairs,room,turnStair,serviceBridge,fengDoor} from './food-plan.js';
 import {east,printShop as print} from './east-plan.js';
 import {northFences} from './north-land-plan.js';
 import {hallDoors,standRing,turnWall,shortRail,arcade,washDoors,roomDoor} from './stand-layout.js';
-import {third,software,gymPorch} from './academic-plan.js';
+import {third,gymPorch} from './academic-plan.js';
 
 // The old survey treats roofs above paths as closed buildings. Draw the
 // actual ramps, access lanes and grandstand instead of the roof outlines.
-export const replacedFootprints=new Set(['A16','A23','A31','A32','A34','A36','A37','A40','A42','A43','A45','A46']);
-const tones={asphalt:'#cdd2cd',slabs:'#efede1',plaza:'#f1eada',garden:'#e4bba2',
+export const replacedFootprints=new Set(['A16','A23','A29','A31','A32','A34','A36','A37','A40','A42','A43','A45','A46']);
+const tones={asphalt:'#cdd2cd',slabs:'#efede1',plaza:'#f1eada',garden:'#e2d1a9',inlay:'#c7cbcb',
  soil:'#ab987d',beds:'#88a975',brick:'#dbb29e',concrete:'#dedbcf',grass:'#b4cca1'};
 const fieldSet=data.grounds.filter(([kind])=>['basketball','tennis','padel','swimming_pool'].includes(kind));
 const rect=(at,x,z,X,Z)=>[at(x,z),at(X,z),at(X,Z),at(x,Z)];
@@ -165,13 +167,21 @@ export function mapFeatures(polygon,s,small,id){
    stairs(f.at,dir*base,edge-width,dir*top,edge,true,10);
    polygon([rect(f.at,dir*top,.6,dir*end,edge)],'#d6c5a4',rail,.62/s)
  }
- polygon([rect(serviceAnnex.at,-4.13,-4.205,4.13,4.205)],'#c7b790',rail,.61/s);
- polygon([rect(print.at,-print.width/2,print.depth/2,print.width/2,print.lip)],'#d4bda1',rail,.46/s);
+ polygon([rect(deliveryWing.at,-13.94,-4.35,13.94,4.35)],'#c7b790',rail,.61/s);
+ polygon([rect(print.at,print.door-print.half,print.depth/2,print.door+print.half,print.lip)],'#d4bda1',rail,.46/s);
  stairs(print.at,print.door-print.half,print.lip,print.door+print.half,print.toe,false,print.steps);
  for(const d of [-1,1]){
    polygon([rect(east.at,d*3.86,-1.86,d*9.03,2.92)],id==='G02'?active:'#4076a0',chalk,.66/s)
  }
- stairs(fengDoor.at,-8.85,.4,8.85,2.11,false,3);
+ for(const {u,w} of frontDoors)stairs(fengDoor.at,u-169-w/2,.07,u-169+w/2,2.25,false,3);
+ polygon([rect(parcel.at,25.2,-6.5,35.2,0)],'#c6c4ba',rail,.65/s);
+ polygon([rect(parcel.at,-10,-6.5,0,0)],'#bccbd1',rail,.65/s);
+ if(s>1.5){
+   const {x,width:w,landing:l,depth:d,steps:n}=cardSteps;
+   polygon([rect(cardWindow.at,-6.7,0,6.7,l)],'#d7c4ab',rail,.53/s);
+   stairs(cardWindow.at,x-w/2,l,x+w/2,l+d,false,n);
+   polygon([[cardWindow.at(-5.21,.71),cardWindow.at(.52,.71)]],null,'#41756c',1.63/s)
+ }
  if(s>2)polygon([rect(serviceBridge.at,-1.31,0,1.31,6.89)],'#99bcc2','#338297',.62/s);
  for(const {f,width:w,a,b,end} of foodStairs){
    const tint=f===turnStair?'#e3b94e':'#477c9e';
@@ -185,6 +195,10 @@ export function mapFeatures(polygon,s,small,id){
    const t=z+forward*(.18+.7/s);
    polygon([[at(x-d*.66,t+d*forward),at(x+d*.66,t+d*forward),at(x,t)]],active,chalk,.81/s)
  };
+ if(!small)mappedSurvey(polygon,s,id,stairs,opening);
+ for(const {u,w} of frontDoors)opening(fengDoor.at,u-169,0,w/2);
+ opening(serviceBridge.at,0,0,1.27);
+ for(const x of shopFronts)opening(parcel.at,x,0,.91);
  opening(print.at,print.door,print.depth/2,1.09);
  for(const d of [-1,1])opening(east.at,d*east.walk,1.76,.89);
  for(const g of Object.values(gates))opening(g.at,0,0,g.half,-1);
@@ -193,7 +207,6 @@ export function mapFeatures(polygon,s,small,id){
    for(const f of hallDoors)opening(f.at,0,.08,f.width/2);
    opening(gymPorch.at,0,1.35,2.77);
    opening(rearGym.at,smallDoor,1.33,1.61);
-   opening(software.at,0,1.23,3.11);
    opening(third.at,0,.24,3.08);
    for(const x of sideReaders)polygon([rect(sideGate.at,x-.14,-.832,x+.14,.832)],'#2d4357')
  }

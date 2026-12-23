@@ -60,9 +60,9 @@ function keep([x,y]){
  // Replant the playing area, both sides of the stand and the garden
  // according to the images instead of leaving random trunks on paving.
  const [gx,gz]=gymFace.local([x,y]);
- return !(u>13&&u<18&&v>21&&v<41||u>19&&u<26.85&&v> -100&&v< -81||
+ return !(u> -18.4&&u<18&&v> -11&&v<17.4||u> -20&&u<53&&v>=216&&v<275||u>-106&&u<28&&v>298&&v<365||u> -72.86&&u<178&&v>-191.51&&v< -100.09||u>178&&v> -226&&v<82||u>264&&v< -196||u>13&&u<18&&v>21&&v<41||u>19&&u<26.85&&v> -100&&v< -81||
    v> -35.96&&v< -24.93&&u>-205&&u<121||u>128&&v>204.31&&v<212.19||
-   v>244&&v<259&&u> -31&&u< -8||Math.abs(gx)<36.13&&gz<12.52&&gz> -60.86||u> -244&&u<18&&v>47&&v<255||u> -184&&u< -78&&v> -17&&v<=47||
+   v>244&&v<319&&u> -194&&u< -8||Math.abs(gx)<36.13&&gz<12.52&&gz> -60.86||u> -244&&u<18&&v>47&&v<255||u> -184&&u< -78&&v> -17&&v<=47||
    u>=-20&&u<55&&v>181&&v<250||u>98&&u<132&&v>122&&v<204)
 }
 // Preserve the gap in the canopies over the bend beyond the east gate.

@@ -1,3 +1,6 @@
+import {linkAxis,fieldDoor,institute,fourthFace} from './college-plan.js';
+import {districtLevel,districtCeiling} from './video-districts.js';
+import {videoRoom,parcel,feng,roomFloor,roomCeiling} from './video-rooms.js';
 import {academicLevel} from './academic-plan.js';
 import {gymHeight,gymCeiling} from './gym-plan.js';
 import {food,foodLevel,inFood,foodStairLevel,foodCeiling,escalator} from './food-plan.js';
@@ -74,7 +77,7 @@ export function roomToRun(p,yaw){
 export function footLevel(p){
  const inside=standHeight(p,true)??dormHeight(p,true)??(fieldHeight(p)||undefined);
  if(inside!==undefined)return inside;
- const exterior=gymHeight(p,true)||printLevel(p,true)||academicLevel(p,false)||foodLevel(p,true)||foodStairLevel(p,true)||wanHeight(p,true);
+ const exterior=roomFloor(p,true)||districtLevel(p,true)||gymHeight(p,true)||printLevel(p,true)||academicLevel(p,false)||foodLevel(p,true)||foodStairLevel(p,true)||wanHeight(p,true);
  if(exterior)return exterior;
  const [x,v]=localStair(p);
  if(Math.abs(x)<stair.width/2&&v>=0&&v<=stair.foot){
@@ -91,7 +94,7 @@ export function footLevel(p){
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
  return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||southLevel(p,true)||entryLevel(porch)||walkHeight(p))
 }
-export const groundLevel=p=>standHeight(p)??dormHeight(p)??(fieldHeight(p)||gymHeight(p)||printLevel(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
+export const groundLevel=p=>standHeight(p)??dormHeight(p)??(fieldHeight(p)||roomFloor(p)||districtLevel(p)||gymHeight(p)||printLevel(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
 const nextSurface=(p,h)=>standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h);
 
 // In an aisle the opposite wall can be just a few centimetres away.
@@ -101,6 +104,8 @@ const nextSurface=(p,h)=>standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h)
 export function indoorAxis(p){
  if(insideDorm(p))return xin.home.az;
  if(p[0]<-297&&p[0]>-351&&insideMarket(...xin.store.local(p)))return xin.store.az;
+ const hall=videoRoom(p);
+ if(hall)return hall==='parcel'?parcel.az:feng.az;
  if(inFood(p))return food.az;
  if(inHall(p))return rear.az;
  if(inGui(p))return gui.axis
@@ -204,7 +209,13 @@ const roofs=data.buildings.filter(b=>b.kind==='roof'&&!['A55','A48','A65','A53',
  bounds:b.rings.map(r=>r[0]),limit:height(b)-.68
 }));
 export function cameraCeiling(p){
- const cap3=gymCeiling(p)??foodCeiling(p)??standCeiling(p)??dormCeiling(p);
+ if(p[0]> -81&&p[0]<15&&p[1]> -48&&p[1]<58){
+   const [s,t]=linkAxis.local(p);if(Math.abs(s)<4.899&&Math.abs(t)<2.451)return 3.241;
+   const [u,v]=institute.local(p);if(Math.abs(u)<7.77&&v>0&&v<6.681)return 3.768;
+   const [a,b]=fieldDoor.local(p);if(Math.abs(a)<6.85&&b>0&&b<4.609)return 4.079;
+   const [x,z]=fourthFace.local(p);if(Math.abs(x)<19.23&&z>0&&z<3.135)return 3.254
+ }
+ const cap3=roomCeiling(p)??districtCeiling(p)??gymCeiling(p)??foodCeiling(p)??standCeiling(p)??dormCeiling(p);
  if(cap3!==undefined)return cap3;
  const [ex,ez]=escalator.local(p);
  if(Math.abs(ex)<1.76&&ez>0&&ez<13.76)return foodStairLevel(p)+2.29;
@@ -266,7 +277,7 @@ export function followCamera(position,theta,pitch,extension=reach,stance,previou
  const liftBody=(stance?.lift||0)-(stance?.drop||0);
  const eye=level+1.29+liftBody*.74;
  const dorm=insideDorm(position),stairs=dorm?stairWeight(position):0;
- const entry=dormApproach(position),shop=inFood(position)?1:marketApproach(position);
+ const entry=dormApproach(position),shop=inFood(position)||videoRoom(position)?1:marketApproach(position);
  const terrace=position[2]===standLayer||inArcade(position);
  const inside=Math.max(entry,shop,terrace?.68:0);
  if(terrace)desired=3.06;

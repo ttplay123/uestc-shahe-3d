@@ -1,3 +1,4 @@
+import {deliveryWing as serviceAnnex} from '../src/video-rooms.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import clip from 'polygon-clipping';
@@ -15,7 +16,7 @@ import {balustrades,standLayer,standInfo,aisle,run,front,rear} from '../src/stan
 import {gymFlights,rearGym,sideLanes,smallDoor,gymRise,gymApproach} from '../src/gym-plan.js';
 import {sideGate,gymFace} from '../src/west-layout.js';
 import {east,printShop} from '../src/east-plan.js';
-import {food,turnStair,escalator,longTables,booths,room,fengDoor,serviceAnnex,serviceSide} from '../src/food-plan.js';
+import {food,turnStair,escalator,longTables,booths,room,fengDoor,serviceSide} from '../src/food-plan.js';
 import {wanPoint} from '../src/activity.js';
 import {carParks} from '../src/garage-layout.js';
 import {northSurfaces} from '../src/north-surface-plan.js';
@@ -199,7 +200,7 @@ test('The white fence meets the rear flight beyond its first landing. The road c
  }
 });
 
-test('Both east sidewalks lead to the readers. The four print shop treads face the canteen',()=>{
+test('Both east sidewalks lead to the readers. The recessed print shop faces the canteen across a level forecourt',()=>{
  assert.equal(places.G02.name,'东门');
  for(const sign of [-1,1]){
    const lane=z=>east.at(sign*east.walk,z);
@@ -209,15 +210,15 @@ test('Both east sidewalks lead to the readers. The four print shop treads face t
    assert.equal(canWalk(east.at(sign*1.75,.92)),false)
  }
  const {at,door,rise,toe,lip,steps}=printShop;
- const front=at(door,6.94),low=at(door,toe);
- walkBoth([site(121.44,196.98),site(126.12,196.98),low,front]);
- assert.equal(steps,4);
+ const front=at(door,lip),low=at(door,toe);
+ walkBoth([site(121.44,196.98),site(126.12,196.98),site(135.25,196.98),places.L10.entry,low,front]);
+ assert.equal(steps,1);
  assert.ok(Math.abs(groundLevel(front)-rise)<1e-8&&groundLevel(low)<.001);
  for(let i=0;i<=steps;i++){
    const p=at(door,toe+(lip-toe)*i/steps);
    assert.ok(Math.abs(groundLevel(p)-i*rise/steps)<1e-6)
  }
- assert.ok(d2(front,places.L10.entry)<.01);
+ assert.ok(d2(at(door,7.25),places.L10.entry)<.01);
  assert.ok(d2(low,places.L09.entry)<d2(front,places.L09.entry));
  for(const part of routeFrom('L09','G02').segments)checkEdge(part.from,part.to,true)
 });
@@ -496,15 +497,17 @@ test('Clipped planting strips leave the shop crossing, service bridge and garage
  }
  assert.ok(bus[1]<-228.47&&surfaceAt(at(...bus),'asphalt'));
  assert.equal(canWalk(serviceAnnex.center),false);
- assert.equal(canWalk(serviceSide.at(-9.6,1.15)),false);
- walkBoth([site(121.56,176.61),site(145,176.61)]);
+ assert.equal(canWalk(serviceSide.at(-9.6,0)),false);
+ assert.equal(canWalk(serviceSide.at(-9.6,1.15)),true);
+ walkBoth([site(121.56,173.83),site(145,173.83)]);
  for(const a of ['L09','G02']){
    const trip=routeFrom(a,'L10');
    for(const edge of trip.segments)checkEdge(edge.from,edge.to,true)
  }
  const p=fengDoor.at(0,1);
  walkBoth([fengDoor.at(0,8),p]);
- assert.equal(approachingDoor(p,-fengDoor.az,groundLevel(p))?.name,'风华餐厅');
+ assert.equal(approachingDoor(p,-fengDoor.az,groundLevel(p)),undefined);
+ walkBoth([p,fengDoor.at(0,-7.89)]);
  assert.ok(groundLevel(p)>.31&&groundLevel(p)<.4)
 });
 

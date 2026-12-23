@@ -1,3 +1,5 @@
+import {surveyLocation} from './survey-location.js';
+import {videoRoom,parcel,pf} from './video-rooms.js';
 import * as T from 'three';
 import {frameOverview} from './overview.js';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
@@ -34,6 +36,7 @@ import {student,readStudent} from './student.js';
 import {panelLabel,inMotion} from './xin3-panels.js';
 import {posture,outerSprint,actionKey,moveKeys} from './posture.js';
 import {bicycleScene} from './bicycle-view.js';
+import {pu,setLaneLight,settleGate,gateNotice} from './swim-lane.js';
 import {mountBike,cycleAt,pedalStep,dismountBike,brakeToRest,canRide} from './cycling.js';
 import {parking,fleetColors} from './bike-parking.js';
 import {walkKeys} from './walk-keys.js';
@@ -125,13 +128,30 @@ spots.B16=[[...xin.club.at(-3.94,-10.21),2.15],[...xin.club.at(.97,-18.97),2.87]
 // Keep the eye within the lane. Moving backwards to fit a footprint
 // would put it in a canopy, behind the shop, or inside the opposite building.
 const streetViews={
+ A01:[[-29.42,353.52,2.7],[-29.52,364.43,3.241],14.4,7.43],
+ A02:[[-67.99,354.73,2.7],[-68.12,365.64,3.241],14.4,7.43],
+ A03:[[-3.59,325.21,2.7],[-3.77,336.12,3.241],14.4,7.43],
+ A04:[[-96.87,343.52,2.7],[-85.96,343.624,2.123],14.77,7.69],
+ A05:[[-110.62,355.73,1.934],[-117.52,359.53,2.637],10.22,6.61],
+ S03:[[...pu(-10,-33),8],[...pu(-35,-26),1.1],34.32,17.5],
+ S04:[[...pu(62,-9.9),10.74],[...pu(41,-25),1.23],32.78,18.62],
+ A35:[[82.04,-96.53,2.74],[78.72,-84.62,3.664],18.39,9.83],
+ A41:[[250.96,-144.37,3.39],[268.73,-141.39,4.76],28.6,13.8],
+ A22:[[223.64,-15.58,3.25],[224.59,2.41,5.28],21.56,11.94],
+ A26:[[292.89,-96.2,2.93],[300,-82.96,4.09],22.41,10.2],
+ A28:[[201.35,-95.08,2.53],[205.4,-82.12,2.58],22.17,8.48],
+ A19:[[296.7,-8.38,3.17],[294.46,6.26,4.18],21.7,11.3],
  L09:[[122.38,167,1.91],[115.8,167,2.67],11.8,6.03],
- L10:[[121.92,198.22,2.24],[136.8,196.39,2.65],13.63,5.42],
+ L10:[[133.74,195.21,2.23],[140.45,195.51,2.327],7.82,5.61],
+ L01:[[...uv(pf(14.95,-6.63)),2.738],[...uv(pf(11,0)),1.741],12,5.27],
+ A14:[[186.19,114.77,2.257],[194,117.51,2.047],11.9,4.42],
+ L12:[[190.8,85.53,2.416],[198.5,84.35,2.13],8.29,4.7],
+ A17:[[188.1,92.58,2.057],[198.5,95.56,2.856],16.89,6.27],
  L13:[[180,104.55,3.16],[180.85,119.4,3.54],24.55,11.88],
- A12:[[135.12,108.48,2.87],[152,127,4.82],38.5,13.5],
- A27:[[54,20,23.14],[11.53,36.61,25],35.5,55],
+ A12:[[159.45,106.62,2.982],[157.81,127,4.2],40.44,13.5],
+ A27:[[-7.92,60.668,2.931],[-9.132,45.308,4.871],22.96,12.718],
  A44:[[16.62,-98.67,4.08],[23.09,-81.3,5.25],24.86,15.66],
- A33:[[-73.23,-31.51,2.39],[-51.4,-14.31,4.16],32,13.44],
+ A33:[[-60.5,-27.87,2.51],[-53.36,-14.36,4.262],23.62,11.36],
  A21:[[...uv(st(23.7,34.7)),3.36],[...uv(st(47,33.6)),3.75],39,20],
  A23:[[...uv(st(41,-50)),9.81],[...uv(st(50,7.7)),6.86],91,34]
 };
@@ -249,7 +269,7 @@ export async function makeCamera(ui){
  // this browser falls back to the plan while the file is in flight.
  const actor=readStudent().catch(error=>{console.warn('人物载入失败',error);return null});
  try{engine=await world(canvas,isLow,maps,camera,ui.loading)}
- catch(e){console.warn('二维渲染回退',e.message);plan=true;ui.noGL()}
+ catch(e){console.warn('二维渲染回退',e);plan=true;ui.noGL()}
  if(!engine)await Promise.allSettled(maps.map(image=>image.decode()));
  else await ui.loading?.('正在准备漫游角色');
  const enhance=details(maps,engine?.textures,dirty);
@@ -824,6 +844,9 @@ export async function makeCamera(ui){
    dirty()
  }
  function placeAt(p){
+   const filmed=videoRoom(p);
+   if(filmed==='feng')return '风华餐厅 · 一楼';
+   if(filmed==='parcel')return '菜鸟驿站 · 取件区';
    if(inFood(p))return '西北美食屋';
    if(atFengDoor(p))return '风华餐厅 · 正门';
    if(foodStairLevel(p))return Math.abs(escalator.local(p)[0])<2?'风华餐厅 · 蓝棚扶梯':'西北美食屋旁 · 折返梯';
@@ -845,6 +868,7 @@ export async function makeCamera(ui){
      return v>219?'西操场 · 健身区':'西操场 · 田径场'
    }
    if(onPitch(p))return '五人制足球场';
+   const surveyed=surveyLocation(p);if(surveyed)return surveyed;
    const dorm=dormLocation(p);if(dorm)return dorm;
    if(p[2]===pavementLayer)return '天桥下人行道';
    if(p[0]<-295){
@@ -973,8 +997,9 @@ export async function makeCamera(ui){
    if(pedalStep(bike,dt,{throttle:Math.max(forward,0),fast:sprint(),steering:turn+joy[0],
      brake:brakes.size>0||keys.braking||forward<-.11,looking:fingers.size>0}))dirty();
    theta=bike.yaw+bike.look;position=bike.point;
-   if(bike.message!==bikeNotice.message){
-     bikeNotice.message=bike.message;ui.doorNotice(bike.message?{...bikeNotice}:null,false)
+   const message=gateNotice(position)?.message||bike.message;
+   if(message!==bikeNotice.message){
+     bikeNotice.message=message;ui.doorNotice(message?{...bikeNotice}:null,false)
    }
    if(bike.done){
      actorYaw=bike.yaw;bike=null;running=walkingPace;releaseInputs();
@@ -982,6 +1007,7 @@ export async function makeCamera(ui){
    }
  }
  function move(dt,time=performance.now()){
+   if(settleGate(position))dirty();
    const previous=position;
    if(bike){
      ride(dt,time);
@@ -1026,7 +1052,7 @@ export async function makeCamera(ui){
    position=control.point;theta=control.yaw;
    if(animateDorm(dt,position))dirty();
    const closed=insideDorm(position)?dormNotice(position,control.heading):
-     (groundLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
+     gateNotice(position)??(groundLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    // Re-arm only after clearing the reader. A short shuffle after
@@ -1114,7 +1140,7 @@ export async function makeCamera(ui){
  }
  function leave(){
    if(active==='tour'){active='';controls.enabled=!plan;dirty();return}
-   active='';resetWalk();controls.enabled=!plan;autowalk=null;engine?.overlay(true);engine?.doorway(null);avatar?.hide();setLens();
+   active='';settleGate(null);resetWalk();controls.enabled=!plan;autowalk=null;engine?.overlay(true);engine?.doorway(null);avatar?.hide();setLens();
    if(before){setOrbit(before.pos,before.target);before=null}dirty()
  }
  function restart(){
@@ -1309,7 +1335,7 @@ export async function makeCamera(ui){
    }
    return false
  }
- function clock(n){clockMode=n;engine?.setTime(n);dirty()}
+ function clock(n){clockMode=n;setLaneLight(n,active==='walk'?position:null);engine?.setTime(n);dirty()}
  function pins(n){showPins=n;dirty()}
  // Three restores its renderer, but an idle view has no animation loop to
  // draw the first frame. Restore light probes, shadow maps and that frame here.

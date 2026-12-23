@@ -24,12 +24,15 @@ test('the packed map retains the height of each walkable lawn, including the for
  assert.deepEqual(unpackLawn(packed),atlas);
  for(const [p,h] of [
    [st(42,56),42],[st(51,56.4),42],[st(52,57.25),42],[st(67,63.2),42],
-   [site(-38,16),42],[site(-127,46),42],[main(50,44),36],[xin.reform.at(1,8),128],[[285,46],255]
+   [site(-127,45),42],[site(-127,46),42],[main(50,44),36],[xin.reform.at(1,8),128],[[285,46],42]
  ]){
    assert.ok(canWalk(p),String(p));
    assert.equal(at(p),h,String(p));
    assert.equal(blade(p),h===255?0:h*.001,String(p))
  }
+ // At the fourth hall the old patch is now an edged planting bed.
+ assert.equal(canWalk(site(-38,16)),false);
+ assert.equal(at(site(-38,16)),0);
  for(let s=45;s<72;s+=.25){
    const p=st(s,56.42);
    assert.ok(canWalk(p));

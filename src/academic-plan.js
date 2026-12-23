@@ -1,25 +1,22 @@
-import {site,span,grid,offset} from './north-grid.js';
+import {fieldDoor,softwareEnd,fourthFace} from './college-plan.js';
+import {site,grid,offset} from './north-grid.js';
 import {spatialIndex} from './solids.js';
 import {gymSides} from './gym-plan.js';
 
 // Retain the survey polygons. Only their street faces have a measured
 // direction and a photographic reference for the projecting details.
 export const third=grid(23.09,-81.30,-.00223);
-export const fourth=span(site(-62.94,-14.48),site(-25.92,-14.11));
-export const software=span(site(11.49,25.89),site(11.58,44.86));
+export const fourth=fourthFace;
+export const software=fieldDoor;
 export const gymPorch=offset(gymSides[1],-9.18,0);
 export const gardenArt=grid(11.31,-119.41,-.31);
 export const gardenSeats=[grid(-47.2,-114.13,-Math.PI/2),grid(-47.2,-107.84,-Math.PI/2),
  grid(24.47,-124.92),grid(35.87,-125.5),grid(46.35,-125.55)];
 export const AC=spatialIndex(9);
 for(const s of [-1,1]){
- AC.box(third.at(s*3.58,1.66),third.az,.42,3.4);
- AC.box(software.at(s*4.09,4.13),software.az,.663,.677)
+ AC.box(third.at(s*3.58,1.66),third.az,.42,3.4)
 }
 AC.box(third.at(0,.133),third.az,7.04,.266);
-AC.box(software.at(0,.6),software.az,18.98,1.189);
-AC.box(fourth.at(0,1.374),fourth.az,fourth.len-.13,2.91);
-AC.box(fourth.at(0,3.29),fourth.az,fourth.len-1.08,.98);
 AC.box(gymPorch.at(0,.986),gymPorch.az,6.01,.55);
 AC.box(gymPorch.at(9.31,1.974),gymPorch.az,10.51,1.86);
 AC.box(gardenArt.center,gardenArt.az,2.72,1.66);
@@ -41,7 +38,7 @@ export function customBay(id,pt){
    return Math.abs(x)<fourth.len*.5&&Math.abs(z)<.23
  }
  if(id==='A27'){
-   const [x,z]=software.local(pt);
+   const [x,z]=softwareEnd.local(pt);
    return Math.abs(x)<9.56&&Math.abs(z)<.3
  }
  return false

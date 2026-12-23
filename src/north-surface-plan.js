@@ -1,3 +1,6 @@
+import {innerPaths} from './garden-plan.js';
+import {districts} from './video-districts.js';
+import {pf} from './video-rooms.js';
 // Compiled once to non-overlapping metre-scale polygons. All changes of
 // material, including the ramps below ground, terminate at a shared edge.
 import clip from 'polygon-clipping';
@@ -85,9 +88,8 @@ slabs.push(rect(46.62,-94.46,62.48,-32.56),rect(37.22,-89.28,46.72,-86.79),rect(
 asphalt.push(rect(18.17,-97.51,28.12,-84.85));
 slabs.push(rect(15.24,-93.41,28.03,-80.82),rect(11.37,27.09,21.84,42.1),
  rect(16.27,22.84,21.03,47.34),rect(12.71,15.07,16.86,28.92));
-asphalt.push(rect(-72.82,-121.57,-47.9,-99.24));
-plazaTiles.push(disc(site(54.93,-133.06),8.69,36),rect(50.97,-181.66,58.91,-99.69),
- rect(-21.32,-136.2,132.81,-129.77));
+// The grove west of the lawns is paved in flags, with an open well at each trunk.
+plazaTiles.push(disc(site(54.93,-133.06),8.69,36),rect(50.97,-181.66,58.91,-99.69));
 grass.push(rect(-73.86,-148.7,141.8,-86),rect(-77,-93.21,166.49,-32),
  rect(-78.68,-30.47,24.58,61.84),rect(25.9,-29.9,172,93.39));
 path(37.38,-137.93,39.1,-20.94);
@@ -130,15 +132,18 @@ plazaTiles.push(rect(97.41,102.97,119.34,134.31),rect(122.9,104.5,194.1,128.21),
 grass.push(rect(24,98,113,206),rect(126.41,171.19,191.28,204.48),uvRing([[112.05,219.92],[148.86,219.92],[148.86,239.78],
  [133.05,249.8],[112.05,249.8]]));
 // Loading lane below the high bridge between kitchen and annex.
-asphalt.push(rect(124.5,150.16,126.14,173.49),rect(124.24,173.46,171.06,177.59),
- rect(124.61,177.33,148.31,180.18));
+asphalt.push(rect(124.27,150.16,126.14,173.46),rect(124.24,171.89,169.11,175.27));
+slabs.push(rect(125.01,165.15,169.11,184.35),rect(129.51,178.08,150.28,202.21),
+ rect(187.66,78.77,208.99,112.63),rect(191.32,109.4,206.61,127.7));
+const parcelApron=[pf(-10.31,-1.56),pf(35.39,-1.56),pf(35.39,6.59),pf(-10.31,6.59)];
+slabs.push(parcelApron);
+ribbon(brick,uvRing([[24.84,247.9],[24.84,277.15],[22.56,282.8],[19.75,287.17],[9.01,304.25],[3.41,315.81],[-1.34,322.74],[-4.11,324.68]]),4.18);
 // The diagonal branch is a filled fork, all the way up to the right
 // hand lane. Keep the road continuous across the former triangular island.
 asphalt.push(uvRing([[18.69,174.05],[26.77,175.18],[28.44,204.86],[37.86,208.09],
  [19.3,212.04],[1,212.16],[-6.87,207.2],[-13.95,201.96],[-10.09,196.02],
  [-5.4,194.38],[.36,201.51],[3.03,200.02],[16.6,182.48]]));
 ribbon(asphalt,uvRing([[20.34,179.05],[12.41,194.38],[1.32,208.38]]),7.61);
-ribbon(asphalt,uvRing([[4.2,207.79],[-2.41,214.75],[-16,240.7],[-24,256.14]]),6.53);
 gardenTiles.push(garden);
 slabs.push(rect(39.55,207,50.89,253.1),rect(5.34,210.57,46.31,216.82),
  rect(16.9,234.09,44.88,242.87),uvRing([[.18,218.24],[2.41,209.04],[13.28,210.78],[9.19,220.19]]));
@@ -192,6 +197,13 @@ grass.push(ring(wallHedge.at,-wallHedge.len/2-1,-1.03,wallHedge.len/2+1,1.03),re
  const verge=ring(st,21,40,100,91);
  for(const [strip] of clip.intersection([verge],data.campus[0]))grass.push(strip);
 
+const byKind={asphalt,slabs,plazaTiles,brick,grass,concrete,gardenTiles};
+for(const d of districts){
+ asphalt.push(...d.roads);slabs.push(...d.slabs);plazaTiles.push(...d.tile);
+ brick.push(...d.brick);grass.push(...d.grass);concrete.push(...d.concrete);
+ for(const {kind,w,points} of d.walks)ribbon(byKind[kind],points,w)
+}
+
 // Align all earlier sections to their exact outlines, never to an
 // approximate bounding box. Narrow slivers from CSV source precision
 // are discarded before sending the opaque geometry to the browser.
@@ -214,13 +226,24 @@ function emit(rings){
 }
 // Paved parking beside the gym, kitchen and recessed annex.
 const bikeBays=emit([ring(gym.at,21.14,-66.77,23.36,-64.72),ring(gym.at,21.14,-62.03,23.36,-60.41),
- rect(127.57,173.55,147.66,175.94),rect(133.39,177.89,140.44,180.18)]);
+ rect(130.67,170.21,140.48,172.17),rect(146.08,174.411,161.61,176.84),
+ rect(137.19,177.6,139.69,193.43),rect(140.11,184.93,150.61,192.07),rect(136.21,191.47,140.29,199.86),
+ rect(191.15,88.34,193.31,102.22),parcelApron,
+ rect(-129.021,351.93,-105.84,354.091),rect(-86.11,350.78,-67.01,352.87),
+ rect(-54.051,350.704,-40.65,352.814),rect(-26.834,358.977,-22.579,361.113)]);
 const border=emit([garageBorder]);
 const gateApron=emit([levelApron]);
+const diagonal=[];
+for(const path of innerPaths)ribbon(diagonal,uvRing(path),1.969);
 const parts={
  asphalt:emit(asphalt),beds:[...border,...emit([...groves,...planters.filter(p=>p!==garageBorder)])],garden:emit(gardenTiles),
  brick:emit(brick),plaza:emit(plazaTiles),slabs:emit(slabs),concrete:[...bikeBays,...gateApron,...emit(concrete)],grass:emit(grass)
 };
+
+// The pale gold and grey paving share an exact seam on the raised walk.
+const pattern=union(diagonal);
+parts.inlay=clip.intersection(parts.garden,pattern);
+parts.garden=clip.difference(parts.garden,pattern);
 
 // Cut the soil into the ground before triangulation. A stone rim no
 // longer has to conceal another layer of unbroken pavement underneath.
@@ -228,7 +251,7 @@ const paved=Object.entries(parts).filter(([k])=>k!=='grass'&&k!=='beds').flatMap
 const pits=[];
 for(const p of trees){
  const [u,v]=uv(p);
- if(u< -275||u>214||v< -150||v>260)continue;
+ if(u< -285||u>350||v< -283||v>395)continue;
  if(paved.some(([outer,...holes])=>within(p,outer)&&!holes.some(r=>within(p,r)))){
    pits.push(ring(frame(p).at,-.653,-.653,.653,.653))
  }

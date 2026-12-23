@@ -16,7 +16,7 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
   assert.equal(match('a15')[0].name,'阳光餐厅');
   assert.deepEqual(match('风华').map(p=>p.id),['A12','A14','L13']);
   assert.equal(data.buildings.find(b=>b.id==='A14').osmName,'风华餐厅');
-  assert.equal(data.edits.services.find(s=>s.id==='A14').facade,'A13');
+  assert.equal(data.edits.services.find(s=>s.id==='A14').facade,'A14');
   const homes=['B10','B07','B06','B02','B05','B18'];
   assert.equal(new Set(homes.map(id=>data.network.anchors[id])).size,6);
   homes.forEach((key,i)=>{
@@ -35,7 +35,8 @@ test('Two parcels, known dining halls and six distinct Xinyuan residences',()=>{
 });
 test('Address book, heights, source links, network and polygons are internally consistent',()=>{
   const {network:{nodes,edges,anchors}}=data;
-  assert.equal(list.length,92);
+  assert.equal(list.length,93);
+  assert.equal(match('光电学院')[0].id,'A35');
   assert.equal(match('体育馆侧门')[0].id,'G05');
   assert.equal(match('眺望台')[0].id,'B04');
   assert.equal(match('阳光餐厅右侧门')[0].id,'L14');
@@ -98,7 +99,7 @@ test('Campus names and map access points match local references',()=>{
   for(const q of ['快递站','取件点','菜鸟驿站'])assert.equal(match(q)[0]?.id,'L01');
   assert.ok(places.L01.xy[0]<places.A06.xy[0]);
   const parcelWalk=routeFrom('A06','L01');
-  assert.ok(parcelWalk.length>48&&parcelWalk.length<52);
+  assert.ok(parcelWalk.length>74&&parcelWalk.length<78);
   assert.ok(parcelWalk.points.includes(data.network.nodes[364])); // now via the west end of dorm 14
   assert.ok(!canWalk(places.L01.xy));
   for(const pt of [places.L01.entry,standing.L01.pos,standing.A54.pos])assert.ok(canWalk(pt));

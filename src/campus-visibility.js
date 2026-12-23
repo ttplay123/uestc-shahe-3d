@@ -19,7 +19,12 @@ function solid(at,l,t,r,b,h){
 solid(gymFace.at,-31,-49,31,-.71,15.04);
 const halfHall=hallSide.len/2-.39;
 solid(hallSide.at,-halfHall,-16.81,halfHall,-.51,3.45);
-solid(site,130,128.4,185.4,169.1,8.93);
+// Only the kitchens and the upstairs slab occlude. Clear sightlines
+// through the hall and the two banks of entrance glass must stay open.
+solid(site,146,150.6,184.2,169.1,8.93);
+solid(site,174.3,127.9,186.8,152,8.93);
+wall(site(129,127.3),site(187.2,127.3),9.28,4.64);
+wall(site(129,169.72),site(185,169.72),9.28,4.64);
 solid(site,-60.1,-80.52,35.49,-67.32,15.21);
 solid(site,20.81,-80.51,35.55,-50.21,15.23);
 solid(site,-60.12,-80.32,-44.45,-50,15.27);

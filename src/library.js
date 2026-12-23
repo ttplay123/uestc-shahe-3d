@@ -45,7 +45,7 @@ export function buildLibrary(scene,kit){
      }
      if(opaque||door)continue;
      const span=head-sill,baseY=y+sill;
-     const glazingColour=high?'#3864a1':'#6785a1';
+     const glazingColour=high?'#396b9b':'#6785a1';
      const dark=(i*3+j*7)%5===1;
      for(let k=0;k<n;k++){
        const room=(((k/4)|0)+j*3+i)%6;
@@ -59,7 +59,15 @@ export function buildLibrary(scene,kit){
        if(k===n||!wing)continue;
        const s=step*(k+.5),open=(k+3*j+i)%8;
        if(j>0){
-         if(open===5||open===4){
+         if(high&&(k+5*j+2*i)%11===3){
+           // Top-hung vents in the blue curtain wall, with their
+           // lower frame projecting beyond the continuous glass.
+           const t=baseY+span*.529;
+           w(s,.248,t,step-.079,.793,.091,'#1e2f3c');
+           w(s,.322,t+.097,step-.113,.547,.043,'#517a9c',glass);
+           w(s,.389,t-.291,step-.084,.071,.267,steel);
+           for(const side of [-1,1])w(s+side*(step/2-.039),.29,t,.05,.74,.133,steel)
+         }else if(open===5||open===4){
            for(let h=-2;h<=2;h++)w(s+step*h*.184,.128,baseY+span*.56,step*.18,span*.86,.011,h%2?'#687585':'#acbabf',foyer);
          }else{
            if(k%3!==2&&!dark)w(s,.128,baseY+span*.81,step*.75,.052,.017,'#e6f9ff',lit);
@@ -134,11 +142,11 @@ export function buildLibrary(scene,kit){
  // 图书馆 — traced from the front of the three connected-script metal
  // characters. The thin supports remain visible against the glazing.
  const script=contours(inscription,3.12,1.869,0);
- lettering(scene,{at:f,az},-3.23,3.562,7.393,script,.134,'#cbac72','#60462b');
+ lettering(scene,{at:f,az},-3.23,3.562,7.393,script,.134,'#dfbc67','#60462b');
  for(let j=-1;j<=1;j++){
    for(const s of [-1,1])q(-3.23+j*3.12+s*.408,3.49,6.693,.042,.707,.064,'#42484b')
  }
- label('LIBRARY',f(5.04,3.651),az,6.67,.94,6.97,'#d3b77a',null,'latin','A58');
+ label('LIBRARY',f(5.04,3.651),az,6.67,.94,6.97,'#e6be61',null,'latin','A58');
  for(let i=-1;i<=1;i++)q(5.04+i*2.07,3.49,6.55,.036,.46,.046,'#444b48');
  hitBox('A58',f(0,1.51),az,32,1.32,4.77,5.61);
  buildRamp(q,kit);buildSide(kit,glass);

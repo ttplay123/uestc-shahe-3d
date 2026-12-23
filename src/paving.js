@@ -59,7 +59,7 @@ function pavingMap(type){
  }else if(type==='garden'){
    for(let i=0;i<8;i++)for(let j=0;j<8;j++){
      const x=i*.3,z=j*.3,v=rand();
-     c.fillStyle=v<.22?'#be8e7d':v<.55?'#c19283':v<.74?'#b88b7e':'#c39785';
+     c.fillStyle=v<.22?'#c7b389':v<.55?'#d1c19b':v<.74?'#c8b78e':'#cebd95';
      c.fillRect(x+.002,z+.002,.296,.296);
      c.fillStyle='#ffe9c855';c.fillRect(x+.004,z+.002,.291,.004)
    }

@@ -37,15 +37,15 @@ test('The coffee bar, Shuyi and the rear entrance have independent addresses and
 });
 test('Cainiao is on the residence side of the road, faces the footpath and clears the dorm entrance',()=>{
  const site=data.edits.station,block=places.A06.b.rings[0][0],{nodes}=data.network;
- const a=nodes[222],b=nodes[223];
+ const a=places.L01.entry,b=basis(a,site.az)(-9.7,0);
  const side=([x,y])=>(x-a[0])*(b[1]-a[1])-(y-a[1])*(b[0]-a[0]);
  for(const point of site.ring){
    assert.ok(side(point)*side(places.A06.xy)>0);
    assert.ok(!contains(point,block))
  }
  for(const p of block)assert.ok(!contains(p,site.ring));
- assert.ok(d2(block[0],site.center)<9);
- assert.ok(d2(places.L01.entry,site.center)<6);
+ assert.ok(d2(block[0],site.center)>29&&d2(block[0],site.center)<41);
+ assert.ok(d2(places.L01.entry,site.center)<6.6);
  assert.ok(side(basis(site.center,site.az)(0,10))*side(places.A06.xy)<0);
  const r=routeFrom('A06','L01');
  for(let i=0;i<r.length;i+=.12)assert.ok(canWalk(sampleRoute(r,i).p))

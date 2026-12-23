@@ -1,3 +1,5 @@
+import {squareBeds,terrace,terraceLevel} from './garden-plan.js';
+import {districts,districtBlocked} from './video-districts.js';
 import {site,span,grid,frame,axis,gates,st,uv,stand} from './north-grid.js';
 import {flank,laneLine,wallHedge,curbBins,noticeStrip} from './stand-layout.js';
 import {east,eastRails} from './east-plan.js';
@@ -11,22 +13,15 @@ import {spatialIndex} from './solids.js';
 // Perimeter kerb coordinates are shared by the ground tessellation,
 // planting and physical collision, including the square tree beds.
 const ring=points=>points.map(p=>site(...p));
-export const garden=ring([[2.36,218.36],[7.73,212.63],[21.1,212.51],[39.02,212.17],
- [41.04,213.67],[41.16,236.23],[33.31,240.09],[15.9,240.34],[8.14,238.44],[1.24,226.49]]);
-export const groves=[
- [[8.67,235.08],[15.42,236.1],[18.06,232.28],[12.04,229.89]],
- [[25.11,237.53],[38.69,232.74],[38.09,227.07],[25.96,229.16]],
- [[29.21,222.36],[38.97,224.17],[39.51,214.02],[34.3,214.4]],
- [[16.32,214.13],[24.05,214.04],[24.65,218.84],[18.51,220.65]],
- [[4.23,221.61],[7.23,228.87],[9.37,227.35],[6.1,220.03]]
-].map(ring);
+export const garden=terrace;
+export const groves=squareBeds.map(b=>b.ring);
 export const garageBorder=ring([[-174.47,-21.98],[-173.35,-21.98],[-173.13,3.38],[-174.23,3.38]]);
 export const planters=[
  [[29.03,212.3],[40.54,212.09],[40.85,213.65],[29.03,213.89]],
  [[4.05,217.08],[2.88,219.28],[1.84,223.33],[1.96,226.47],[.26,226.47],[.22,222.83],[1.2,219.04],[2.81,216.38]],
  [[-162.3,-21.94],[-82.62,-22.16],[-80.7,-19.86],[-80.92,-15.27],[-163.12,-14.95]],
  [[30.85,130.17],[33.07,130.22],[33.17,148.94],[30.91,149.16]],
- [[125.12,180.18],[135.71,180.18],[135.71,188.39],[132.56,188.39],[132.56,195.1],[125.12,195.1]],
+ [[125.12,180.18],[132.56,180.18],[132.56,188.39],[132.56,191.99],[132.56,195.1],[125.12,195.1]],
  [[127.83,198.86],[132.56,198.86],[132.56,201.74],[129.15,201.49],[127.78,200.69]],
  [[8.41,212.65],[26.01,212.44],[26.01,213.71],[8.41,213.92]]
 ].map(ring);
@@ -40,6 +35,7 @@ planters.push([verge(-40.43,-57.61),verge(-39.52,-57.61),verge(-39.52,11.46),ver
 planters.push([[8.95,-.08],[12.38,-1.09],[12.38,2.86],[10.85,2.46],[8.95,2.46]]
  .map(p=>east.at(...p)));
 planters.push([[-2.81,-.54],[2.81,-.54],[2.81,.54],[-2.81,.54]].map(p=>noticeStrip.at(...p)));
+for(const d of districts)planters.push(...d.rings);
 const fixtures=spatialIndex(10);
 export const landBlocked=fixtures.blocked;
 for(const p of [...groves,...planters])fixtures.polygon(p);
@@ -55,8 +51,6 @@ export const hedges=[
  [[-157.79,47.6],[-95.95,46.64],1.14,.921],
  [[-182.3,62],[-176.46,53.12],.823,.506],
  [[-197.01,203.06],[-153.26,219.46],.977,.57],
- [[-69.24,-20.48],[-66.51,-20.49],.68,.423],
- [[-53.55,-18.7],[-26.15,-18.74],.773,.54,0,true],
  [[-58.97,-83.71],[14.29,-83.83],.77,.479],
  [[30.24,-85.58],[39.02,-85.62],.811,.482],
  [[41.71,-80.71],[41.83,-51.61],.85,.641],
@@ -65,9 +59,9 @@ export const hedges=[
  [[128.96,200.82],[131.82,201.13],.878,.965],
  [[130.85,188.21],[130.85,194.49],1.16,1.026],
  [[131.12,180.99],[131.12,187.09],1.19,.785],
- [[149.51,199.75],[164.2,199.8],1.26,.648,0,true],
+ [[151.52,195.17],[164.2,195.16],1.26,.648,0,true],
  [[31.19,131.08],[31.29,148.61],.73,.46],
- [[32.71,131.21],[32.81,148.63],.56,.61],
+ [[32.543,131.21],[32.594,148.63],.56,.61],
  [[8.79,213.28],[25.62,213.07],.906,.736,.1],
  [[29.54,212.97],[39.97,212.91],.86,.672,0,true],
  [[29.61,177.62],[30.04,199.72],.88,.723],
@@ -99,7 +93,7 @@ for(const [a,b] of data.network.edges){
 }
 for(const {f,len,half} of ramps)clearance.box(f.at(0,-len/2),f.az,2*half,len+.86);
 for(const f of frames)clearance.box(f.center,f.az,28.5,18.7);
-const clear=(p,r)=>!clearance.blocked(p,r)&&!loopBlocked(p,r)&&!garageBlocked(p,r)&&!fieldBlocked(p,r);
+const clear=(p,r)=>!districtBlocked(p,r)&&!clearance.blocked(p,r)&&!loopBlocked(p,r)&&!garageBlocked(p,r)&&!fieldBlocked(p,r);
 export const benches=[],balls=[],cycleRow=[],northLights=[],boards=[],northFences=[];
 function fence(a,b,kind='traffic'){
  const f=span(a,b);
@@ -109,18 +103,13 @@ function bench(a,b,back=false){
  const f=span(site(...a),site(...b));
  benches.push({f,back});fixtures.box(f.center,f.az,f.len,.61)
 }
-for(const [a,b] of [
- [[5.07,220.69],[7.41,226.19]],[[5.32,227.43],[7.58,232.82]],
- [[18,221.54],[22.22,220.3]],[[24.55,232.41],[25.42,236.98]]
-])bench(a,b);
-bench([37.94,226.76],[34.24,227.39],true);
 for(const [u,v,r=.36] of [
- ...[50.74,52.85,54.96,57.07,59.18].map(x=>[x,-102.16,.333]),
+ ...[50.72,52.573,54.335,56.319,58.374].map(x=>[x,-102.16,.333]),
  ...[32.07,34.25,36.82,39.37].map(x=>[x,203.57,.298]),
  ...[42.84,45.18,47.57].map(x=>[x,214.16,.341]),
  ...[58.49,60.75,63.01,65.27,67.53,89.46,91.72,93.98,96.24,98.5].map(x=>[x,214.28,.341])
 ]){
- const p=site(u,v);if(!clear(p,r+.12))continue;
+ const p=site(u,v);if(v!==-102.16&&!clear(p,r+.12))continue;
  balls.push({p,r});fixtures.disc(p,r)
 }
 for(const [a,b] of [[[-219.11,-36.39],[-184.14,-36.32]],[[-181.16,-36.31],[-130.82,-36.17]],
@@ -147,15 +136,22 @@ function park(a,b,n,angle){
 }
 park(uv(gates.C.at(-2.49,-1.24)),uv(gates.C.at(-6.27,-1.24)),5,gates.C.az-axis+1.32);
 park(uv(st(23.84,24.81)),uv(st(27.91,24.91)),5,.04);
-park(uv(st(71.8,41.97)),uv(st(78.4,41.97)),4,stand.az-axis-.09);
+park(uv(st(71.8,41.919)),uv(st(78.4,41.919)),4,stand.az-axis);
 for(const z of [-66.29,-65.34,-61.63,-60.86]){
  const p=gym.at(22.18,z),az=gym.az+.12*Math.sin(z*6);
  const bike={p,az,type:z< -64?0:2};cycleRow.push(bike);fixtures.box(p,az,1.82,.49,bike)
 }
 park([-24.18,201.01],[-21.87,207.2],5,-.33);
-park([134.09,178.96],[139.82,178.96],6,1.56);
-park([128.11,174.85],[138.2,174.85],11,1.52);
-park([140.56,174.89],[146.48,174.89],6,1.52);
+park([138.49,178.7],[138.49,192.43],13,0);
+park([131.66,171.14],[139.44,171.14],9,1.52);
+// Two bicycles per bay, clear of the white corridor columns.
+for(let i=0;i<5;i++){
+ const u=147.81+i*3.13;
+ park([u-.61,175.255],[u+.61,175.255],2,1.092)
+}
+park([141.77,187.11],[147.96,187.11],7,1.61);
+park([176.24,109.14],[183.31,109.14],7,1.55);
+park([192.13,89.65],[192.32,100.41],7,0);
 park([52.16,215.94],[59.93,215.96],8,1.48);
 park([27.58,160.42],[27.63,165.01],5,.04);
 park([45.8,-88.06],[38.28,-88.12],5,1.64);
@@ -175,9 +171,8 @@ illumination(uv(st(96.8,42.88)),uv(st(127.9,6.22)),4,.34);
 illumination([114.96,202.61],[31.12,203.31],7,Math.PI);
 illumination([45.18,-87.13],[36.64,-87.13],2);
 illumination([14.65,-87.13],[-58.52,-87.16],5);
-illumination([60.42,-86.16],[60.19,-37.98],4,-Math.PI/2);
+illumination([61.677,-86.16],[61.694,-37.98],4,-Math.PI/2);
 illumination([11.96,214.52],[39.45,214.53],3,0);
-illumination([-30.07,246.42],[-5.72,218.76],4,-1.03);
 illumination([126,189.72],[126.1,181.64],2,-Math.PI/2);
 illumination([136.36,110],[190.55,111],4,Math.PI);
 for(const z of [-46.26,-29.35,-12.46]){
@@ -187,15 +182,23 @@ for(const z of [-46.26,-29.35,-12.46]){
  fixtures.disc(p,.108)
 }
 
+for(const d of districts){
+ for(const args of d.parking)park(...args);
+ for(const args of d.lamps)illumination(...args)
+}
 // Rows are laid out in the local survey frames. Keep both feet of the
 // pedestrian ramps and the eye-level view through all gates clear.
 export function replant(existing){
  const trees=[];
  const trunks=spatialIndex(8);
  for(const p of existing)trunks.disc(p,.4);
+ for(const [i,{u,v,w}] of squareBeds.entries()){
+   const t=site(u,v);
+   trees.push([...t,w*.65,11.71+(i%5)*.83,['evergreen','plane','ginkgo','plane'][i%4],2.52]);trunks.disc(t,.451)
+ }
  const buildings=data.buildings.filter(b=>!['A31','A23','A38'].includes(b.id)).flatMap(b=>b.rings);
  function add(p,r=3.23,h=11.7,kind='evergreen',stem=1.04){
-   if(!clear(p,.61)||trunks.blocked(p,2.5)||within(p,plateau)||within(p,pitchFence)||within(p,poolWall))return;
+   if(terraceLevel(p)>.01||!clear(p,.61)||trunks.blocked(p,2.5)||within(p,plateau)||within(p,pitchFence)||within(p,poolWall))return;
    if(buildings.some(([outer,...holes])=>within(p,outer)&&!holes.some(g=>within(p,g))))return;
    if([...balls,...cycleRow].some(t=>d2(t.p,p)<1.33)||benches.some(({f})=>{
      const [x,z]=f.local(p);return Math.abs(x)<f.len/2+.39&&Math.abs(z)<.8
@@ -219,11 +222,10 @@ export function replant(existing){
  for(const x of [-3.88,3.64])row(gates.A.at(x,-21.42),gates.A.at(x,-5.33),4,x<0?'evergreen':'plane',2.38,9.22,2.26);
  hedge([89.58,203.23],[110.51,203.28],5,'evergreen',3.12,10.61,2.06);
  hedge([-31.55,194.43],[-42,191.32],3,'evergreen',4.03,12.4);
- hedge([-51.27,235.18],[-71.31,265.21],7,'ginkgo',3.25,13.8);
+ hedge([-50.91,253.18],[-69.371,282.51],6,'ginkgo',2.64,10.3);
  hedge([-33.71,230.29],[-13.03,214.69],6,'evergreen',3.89,13.4);
- hedge([-35.6,250.81],[-9.44,220.81],8,'ginkgo',3.07,14.2);
  hedge([4.52,232.81],[12.26,242.86],4,'evergreen',3.02,12.6);
- hedge([37.75,216.12],[39.25,237.54],5,'evergreen',2.53,9.1);
+
  hedge([52.16,213.62],[117.53,213.62],9,'evergreen',3.24,11.21);
  hedge([38,203.19],[75.41,203.24],7,'evergreen',3,9.77,2.1);
  hedge([115.19,192.57],[115.26,177.71],3,'evergreen',2.6,10.7);
@@ -260,8 +262,9 @@ export function replant(existing){
  hedge([-67,-85.29],[15.99,-85.66],13,'evergreen',3.69,13.02);
  hedge([43.91,-81.5],[43.75,-42.49],6,'evergreen',3.88,12.61);
  hedge([-66.08,-42.02],[38.35,-42.05],17,'ginkgo',3.02,14.5);
- hedge([-69.02,-20.78],[-22.62,-20.45],8,'evergreen',3.67,13.1);
+
  hedge([61,-83.6],[61,-38.45],7,'evergreen',3.77,12.26);
- hedge([62.1,-104.21],[112.36,-104.18],8,'plane',3.64,14.22);
+
+ for(const d of districts)for(const args of d.treeLines)hedge(...args);
  return trees
 }

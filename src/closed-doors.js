@@ -1,10 +1,11 @@
+import {surveyedDoors} from './video-districts.js';
 import {printShop} from './east-plan.js';
 import {hallDoors,washDoors,clubDoor,roomDoor} from './stand-layout.js';
-import {third,software,gymPorch} from './academic-plan.js';
+import {third,gymPorch} from './academic-plan.js';
 import {gymFace} from './west-layout.js';
 import {gymRise,gymFlights,rearGym,smallDoor} from './gym-plan.js';
 import {site as mapped,st,stand} from './north-grid.js';
-import {turnStair,escalator,serviceSide} from './food-plan.js';
+import {turnStair,escalator} from './food-plan.js';
 import {mainDoors,porchSides} from './south-layout.js';
 import {south,basis,angle,main,data,places,d2,xin} from './places.js';
 import {canWalk} from './routes.js';
@@ -34,7 +35,6 @@ for(const {id,origin,az,w} of porticos){
 }
 for(const f of hallDoors)entrance('A21',f.at(0,.08),f.az,f.width);
 entrance('A44',third.at(0,.268),third.az,3.67);
-entrance('A27',software.at(0,1.25),software.az,4.32,'科技实验大楼');
 entrance('A38',gymPorch.at(0,1.27),gymPorch.az,5.78,'体育馆侧门',.306);
 entrance('A38',gymFace.at(1,.74),gymFace.az,5.48);
 entrance('A38',rearGym.at(smallDoor,1.3),rearGym.az,2.76,'体育馆后门',.56);
@@ -46,8 +46,8 @@ for(const x of mainDoors)entrance('A51',main(x,1.69),angle,x===0?5.55:2.38);
 for(const f of porchSides)entrance('A51',f.at(0,.46),f.az,2.51,'主楼侧门');
 entrance('A58',sitePoint(sideDoor.x+.448,sideDoor.z),site.az+Math.PI/2,4.1,'图书馆侧门');
 entrance('L05',dining(stair.u,1.49),stair.az,2.45,places.L05.name,stair.rise);
-entrance('A12',mapped(155,126.41),angle,5.87,'风华餐厅',.396);
-entrance('A12',serviceSide.at(-16.16,1.26),serviceSide.az,2.81,'风华餐厅后勤通道');
+entrance('A12',mapped(129.84,170.22),angle+Math.PI,1.122,'风华餐厅后勤通道');
+entrance('A17',mapped(198.12,95.24),angle-Math.PI/2,2.48,'校园超市一分店');
 entrance('L13',escalator.at(0,.28),escalator.az,2.72,'风华二楼',4.72);
 entrance('A15',turnStair.at(1.33,.32),turnStair.az,2.32,'阳光餐厅二楼',4.72);
 for(const [x,X,name] of washDoors)entrance('A23',st((x+X)/2,10.4),stand.az+Math.PI,X-x,'看台下 · '+name);
@@ -76,11 +76,11 @@ for(const {id,center,az,depth} of data.edits.services){
  const v=id==='L12'?.42:.92;
  entrance(id,basis(center,az)(0,v),az,id==='L12'?2.32:2.72)
 }
-const kiosk=data.edits.station;
-entrance('L01',basis(kiosk.center,kiosk.az)(0,kiosk.depth/2+.46),kiosk.az,2.25);
 for(const {id,p,az,door} of shops){
  entrance(id,basis(p,az)(door,.895),az,{L15:3.18,L16:1.74,L17:1.88,L18:1.65,L19:1.98}[id])
 }
+
+for(const {id,f,glass,title,h} of surveyedDoors)entrance(id,f.at(0,.18),f.az,glass,title,h);
 
 // Named buildings without a surveyed portal get one illustrative entrance.
 // Align it to a ground-floor bay reachable from the public path, never a passage.
@@ -88,7 +88,7 @@ export const estimatedDoors=[];
 const candidates=new Map();
 const dedicated=new Set(closedDoors.map(d=>d.id));
 for(const b of data.buildings){
- if(!places[b.id]||dedicated.has(b.id)||['A15','B09','B06','B04','A08','A10'].includes(b.id))continue;
+ if(!places[b.id]||dedicated.has(b.id)||['A15','A12','A17','B09','B06','B04','A08','A10'].includes(b.id))continue;
  if(b.kind==='roof'||b.kind==='grandstand')continue;
  candidates.set(b.id,[])
 }

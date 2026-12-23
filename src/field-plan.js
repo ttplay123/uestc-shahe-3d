@@ -122,7 +122,7 @@ for(const [i,f] of uprights.entries()){
 }
 for(const [k,f] of Object.entries(gates)){
  if(k==='F')continue;
- const len=k==='A'?23.6:6.75,half=k==='A'?2.35:1.42;
+ const len=k==='A'?23.6:B.approach,half=k==='A'?2.35:1.42;
  if(f!==C)ramps.push({f,len,half,k});
  if(k!=='B'){
   for(const x of k==='A'?[-2.145,-.715,.715,2.145]:C.posts){
@@ -160,7 +160,9 @@ for(const [k,[ring]] of data.grounds){
 const poolWall=[[-236.61,212.27],[-230,193.66],[-199,204.65],[-194.52,206.52],[-141.8,224.82],
  [-155.72,261.44],[-207.23,243.16],[-201.9,224.05],[-236.61,212.27]].map(p=>site(...p));
 export {poolWall};
-chain(poolWall,'pool',0,2.38);
+// The last corner returns into the side walls of the sheltered pool office.
+chain([...poolWall.slice(0,5),site(-154.34,258.219)],'pool',0,2.38);
+chain([site(-158.514,260.331),...poolWall.slice(6)],'pool',0,2.38);
 export const lawnTennis=[[-128.05,230.09],[-58.98,257.77],[-72.2,291.73],[-141.85,264.49],[-128.05,230.09]].map(p=>site(...p));
 chain(lawnTennis,'chain',0,5.24);
 for(const f of frames){

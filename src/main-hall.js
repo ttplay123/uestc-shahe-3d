@@ -1,3 +1,4 @@
+import {grid} from './north-grid.js';
 import {south} from './places.js';
 import {mainPosts,mainDoors,porchSides,ramp} from './south-layout.js';
 
@@ -229,7 +230,43 @@ function sidePorch(k,f,i){
  k.put('seal',f,0,.384,3.317,.559,.559);
  if(i<2)k.arch(f,0,3.849,4.281,2.304,1.095,.117,'#f3f1e2','#cdc9bf')
 }
+// The rear elevation changes depth twice alongside each flight. Build
+// the exposed returns as well as the faces seen when standing on the lawns.
+function northElevation(k){
+ let seed=2;
+ for(const [u,v,width,n,turn=0,chapel=false] of [
+   [-3.18,-191.714,55.213,15],[113.82,-191.463,55.794,15],
+   [34.803,-189.923,20.41,5],[76.163,-189.802,18.967,5],
+   [55.715,-174.51,21.288,5,0,true],
+   [45.003,-182.312,15.38,4,Math.PI/2,true],[66.571,-182.303,15.49,4,-Math.PI/2,true],
+   [-35.236,-169.88,55.335,15,-Math.PI/2],[145.909,-169.647,55.047,15,Math.PI/2],
+   [-35.559,-135.46,13.421,4,-Math.PI/2],[145.71,-135.401,13.211,4,Math.PI/2],
+   [-49.42,-128.599,27.664,7],[159.617,-128.702,27.483,7]
+ ]){
+   const f=grid(u,v,Math.PI+turn),q=k.draw(f);
+   q(0,-.138,8.503,width,17.047,.614,'#e5e3da',k.block);
+   q(0,.134,2.083,width,4.114,.215,'#b6afa3',k.block);
+   for(const [y,h,d,c] of [[.304,.493,.214,'#9b998e'],[4.184,.219,.388,'#c4bdad'],
+    [4.358,.114,.484,'#eeece2'],[16.4,.23,.446,'#cecabe'],[16.694,.194,.551,'#ebe9df'],[17.013,.266,.638,'#f7f5e7']])
+     q(0,.205,y,width+.123,h,d,c);
+   const step=(width-.609)/n;
+   for(let i=0;i<n;i++){
+     const x=step*(i-(n-1)*.5),U=u-x;
+     if(!turn&&Math.abs(U+7.01)<3.111||!turn&&Math.abs(U-112.64)<3.311){
+       q(x,.268,5.643,2.551,3.702,.141,'#d6d3c9')
+     }
+     if(!(turn===0&&(Math.abs(U+7.01)<3.11||Math.abs(U-112.64)<3.33||Math.abs(U-55.06)<6.85||
+       Math.abs(U-34.155)<4.64||Math.abs(U-75.87)<4.51)))
+       windowBay(k,f,x,.286,2.24,1.951,1.987,seed++);
+     for(let j=0;j<3;j++){
+       const arch=chapel&&j===2;
+       windowBay(k,f,x,.189,6.591+j*3.923-(arch?.38:0),1.757,arch?2.02:2.347,seed++,arch)
+     }
+   }
+ }
+}
 export function mainHall(k){
+ northElevation(k);
  central(k);entry(k);
  for(const s of pair){
    const west=s<0;

@@ -81,13 +81,22 @@ function plan(a,b,mapped=filters.mapped,refocus=true,via=''){
 }
 function clock(i){
  if(!Number.isInteger(i)||i<0||i>2)return;
- rig.clock(i);body.dataset.light=i;for(const b of all('[data-sun]'))press(b,Number(b.dataset.sun)===i)
+ const changed=(rig.time===2)!==(i===2);
+ rig.clock(i);body.dataset.light=i;for(const b of all('[data-sun]'))press(b,Number(b.dataset.sun)===i);
+ if(changed&&route&&route.via!=='meal'&&rig.active!=='walk'){
+   const next=routeFrom(route.a,route.b,route.mapped,route.via);
+   if(next&&Math.abs(next.length-route.length)>.01){
+     plan(route.a,route.b,route.mapped,false,route.via);
+     toast(i===2?'泳池旁白门夜间上锁，已改为绕行路线':'泳池旁白门已开，路线已更新')
+   }
+ }
 }
 function tag(on){
  pins=on;press($('#tagView'),on);rig.pins(on)
 }
 function locatorChanged(flat,shop=false){
  const local={dorm:['楼层图','查看欣三当前楼层图'],food:['店内图','查看西北美食屋平面图'],
+   feng:['餐厅图','查看风华餐厅一楼的窗口和出口'],parcel:['驿站图','查看取件架和收银门'],
    tier:['看台图','查看看台座席和侧梯'],arcade:['看台图','查看看台下檐廊'],market:['店内图','查看超市平面图']}[shop];
  const name=local?.[0]??(flat?'三维视图':'平面图');
  $('#switchText').textContent=name;
