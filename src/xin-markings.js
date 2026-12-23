@@ -22,6 +22,18 @@ function dashes([a,b],start=2.16,end=2.16){
  for(let t=start;t+1.84<len-end;t+=5.08)
    centerDashes.push([lerpXY(a,b,t/len),lerpXY(a,b,(t+1.84)/len)])
 }
+// Measure the yellow stripe continuously around the palm bed. Split a
+// dash at a vertex rather than drawing a chord across the inside kerb.
+let station=0;
+const road=xin.north.drive;
+for(let i=1;i<road.length-2;i++){
+ const [a,b]=lanes(road[i-1],road[i]),len=d2(a,b);
+ for(let start=1.48;start<station+len;start+=4.68){
+   const lo=Math.max(0,start-station),hi=Math.min(len,start+1.79-station);
+   if(hi-lo>.01)centerDashes.push([lerpXY(a,b,lo/len),lerpXY(a,b,hi/len)])
+ }
+ station+=len
+}
 dashes(lanes(83,xin.bend),.83,2.69);
 dashes(lanes(132,78),1.98,3.38);
 dashes(lanes(89,87),1.64,3.31);

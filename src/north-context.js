@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {grid,span} from './north-grid.js';
+import {officeBlock} from './west-layout.js';
 import {data} from './places.js';
 import {prng} from './architecture.js';
 
@@ -90,19 +91,19 @@ function blocks(k){
    }
    q(x,.791,15.703,step+.133,.224,1.821,'#d6c7b4',stone)
  }
- // The opposite edge of the blue office slab was blank in the view
- // across the track. Use the original width, depth and roof step.
- const r=data.context.blocks.find(a=>a[2]===1342679337)[1][0],f=span(r[3],r[2]),rear=k.draw(f);
- const z=-23.26;
- for(let i=0;i<19;i++){
-   const x=f.len*((i+.5)/19-.5);
-   rear(x,z,33.56,f.len/19-.129,41.06,.186,i%4===1?'#344553':'#3d5261',bars);
-   rear(x-f.len/38,z-.14,33.57,i%4===1?.346:.172,41.53,.336,'#d7d7ce',bars);
-   if(i%3)rear(x,z-.107,16.91+(i*7%11)*3.411,f.len/19-.204,2.86,.023,'#6d7577',litPanes)
+ // The rear face seen across the track belongs to the same blue tower
+ // as the west frontage. The lower wing keeps the full original span.
+ const {tower:f,depth,podium:end}=officeBlock,rear=k.draw(f);
+ const z=-depth-.046,panels=Math.ceil(f.len/2.1),bay=f.len/panels;
+ for(let i=0;i<panels;i++){
+   const x=bay*(i+.5)-f.len*.5;
+   rear(x,z,33.56,bay-.129,41.06,.186,i%4===1?'#344553':'#3d5261',bars);
+   rear(x-bay*.5,z-.14,33.57,i%4===1?.346:.172,41.53,.336,'#d7d7ce',bars);
+   if(i%3)rear(x,z-.107,16.91+(i*7%11)*3.411,bay-.204,2.86,.023,'#6d7577',litPanes)
  }
  for(let i=0;i<13;i++)rear(0,z-.126,13.218+i*3.396,f.len,i%4?.131:.422,.134,i%4?'#65747c':'#d2d4cd',bars);
  // Balcony bands on the lower wing seen from the path by the pool.
- const end=span(r[0],r[1]),a=k.draw(end);
+ const a=k.draw(end);
  for(let i=0;i<4;i++){
    a(0,.495,3.12*(i+1)-.212,end.len-.37,.197,1.2,'#c9c5bd',stone);
    for(let j=0;j<14;j++){

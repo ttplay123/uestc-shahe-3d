@@ -20,6 +20,7 @@ import {campusNotice,campusRails,southernLines} from './campus-boundary.js';
 import {southNotice} from './south-layout.js';
 import {boundaryNotice,boundarySpans} from './xin-boundary.js';
 import {marketRing,marketFixtures,marketPart,marketNotice} from './market-plan.js';
+import {courtLocation} from './xin-north-plan.js';
 import {xinDoors,lookout,onLookout,terrace,planting,lockers,stoops,lawn,awningBeds,marketBeds,bikeScreen} from './xin-layout.js';
 import {apron as guiApron,outdoorSeats,outline,gallery,shopfronts} from './gui-terrace.js';
 import {canWalk,contains,sampleRoute} from './routes.js';
@@ -547,7 +548,7 @@ export async function makeCamera(ui){
       for(const [key,tint] of [['asphalt','#d0d4cf'],['lawn','#a8c391'],['plaza','#f1ecda'],['slabs','#eae8dc'],['bands','#d8d7c9'],['beds','#879a74']])
         for(const part of southSurfaces[key])polygon(part,tint);
       for(const [key,parts] of Object.entries(xinSurfaces)){
-        const tint=key==='court'?'#d1a894':key==='asphalt'?'#d4d2c9':'#edeae2';
+        const tint=key==='trail'?'#afa58b':key==='court'?'#d1a894':key==='asphalt'?'#d4d2c9':'#edeae2';
         for(const part of parts)polygon(part,tint,null)
       }
       polygon([xin.guiFront.serviceYard.ring],'#ac9073','#806e5d',.61/s)
@@ -891,6 +892,8 @@ export async function makeCamera(ui){
    if(wanHeight(p)>.02)return places.L13.name;
    if(walkHeight(p)>.1)return places.L05.name;
    if(p[0]<-220){
+     const court=courtLocation(p);
+     if(court)return court;
      if(onLookout(p)||d2(p,lookout.center)<9.5)return '观景台';
      if(d2(p,xin.platform.center)<6.63)return '欣6平台';
      if(d2(p,xin.store.center)<8.37)return places.L02.name;

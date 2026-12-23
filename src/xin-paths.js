@@ -1,13 +1,13 @@
 import * as T from 'three';
 import {xin} from './places.js';
 import {pavement} from './paving.js';
-import {lookout,terrace,deckRails,brickLanes,stoops,xinGrove} from './xin-layout.js';
+import {lookoutDeck} from './xin-lookout.js';
+import {lookout,brickLanes,stoops,xinGrove} from './xin-layout.js';
 import {xinGround} from './xin-ground.js';
 import {trunkRadius} from './trees.js';
 const {yard,store,home,frame}=xin;
-const ink='#393d39';
 export function xinPaths(scene,kit){
- const {draw,rod,posts,segment,low,sign}=kit;
+ const {draw,rod,posts,low,sign}=kit;
  xinGround(scene,kit);
  const area=(face,kind,x0,v0,x1,v1,y)=>{
    const g=new T.Group();g.position.set(face.center[0],0,-face.center[1]);g.rotation.y=face.az;
@@ -34,13 +34,12 @@ export function xinPaths(scene,kit){
      y(x,v+1.89*a,1.01,3.77,.41,.18,'#978f7d')
    }
  }
- const {left,right,edge,front,h:deckHeight}=terrace;
- area(lookout,'slabs',-2.55,front,2.55,1.75,deckHeight+.008);
- area(lookout,'slabs',left,edge,right,front,deckHeight+.008);
+ lookoutDeck(scene,kit,area);
  for(const {face,w,d,n,t,h,foot,back} of stoops){
+   if(face===lookout)continue;
    const q=draw(face),light=[home,xin.one,xin.two].includes(face);
    if(face!==yard)q(0,(d+back)/2,h/2,w,h,d-back,light?'#e1dac5':'#a5a39d');
-   if(face!==yard&&face!==lookout)area(face,'slabs',-w/2,back,w/2,d,h+.005);
+   if(face!==yard)area(face,'slabs',-w/2,back,w/2,d,h+.005);
    for(let j=0;j<n;j++){
      const v=foot-(j+.5)*t,z=h*(j+1)/n;
      q(0,v,z/2,w,z,t+.002,light?'#ded3b6':face===store?'#908f8a':'#aca79b');
@@ -62,27 +61,6 @@ export function xinPaths(scene,kit){
      q(s*5.07,1.26,.716,.21,1.43,2.54,'#d5d6c5');
      for(let i=0;i<4;i++)q(s*5.07,d+t*(i+.5),.67-i*.063,.21,1.34-.126*i,t,'#d5d6c5');
      rod(face,[s*5.07,d,1.44],[s*5.07,foot,.92],.19,'#d8d4c5')
-   }
-   if(face===lookout){
-     for(const s of [-1,1]){
-       const x=(w/2-.09)*s;
-       for(const k of [.56,1.04]){
-         q(x,(d+back)/2,h+k,.065,.065,d-back,'#677171');
-         rod(face,[x,d,h+k],[x,foot,k],.065,'#7f8988')
-       }
-       for(let i=0;i<=n;i+=4)q(x,d+t*i,h*(1-i/n)+.51,.069,1.07,.069,'#4d5758',posts);
-       for(let v=d-1.25;v>=back;v-=1.25)q(x,v,h+.51,.07,1.07,.07,'#656f70',posts)
-     }
-   }
- }
- const q=draw(lookout);
- q((left+right)/2,(edge+front)/2,deckHeight-.153,right-left,.306,front-edge,'#b6b09f');
- for(const [a,b,c,d] of deckRails){
-   const n=Math.ceil(Math.hypot(c-a,d-b)/.26);
-   for(const z of [.14,1.064])segment(lookout.at(a,b),lookout.at(c,d),deckHeight+z,.08,.061,ink);
-   for(let i=0;i<=n;i++){
-     const w=i%6?.032:.075;
-     q(a+(c-a)*i/n,b+(d-b)*i/n,deckHeight+.54,w,1.064,w,'#545b5b')
    }
  }
  for(const tree of xinGrove){

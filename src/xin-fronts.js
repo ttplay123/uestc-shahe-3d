@@ -125,6 +125,7 @@ export function xinFronts(kit,scene){
    label('消防通道',f.at(2.817,.467),f.az,.592,.18,.628,'#ece9dd')
  }
  for(const {id,face:f,width:w,base:y} of xinDoors){
+   if(id==='B02'||id==='B03')continue;
    if(f===xin.club)continue;
    const q=draw(f),office=f===college;
    const trim=residenceEntries.includes(f)||office?steel:cream;

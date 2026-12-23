@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {plan as P,fixtures,stalls,showers,gaps,partitions} from './xin3-plan.js';
+import {plan as P,fixtures,wcWindow,stalls,showers,gaps,partitions} from './xin3-plan.js';
 import {panelLines} from './xin3-panels.js';
 import {F,dormRenderLayer} from './xin3-kit.js';
 
@@ -50,11 +50,11 @@ function rooms(q,e){
  b(wc/2,V/2,-.081,wc,.162,-V,'#ded6c9',F.wet);
  litCeiling(q,wc/2,V/2,wc,-V);
  // Back the thin end walls with tile, leaving the glazing and transoms free.
- const z0=-2.53-1.97/2,z1=-2.53+1.97/2;
+ const {center,width,sill,head}=wcWindow,z0=center-width/2,z1=center+width/2;
  for(const [a,t] of [[V,z0],[z1,0],[B,U]]){
    b(.087,(a+t)/2,H/2,.019,H,t-a,tile,F.tile)
  }
- for(const [a,t] of [[0,1.105],[2.285,H]])b(.087,-2.53,(a+t)/2,.019,t-a,1.974,tile,F.tile);
+ for(const [a,t] of [[0,sill],[head,H]])b(.087,center,(a+t)/2,.019,t-a,width,tile,F.tile);
  b(P.wcBack,V/2,H/2,.154,H,-V,tile,F.tile);
  b(P.bath-.09,(U+B)/2,H/2,.023,H,U-B,tile,F.tile);
  b(P.wc*.5,-.078,H/2,P.wc,H,.069,tile,F.tile);

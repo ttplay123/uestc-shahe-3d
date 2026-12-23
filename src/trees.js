@@ -4,7 +4,7 @@ import {uv} from './north-grid.js';
 import {east} from './east-plan.js';
 import {trees as southTrees,southZone} from './south-layout.js';
 import {gateTrees} from './west-layout.js';
-import {d2,angle,places,data} from './places.js';
+import {d2,angle,places,data,xin} from './places.js';
 import {tunnel,tunnelLocal} from './passage.js';
 import {frontPoint as dining} from './activity.js';
 import {fronts,porticoLocal,porticos} from './porticos.js';
@@ -76,7 +76,19 @@ const riverTrees=[[-11.87,2.32,4.74,14.8],[-17.48,-9.14,4.83,14.48],
  [-7.9,-15.27,4.78,12.41],[12.2,-6.65,5.07,14.3],[16.25,-8.4,4.41,13.79],
  [15.26,-23.52,4.74,14.17],[20.79,-25.05,5.14,12.27]]
  .map(([x,z,r,h])=>[...east.at(x,z),r,h,'evergreen',2.62]);
-export const trees=previous.concat(northTrees,riverTrees);
+// Street trees seen between the two residence wings. These are outside
+// the boundary and behind both carriageways, on the far sidewalk.
+const avenueTrees=[[-29.2,12.45],[-21.67,13.72],[-6.58,10.41],[-.36,11.04],
+ [5.79,10.8],[19.68,12.73],[26.55,11.58]].map(([x,h],i)=>
+ [...xin.north.row.at(x,-62.47+.58*Math.sin(i)),4.29+.44*(i%3),h,'evergreen',3.23]);
+// Behind the return and water tank there is a strip of tall canopy
+// before the residential blocks. Keep its trunks outside the mesh.
+const backdropTrees=[[-47.97,53.46,5.6,13.94],[-54.52,55.84,6.06,15.19],
+ [-62.07,53.35,4.5,12.77],[-49.52,61.32,5.63,14.29],[-45.63,66.01,4.63,12.24],
+ [-57.72,64.53,6.32,15.31],[-43.86,57.03,3.59,9.76],
+ [-12.4,-24.42,3.72,10.39],[9.46,-25.08,4.28,9.89],[15.61,-23.84,3.68,10.04]]
+ .map(([x,v,r,h])=>[...xin.north.row.at(x,v),r,h,'evergreen',3.08]);
+export const trees=previous.concat(northTrees,riverTrees,avenueTrees,backdropTrees);
 const trunks=spatialIndex();
 for(const tree of trees)trunks.disc(tree,trunkRadius(tree));
 export const treeBlocked=trunks.blocked;

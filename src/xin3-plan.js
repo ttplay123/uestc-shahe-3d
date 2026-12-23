@@ -14,6 +14,8 @@ export const plan={
  first:-7.33,last:-10.03,steps:9,rail:-7.185,landing:-10.19,
  basement:.12,lowerSteps:4,lowerEnd:-8.53
 };
+// Distance along the end wall, measured from the courtyard face.
+export const wcWindow={center:-2.53,width:1.97,sill:1.11,head:2.39,rail:1.39};
 const P=plan,{left:L,right:R,back:B,top:U,bottom:V}=P;
 export const storey=n=>P.level+(n-1)*P.rise;
 // A layer is only needed for overlapping surfaces. The regular ground floor

@@ -11,10 +11,13 @@ const diff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const near=(a,b,tol=.001)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
 
 test('At a physical campus or Xin railing the body slides, the lens stays inside and can turn away',()=>{
- for(const [zone,i] of [[0,25],[0,28],[1,9],[1,10],[1,12],[1,17]]){
+ // The midpoint of the return now lies behind the metal shed. Keep
+ // that solid, and drive the same manoeuvre from its open tank-side bay.
+ for(const [zone,i,t=.5] of [[0,25],[0,28],[1,9],[1,10,.78],[1,12],[1,17]]){
    const ring=data.campus[zone][0];
    const a=ring[i-1],b=ring[i];
-   const f=xin.frame(lerpXY(a,b,.5),Math.atan2(b[1]-a[1],b[0]-a[0]));
+   const f=xin.frame(lerpXY(a,b,t),Math.atan2(b[1]-a[1],b[0]-a[0]));
+   if(t!==.5)assert.ok(!canWalk(xin.frame(lerpXY(a,b,.5),f.az).at(0,-2)));
    const s=onCampus(f.at(0,1))?1:-1,yaw=-f.az+(s<0?Math.PI:0);
    const hit=advance(f.at(0,2*s),yaw,1,0,1,true);
    const gap=f.local(hit)[1]*s;

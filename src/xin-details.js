@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {xin} from './places.js';
+import {northScooters} from './xin-north-plan.js';
 import {furnishings} from './xin-layout.js';
 
 const ink='#30393d',steel='#828d92',navy='#264962';
@@ -124,6 +125,8 @@ export function xinDetails(kit){
      }
    }
  }
+ const paint=['#31475a','#252626','#c6ced8','#a04b48','#e6dfcf','#485c66'];
+ northScooters.forEach((f,i)=>motor.add(f,i%6,paint[(i*7+1)%6],.046));
  motor.finish()
 }
 

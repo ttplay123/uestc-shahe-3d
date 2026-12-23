@@ -3,6 +3,8 @@ import * as T from 'three';
 import {southZone,cornerWall} from './south-layout.js';
 import {secondCrown} from './teaching-two.js';
 import {buildSouth} from './south-scene.js';
+import {courtTile} from './xin-court.js';
+import {courtBlocks,courtCut,onDeckWing} from './xin-north-plan.js';
 import {xin3Skin,xin3Opening} from './xin3-skin.js';
 import {buildCrossings} from './overpass.js';
 import {diningMaterial} from './gui-surfaces.js';
@@ -141,16 +143,17 @@ function shapeFor(poly){
  for(const h of poly.slice(1))shape.holes.push(new T.Path(h.map(v)));
  return shape
 }
-function blockGeo(rings,h,base,n,width,door=false,market=false,dorm=''){
+function blockGeo(rings,h,base,n,width,door=false,market=false,dorm='',court=''){
  const geo=new T.ExtrudeGeometry(shapeFor(rings),{depth:h-base,bevelEnabled:false,curveSegments:1});
  const p=geo.attributes.position,uv=geo.attributes.uv,norm=geo.attributes.normal;
- if(door||market||dorm){
+ if(door||market||dorm||court){
    const xy=i=>[p.getX(i),p.getY(i)];
    for(let i=0;i<p.count;i+=3){
      if(Math.abs(norm.getZ(i))>.85)continue;
      const a=xy(i),b=xy(i+1);
      const end=d2(a,b)<.001?xy(i+2):b;
-     const lift=dorm?Math.min(h-base,xin3Opening(dorm,a,end)):market?(marketFace(a,end)?3.51:0):partitionHeight(a,end);
+     const cut=court&&courtCut(court,a,end);
+     const lift=cut?Math.min(h-base,cut):dorm?Math.min(h-base,xin3Opening(dorm,a,end)):market?(marketFace(a,end)?3.51:0):partitionHeight(a,end);
      if(lift)for(let j=i;j<i+3;j++)if(p.getZ(j)<.01)p.setZ(j,lift)
    }
  }
@@ -168,6 +171,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  const roofColors=['#ded8cc','#e8e6dc','#ccc3ad','#d9d9d4','#e1ddd3','#cac8c2'];
  const roofMats=roofColors.map(color=>new T.MeshLambertMaterial({map:caps,color}));
  const fac=key=>{if(!palette[key]){palette[key]=facade(key);lit.push(palette[key])}return palette[key]};
+ const peach=courtTile();
  const flat=c=>factory[c]||=new T.MeshLambertMaterial({color:c});
  // Rigid repetitive details share draw calls, including parapets, benches, balustrades and lighting poles.
  const boxes=[],posts=[],roofPieces=[],cityParts=[],cityRoofs=[],streetlamps=[],names=[],subway=[],lobby=[],litPanes=[];
@@ -255,19 +259,20 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
      poly=[[...end,end[0]]]
    }
    const dorm=['B06','B08','B07'].includes(b.id)?b.id:'';
-   const geo=blockGeo(poly,h,z0,n,windowPitch(style),isDining,b.id==='B05',dorm);
+   const court=courtBlocks.includes(b.id);
+   const geo=blockGeo(poly,h,z0,n,windowPitch(style),isDining,b.id==='B05',dorm,court||b.id==='B05'?b.id:'');
    const top=roofMats[b.id==='A51'?1:Math.floor(rng()*roofMats.length)];
-   const mesh=new T.Mesh(geo,[top,isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):b.id==='A47'?flat('#cecfc9'):fac(style)]);
+   const mesh=new T.Mesh(geo,[top,court?peach:isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):b.id==='A47'?flat('#cecfc9'):fac(style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id==='B16'&&part===1?'L20':b.id;
    pick.push(mesh);scene.add(mesh);
-   if(style==='limestone'||isRoof||b.id==='A58'||b.id==='B04'||b.id==='A47'||b.id==='A51')return;
+   if(court||style==='limestone'||isRoof||b.id==='A58'||b.id==='B04'||b.id==='A47'||b.id==='A51')return;
    for(const ring of poly){
     for(let j=1;j<ring.length;j++){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
      if(l<.5||cornerWall(b.id,[(p[0]+q[0])/2,(p[1]+q[1])/2]))continue;
      if(dorm&&xin3Opening(dorm,p,q))continue;
      if(b.id==='B09'&&isCourtWall(p,q))continue;
-     if(b.id==='B05'&&xin.marketFacade(p,q))continue;
+     if(onDeckWing(b.id,p,q)||b.id==='B05'&&xin.marketFacade(p,q))continue;
      if(b.id==='B16'&&xin.customClubWall(part,p,q))continue;
      if(b.id==='B12'&&Math.abs(xin.reform.local(p)[1])<.1&&Math.abs(xin.reform.local(q)[1])<.1)continue;
      if(['B06','B07','B10','B08','B11'].includes(b.id)&&
@@ -541,7 +546,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  await batch('正在准备西门与过街天桥');
  const updateCrossings=buildCrossings({...diningKit,scene,localBatches,leaf});
  await batch('正在布置欣苑街区');
- const housing=buildXinyuan(scene,{...diningKit,localBatches,leaf,marketMap:signs[2],subway,inside:guiInside,sign:atlas.sign});
+ const housing=buildXinyuan(scene,{...diningKit,localBatches,leaf,litPanes,marketMap:signs[2],subway,inside:guiInside,sign:atlas.sign});
  atlas.finish();
  const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye);northCampus.doors(p,eye)};
  loopStreet(scene,diningKit);

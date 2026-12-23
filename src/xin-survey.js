@@ -199,5 +199,47 @@ export function survey(data,basis,lerp){
    const path=side<0?[apron,a,b,inside]:[inside,b,a,apron];
    for(let i=1;i<path.length;i++)join(path[i-1],path[i],side<0?'gateIn':'gateOut',543815810)
  }
- return {frame,wall,wallEnd,gardenEdge,home,one,two,ends,backs,club,clubRing,staffParts,customClubWall,clubJunction,courtEntries,court,yard,dorms,six,platform,college,reform,store,marketFacade,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,skyline,guiFront,lookout}
+ // The road past Xin 3 wraps around the palm lawn. The two blue door
+ // plates are on opposite sides of the bend, not on the through road.
+ const row=frame(lookout.center,lookout.az+.033);
+ const international=wall('B03',1,.793,nodes[279]),four=wall('B02',2,.092,nodes[281]);
+ const at=row.at;
+ // The service road ends at a masonry return, flush with the fence
+ // behind Xin 4. Its far corner starts the ironwork beside the water tank.
+ const blindStart=at(-66.79,33.94);
+ boundary[8]=at(-66.79,-20.48);
+ boundary[9]=at(-66.79,48.16);
+ boundary[10]=at(-45.99,49.52);
+ const courtEnd=wall('B01',4,.5,nodes[279]);
+ const palmEnd=wall('B03',2,.5,nodes[287]);
+ const leftWing=wall('B03',4,.5,lookout.center);
+ const rightWing=wall('B05',13,.5,lookout.center),teaEnd=wall('B05',12,.5,nodes[132]);
+ Object.assign(dorms,{B02:four,B03:international});
+ for(const [i,x,z] of [[403,-24.38,17.94],[280,-30.48,18.85],[402,-34.64,25.31],
+   [281,-34.99,30.47],[282,-35.28,34.88],[283,-41.35,41.23],
+   [284,-48.19,41.77],[285,-64.96,41.77],[279,-30.48,5.65]])nodes[i]=at(x,z);
+ // Short tangent sections keep both the route and the paint on the asphalt.
+ const arc=(i,j,x,z)=>{
+   const e=edges.find(([a,b])=>a===i&&b===j||a===j&&b===i);
+   const k=point(at(x,z));join(k,e[1],e[2],e[3]);e[1]=k;return k
+ };
+ const arc1=arc(282,283,-36.37,38.17),arc2=arc(arc1,283,-38.44,40.28);
+ const drive=[287,403,arc(403,280,-27.68,17.77),280,arc(280,402,-33.25,21.43),
+   402,281,282,arc1,arc2,283,284,285];
+ // Only the lane carries vehicles. The court and the stair approach are stone.
+ for(const e of edges){
+   const [i,j]=e;
+   const from=Math.min(i,j),to=Math.max(i,j);
+   if(from===279&&to===280||from===286&&to===287)e[2]='xinPath'
+ }
+ anchors.B03=point(international.at(0,2.51));
+ anchors.B02=point(four.at(0,2.52));
+ join(279,anchors.B03);join(281,anchors.B02);
+ // The long banded block across the road is already on the base map.
+ // Its storey count is missing there. Keep the footprint, using the view
+ // from the landings to estimate the roofline and the number of strips.
+ const opposite=data.context.blocks.find(([,r,id])=>id===842355641);
+ if(opposite)opposite[0]??=6;
+ const north={row,blindStart,opposite,international,four,courtEnd,palmEnd,leftWing,rightWing,teaEnd,drive};
+ return {north,frame,wall,wallEnd,gardenEdge,home,one,two,ends,backs,club,clubRing,staffParts,customClubWall,clubJunction,courtEntries,court,yard,dorms,six,platform,college,reform,store,marketFacade,tea,screen,sign,courtyardStore,parcel,gate,storeJunction,bend,lead,facultyJunction,streetBlocks,skyline,guiFront,lookout}
 }

@@ -1,3 +1,4 @@
+import {northCycles} from './xin-north-plan.js';
 import {bikes} from './library-layout.js';
 import {cycles} from './loop-layout.js';
 import {cycles as south} from './south-layout.js';
@@ -5,7 +6,7 @@ import {cycleRow} from './north-land-plan.js';
 import {gateBikes} from './west-layout.js';
 import {shopCycles} from './east-plan.js';
 
-export const racks=[...bikes,...cycles,...cycleRow,...gateBikes,...south,...shopCycles];
+export const racks=[...bikes,...cycles,...cycleRow,...gateBikes,...south,...shopCycles,...northCycles];
 export const fleetColors=[0xffba08,0x329ade,0xffb718,0x485565,0x18b5dd,0x11ac94];
 
 // A single local loan. The original collider and the instance are retired

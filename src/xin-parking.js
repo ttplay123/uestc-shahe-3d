@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {xin} from './places.js';
 import {parkingRows,binBay,directionPost,vanBay} from './xin-verges.js';
+import {garageCar} from './xin-north-plan.js';
 import {gardenEdge,parkedCars,mopeds,edgeLights} from './xin-layout.js';
 
 const black='#202528',steel='#adb6ba',glass='#344c59',trim='#11191f',sides=[-1,1];
@@ -90,7 +91,7 @@ export function parking({draw,rod,posts,disc,rims,finishBatch,glowing,low,label,
    o.rotation.set(spin,f.az,0,'YXZ');o.scale.set(s,h,d);o.updateMatrix();
    list.push([o.matrix.clone(),new T.Color(color)])
  }
- for(const {face:f,color,model,length:L} of parkedCars){
+ for(const {face:f,color,model,length:L} of [...parkedCars,garageCar]){
    const a=draw(f),sedan=model===0,style=sedan?0:1;
    const h=[.506,.578,.686][model],w=model===2?.35:.316,l=L-.19;
    const c=sedan?-.153:-.226,r=sedan?1:model===1?.962:1.074;

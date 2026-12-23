@@ -11,7 +11,7 @@ export function mechanicalPlant({draw,rod,posts,sign,low,finishBatch,reflection}
  }
  face.computeVertexNormals();
  const silver='#a1a6a1',iron='#5d686c';
- function tank(f,n,rows,d,base=0){
+ function tank(f,n,rows,d,base=0,heat=true){
    const q=draw(f),y=base+.37;
    q(0,0,base+.172,n+.693,.32,d+.36,'#787976');
    q(0,-.26,y+rows/2,n,rows,d-.52,silver);
@@ -55,6 +55,7 @@ export function mechanicalPlant({draw,rod,posts,sign,low,finishBatch,reflection}
        rod(f,[k,front+.029,base+1.228+.514*s],[k+.505,front+.029,base+1.228],.022,silver)
      }
    }
+   if(!heat)return;
    q(n*.183,front+.048,base+1.711,1.13,.374,.066,iron);
    sign(f,n*.183,front+.088,base+1.711,1.074,.33,'heat');
    q(-n*.25,front+.051,base+1.09,.422,.328,.029,'#e1c74e');

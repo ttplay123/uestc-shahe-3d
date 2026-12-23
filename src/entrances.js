@@ -52,6 +52,8 @@ standing.A14={pos:basis(...fronts.A14.slice(0,2))(7.2,4.21),target:fronts.A14[0]
 standing.L11={pos:alongGui(gui.length+6.29),target:gui.street.center,pitch:.032};
 standing.L21={pos:xin.guiFront.side.at(-.26,2.83),target:gui.side.center,pitch:.026};
 standing.B09={pos:alongGui(-10.5),target:gui.court.center,pitch:.052};
+for(const [id,f] of [['B03',xin.north.international],['B02',xin.north.four]])
+ standing[id]={pos:f.at(-.54,6.65),target:f.center,pitch:.107};
 standing.B04={pos:lookout.at(.25,-13.14),target:lookout.at(.25,-44),pitch:-.136};
 standing.L05.pitch=.26;
 standing.L08={pos:along(-10.45),target:along(0),pitch:.052};

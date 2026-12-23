@@ -10,6 +10,13 @@ export const west=frame(main.center,main.az+Math.PI);
 export function run(a,b){
  return {...frame(lerpXY(a,b,.5),Math.atan2(b[1]-a[1],b[0]-a[0])),len:d2(a,b)}
 }
+// The blue tower is visible both from Xin 3 and from the running track.
+// Keep both skins attached to the same return on the mapped L-shaped block.
+const officeOutline=data.context.blocks.find(([,r,id])=>id===1342679337)[1][0];
+export const officeBlock={
+ tower:run(officeOutline[5],officeOutline[4]),depth:23.214,
+ podium:run(officeOutline[0],officeOutline[1])
+};
 const gymRing=places.A38.b.rings[0][0];
 export const gymFace=run(gymRing[1],gymRing[14]);
 export const sideGate=frame(nodes[348],gymFace.az);

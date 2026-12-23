@@ -3,7 +3,7 @@ import {xinSurfaces} from './xin-surface-plan.js';
 import {xin,data,d2,lerpXY} from './places.js';
 import {lawnFinish} from './lawn-surface.js';
 import {pavementMaterial} from './paving.js';
-import {lookoutRoads,xinGrove,parkedCars} from './xin-layout.js';
+import {lookoutRoads,streetSection,streetRibbon,xinGrove,parkedCars} from './xin-layout.js';
 import {arrows,centerDashes} from './xin-markings.js';
 
 const {frame,gate,home,store,yard,parcel,gardenEdge:edge,guiFront:{facade,hall,roadside}}=xin;
@@ -81,20 +81,27 @@ export function xinGround(scene,{draw,segment}){
  surface(scene,[...slabs,...threshold],'slabs',facade,4.8,shade);
  surface(scene,court,'court',home,3.2,shade);
  // Carriageways beyond the viewing deck are separate from the residence.
- const highway=[];
- for(const {face,from,to,radius:r} of lookoutRoads){
-   const {at}=face,paint=draw(face);
-   highway.push([[at(from,r),at(to,r),at(to,-r),at(from,-r)]]);
+ const highway=[],walks=[];
+ for(const road of lookoutRoads){
+   const {face,from,to,radius:r}=road,paint=draw(face);
+   highway.push([streetRibbon(road,r,-r)]);
+   walks.push([streetRibbon(road,r+2.31,r+.18)]);
    for(const sign of [-1,1]){
-     paint((from+to)/2,(r-.17)*sign,.056,to-from,.015,.138,cream);
-     paint((from+to)/2,(r+.1)*sign,.083,to-from,.169,.236,'#9e9b90');
+     const line=(offset,y,w,h,tone)=>segment(streetSection(road,from,offset*sign),
+       streetSection(road,to,offset*sign),y,w,h,tone);
+     line(r-.17,.056,.138,.015,cream);
+     line(r+.1,.083,.236,.169,'#9e9b90');
      for(let j=from+1.6;j<to-1.6;j+=6)paint(j,r/3*sign,.056,3.1,.014,.129,cream)
    }
  }
- if(highway.length)surface(scene,highway,'asphalt',null,4,null,.038);
+ if(highway.length){
+   surface(scene,highway,'asphalt',null,4,null,.038);
+   surface(scene,walks,'slabs',xin.lookout,4.8,null,.092)
+ }
  // Follow the actual edge of the union, including the curved return of
  // the service drive. Never put a kerb across a sidewalk or a parking bay.
  const gaps=[
+   [xin.lookout,-1.74,19.44,6.02,1.21],
    [home,36,8.25,3.28,5.64],[home,37,38.94,3.28,5.59],
    [yard,0,33,3.21,6],[store,0,8.2,2.52,4.31],
    [gate,0,-.85,7.94,11.06],[gate,-7.63,17.78,3.24,3.31],

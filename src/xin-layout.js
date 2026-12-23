@@ -2,6 +2,7 @@ import {xin,data,d2,lerpXY} from './places.js';
 import {placeBoundary,backFence} from './xin-boundary.js';
 import {market,insideMarket} from './market-plan.js';
 import {parkingBays,planting,oldTrees,binBay,directionPost,vanBay} from './xin-verges.js';
+import {terrace,deckRails,flightLevel,stairFoot,placeNorth,northTrees,doorSteps} from './xin-north-plan.js';
 import {spatialIndex} from './solids.js';
 
 const {home,one,two,yard,store,court,six,college,reform,gate,platform,frame,club}=xin;
@@ -11,25 +12,18 @@ const {nodes}=data.network;
 export {planting};
 export const {lookout}=xin;
 const end=lookout.center;
-// Top of the former staircase joins the single-storey B04 roof. The outer
-// edge is just inside the street-side wall, not at the head of the steps.
-export const terrace={left:-7.05,right:9.18,front:-4.46,edge:-19.47,h:3.84};
+export {terrace,deckRails};
 export function onLookout(p){
  if(Math.abs(p[0]-end[0])>25||Math.abs(p[1]-end[1])>25)return false;
  const [u,v]=lookout.local(p);
- return v>=terrace.edge&&v<=1.75&&(v<=terrace.front?
-   u>=terrace.left&&u<=terrace.right:Math.abs(u)<2.56)
+ return v>=terrace.edge&&v<=terrace.top&&(v<=terrace.front?
+   u>=terrace.left&&u<=terrace.right:Math.abs(u)<terrace.width/2)
 }
-export const deckRails=[
- [terrace.left,terrace.edge,terrace.right,terrace.edge],
- [terrace.left,terrace.edge,terrace.left,terrace.front],
- [terrace.right,terrace.edge,terrace.right,terrace.front],
- [terrace.left,terrace.front,-2.49,terrace.front],[2.49,terrace.front,terrace.right,terrace.front]
-];
 export const promenade=xin.guiFront.facade;
 export const xinDoors=[
  ['B06',home,2.32,.64],['B10',one,2.32,.64],['B07',two,2.32,.64],
  ['L20',club,2.01,.31],
+ ['B03',xin.north.international,2.67,doorSteps.rise*2],['B02',xin.north.four,2.45,0],
  ...court.map(f=>['B05',f,2.28,.81]),
  ['B18',six,2.5,.48],['B12',reform,2.4,.16],
  ['B13',college,3.12,.48]
@@ -52,8 +46,8 @@ export const stoops=[
  [platform,5.84,2.57,3,.36,.48],
  [store,3.58,5.48,4,.36,market.level],
  [yard,6,20.48,5,.36,.81],
- [lookout,5.12,1.75,24,.335,terrace.h]
-].map(([face,w,d,n,t,h])=>({face,w,d,n,t,h,foot:d+n*t,back:face===lookout?terrace.front:0}));
+ [lookout,terrace.width,terrace.top,terrace.steps*2,terrace.tread,terrace.h]
+].map(([face,w,d,n,t,h])=>({face,w,d,n,t,h,foot:face===lookout?stairFoot:d+n*t,back:face===lookout?terrace.front:0}));
 for(const {face,w,foot,back,d} of stoops){
  clear(face,0,(foot+back)/2,w+1.8,foot-back+3);
  if(face===yard){
@@ -67,7 +61,12 @@ for(const {face,w,foot,back,d} of stoops){
    for(const s of [-1,1])box(face,s*(w/2-.08),foot/2,.18,foot)
  }
 }
-for(const {width,face} of xinDoors)if(face!==home)box(face,0,.21,width+.63,.42);
+for(const {width,face} of xinDoors){
+ if(face===home)continue;
+ // The dorm glass is recessed behind the top step. Let the foot reach
+ // the higher tread before the existing facade clearance stops the body.
+ if(face!==xin.north.international)box(face,0,.21,width+.63,.42)
+}
 for(const {face} of endEntries)box(face,0,.21,3.22,.42);
 for(const s of [-1,1]){
  box(reform,3.264*s,2.164,.137,4.356);
@@ -102,6 +101,12 @@ export function xinLevel(p,feet=false){
  if(!near(p))return 0;
  if(onLookout(p))return terrace.h;
  if(insideMarket(...store.local(p)))return market.level;
+ const [x,z]=xin.north.international.local(p);
+ const {width,foot,tread,rise}=doorSteps;
+ if(z>=0&&z<foot&&Math.abs(x)<width/2){
+   const n=Math.min(2,(foot-z)/tread);
+   return feet?rise*Math.ceil(n):Math.min(rise*n,(width/2-Math.abs(x))*.91)
+ }
  for(const {face,w,d,n,t,h,foot,back} of stoops){
    const [u,v]=face.local(p);
    if(v<back||v>=foot)continue;
@@ -112,9 +117,10 @@ export function xinLevel(p,feet=false){
    const x=Math.abs(u);
    if(face===yard&&v<=d){if(x<9.85)return h;continue}
    if(x>=w/2)continue;
+   if(face===lookout)return flightLevel(v,feet);
    const f=Math.min(n,(foot-v)/t);
    if(feet)return h*Math.ceil(f)/n;
-   const fixed=face===yard||face===store||residenceEntries.includes(face)||face===lookout;
+   const fixed=face===yard||face===store||residenceEntries.includes(face);
    return Math.min(h*f/n,fixed?h:(w/2-x)*.76)
  }
  return 0
@@ -137,10 +143,10 @@ export const roadLines=[
  [[132,362,90,xin.storeJunction,78,89,88,87,86,85,84,83,xin.facultyJunction,82,81,xin.bend,77],5.9],
  [[75,76,77,432,data.network.anchors.B18,data.network.anchors.L06,300,410,163,417],5.82],
  [[100,xin.lead,xin.bend],4.8],[[76,100],4.4],
- [[287,132],5.8],[[287,286],5.25],
+ [[287,132],5.8],
  [[78,407,79,xin.clubJunction,80],5.68],[[417,79],5.82],
  [[163,408,411,409,164],4.65],
- [[287,403,280,279],5.8],[[280,402,281,282,283,284,285],4.98],
+ [xin.north.drive,5.84],
  [[82,289,290,291,406,292,293,294,295,296,297,87],3.67,'slabs'],
  [[81,288],4.22],
  [data.edits.gui.marketPath,3.13,'slabs']
@@ -168,10 +174,25 @@ for(const [kind,points] of data.context.roads){
    clear(face,(from+to)/2,0,to-from+2,14.6)
  }
 }
+// Adjoining street ribbons must have identical cross-sections at a bend.
+// Keep the outer two ends untouched where they meet the west-gate mesh.
+export function streetSection(road,t,offset){
+ const {face,from}=road,a=face.at(t,0);
+ const next=lookoutRoads.find(r=>r!==road&&d2(r.face.at(t===from?r.to:r.from,0),a)<.001);
+ if(!next)return face.at(t,offset);
+ const angle=(next.face.az+face.az)*.5;
+ const reach=offset/Math.cos(angle-face.az);
+ return [a[0]+Math.sin(angle)*reach,a[1]-Math.cos(angle)*reach]
+}
+export const streetRibbon=(road,left,right)=>[
+ streetSection(road,road.from,left),streetSection(road,road.to,left),
+ streetSection(road,road.to,right),streetSection(road,road.from,right)
+];
 // Low curb along the parcel, high wall and trees behind the camera's turning radius.
 export const {gardenEdge}=xin;
 clear(gardenEdge,62,-.21,125,10.17);
 placeBoundary(solids);
+placeNorth(solids,clear);
 // Bay geometry is independent of occupancy. Rotate the solid with the car,
  // including the white sedan facing the gate and the nose-out SUV near SF.
 export const parkedCars=[
@@ -269,6 +290,7 @@ export const xinGrove=[];
 function grove(f,u,v,r,h,evergreen=true,clearStem=0){
  xinGrove.push([...f.at(u,v),r,h,evergreen?'evergreen':'ginkgo',clearStem])
 }
+for(const [x,z,r,h] of northTrees)grove(xin.north.row,x,z,r,h,true,3.13);
 // The landscaped island leaves the gate approach clear on its west side.
 export const lawn=[[-5.94,6.21],[-3.72,5.81],[4.34,5.81],[5.15,1.31],[17.72,1.31],[19.77,2.92],
  [20.04,5.86],[18.38,6.99],[9.54,9.36],[.38,11.97],[-1.55,11.94],[-3.14,11.35],[-4.6,9.87]];

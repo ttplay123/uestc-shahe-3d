@@ -1,3 +1,4 @@
+import {fanPalms,northLights,trailAt} from './xin-north-plan.js';
 import {lawnFinish} from './lawn-surface.js';
 import * as T from 'three';
 import {xin} from './places.js';
@@ -68,6 +69,33 @@ export function gardens(scene,kit){
    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
    g.computeVertexNormals();return g
  }
+ // Broad, pleated fans at the gable, unlike the feather palms in
+ // the other gardens. All the crowns share a single textured-light mesh.
+ const fans=[];
+ function fanLeaf(){
+   const v=[],rgb=[],count=low?9:16;
+   const tri=(a,b,c,m)=>{
+     v.push(...a,...b,...c);
+     for(const t of [m*.69,m,m*.95])rgb.push(t,t,t)
+   };
+   for(let j=0;j<count;j++){
+     const p=j/count,b=p+1/count,m=(p+b)*.5;
+     const blade=(u,t,ridge)=>{
+       const a=(u-.5)*2.17,r=.608*t;
+       return [.366+r*Math.cos(a),.032*Math.sin(4*u)+ridge-.343*t*t,r*Math.sin(a)]
+     };
+     const root=[.365,0,0],l=blade(p,.713,0),r=blade(b,.713,0),ridge=blade(m,.846,.044);
+     const len=.9+.126*Math.sin(5+j*8.9);
+     const tip=blade(m,len,-.068);
+     tri(root,l,ridge,.92);tri(root,ridge,r,.71);
+     tri(l,tip,ridge,.87);tri(ridge,tip,r,.78)
+   }
+   tri([0,0,0],[.44,-.04,-.018],[.44,.031,.02],.85);
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(v,3));
+   g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+   g.computeVertexNormals();return g
+ }
  function palm(f,x,v,h,size=1){
    const q=draw(f),small=h<2;
    if(!small){
@@ -79,6 +107,19 @@ export function gardens(scene,kit){
        rod(f,[x,v,h-.1],[x+.383*Math.cos(a),v+.383*Math.sin(a),h-1.18-rand()*.915],.15,j%2?'#816243':'#64533a',.129)
      }
    }else q(x,v,h*.55,.393,h*.84,.399,bark,posts);
+   if(f===xin.north.row&&!small){
+     const count=low?21:34;
+     for(let i=0;i<count;i++){
+       const alpha=i*2.399,tilt=1.28-2.47*(i/count),w=size*(.794+rand()*.254);
+       const m=new T.Matrix4().makeRotationY(alpha);
+       m.multiply(new T.Matrix4().makeRotationZ(tilt));
+       m.scale(new T.Vector3(w,w,w*.742));
+       const [a,b]=f.at(x,v);
+       m.setPosition(a,h+.216*Math.cos(i),-b);
+       fans.push([m,new T.Color(i>count*.83?'#8b7545':['#6c7834','#74843a','#50622b','#4a5a25','#8a9641'][i%5])])
+     }
+     return
+   }
    for(let j=0;j<(low?16:28);j++){
      const w=size*(.86+rand()*.32);
      add(leaves,f,x,v,h+rand()*.206,w,w,w,greens[j%6],(j%8-3)*.151)
@@ -110,11 +151,13 @@ export function gardens(scene,kit){
    }
    for(let i=0;i<ring.length;i++){
      const a=ring[i],b=ring[(i+1)%ring.length];
-     segment(a,b,level*.56,.142,level*1.18,'#aaa894')
+     const grove=f===xin.north.row&&level===.097;
+     segment(a,b,level*.54,grove?.049:.142,level*(grove?.96:1.18),grove?'#554c38':'#aaa894')
    }
  }
  function light(f,x,v){
    const q=draw(f);
+   kit.lights.push([...f.at(x,v),3.64]);
    q(x,v,1.766,.087,3.48,.087,slate,posts);
    q(x,v,.415,.146,.796,.146,slate,posts);
    q(x,v,3.63,.214,.412,.214,'#f9eccf',glowing);
@@ -122,6 +165,8 @@ export function gardens(scene,kit){
    q(x,v,3.936,.223,.081,.234,slate);
    for(const a of [-1,1])for(const b of [-1,1])q(x+a*.118,v+b*.118,3.63,.019,.405,.019,slate)
  }
+ for(const [x,z,h,w] of fanPalms)palm(xin.north.row,x,z,h,w);
+ for(const [x,z] of northLights)light(xin.north.row,x,z);
  bed(r,lawn,.128,'#9b9a55');
  const rr=draw(r);
  for(const [i,[x,v,radius]] of hedges.entries()){
@@ -375,6 +420,58 @@ export function gardens(scene,kit){
    }
  }
  for(const x of homeBushes)bush(xin.home,x,15.419,.606,.873,'#5a7538');
+ const {row,four}=xin.north;
+ for(let i=0;i<31;i++)bush(row,-25+i*.535,10.319-i*.006,.479,.484,greens[i%5]);
+ for(let i=0;i<5;i++)bush(four,4.69+i*.78,1.006,.724,.339,greens[i%6]);
+ for(let j=0;j<15;j++)bush(four,6.38+j*.629,1.659,.649,.615,greens[j%5]);
+ for(const [x,z,h,w] of [[-24,11.3,1.173,.949],[-37.27,49.8,.92,1.021],
+   [-38.7,52.4,1.25,1.39],[-29.76,55.1,1.31,1.39]])palm(row,x,z,h,w);
+ // Irregular, open-stemmed plants. Keep the laundry and the short
+ // view through the wire boundary unobstructed at eye height.
+ for(let i=0;i<62;i++){
+   const z=40.39+i*.481,[u,r]=trailAt(z);
+   for(const side of [-1,1]){
+     if(side<0&&z<48.2)continue;
+     const bit=z<48||side<0&&z>52.41&&z<59.85;
+     const x=u+side*(r+.29+rand()*.71);
+     const h=bit?.16+rand()*.238:.33+rand()*.495;
+     for(let j=0;j<(low?3:6);j++){
+       const a=x+.27*Math.cos(j*2.4),b=z+.33*Math.sin(j*2.4);
+       add(blades,row,a,b,.084,h*.74,h,h*.83,greens[(i+j)%6]);
+       if(!low)add(sprays,row,a,b,h*.89,.368,.299,.411,greens[j%6],rand()*.658)
+     }
+     if(bit||i%3!==0)continue;
+     // Leave space for the eyes and shoulders, even on the last turn.
+     const tip=x+side*(z>63?.93:.46);
+     const center=tip+side*(.513+rand()*.469);
+     const H=h+rand()*1.351+.362;
+     rod(row,[center,z,.09],[tip,z,H],.058,'#514732',.05,posts);
+     for(let j=0;j<6;j++){
+       const b=z+.618*Math.sin(j*2.4),a=tip+.59*Math.cos(j*2.4),y=H*(.582+j*.083);
+       rod(row,[tip,z,H],[a,b,y],.029,'#5f533a');
+       add(shrubs,row,a,b,y,.563,.36,.559,greens[(i+j)%6],.279);
+       for(let m=0;m<3;m++)add(sprays,row,a+.433*Math.cos(m*2.36),b+.423*Math.sin(m*2.36),
+         y+.184,.591,.418,.488,greens[(j+m)%6],rand()-.49)
+     }
+   }
+ }
+ for(let i=0;i<10;i++){
+   bush(row,-35.08+i*.79,71.21,.64+rand()*.487,.877,greens[i%6]);
+   add(sprays,row,-35.04+i*.78,70.32,.386,.614,.39,.534,greens[(i+2)%6],-.46);
+   add(shrubs,row,-34.78+i*.846,72.89,1.94,1.42,1.89,1.46,greens[i%5])
+ }
+ // Branch sprays overhang single-file sections, with holes to the sky.
+ for(const z of [49.61,51.28,60.11,63.87,67.52]){
+   const [x]=trailAt(z),s=z%2>1?1:-1;
+   rod(row,[x+s*2.591,z,.06],[x+s*2.12,z,3.48],.13,'#584930',.14,posts);
+   rod(row,[x+s*2.12,z,3.48],[x-s*.486,z+.48,4.539],.084,'#584930',.082,posts);
+   for(let i=0;i<8;i++){
+     const a=x+s*(1.84-.269*i),b=z+.921*Math.cos(i*7.23),y=3.74+.082*i;
+     add(shrubs,row,a,b,y,.993,.551,.937,greens[i%5]);
+     for(let j=0;j<4;j++)add(sprays,row,a+.49*Math.cos(j*1.69),b+Math.sin(j*1.69)*.619,
+       y-.426,.54,.571,.68,greens[j],-.88)
+   }
+ }
  const base=new T.BufferGeometry();
  base.setAttribute('position',new T.Float32BufferAttribute(soil,3));
  base.setAttribute('color',new T.Float32BufferAttribute(tint,3));
@@ -392,5 +489,6 @@ export function gardens(scene,kit){
  localBatches(shrubs,sphere,greenery,true,55);
  localBatches(vine,new T.IcosahedronGeometry(1,0),greenery,false,55);
  localBatches(blades,tuft(),new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false,55);
+ localBatches(fans,fanLeaf(),new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),true,65);
  localBatches(leaves,fern(),new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),true,55)
 }

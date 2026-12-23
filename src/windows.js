@@ -4,7 +4,7 @@ import {cornerWall} from './south-layout.js';
 import {partitionHeight,openWalls} from './hall.js';
 import {coveredSides} from './covered.js';
 import {spatialIndex} from './solids.js';
-import {lookout} from './xin-layout.js';
+import {courtBlocks,onDeckWing,courtWindows} from './xin-north-plan.js';
 import {isCourtWall} from './gui-terrace.js';
 import {xin3Skin,xin3Opening} from './xin3-skin.js';
 
@@ -46,7 +46,7 @@ function facade(b,poly,part){
      if(b.id==='B09'&&isCourtWall(a,p))continue;
      if(b.id==='B16'&&xin.customClubWall(part,a,p))continue;
      if(b.id==='B12'&&Math.abs(xin.reform.local(a)[1])<.11&&Math.abs(xin.reform.local(p)[1])<.11)continue;
-     if(b.id==='B05'&&xin.marketFacade(a,p))continue;
+     if(onDeckWing(b.id,a,p)||b.id==='B05'&&xin.marketFacade(a,p))continue;
      if(len<w)continue;
      const az=Math.atan2(p[1]-a[1],p[0]-a[0]),point=basis(a,az);
      // Match the old UV projection on each wall, including interior courtyard rings.
@@ -55,10 +55,6 @@ function facade(b,poly,part){
      for(let s=(Math.ceil((offset+w/2)/pitch-.5)+.5)*pitch-offset;s<=len-w/2+.001;s+=pitch){
        for(let i=door?1:0;i<n;i++){
          const center=point(s,0),y=storey*i+dy;
-         if(b.id==='B04'&&i===0){
-           const [x,v]=lookout.local(center);
-           if(Math.abs(x)<4&&v>-6)continue
-         }
          // The end walls and the recessed balconies now have their own
          // sash geometry. Keep the upper windows above the surveyed bays.
          if(i<=2&&xin.ends.some(f=>Math.abs(f.local(center)[1])<.16&&Math.abs(f.local(center)[0])<9.63))continue;
@@ -82,9 +78,13 @@ function facade(b,poly,part){
 }
 for(const [index,part,polys] of data.solid){
  const b=data.buildings[index];
- if(omitted.includes(b.id)||b.kind==='roof'||['A58','A47','A51','A54'].includes(b.id))continue;
+ if(courtBlocks.includes(b.id)||omitted.includes(b.id)||b.kind==='roof'||['A58','A47','A51','A54'].includes(b.id))continue;
  for(const poly of polys){
    if(b.id===data.edits.covered.building){for(const side of coveredSides(poly))facade(b,side,part)}
    else facade(b,poly,part)
  }
+}
+for(const {id,face,x,y,w,h} of courtWindows){
+ windows.push({id,center:face.at(x,0),az:face.az,w,h,y,style:'court',ground:true});
+ solids.box(face.at(x,.144),face.az,w+.221,.29)
 }

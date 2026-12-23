@@ -17,7 +17,7 @@ export function glazing(scene,low){
  const panes=new T.MeshPhongMaterial({specular:0x8799ab,shininess:45,emissive:0xffffff,emissiveIntensity:0});
  const trim=new T.MeshLambertMaterial(),o=new T.Object3D();
  const groups=[2,3,4].map(k=>{
-   const bays=windows.filter(({style})=>style!=='limestone'&&(style==='main'?3:['cafe','hall'].includes(style)?4:2)===k);
+   const bays=windows.filter(({style})=>style!=='limestone'&&style!=='court'&&(style==='main'?3:['cafe','hall'].includes(style)?4:2)===k);
    const frames=new T.InstancedMesh(frame(k,k===3),trim,bays.length);
    const glass=new T.InstancedMesh(new T.BoxGeometry(1,1,.038).translate(0,0,.049),panes,bays.length);
    for(const m of [frames,glass]){

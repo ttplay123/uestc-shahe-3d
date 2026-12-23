@@ -109,8 +109,13 @@ export function stairs(d,f,e){
  d.panel('quiet',x+1.202,z+.071,half+1.879,.331,.157);
  d.panel('access',x+1.203,z+.008,half+1.488,.533,.171);
  q(x+1.202,z-.03,half+1.488,.555,.194,.061,'#602b27');
- q(x,B+.2,half+2.815,.46,.159,.193,'#807b66',F.metal);
- q(x,B+.308,half+2.823,.403,.121,.073,'#fafffb',F.lamp);
+ // Round flush fixture on the underside of the next half-landing.
+ // Above 5→6 there is no further flight, only the top ceiling.
+ const soffit=h+(f===P.floors-1?H:half-.158),mid=(B+b)/2;
+ const trim=(lo,hi,dia,color,type)=>rod([x,mid,soffit-lo],[x,mid,soffit-hi],dia,color,type);
+ trim(0,.039,.392,'#999283',F.metal);
+ trim(.039,.084,.354,'#fffbe8',F.lamp);
+ trim(.084,.098,.287,'#fffdf1',F.lamp);
  q(x+1.548,B+.338,half+2.52,.11,.233,.37,'#ccc9b9',F.metal);
  for(const v of [.22,.47])rod([x+1.491,B+v,half+2.709],[x+1.343,B+v,half+2.693],.137,cream,F.metal)
 }

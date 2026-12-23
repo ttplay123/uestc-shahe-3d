@@ -3,6 +3,8 @@ import {mechanicalPlant} from './xin-plant.js';
 import {gardens} from './xin-garden.js';
 import {communityRoom} from './xin-community.js';
 import {boundaryGeometry} from './xin-boundary.js';
+import {northAlley} from './xin-alley.js';
+import {northResidences} from './xin-court.js';
 import {xinPaths} from './xin-paths.js';
 import {marketWing} from './xin-five.js';
 import {xinFronts} from './xin-fronts.js';
@@ -64,6 +66,8 @@ export function buildXinyuan(scene,kit){
  guiServiceYard(drawKit);
  guiGallery(scene,drawKit);
  xinPaths(scene,drawKit);
+ northResidences(drawKit);
+ northAlley(scene,drawKit);
  boundaryGeometry(drawKit);
  xinFronts(drawKit,scene);
  marketWing(drawKit);

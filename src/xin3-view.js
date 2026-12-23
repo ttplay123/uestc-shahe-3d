@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {plan as P,ends,home,insideDorm,storey,stairAt} from './xin3-plan.js';
+import {plan as P,ends,wcWindow,home,insideDorm,storey,stairAt} from './xin3-plan.js';
 
 const {left:L,right:R,back:B,top:U,bottom:V,axis:Z,wing:W,windows:A}=P;
 const north=ends.flatMap(e=>[[e.wash,.757],[e.stairs,1.74]]);
@@ -27,6 +27,8 @@ export function dormVisibility(){
  opening('wing',A,0,A,18.31,storey(2)+.725,cap);
  for(const e of ends){
    opening('end',e.outer,Z-.83,e.outer,Z+.83,y+.748,cap,e);
+   const {center,width,sill}=wcWindow;
+   opening('wc',e.outer,center-width/2,e.outer,center+width/2,y+sill,cap,e);
    opening('stair',e.stairs-1.1,B,e.stairs+1.04,B,y+2.72,cap,e);
    opening('wet',e.X(.81),B,e.X(5.67),B,y+.906,cap,e)
  }
@@ -41,6 +43,7 @@ export function dormVisibility(){
    screen.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
    for(const {kind,a,b,side,points} of openings){
      if(kind==='lobby'&&(y>storey(2)||v>V+.05&&Math.abs(x)>1.73))continue;
+     if(kind==='wc'&&v>V+.056&&side.D(x)>P.wc+.1)continue;
      if(kind==='wing'&&(x>A+.074||y<storey(2)&&!stair||v>V+.06&&x<W))continue;
      if((kind==='stair'||kind==='wet')&&v<U-.06){
        if(stair?(kind!=='stair'||side!==stair):(kind!=='wet'||side.D(x)>P.bath+.12))continue

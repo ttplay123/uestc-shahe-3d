@@ -61,7 +61,7 @@ for(const id of residences){
   if(edge)fronts[id]=[edge.cen,edge.az,id==='B05'?10.5:12.6]
 }
 for(const [id,face] of Object.entries({...xin.dorms,L02:xin.store,L20:xin.club})){
-  fronts[id]=[face.center,face.az,{B05:18.4,B06:10.9,B12:8.8,B13:9.2,B18:8.1,B10:10.5,B07:10.5,L02:10.7,L20:6.2}[id]]
+  fronts[id]=[face.center,face.az,{B02:7.7,B03:6.8,B05:18.4,B06:10.9,B12:8.8,B13:9.2,B18:8.1,B10:10.5,B07:10.5,L02:10.7,L20:6.2}[id]]
 }
 
 // Entry frames are shared by facade geometry, the pedestrian and the chase camera.

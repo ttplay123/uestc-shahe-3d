@@ -1,5 +1,5 @@
 import {F} from './xin3-kit.js';
-import {lobbyGates,plan as P,ends,gaps,rooms,hallwayItems} from './xin3-plan.js';
+import {lobbyGates,plan as P,ends,wcWindow,gaps,rooms,hallwayItems} from './xin3-plan.js';
 
 const {left:L,right:R,top:U,bottom:V,back:B,axis:Z,ceiling:H,rise:h}=P;
 const white='#efece3',alum='#dcded9',silver='#a8adac',rubber='#494f50',ink='#2a3538',plinth='#928974',edge='#b1a995';
@@ -18,6 +18,25 @@ function wall(draw,cross,v){
 // portal. The far skin is switched off when a floor's interior is present.
 function windowFrame(q,x,w,y0,y1,n,style,mesh=false){
  const {b}=q,y=(y0+y1)/2;
+ if(style==='slide'){
+   // Opening at the trough. The frosted sliding leaf parks behind the
+   // fixed half. There is air above the low rail, not glass across the gap.
+   const top=wcWindow.rail,side=q.side,c=x+side*w*.25;
+   b(x,0,(top+y0)*.5,w-.05,top-y0-.03,.018,'#c0d3d4',F.privacy);
+   b(x,0,top,w,.055,.154,white,F.metal);
+   b(c,0,(top+y1)*.5,w*.5-.035,y1-top-.034,.018,'#98afb2',F.privacy);
+   for(const a of [y0,y1]){
+     b(x,0,a,w+.044,.068,.204,white,F.metal);
+     if(a===y0)b(x,0,a-.047,w+.096,.069,.318,'#dfded6',F.stucco)
+   }
+   for(const s of [-1,1])b(x+s*w*.5,0,y,.063,y1-y0,.186,white,F.metal);
+   for(const s of [0,1]){
+     const p=x-side*s*.063;
+     b(p,-side*(s-.5)*.061,(top+y1)*.5,.049,y1-top,.06,alum,F.metal);
+     if(s)b(p-side*.022,-side*.084,1.751,.026,.162,.05,rubber,F.metal)
+   }
+   return
+ }
  const privacy=style==='frost';
  b(x,0,y,w-.038,y1-y0-.043,.018,privacy?'#b3c4c7':'#cee1e6',privacy?F.privacy:'glass');
  for(const z of [y0,y1])b(x,0,z,w+.042,.069,.194,white,F.metal);
@@ -67,7 +86,7 @@ export function outerWalls(d,f,far){
    const width=e.left?P.wing-L:P.wc;
    frameWall(q,B+.077,-.002,[
     [Z,1.49,.79,2.36,2,'clear',f===2],
-    [-2.53,1.97,1.11,2.275,2,'frost']
+    [wcWindow.center,wcWindow.width,wcWindow.sill,wcWindow.head,2,'slide']
    ],f);
    // The corridor and washroom lights face the exterior, with a separate
    // upper transom and two fan holes in the shower room.
@@ -81,6 +100,7 @@ export function outerWalls(d,f,far){
    const cap=wall(d,false,0);
    if(e.left)cap.b(L+width/2,-.038,1.52,width,3.2,.11,'#e0ddd3',F.wall);
    // Back panels are only needed at overview scale.
+   far.box(e.outer+e.s*.171,wcWindow.center,1.74,.06,1.42,2.05,'#637175',F.privacy);
    far.box(e.outer+e.s*.171,Z,1.63,.06,1.8,1.76,'#51666b',F.privacy);
    far.box(e.X(3.18),B+.167,1.623,6.36,1.85,.066,'#43575a',F.privacy)
  }

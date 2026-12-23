@@ -5,6 +5,7 @@ import {portals,portal,tunnel} from './passage.js';
 import {gui,marketCourt,joinEdge,spur} from './gui.js';
 import {apron,outline,forecourt} from './gui-terrace.js';
 import {roadLines,brickLanes,awningBeds,marketBeds,lawn,stoops,planting} from './xin-layout.js';
+import {northStones,trailLeft,trailRight} from './xin-north-plan.js';
 import {palmBed,binApron} from './xin-verges.js';
 import {west,streetSections} from './west-layout.js';
 
@@ -109,7 +110,14 @@ function drive(){
  paved.push(ring(facade,[[30.12,.62],[35.41,.62],[35.41,5.14],[36.42,8.14],
    [39.55,9.36],[43.46,8.61],[44.77,4.09],[48,4.75],[47.5,13.86],
    [27.44,13.86],[27.44,10.69],[28.52,10.42],[29.23,9.94],[29.78,9.27],[30.05,8.41],[30.12,7.43]]));
- return fillet(join(paved))
+ // The last bend has a flared edge at the entrance to the stone path.
+ // Continue up to the old wall and the sheet-metal shed, with no sliver
+ // of grass across the end of the lane.
+ return clip.union(fillet(join(paved)),join([
+   ring(xin.north.row,[[-66.91,38.92],[-54.2,38.92],[-54.2,44.69],[-66.91,44.69]]),
+   ring(xin.north.row,[[-45.73,41.72],[-38.95,39.42],[-33.98,36.32],[-32.01,36.55],
+     [-32.01,39.97],[-35.06,39.97],[-36.1,43.28],[-37.41,44.77],[-45.73,44.77]])
+ ]))
 }
 
 function surfaces(){
@@ -122,7 +130,7 @@ function surfaces(){
    rect(hall,joinEdge.base,gui.alleyWall,12.52,gui.sideX),
    rect(hall,spur.lo,spur.far,spur.hi,gui.alleyWall),
    rect(roadside,-4.387,0,4.387,3.96),
-   ...stoops.map(({face,w,foot,back})=>rect(face,-w/2,back,w/2,foot)),
+   ...stoops.map(({face,w,foot,back})=>rect(face,-w/2,face===xin.lookout?-4.42:back,w/2,foot)),
    rect(yard,-9.93,-.18,9.51,20.5),
    ...data.buildings.filter(b=>b.id.startsWith('B')&&b.id!=='B16').flatMap(b=>b.rings.map(p=>p[0])),
    xin.clubRing,...xin.staffParts.map(p=>p.ring)
@@ -137,6 +145,7 @@ function surfaces(){
  const asphalt=clip.difference(drive(),join([ring(edge,binApron)]));
  const court=join(brickLanes.map(([x,z,X,Z])=>rect(home,x,z,X+2,Z)));
  const slabs=join([
+   ...northStones.map(([face,points])=>ring(face,points)),
    rect(gate,6.76,-10.78,40.54,-3.95),ring(edge,binApron),
    rect(edge,51.82,10.41,64.71,12.38),
    ...[[ -30.96,0,29.42,4.57],[-30.9,13.26,32.17,18.56],[-30.5,29.71,30.5,34.07],
@@ -160,10 +169,20 @@ function surfaces(){
  }
  cut('threshold',entrance);
  cut('plaza',plaza);
+ cut('trail',join([ring(xin.north.row,[...trailLeft,...trailRight.slice().reverse()])]));
  cut('asphalt',asphalt);
  cut('court',court);
  cut('concrete',concrete);
  cut('slabs',slabs);
- return weld(parts)
+ // Two courts meet in one continuous sheet. Divide through the bend
+ // before welding so the ear cutter never has to bridge distant tree
+ // islands through a millimetre-wide return. Both sides share their UVs.
+ const strip=[rect(xin.north.row,-110,-48,-30.48,70)];
+ parts.westCourt=openRings(clip.intersection(parts.slabs,strip));
+ parts.slabs=openRings(clip.difference(parts.slabs,strip));
+ weld(parts);
+ parts.slabs.push(...parts.westCourt);
+ delete parts.westCourt;
+ return parts
 }
 export const xinSurfaces=surfaces();

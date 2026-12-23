@@ -257,7 +257,7 @@ dialog::backdrop{background:#10292670}
 .legend .over:before{border-top-color:#087c88}.legend .under:before{border-top:3px dashed #ce8329}.legend .approx:before{border-top:3px dashed #0ca182}
 .station{white-space:nowrap}.speed{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent)}
 #walkBar{width:max-content}
-#entryNotice{position:absolute;pointer-events:none;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 76px);display:flex;gap:11px;align-items:center;width:max-content;max-width:calc(100% - 32px);border-radius:7px;background:#123a34f2;color:#fff;padding:11px 16px;box-shadow:var(--shadow);font-size:14px;line-height:1.45;text-align:center}
+#entryNotice{position:absolute;pointer-events:none;z-index:5;height:max-content;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 76px);display:flex;gap:11px;align-items:center;width:max-content;max-width:calc(100% - 32px);border-radius:7px;background:#123a34f2;color:#fff;padding:11px 16px;box-shadow:var(--shadow);font-size:14px;line-height:1.45;text-align:center}
 #entryNotice strong{font-weight:650;color:#fff6db}
 #entryNotice span{border-left:1px solid #ffffff54;padding-left:11px;white-space:nowrap}
 body:not([data-active=walk]) #entryNotice,#entryNotice[hidden]{display:none}
@@ -375,7 +375,7 @@ body:not([data-active=walk]) #playerActions,body[data-recovering] #playerActions
  body[data-active=walk] #walkBar .station{max-width:132px;font-size:12px}
  body[data-active=walk] #walkBar .station small{white-space:nowrap;font-size:11px}
  body[data-active=walk] #walkBar .icon{height:36px;width:34px}
- body[data-active=walk] #entryNotice{top:calc(50px + env(safe-area-inset-top));font-size:12px;max-width:calc(100% - 280px)}
+ body[data-active=walk] #entryNotice{bottom:auto;top:calc(50px + env(safe-area-inset-top));font-size:12px;max-width:calc(100% - 280px)}
  #controlGuide{width:700px;max-height:93dvh}
  #controlGuide .dialogtop{padding:6px 11px 6px 18px}
  .guideContent{flex-direction:row;align-items:flex-start;padding:11px 16px 17px;gap:16px}
@@ -434,7 +434,7 @@ body[data-rotated] #walkBar .walkToggle{height:36px;width:auto;padding:0 8px;fle
 body[data-rotated] #walkBar .station{max-width:132px;font-size:12px}
 body[data-rotated] #walkBar .station small{white-space:nowrap;font-size:11px}
 body[data-rotated] #walkBar .icon{height:36px;width:34px}
-body[data-rotated] #entryNotice{top:50px;font-size:12px;max-width:calc(100% - 280px)}
+body[data-rotated] #entryNotice{bottom:auto;top:50px;font-size:12px;max-width:calc(100% - 280px)}
 body[data-rotated] :is(#sprintTouch,#crouchTouch){width:54px;height:54px}
 body[data-rotated] #jumpTouch{width:64px;height:64px}
 body[data-rotated] #crouchTouch{right:calc(var(--hud-right) + 67px)}
@@ -693,7 +693,7 @@ body[data-rotated] .guideContent h3{font-size:14px}
  },{once:true})
 })();
 </script>
-<script id="campusApp" defer src="./assets/campus-e16a93fd7bafebbf.js" fetchpriority="high"></script>
+<script id="campusApp" defer src="./assets/campus-c6c64fbec36839c7.js" fetchpriority="high"></script>
 <div id="stage" inert>
 <main id="viewport">
  <canvas id="campus" aria-label="沙河校区三维场景" tabindex="0"></canvas>

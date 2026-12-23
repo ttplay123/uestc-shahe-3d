@@ -1,5 +1,5 @@
-import {west,run,forecourtPosts,forecourtBeds,forecourtBins,forecourtLights,admissionsFace,pavementRails} from './west-layout.js';
-import {data,xin} from './places.js';
+import {west,run,officeBlock,forecourtPosts,forecourtBeds,forecourtBins,forecourtLights,admissionsFace,pavementRails} from './west-layout.js';
+import {xin} from './places.js';
 
 // A low guard follows the kerb under the bridge. The two returns
 // mark the ends of the modelled frontage, clear of the stair mouths.
@@ -32,7 +32,6 @@ function guards({draw,low,posts,signs}){
 export function westStreet(kit){
  const {draw,signs,stone,glass,rod,low}=kit;
  guards(kit);
- const byId=id=>data.context.blocks.find(b=>b[2]===id)[1][0];
  const facade=admissionsFace,q=draw(facade),L=facade.len;
  const grey='#514f4a',ink='#263438',white='#d9deda',pale='#e1e2d6',red='#76433b';
  const n=21,step=L/n;
@@ -127,11 +126,8 @@ export function westStreet(kit){
    for(let i=0;i<5;i++)b(-18,-i*2.143-2.737,y,.158,1.813,.117,white)
  }
  b(0,-D/2,H+.22,W+.384,.456,D+.434,'#aaaa9e');
- // Frame the long view from the stairs with the existing block on the
- // far side of the gym. Its visible blue-and-silver silhouette is estimated.
- const block=byId(1342679337),sky=run(block[3],block[2]),face=draw(sky);
- const width=sky.len;
- face(0,-11.615,27.036,width,54.09,23.214,'#486276',glass);
+ const {tower:sky,depth}=officeBlock,face=draw(sky),width=sky.len;
+ face(0,-depth/2,27.036,width,54.09,depth,'#486276',glass);
  for(let j=0;j<15;j++){
    const x=width*((j+.5)/15-.5);
    face(x,0,33.396,width/15-.177,41.42,.207,j%3?'#627d8e':'#546f86',glass);
@@ -140,15 +136,15 @@ export function westStreet(kit){
  for(const s of [-1,1]){
    const edge=s*(width/2+.046);
    for(let i=0;i<8;i++){
-     const z=-i*2.893;
-     face(edge,z-1.446,33.39,.183,41.62,2.799,i%3?'#435a6b':'#4b7289',glass);
+     const z=-i*depth/8;
+     face(edge,z-depth/16,33.39,.183,41.62,2.799,i%3?'#435a6b':'#4b7289',glass);
      face(s*(width/2+.159),z,33.39,.416,41.76,i%3?.151:.409,white)
    }
    for(let j=0;j<13;j++)
-     face(s*(width/2+.156),-11.61,13.22+j*3.397,.315,j%4?.111:.572,23.26,j%4?'#9ba6ae':white)
+     face(s*(width/2+.156),-depth/2,13.22+j*3.397,.315,j%4?.111:.572,depth+.046,j%4?'#9ba6ae':white)
  }
  for(let j=0;j<13;j++)face(0,.153,13.22+j*3.397,width,j%4?.08:.572,.248,j%4?'#8d9ca5':white);
- face(8.101,-11.64,55.472,10.12,2.989,23.001,'#5c717d',glass);
+ face(2.61,-depth/2,55.472,7.05,2.989,depth-.213,'#5c717d',glass);
  // Slim lights along the worksite and the corbel on the nearest pole.
  for(const [x,z] of forecourtLights){
    const f=draw(west);
