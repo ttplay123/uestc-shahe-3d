@@ -34,31 +34,30 @@ function markings(kit){
  const {draw,segment,stone}=kit,q=draw(axis),{west,east,half,z,corner,square}=a;
  // Markings stop at every paving joint. Cross roads are cut to the same
  // rounded curb as the asphalt, with no underlying square corner.
- function line(x,v,u,w,width,tint,kerb=false){
-   segment(main(x,v),main(u,w),kerb?.046:.044,width,kerb?.071:.012,tint,kerb?stone:kit.boxes)
+ function line(x,v,u,w,width,tint){
+   segment(main(x,v),main(u,w),.044,width,.012,tint,kit.boxes)
  }
  for(const [x,r] of [[west,3.58],[east,4.64]]){
    for(const sx of x===west?[1]:[-1,1])for(const sz of [-1,1]){
      const cx=x+sx*(r+corner),cz=z+sz*(half+corner);
      const end=x===east&&sx===1?211.2:x<0?-square:square;
-     for(const edge of [false,true]){
-       const radius=corner+(edge?-.073:.216),w=edge?.151:.133,tint=edge?curb:white;
+     {
+       const radius=corner+.216,w=.133,tint=white;
        const pt=k=>[cx-sx*radius*Math.cos(k),cz-sz*radius*Math.sin(k)];
-       for(let j=0;j<12;j++)line(...pt(Math.PI*j/24),...pt(Math.PI*(j+1)/24),w,tint,edge);
+       for(let j=0;j<12;j++)line(...pt(Math.PI*j/24),...pt(Math.PI*(j+1)/24),w,tint);
        const [tx,tz]=pt(Math.PI/2),[bx,bz]=pt(0);
-       line(tx,tz,end,tz,w,tint,edge);
+       line(tx,tz,end,tz,w,tint);
        const exit=x===east?sz<0?-53:secondGate.z:sz<0?-62:69.02;
        if(x===east&&sx>0){
          // Drop the curb at the steps and the footway into either recess.
          const cuts=sz<0?[[bz,-22.84],[-29,-53]]:[[bz,45.48],[58.6,exit]];
-         for(const [lo,hi] of cuts)line(bx,lo,bx,hi,w,tint,edge)
-       }else line(bx,bz,bx,exit,w,tint,edge)
+         for(const [lo,hi] of cuts)line(bx,lo,bx,hi,w,tint)
+       }else line(bx,bz,bx,exit,w,tint)
      }
    }
  }
  for(const [z0,z1] of [[-62,-50.2],[-22.21,2.98],[7.5,69]]){
    line(west-3.37,z0,west-3.37,z1,.129,white);
-   line(west-3.626,z0,west-3.626,z1,.151,curb,true)
  }
  for(const x of [west,east])for(let t=-50;t<68;t+=6.64){
    if(Math.abs(t-z)<6.4)continue;

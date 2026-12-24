@@ -1,4 +1,4 @@
-import {parcel as f,parcelY as y,pf,racks,piles,crates,shedPosts,shopFronts,stationWalls} from './video-rooms.js';
+import {parcel as f,parcelY as y,pf,racks,piles,crates,shedPosts,shopFronts,stationWalls,partition,deskDepth} from './video-rooms.js';
 import {offset} from './north-grid.js';
 import {plaques,interiorBatch} from './video-kit.js';
 import {prng} from './architecture.js';
@@ -60,7 +60,7 @@ function stock(k,art){
 }
 function cashier(k,art){
  const {props,trims}=k;
- const face=offset(f,.957,-3.21,Math.PI/2),q=k.draw(face);
+ const face=offset(f,.957,-deskDepth,Math.PI/2),q=k.draw(face);
  q(0,0,.612,1.962,.973,.609,'#d0cbbb',props);
  q(0,0,1.119,1.986,.072,.661,'#f5f2ea',props);
  q(0,.32,.207,1.962,.164,.063,grey,props);
@@ -75,7 +75,7 @@ function cashier(k,art){
  q(-.32,-.129,1.165,.486,.034,.14,ink,props);
  for(const [u,b,l] of [[.535,.291,'#b1ced6'],[.673,.2,milk],[.83,.36,'#5a788b']])
    q(u,.1,1.152+b/2,.093,b,.091,l,k.caps);
- art.sign(face,0,-.633,2.313,1.384,.398,'收银台','#245686',milk,158);
+ art.sign(face,0,-.6,2.313,2.123,.398,'菜鸟驿站  收银台','#245686',milk,158);
  art.sign(face,1.36,-.64,1.958,.924,.646,'取件须知','#315985',milk,110);
  const a=k.draw(f);
  a(.394,-1.18,.651,.46,1.067,.52,'#dbddd3',props);
@@ -92,14 +92,33 @@ export function parcelRoom(k,doors){
  const {props,trims}=room,q=k.draw(f);
  const put=(x,d,h,w,b,l,c,batch=props)=>q(x,-d,h,w,b,l,c,batch);
  k.hitBox('L01',pf(12.6,3.85),f.az,25.2,3.38,7.7,1.69);
- put(12.6,3.85,y/2,25.2,y,7.7,'#aaa99f');
+ put(12.6,3.85,y/2,25.2,y,7.7,'#837e75');
+ // Keep the crossing at the front, with a solid back and no third aisle.
+ const {x,w,open,end,back}=partition;
+ for(const [a,b] of [[0,open],[end,back]]){
+   put(x,(a+b)/2,1.556,w,3.027,b-a,'#e2e4df');
+   for(const s of [-1,1]){
+     put(x+s*w/2,(a+b)/2,y+.085,.036,.17,b-a,'#68727c');
+     for(let t=.54;t<2.99;t+=.48)put(x+s*(w/2+.004),(a+b)/2,t,.011,.013,b-a,'#b2b8bb',trims)
+   }
+ }
+ put(x,(open+end)/2,2.716,w,.629,end-open,'#e2e4df');
+ for(const z of [open,end])put(x,z,1.26,w+.069,2.338,.062,'#556d82');
+ put(x,(open+end)/2,2.392,w+.082,.085,end-open+.084,blue);
+ for(const sign of [-1,1]){
+   const lintel=offset(f,x,-(open+end)/2,sign*Math.PI/2);
+   art.sign(lintel,0,w/2+.021,2.66,1.569,.349,sign===1?'收银区':'取件区',milk,indigo,108)
+ }
+ for(const z of [1.045,3.002,5.46,7.14])put(12.6,z,3.012,25.16,.022,.026,'#979897',trims);
+ for(let j=1;j<28;j++)put(j*.9,3.85,3.012,.023,.022,7.68,'#9c9f9c',trims);
+ for(let j=1;j<=6;j++)put(12.6,7.634,.235+j*.39,25.13,.022,.017,'#b7bdbe',trims);
  put(12.6,3.85,3.089,25.2,.14,7.7,'#e1e0d7');
  put(12.6,7.7,1.556,25.2,3.03,.112,'#e8e5dc');
  for(const u of [0,25.2]){
    put(u,3.85,1.574,.125,3.101,7.7,'#e6e8e7');
    for(let j=0;j<11;j++)put(u+(u?.09:-.09),.26+j*.701,1.582,.063,3.091,.034,light,k.fine)
  }
- for(let i=0;i<7;i++)for(const d of [2.02,4.56]){
+ for(let i=0;i<7;i++)for(const d of [2.02,5.357]){
    put(1.61+i*3.58,d,3.006,1.123,.036,.332,'#fffff0',k.neon);
    put(1.61+i*3.58,d,2.969,1.216,.041,.091,'#fefff5',k.neon)
  }

@@ -104,12 +104,12 @@ export function rider(root){
    const stage=Math.sin(Math.PI*smooth(.17,.93,pose));
    const side=b.side||1;
    const pulse=effort*Math.sin(phase),lunge=smooth(1,9,speed);
-   const push=.034*effort+.089*lunge+.087*braking;
+   const push=.034*effort+.089*lunge+.087*braking+1.78*(b.compression||0);
    const bend=.365+push+.007*Math.sin(elapsed*2.4)+.009*effort*Math.cos(phase*2);
    rot.setFromAxisAngle(X,-grade).multiply(temp.setFromAxisAngle(Z,lean));
    turn.setFromAxisAngle(Y,-steer);
    post.set(.010*pulse+.033*side*foot,
-      .94-.011*foot+.005*effort*Math.cos(phase*2)+.035*stage,
+      .94-.011*foot-.43*(b.compression||0)+.005*effort*Math.cos(phase*2)+.035*stage,
       -.187+.028*braking+.051*stage);
    hips.position.copy(post).applyQuaternion(rot);
    hips.quaternion.copy(rot).multiply(temp.setFromAxisAngle(X,.15+push*.24));

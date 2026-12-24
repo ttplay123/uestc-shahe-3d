@@ -6,7 +6,7 @@ import {east,eastRails} from './east-plan.js';
 import {gymFace as gym} from './west-layout.js';
 import {within,plateau,ramps,poolWall,pitchFence,fieldBlocked,frames} from './field-plan.js';
 import {garageBlocked} from './garage-layout.js';
-import {loopBlocked} from './loop-layout.js';
+import {loopBlocked,bumpLanes} from './loop-layout.js';
 import {data,d2} from './places.js';
 import {spatialIndex} from './solids.js';
 
@@ -79,7 +79,8 @@ for(const {f,w,h} of hedges)if(h>=.48)fixtures.box(f.center,f.az,f.len,w*.78);
 // In the local street frame x points west, z north. 0 = +z,
 // 1 = +x, 2 = -z, -1 = -x. Every forward arrow is on its right.
 export const roadArrows=[
- [154,-230.85,-1],[113.1,-230.74,-1],[170,-226.12,1],[103,-226.03,1],
+ ...bumpLanes.map(([x,z,d])=>[x-2.15*d,z,d]),
+ [122.81,-230.85,-1],[146.64,-226.09,1],
  [35.17,-125.67,2],[31.21,-112,0],[31.2,-59.65,0],[35.4,-73.3,2],
  [-45.77,11.93,1],[-41.8,8.05,-1],[-9.31,11.87,1],[.29,8.16,-1],
  [-43.6,-102.16,1],[-29.71,-105.93,-1]
@@ -116,7 +117,7 @@ for(const [a,b] of [[[-219.11,-36.39],[-184.14,-36.32]],[[-181.16,-36.31],[-130.
  [[-128.71,-36.17],[-86.78,-36.03]]])fence(site(...a),site(...b));
 for(const [x,a,b] of eastRails)fence(east.at(x,a),east.at(x,b));
 for(const [u,v,turn=0,w=1.03] of [[2.66,218.92,-.91,.64],[41.82,217.28,1.56,.68],
- [-72.5,-27.67,.1,1.44],[-166.22,43.39,-1.84,1.5],[61.9,-47,-2.62,.63]]){
+ [-72.87,-22.37,.12,1.44],[-166.22,43.39,-1.84,1.5],[61.9,-47,-2.62,.63]]){
  const f=grid(u,v,turn);
  if(!clear(f.center,.62))continue;
  boards.push({u,v,f,w});fixtures.box(f.center,f.az,w,.24)

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {earthLift} from './ground-contact.js';
+import {streetGeometry} from './street-mesh.js';
 import {grassContact} from './lawn-surface.js';
 import {cell,atlasWidth,atlasHeight,texels} from './lawn-grid.js';
 
@@ -50,11 +52,11 @@ export function neighbourhood(atlas,low){
          if((X-cx)**2+(Y-cy)**2>(reach+1)**2)continue;
          const level=groundForBlade(atlas,X,Y);
          if(level<0)continue;
-         roots[cursor++]=X;roots[cursor++]=level;roots[cursor++]=-Y;roots[cursor++]=reach
+         roots[cursor++]=X;roots[cursor++]=level+earthLift(X,Y);roots[cursor++]=-Y;roots[cursor++]=reach
        }
        if(cursor===begin)continue;
        // Include the bend at the tips and the tops of raised beds.
-       const block=blocks[count]??={y:.17,a:1.13,b:.2,e:1.13};
+       const block=blocks[count]??={y:.213,a:1.13,b:.261,e:1.13};
        block.x=x+1;block.z=-y-1;block.begin=begin;block.end=cursor;
        count++
      }
@@ -82,18 +84,8 @@ export function neighbourhood(atlas,low){
 }
 
 function tuft(low){
- const geo=new T.InstancedBufferGeometry(),pos=[],norm=[],colour=[];
- const n=low?5:7;
- for(let j=0;j<n;j++){
-   const angle=2.4*j,s=Math.sin(angle),c=Math.cos(angle);
-   const t=j/(n-1),w=(low?.013:.009)*(.91+.23*t);
-   const r=.007+t*.04,h=.105-t*.042+.014*Math.sin(j*41),bend=.016+.047*t;
-   pos.push(r*c+w*s,-.004,r*s-w*c, r*c-w*s,-.004,r*s+w*c, (r+bend)*c,h,(r+bend)*s);
-   norm.push(0,1,0,0,1,0,0,1,0);
-   colour.push(.03,.057,.012,.052,.089,.019, .218+.057*t,.311+.054*t,.077)
- }
- for(const [name,arr] of [['position',pos],['normal',norm],['color',colour]])
-   geo.setAttribute(name,new T.Float32BufferAttribute(arr,3));
+ const geo=new T.InstancedBufferGeometry(),blade=streetGeometry(low?'sprig':'tuft');
+ for(const key of ['position','normal','color'])geo.setAttribute(key,blade.getAttribute(key));
  return geo
 }
 

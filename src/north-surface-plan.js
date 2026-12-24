@@ -1,3 +1,4 @@
+import {roundJunctions} from './road-returns.js';
 import {innerPaths} from './garden-plan.js';
 import {districts} from './video-districts.js';
 import {pf} from './video-rooms.js';
@@ -220,12 +221,13 @@ const snap=([x,y])=>[Math.round(x*10000)/10000,Math.round(y*10000)/10000];
 const union=rings=>clip.union(...rings.map(r=>[r.map(snap)]));
 let occupied=clip.union(previous,union(reservedGround));
 function emit(rings){
- const part=union(rings),out=clip.difference(part,occupied);
+ const raw=union(rings);
+ const part=rings===asphalt?roundJunctions(raw):raw,out=clip.difference(part,occupied);
  occupied=clip.union(occupied,part);
  return out
 }
 // Paved parking beside the gym, kitchen and recessed annex.
-const bikeBays=emit([ring(gym.at,21.14,-66.77,23.36,-64.72),ring(gym.at,21.14,-62.03,23.36,-60.41),
+const bikeBays=emit([rect(334.206,-18.42,339.435,-11.55),ring(gym.at,21.14,-66.77,23.36,-64.72),ring(gym.at,21.14,-62.03,23.36,-60.41),
  rect(130.67,170.21,140.48,172.17),rect(146.08,174.411,161.61,176.84),
  rect(137.19,177.6,139.69,193.43),rect(140.11,184.93,150.61,192.07),rect(136.21,191.47,140.29,199.86),
  rect(191.15,88.34,193.31,102.22),parcelApron,
@@ -239,6 +241,12 @@ const parts={
  asphalt:emit(asphalt),beds:[...border,...emit([...groves,...planters.filter(p=>p!==garageBorder)])],garden:emit(gardenTiles),
  brick:emit(brick),plaza:emit(plazaTiles),slabs:emit(slabs),concrete:[...bikeBays,...gateApron,...emit(concrete)],grass:emit(grass)
 };
+
+// In the footage the dining forecourt has its own grid of small, pale
+// pavers, bounded by dark bands. Cut it out of the plaza only once.
+const apron=union([rect(128.2,105.4,188.2,127)]);
+parts.forecourt=clip.intersection(parts.plaza,apron);
+parts.plaza=clip.difference(parts.plaza,apron);
 
 // The pale gold and grey paving share an exact seam on the raised walk.
 const pattern=union(diagonal);

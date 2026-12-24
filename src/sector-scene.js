@@ -72,6 +72,7 @@ export function flight(k,{f,w,h,n,toe,run,b=0,shade='#aaa9a5',nose='#888984'}){
  }
 }
 function perimeter(k,{f,h,type}){
+ if(type==='checkpoint')return;
  const q=k.draw(f),l=f.len/2;
  if(type==='sliding'){
    const n=Math.ceil(f.len/.477),dx=f.len/n;
@@ -134,7 +135,6 @@ function paint(k,d){
  for(const {f,w,dashes} of d.drives){
    const q=k.draw(f);
    for(const s of [-1,1]){
-     q(0,s*(w/2-.169),.058,f.len,.015,.097,stripe,k.bars);
      if(f.len<13)continue;
      const a=offset(f,s*f.len*.231,s*w*.239,s<0?Math.PI:0),g=k.draw(a);
      // Local +z is to the right of a positive x heading.

@@ -138,6 +138,56 @@ export function staticPack(mesh,list){
  return true
 }
 
+// Stream only visible terrain indices. All vertices remain in the same
+// static GPU buffers; culling changes neither topology nor draw count.
+// Bounds include every triangle vertex, even for long crossing edges.
+export function groundPack(mesh){
+ const g=mesh.geometry,index=g.index,pos=g.attributes.position;
+ if(!index||index.count<2400)return;
+ const tiles=new Map(),p=pos.array,id=index.array;
+ let offset=0;
+ for(let i=0;i<id.length;i+=3){
+   const k=id[i]*3,key=Math.floor(p[k]/18)*1024+Math.floor(p[k+2]/18);
+   let t=tiles.get(key);
+   if(!t){
+     t={count:0,box:new T.Box3()};tiles.set(key,t)
+   }
+   for(let j=i;j<i+3;j++){
+     const a=id[j]*3;
+     t.box.expandByPoint({x:p[a],y:p[a+1],z:p[a+2]})
+   }
+   t.count+=3
+ }
+ if(tiles.size<2)return;
+ const all=new T.Box3(),runs=[],original=id.slice();
+ for(const tile of tiles.values()){
+   all.union(tile.box);tile.at=offset;
+   runs.push({box:bounds(tile.box,.17),src:original.subarray(offset,offset+=tile.count),visible:true})
+ }
+ for(let i=0;i<id.length;i+=3){
+   const k=id[i]*3,t=tiles.get(Math.floor(p[k]/18)*1024+Math.floor(p[k+2]/18));
+   original[t.at++]=id[i];original[t.at++]=id[i+1];original[t.at++]=id[i+2]
+ }
+ id.set(original);mesh.boundingBox=all;
+ index.setUsage(T.DynamicDrawUsage);g.setDrawRange(0,id.length);
+ mesh.userData.filterRuns=test=>{
+   let dirty=false;
+   for(const run of runs){
+     const show=!test||test(run.box);
+     if(run.visible!==show){run.visible=show;dirty=true}
+   }
+   if(!dirty)return;
+   let count=0;
+   for(const run of runs)if(run.visible){
+     id.set(run.src,count);count+=run.src.length
+   }
+   g.setDrawRange(0,count);
+   if(count){
+     index.clearUpdateRanges();index.addUpdateRange(0,count);index.needsUpdate=true
+   }
+ }
+}
+
 export function campusVisibility(scene){
  const packed=[],fixed=[],hidden=[];
  const box=new T.Box3();
@@ -162,7 +212,7 @@ export function campusVisibility(scene){
        if(!o.visible)continue;
        if(test(box)){
          o.userData.filterRuns(test);
-         if(o.count)continue
+         if(o.isInstancedMesh?o.count:o.geometry.drawRange.count)continue
        }
        o.visible=false;hidden.push(o)
      }

@@ -49,12 +49,12 @@ function contact(low){
  for(const z of [-54,3.2])mark(gymFace.at(0,z),41,13.8,.71,gymFace.az);
  const tex=new T.CanvasTexture(c.canvas);tex.channel=1;tex.userData={origin,span};return tex
 }
-const sizes={lawn:1,grass:9.6,slabs:4.8,asphalt:4,garden:2.4,plaza:4.8,concrete:9,brick:3.2};
+const sizes={forecourt:2.4,lawn:1,grass:9.6,slabs:4.8,asphalt:4,garden:2.4,plaza:4.8,concrete:9,brick:3.2};
 export function northGround(kit){
  const {scene,low,draw,stone,glowing}=kit,base=grid(0,0),ao=contact(low);
  for(const [kind,parts] of Object.entries(northSurfaces)){
    const k=kind==='inlay'?'slabs':kind==='grass'||kind==='beds'?'lawn':kind==='soil'?'grass':kind;
-   const m=surface(scene,parts,k,base,sizes[k],ao,kind==='garden'||kind==='inlay'?.042+gardenHeight:.042);
+   const m=surface(scene,parts,k,kind==='forecourt'?grid(128.2,127):base,sizes[k],ao,kind==='garden'||kind==='inlay'?.042+gardenHeight:.042);
    if(kind==='soil')m.material.color.set('#8b7767');
    if(kind==='inlay')m.material.color.set('#d0cfca');
    if(kind==='beds')m.material.color.set('#dbe5c9')
@@ -63,7 +63,7 @@ export function northGround(kit){
  // Four pitches share one outer perimeter. The strip behind the
  // benches leads to all four corner gates.
  surface(scene,[[pitchTurf]],'grass',base,9.6,ao,.024).material.color.set('#7cd997');
- surface(scene,[[pitchWalk]],'concrete',base,6,ao).material.color.set('#88a5cd');
+ surface(scene,[[pitchWalk]],'concrete',base,6,ao,.042,false).material.color.set('#88a5cd');
  const rim=span(pitchWalk.at(-1),pitchWalk[0]);
  draw(rim)(0,0,.025,rim.len,.04,.084,'#dee6ed');
  for(const {center,az} of data.edits.pitches){

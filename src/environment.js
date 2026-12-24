@@ -9,6 +9,12 @@ import {Line2} from 'three/examples/jsm/lines/Line2.js';
 import {LineGeometry} from 'three/examples/jsm/lines/LineGeometry.js';
 import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
 import {v3,architecture,prng} from './architecture.js';
+import {northSurfaces} from './north-surface-plan.js';
+import {southSurfaces} from './south-surface-plan.js';
+import {westSurfaces} from './west-surface-plan.js';
+import {xinSurfaces} from './xin-surface-plan.js';
+import {markEdges} from './road-markings.js';
+import {prepareGround,landscapeFloor} from './landform.js';
 import {places,topOf,height,data,xin,main} from './places.js';
 import streetURL from './art/xin-signs.webp';
 import diningURL from './art/gui-signs.webp';
@@ -157,7 +163,9 @@ export async function world(canvas,low,images,camera,loading){
    ].join('\n').replaceAll('-vViewPosition.z','vViewPosition.z'));
    paintLawn(shader)
  };
- const floor=new T.Mesh(new T.PlaneGeometry(extent,extent),groundMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const groundState=prepareGround(scene,{north:northSurfaces,south:southSurfaces,west:westSurfaces,xin:xinSurfaces},atlas);
+ markEdges(scene,groundState);
+ const floor=new T.Mesh(landscapeFloor(extent,atlas,groundState.faces),groundMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const far=new T.Mesh(new T.PlaneGeometry(6400,6400),new T.MeshLambertMaterial({color:'#9ca995'}));far.position.y=-8;far.rotation.x=-Math.PI/2;scene.add(far);
  const reflection=new T.WebGLCubeRenderTarget(low?96:256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
  const probe=new T.CubeCamera(.35,760,reflection);

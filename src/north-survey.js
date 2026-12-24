@@ -34,7 +34,9 @@ export function northSurvey(data){
  anchors.A27=at(-9.09,49.078);
  cut(19,359);link([19,school,359],'service');link([school,anchors.A27]);
  anchors.A12=at(169,122.6);
- link([368,at(169,116.9),anchors.A12],'plaza');
+ // Keep the path across the forecourt south of both curved flights.
+ const diningTurn=at(169,111.28);
+ link([data.edits.wanyou.approach,diningTurn,anchors.A12],'plaza');
  // Walk around the car-park indicator to reach the mapped kerb point.
  const canopy=data.buildings.find(b=>b.id==='A16').rings[0][0];
  const driveway=span(canopy[0],canopy[2]);
@@ -119,7 +121,7 @@ export function northSurvey(data){
  wing.splice(3,0,...bay.slice().reverse());
  const w=data.edits.wanyou;
  w.run=fork.merge-w.top;w.foot=fork.merge;w.steps=fork.upperSteps;
- w.origin=site(181.25,127);w.az=axis;
+ w.origin=site(155.35,127);w.az=axis;
  const wan=frame(w.origin,w.az);
  nodes[anchors.L13]=wan.at(0,w.top);data.landmarks.L13[1]=wan.at(0,1.16);
  cut(w.approach,w.footNode);
@@ -206,5 +208,5 @@ export function northSurvey(data){
  const stairLevels=new Map(curve.slice(1).map((node,i)=>[node,fork.mid*i/5]));
  stairLevels.set(w.approach,0);stairLevels.set(wanBend,fork.mid);
  stairLevels.set(w.footNode,fork.mid);stairLevels.set(anchors.L13,w.rise);
- return {recorded,gateNodes:{A:350,B:b,C:through,F:iron},behind,directions,stairLevels}
+ return {recorded,diningTurn,gateNodes:{A:350,B:b,C:through,F:iron},behind,directions,stairLevels}
 }

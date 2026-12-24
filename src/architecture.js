@@ -527,7 +527,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  }
  const localKit={plane,segment,label,posts,boxes,glowing:streetlamps,lobby,hitBox};
  const guiInside=[],atlas=signage(scene,signs);
- serviceFronts(localKit);
+ serviceFronts({...localKit,scene});
  const siteTime=buildSite(scene,{...localKit,low,reflection});
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];

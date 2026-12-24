@@ -246,6 +246,7 @@ dialog::backdrop{background:#10292670}
 .station{white-space:nowrap}.speed{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent)}
 #walkBar{width:max-content}
 #entryNotice{position:absolute;pointer-events:none;z-index:5;height:max-content;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 76px);display:flex;gap:11px;align-items:center;width:max-content;max-width:calc(100% - 32px);border-radius:7px;background:#123a34f2;color:#fff;padding:11px 16px;box-shadow:var(--shadow);font-size:14px;line-height:1.45;text-align:center}
+@media(min-height:481px){#pad[hidden]~#playerActions:has(#interact:not([hidden]))+#entryNotice{bottom:calc(var(--bottom) + 133px)}}
 #entryNotice strong{font-weight:650;color:#fff6db}
 #entryNotice span{border-left:1px solid #ffffff54;padding-left:11px;white-space:nowrap}
 body:not([data-active=walk]) #entryNotice,#entryNotice[hidden]{display:none}
@@ -260,6 +261,10 @@ body:not([data-active=walk]) #entryNotice,#entryNotice[hidden]{display:none}
 #walkBar button{flex:none}
 .walkToggle{height:38px;background:#f0f4f2;color:#234b41;border-radius:6px;font-size:13px;font-weight:600;gap:6px}
 #cycleToggle{width:81px}
+@media (min-width:901px) and (pointer:fine){
+ #cycleToggle{width:98px}
+ #cycleToggle::after{content:"1";font-size:11px;line-height:16px;min-width:15px;text-align:center;border:1px solid currentColor;border-radius:4px;opacity:.84}
+}
 body[data-cycling] #stationTitle{font-variant-numeric:tabular-nums}
 body[data-cycling] #walkBar .station{width:98px}
 body[data-cycling] #jumpTouch[aria-pressed=true]{background:#b54927}

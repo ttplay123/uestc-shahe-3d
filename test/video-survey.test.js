@@ -6,10 +6,10 @@ import {canWalk,routeFrom} from '../src/routes.js';
 import {canRide,pedestrianZone} from '../src/cycling.js';
 import {followCamera,cameraCeiling,groundLevel,indoorAxis} from '../src/walking.js';
 import {northDiagram} from '../src/north-locator.js';
-import {frontDoors,stripeDoor,diningTables,stalls,parcel,pf,racks,videoRoom} from '../src/video-rooms.js';
+import {frontDoors,stripeDoor,diningTables,stalls,parcel,pf,racks,videoRoom,cardWindow,partition} from '../src/video-rooms.js';
 import {surveyLocation} from '../src/survey-location.js';
 import {standing} from '../src/entrances.js';
-import {cardWindow} from '../src/video-rooms.js';
+import {hospital,gateParts,hospitalNotice} from '../src/east-campus-plan.js';
 import {surveyedDoors} from '../src/video-districts.js';
 import {institute,fieldDoor,linkAxis} from '../src/college-plan.js';
 import {gardenHeight,squareBeds} from '../src/garden-plan.js';
@@ -186,6 +186,69 @@ test('Station entry faces the aisle, with a return around the racks and a separa
  // pass a simple entrance check, but not this return traverse.
  const aisle=[[11,1.51],[11.1,2.21],[19.94,2.35],[21.36,2.69],[21.33,4.29],[15.85,4.35]];
  trace(aisle.map(a=>uv(pf(...a))),false,'parcel aisle')
+});
+
+test('The entrance aisle is the only crossing between checkout and pickup, with two aisles on each side',()=>{
+ const {x,open,end,w,back}=partition;
+ assert.ok(x>9&&x<10&&w>.1&&back>7.6);
+ for(const lens of [false,true]){
+   for(let d=0;d<7.77;d+=.035){
+     if(d<open||d>end)assert.ok(!canWalk(pf(x,d),lens),'gap at '+d);
+     if(d>open+.35&&d<end-.35)assert.ok(canWalk(pf(x,d),lens),'door at '+d)
+   }
+   for(const u of [4.68,8.04,12.57,15.84,17.04,19.72]){
+     let count=0,inside=false;
+     for(let d=0;d<7.7;d+=.041){
+       const here=canWalk(pf(u,d),lens);
+       if(here&&!inside)count++;
+       inside=here
+     }
+     assert.equal(count,2,'aisles at '+u)
+   }
+ }
+ for(const {d,w} of racks.filter(r=>r.d>6.9)){
+   assert.ok(Math.abs(7.7-.129/2-(d+w/2))<.035)
+ }
+ trace([[1.3,-.6],[1.3,1.97],[2.44,1.98],[10.1,2.05],[10.08,5.02],[20.85,5.02],
+   [21.21,4.42],[21.35,2.5],[11,2.32],[11,-.72]].map(a=>uv(pf(...a))),false,'two parcel aisles');
+ for(const [u,sign] of [[8.85,-1],[10.25,1]]){
+   const point=pf(u,5.12),direction=pf(u+sign,5.12);
+   const lens=followCamera(point,Math.atan2(direction[0]-point[0],direction[1]-point[1]),.11);
+   assert.ok((parcel.local(lens.pt)[0]-x)*sign>0,'camera crossed partition')
+ }
+});
+
+test('The outdoor stair clears the right main door and the entire Xinjiang storefront',()=>{
+ const [axis,v]=uv(data.edits.wanyou.origin);
+ const [main,other]=frontDoors;
+ assert.ok(axis<main.u-main.w/2-5.9&&axis>other.u+other.w/2+5.9);
+ assert.ok(Math.abs(v-127)<.02);
+ trace([[169,111.4],[169,124.62],[169,127.4]],false,'front door');
+ trace([[180,117.26],[192.98,117.26]],false,'Xinjiang entrance')
+});
+
+test('Three reader pedestals and a vehicle stop guard the approach to the closed hospital',()=>{
+ const {readers,booth,canopy}=gateParts;
+ assert.equal(readers.length,3);
+ assert.ok(readers.every(r=>Math.abs(canopy.local(r.center)[0])<1.31));
+ for(const {center:p} of [booth,...readers]){
+   assert.ok(!canWalk(p)&&!canWalk(p,true))
+ }
+ const normal=-hospital.az;
+ for(let i=-104;i<=104;i++){
+   const p=hospital.at(i*.05,0);
+   assert.ok(!canWalk(p)&&!canWalk(p,true)&&!canRide(p,normal),'gate at '+i*.05)
+ }
+ for(const x of [-1.895,-.605,2.65]){
+   const a=hospital.at(x,3.95);
+   assert.ok(canWalk(a));
+   assert.match(hospitalNotice(a).message,/前方是校医院，暂未开放/);
+   assert.ok(hospitalNotice(a).priority);
+   assert.equal(hospitalNotice(hospital.at(x,6.1)),null);
+   assert.equal(hospitalNotice(hospital.at(x,-.6)),null)
+ }
+ assert.ok(canRide(hospital.at(2.635,3.85),normal));
+ assert.ok(!hospitalNotice(site(330,-96.45)))
 });
 
 test('Entry schedule is aligned to the observed fronts, gardens and garage thresholds',()=>{

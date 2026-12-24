@@ -89,7 +89,8 @@ export function videoSurvey(data,north){
  shop('A14',194,117.26,6.12);
  data.edits.services.find(s=>s.id==='A14').facade='A14';
  shop('L12',198.5,84.35,6.59);
- box(data.edits.grill,grid(196.18,112.54),2.25,.79);
+ // The cart sits against the front, on the supermarket side of the door.
+ box(data.edits.grill,grid(193.08,114.31,-Math.PI/2),2.25,.79);
  set(450,191.77,117.26);set(456,191.77,110.15);
  set(412,193.61,108.5);set(466,203.11,108.45);
  cut(466,467);cut(467,372);cut(450,412);
@@ -99,7 +100,7 @@ export function videoSurvey(data,north){
  data.edits.services.find(o=>o.id==='L12').access=[67,market,467];
  say(67,market,'朝路边一分店的红色店招走','从超市回到路口');
  say(market,467,'沿着超市橱窗到文创店','沿橱窗回到校园超市');
- say(456,450,'在万友外梯前右转，到新疆菜门前','从新疆菜门口向校园超市走');
+ say(456,450,'沿白色小屋走到新疆菜门前','从新疆菜门口向校园超市走');
  const alley=at(122.13,173.86),inner=at(135.25,180.34),corner=at(131.43,175.31);
  cut(452,453);link([453,alley,452],'service');
  link([alley,at(128.45,173.86),corner,inner,455]);
@@ -107,9 +108,10 @@ export function videoSurvey(data,north){
  const cardDoor=at(142.4,173.8);
  link([corner,at(135.24,173.81),cardDoor,at(145.09,174.14),at(151.69,174.14),at(154.1,173.35)]);
  const w=data.edits.wanyou;
- link([151,w.approach]);
- link([151,at(180.7,110.51),at(176.76,110.75),at(171.16,117.9),anchors.A12]);
- link([anchors.A12,at(171.16,117.1),at(174.61,112.49),w.approach]);
+ const eastCorner=at(180.7,110.51),eastApron=at(176.76,111.28);
+ link([151,eastCorner,eastApron,at(171.16,117.9),anchors.A12]);
+ link([eastApron,north.diningTurn]);
+ say(north.diningTurn,w.approach,'经过风华正门，走向门左边的弧梯','下到广场，沿墙朝右侧正门走');
  north.recorded.A12=124;
  link([456,at(194.78,108.3),market]);
  const st=data.edits.station;

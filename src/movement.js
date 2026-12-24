@@ -97,7 +97,7 @@ export function movement(rig,app){
    set($('#perspective'),third,third?'PersonStanding':'Eye',third?'第三人称':'第一人称',third?'切换到第一人称':'切换到第三人称');
    if(wasJourney)return;
    const toggle=$('#cycleToggle');
-   set(toggle,on,'Bike',bike?.stopping?'停车':on?'下车':'单车',on?'停车下车 (B)':'骑单车 (B)');
+   set(toggle,on,'Bike',bike?.stopping?'停车':on?'下车':'单车',on?'停车下车 (1 / B)':'室外骑车 (1 / B)');
    if(on)set($('#gait'),running,'Gauge',running?'加速中':'加速',running?'切回巡航速度 (R)':'加速骑行 (R)');
    else set($('#gait'),running,running?'Gauge':'Footprints',fast?'加速跑':running?'跑步':crouched?'蹲行':'步行',running?'切换到步行':'切换到跑步');
    run.setAttribute('aria-pressed',String(running));
@@ -107,7 +107,7 @@ export function movement(rig,app){
    jump.setAttribute('aria-pressed',String(on?!!braking:jumping));
    use.querySelector('span').textContent=interact;
    use.disabled=busy;use.hidden=!interact;
-   if(interact&&currentDoor)clearNotice();
+   if(interact&&currentDoor&&!currentDoor.priority)clearNotice();
    $('#distance').textContent=on?(bike.stopping?'正在停车':braking?'刹车':running?'加速骑行':nearby||'单车骑行'):nearby||startName
  }
  // On some touch browsers releasing the joystick suppresses the next
@@ -152,7 +152,7 @@ export function movement(rig,app){
    walkBar.innerHTML='<div class="station"><span id="stationTitle">'+(journey?'沿路漫游':'自由漫游')+'</span><small id="distance">'+
      (journey?'':esc(startName))+'</small></div>'+
      (journey?iconButton('pauseWalk','暂停','Pause','icon green')+'<button class="icon speed" id="pace" title="漫游速度" aria-label="漫游速度">1×</button>':
-      toggle('cycleToggle','B')+toggle('gait','R'))+toggle('perspective','V')+
+      toggle('cycleToggle','1 B')+toggle('gait','R'))+toggle('perspective','V')+
      (journey?'':iconButton('returnSpot','回到步行起点','RotateCcw'))+exit+(journey?bar:'');
    mount(walkBar);
    bindAction($('#perspective'),rig.changeView);

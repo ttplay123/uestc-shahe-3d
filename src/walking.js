@@ -1,3 +1,4 @@
+import {groundY} from './ground-contact.js';
 import {linkAxis,fieldDoor,institute,fourthFace} from './college-plan.js';
 import {districtLevel,districtCeiling} from './video-districts.js';
 import {videoRoom,parcel,feng,roomFloor,roomCeiling} from './video-rooms.js';
@@ -56,14 +57,14 @@ const restricted=p=>p[2]||indoorAxis(p)!==undefined||inArcade(p)||inCovered(p)||
 // The overlapping samples cover both shoulders and 5 m of braking room.
 export function roomToRun(p,yaw){
  if(restricted(p))return false;
- const level=groundLevel(p);
+ const level=structuralLevel(p);
  if((level!==0&&level!==grade)||cameraCeiling(p)-level<4)return false;
  const s=Math.sin(yaw),c=Math.cos(yaw);
  for(const d of [0,1.2,2.4,3.6,4.8]){
    const x=p[0]+d*s,y=p[1]+d*c;
    for(const a of [0,-1.23,1.23]){
      const q=[x+a*c,y-a*s];
-     if(!lensSpace(q,.636)||Math.abs(groundLevel(q)-level)>.035)return false
+     if(!lensSpace(q,.636)||Math.abs(structuralLevel(q)-level)>.035)return false
    }
    if(d===4.8){
      const end=[x,y];
@@ -74,7 +75,7 @@ export function roomToRun(p,yaw){
 }
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
-export function footLevel(p){
+function structuralFoot(p){
  const inside=standHeight(p,true)??dormHeight(p,true)??(fieldHeight(p)||undefined);
  if(inside!==undefined)return inside;
  const exterior=roomFloor(p,true)||districtLevel(p,true)||gymHeight(p,true)||printLevel(p,true)||academicLevel(p,false)||foodLevel(p,true)||foodStairLevel(p,true)||wanHeight(p,true);
@@ -94,7 +95,17 @@ export function footLevel(p){
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
  return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||southLevel(p,true)||entryLevel(porch)||walkHeight(p))
 }
-export const groundLevel=p=>standHeight(p)??dormHeight(p)??(fieldHeight(p)||roomFloor(p)||districtLevel(p)||gymHeight(p)||printLevel(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
+export const structuralLevel=p=>standHeight(p)??dormHeight(p)??(fieldHeight(p)||roomFloor(p)||districtLevel(p)||gymHeight(p)||printLevel(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
+// Low surface relief moves shoes and the eye, but is never an upper
+// floor, a stair, or a reason to disable jumping / sprinting / sliding.
+function surfaceHeight(p,h,eye){
+ // The bottom of a ramp can meet an already raised slab. Never sink
+ // into the slab or apply surface relief to the tunnel or other floors.
+ if(h<0||h>=.16||p[2])return h;
+ return Math.max(h,groundY(p[0],p[1],eye))
+}
+export const groundLevel=p=>surfaceHeight(p,structuralLevel(p),true);
+export const footLevel=p=>surfaceHeight(p,structuralFoot(p),false);
 const nextSurface=(p,h)=>standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h);
 
 // In an aisle the opposite wall can be just a few centimetres away.
@@ -162,9 +173,9 @@ export function advance(start,theta,forward,side,dt,running){
  const y=(Math.cos(theta)*forward-Math.sin(theta)*side)*stride/n;
  let p=start;
  for(let i=0;i<n;i++){
-   const height=groundLevel(p);
+   const height=structuralLevel(p);
    const next=q=>nextSurface(q,height);
-   const legal=q=>canWalk(q)&&Math.abs(height-groundLevel(q))<.24;
+   const legal=q=>canWalk(q)&&Math.abs(height-structuralLevel(q))<.24;
    const q=next(dormGuide(p,[p[0]+x,p[1]+y]));
    if(legal(q))p=q;
    else {
@@ -272,7 +283,7 @@ function shoulderLimit(q,d,limit,desired,margin){
  return d+lo
 }
 export function followCamera(position,theta,pitch,extension=reach,stance,previous,dt=0){
- const s=Math.sin(theta),c=Math.cos(theta),level=groundLevel(position);
+ const s=Math.sin(theta),c=Math.cos(theta),level=stance?.bike?.eyeBase??groundLevel(position);
  let desired=stance?.bike?extension:reach;
  const liftBody=(stance?.lift||0)-(stance?.drop||0);
  const eye=level+1.29+liftBody*.74;

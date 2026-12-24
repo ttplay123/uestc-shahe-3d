@@ -33,7 +33,7 @@ export function walkLens(position,yaw,pitch,third,stance,previous,dt,portrait=fa
  // following a handrail. Never leave a half-transparent actor at rest.
  const obscured=dist<(prev?.obscured?.66:.555);
  const coverage=dist<=.49?0:Math.min(smooth(.49,.555,dist),damp(prev?.coverage,obscured?0:1,23,.01));
- const eyes=bike?bike.height+1.524-.42*(1-Math.cos(bike.lean)):groundLevel(position)+stance.eye;
+ const eyes=bike?(bike.eyeBase??bike.height-.049)+.049+1.524-.42*(1-Math.cos(bike.lean)):groundLevel(position)+stance.eye;
  const target=third?eyes+(boom.y-eyes)*roomForBack:eyes;
  const limit=boom?.limit??cameraCeiling(position);
  // Keep the requested pitch in first person. A wall or a rotating

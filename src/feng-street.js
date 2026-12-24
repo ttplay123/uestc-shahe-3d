@@ -1,5 +1,6 @@
 import {site,grid,offset,axis} from './north-grid.js';
-import {deliveryWing,annexBase,galleryPosts,outdoorSets,cardWindow,cardSteps} from './video-rooms.js';
+import {streetParts} from './street-mesh.js';
+import {porches,porch,frontNotice,entryY,deliveryWing,annexBase,galleryPosts,outdoorSets,cardWindow,cardSteps} from './video-rooms.js';
 import {serviceBridge} from './food-plan.js';
 import {plaques} from './video-kit.js';
 
@@ -45,21 +46,49 @@ function facade(k,art){
    }
  }
  const door=grid(169,127),g=k.draw(door);
- g(0,.121,3.619,8.214,.94,.224,'#393a34');
- for(const s of [-1,1])g(s*4.153,.126,2.291,.257,3.862,.253,cream);
- art.sign(door,0,.258,3.661,5.85,.851,'风 华 餐 厅','#f1ca76',null,133,null,'"STKaiti","KaiTi",serif');
- for(const [u,v] of outdoorSets){
-   const a=k.draw(grid(u,v));
-   a(0,0,.807,1.32,.055,.734,'#d1dadc',k.matte);
-   for(const s of [-1,1]){
-     a(s*.489,0,.41,.057,.814,.52,'#454e55');
-     for(const t of [-1,1]){
-       a(s*.435,t*.574,.441,.413,.059,.397,'#8eb1c2');
-       a(s*.435,t*.756,.619,.411,.345,.043,'#8ba9bb');
-       a(s*.435,t*.574,.218,.054,.438,.061,'#475157')
-     }
+ // Chrome transom, four individual gold characters and the cream jambs.
+ // The separate folding leaves still move when a player approaches.
+ g(0,.116,3.619,8.198,.962,.199,'#373a34',k.glass);
+ for(let i=-3;i<=3;i++)g(i*1.026,.226,3.619,.038,.953,.049,metal);
+ for(const h of [3.112,3.647,4.112])g(0,.243,h,8.249,.047,.051,metal);
+ for(const s of [-1,1]){
+   g(s*4.153,.146,2.291,.308,3.862,.309,'#e7debf');
+   g(s*4.006,.294,1.758,.052,2.764,.028,metal)
+ }
+ for(let i=0;i<4;i++){
+   const x=(i-1.5)*1.339;
+   art.face(door,x,.308,3.63,1.198,.94,(c,W,H,paint)=>{
+     const text='风华餐厅'[i],font='"STKaiti","KaiTi",serif';
+     for(const [dx,dy,color] of [[2,3,'#3a2a17'],[0,1,'#936732'],[-1,-1,'#ffde88']])
+       paint(text,W*.5+dx,H*.535+dy,H*.91,color,W*.95,font)
+   },156)
+ }
+ for(const [a,b,side] of porches){
+   const q=k.draw(grid((a+b)/2,127)),w=b-a;
+   // A single raised apron extends under the seats. The end steps wrap
+   // around the two exposed corners. Joint strips are above the nosing.
+   for(let i=0;i<3;i++){
+     const trim=i*porch.tread,depth=porch.depth-trim,c=-side*trim*.5,h=entryY/3;
+     q(c,depth*.5,h*(i+.5),w-trim,h,depth,i===2?'#b8b5a9':'#a39e94',k.stone);
+     q(c,depth-.045,h*(i+1)+.002,w-trim-.016,.006,.045,'#5e605e',k.fine);
+     q(c,depth-.147,h*(i+1)+.002,w-trim-.016,.006,.016,'#6a6966',k.fine);
+     for(const x of (side>0?[164.62,173.38]:[137.41,144.29]))
+       q(x-(a+b)/2,depth-porch.tread*.5,h*(i+1)+.005,.371,.012,porch.tread,'#67605b')
    }
  }
+ streetParts(k.scene,'canteen',outdoorSets.map(([u,v])=>({...grid(u,v),base:entryY})));
+ // The small sign is at the outside of the stair cheek, clear of the
+ // new front door approach. Keep the courtyard and shop view unobstructed.
+ const notice=frontNotice,board=k.draw(notice);
+ for(const s of [-1,1]){
+   board(s*.33,0,.844,.039,1.611,.046,'#343941');
+   board(s*.33,0,.071,.084,.072,.453,'#30353a')
+ }
+ board(0,0,1.231,.743,1.018,.066,'#244f8d');
+ art.sign(notice,0,.047,1.386,.696,.232,'万友餐厅',paper,'#245a9f',192);
+ art.sign(notice,0,.047,1.099,.634,.176,'二 楼  ↑',paper,'#285996',166);
+ art.sign(door,-4.157,.315,2.44,.283,.333,'入口',paper,'#2a64a3',225);
+ art.sign(door,4.153,.315,1.816,.283,.483,'文明用餐',paper,'#b24d38',214);
  // Frosted panes on the service side; the customer curtain is round the corner.
  const side=grid(128.45,154.52,-Math.PI/2),r=k.draw(side);
  for(const x of [-5.8,-2.01,1.78,5.57]){

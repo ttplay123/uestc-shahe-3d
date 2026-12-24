@@ -88,19 +88,25 @@ for(const [x,X,type] of [[0,.39],[2.21,4],[4,6,'glass'],[6,10.09],[11.91,14.83],
  fitP((x+X)/2,0,X-x,.12,'wall')
 }
 fitP(0,3.85,.129,7.7,'wall');fitP(12.6,7.7,25.2,.129,'wall');fitP(25.2,3.85,.129,7.7,'wall');
-fitP(.699,3.21,1.138,1.976,'desk');
+// A single opening at the first aisle joins the checkout bay to the
+// pickup bay. Continue the partition all the way to the rear wall.
+export const partition={x:9.406,w:.189,open:1.03,end:2.974,back:7.64};
+for(const [a,b] of [[0,partition.open],[partition.end,partition.back]])
+ fitP(partition.x,(a+b)*.5,partition.w,b-a,'wall');
+export const deskDepth=3.467;
+fitP(.708,deskDepth,1.16,1.986,'desk');
 fitP(.394,1.18,.46,.52,'water');fitP(.504,.57,.702,.26,'water');
 for(const [x,X,d,w=.73] of [
- [3.4,8.84,.64,.62],[3.38,8.88,3.41,.76],[1.21,8.84,5.38,.7],
+ [3.4,9.26,.64,.62],[3.38,9.26,3.51,.83],[1.21,9.26,7.214,.8],
  [12.17,15.54,.72],[15.66,20.62,.72],[20.82,23.37,.72],
- [9.9,12.8,3.46],[12.97,16.12,3.46],[16.25,20.21,3.46],
- [11.82,16.12,5.43],[16.26,20.17,5.43]
+ [10.93,13.415,3.51,.832],[13.56,16.12,3.51,.832],[16.25,20.21,3.51,.832],
+ [9.568,12.81,7.214,.8],[12.91,16.12,7.214,.8],[16.26,21.94,7.214,.8]
 ]){
  racks.push({x,X,d,w});fitP((x+X)/2,d,X-x,w,'rack')
 }
 for(const [x,d,w,l,n] of [[23.01,1.73,1.07,.93,2],[23.3,2.72,1.59,.88,3],[24.17,1.72,.87,.86,2],
  [23.9,3.97,1.39,1.05,2],[23.6,5.15,1.19,1.08,3],[22.55,3.56,.902,.89,1],[22.8,5.96,1.95,.52,2],
- [18.1,1.53,2.2,.52,1],[19.99,1.51,.68,.51,1],[21.07,5.41,.9,.81,1]]){
+ [18.1,1.53,2.2,.52,1],[19.99,1.51,.68,.51,1],[21.36,6.38,.88,.62,1]]){
  piles.push([x,d,w,l,n]);fitP(x,d,w,l,'box')
 }
 street.box(pf(30.2,3.25),parcel.az,10,6.5);
@@ -116,8 +122,13 @@ export const deliveryWing=grid(154.06,180.75,Math.PI);
 export const annexBase=grid(159.04,185.85);
 export const galleryPosts=Array.from({length:9},(_,i)=>140.14+i*3.13);
 for(const u of galleryPosts)street.box(site(u,175.377),axis,.16,.185);
-export const outdoorSets=[130.66,132.78,134.91,136.51,147.46,150.01,152.66,155.31,157.96,160.61,163.26,174.44].map(u=>[u,125.69]);
-for(const [u,v] of outdoorSets)street.box(site(u,v),axis,1.31,1.532);
+// Front apron visible at 07.1 / 8–12 s. The two end returns drop
+// in three treads. The opening between them belongs to the upper stair.
+export const porches=[[128.45,153.198,-1],[157.502,187.77,1]],porch={tread:.361,depth:3.363};
+export const frontNotice=grid(161.515,113.426,-.24);
+street.box(frontNotice.center,frontNotice.az,.754,.341);
+export const outdoorSets=[130.66,132.78,134.91,136.51,147.46,150.01,152.26,158.44,160.61,163.26,174.44,176.68,178.92,181.16,183.4,185.64].map(u=>[u,125.69]);
+for(const [u,v] of outdoorSets)street.box(site(u,v),axis,1.346,1.534);
 street.box(site(150.21,188.56),axis,.121,6.7);
 street.box(site(203.75,93.4),axis,10.5,24.8);
 street.box(deliveryWing.center,axis,27.88,8.7);
@@ -145,9 +156,14 @@ export function roomSpace(p,r){
 export function roomFloor(p,step=false){
  const [u,v]=uv(p);
  if(nearF(u,v))return entryY;
- if(u>=128&&u<174.1){
+ if(u>=128&&u<188){
    const climb=t=>entryY*(step?Math.ceil(limit(t)*3-1e-6)/3:limit(t));
-   if(v>=124.75&&v<=127.001&&frontDoors.some(d=>Math.abs(u-d.u)<d.w/2+.32))return climb((v-124.75)/1.415);
+   if(v>=127-porch.depth&&v<=127.001){
+     for(const [a,b,side] of porches)if(u>=a&&u<=b){
+       const inset=Math.min(v-127+porch.depth,side<0?u-a:b-u);
+       return climb(inset/(3*porch.tread))
+     }
+   }
    if(v>=170.099&&v<171.65&&Math.abs(u-stripeDoor.u)<1.65)return climb((171.65-v)/1.18)
  }
  if(v>170.1&&v<173.61&&u>=145&&u<=158.4){

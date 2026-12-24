@@ -5,7 +5,7 @@ import {gates,offset} from './north-grid.js';
 import {atLane} from './swim-lane.js';
 import {housing,terraceLevel,shelters} from './garden-plan.js';
 import {rear} from './rear-plan.js';
-import {district as east,regraded} from './east-campus-plan.js';
+import {district as east,regraded,gateParts} from './east-campus-plan.js';
 
 export const districts=[east,rear,housing,quad,courts,lanes];
 export const surveyedDoors=districts.flatMap(d=>d.doors);
@@ -37,6 +37,8 @@ for(const {f,w,h,porch,style,custom} of surveyedDoors){
  if(!porch||custom)continue;
  roof(offset(f,0,porch/2),w+.41,porch,h+(style==='school'||style==='stone'?3.58:3.121))
 }
+roof(gateParts.canopy,2.9,2.9,2.218);
+roof(gateParts.shelter,2.29,2.2,2.218);
 for(const {f,w,bikes} of shelters)roof(f,w+.148,2.367,bikes?2.463:2.297);
 roof(offset(gates.B,0,-1.646),3.64,4.546,3.55-1.646*.169,.169);
 roof(offset(gates.C,-3.833,.371),11.236,2.76,2.854,.093);

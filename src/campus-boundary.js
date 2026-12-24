@@ -1,4 +1,5 @@
-import {uv} from './north-grid.js';
+import {streetParts} from './street-mesh.js';
+import {offset,uv} from './north-grid.js';
 import {data,d2,basis,main,xin,lerpXY} from './places.js';
 import {tunnelWorld,portal} from './passage.js';
 import {spatialIndex} from './solids.js';
@@ -59,11 +60,32 @@ export function campusNotice(p,heading){
 
 // Long rail sections share instanced boxes with the street. Keep the
 // stone footing, posts and rails at distance; only thin pickets fade out.
-export function buildCampusRails({draw,stone,tiny,low,glowing,hitBox}){
+export function buildCampusRails({scene,draw,stone,brick,tiny,low,glowing,hitBox}){
  for(const {f,kind,length,half} of campusRails){
    const [u,v]=uv(f.center),silver=u>345||u< -92&&u> -109&&v>322&&v<351;
    const iron=silver?'#bdc4c4':'#314641',rim=silver?'#e1e3df':'#50615c';
    const q=draw(f);
+   if(u>345&&v>-150&&v<34){
+     // Thin solid pressed panels with the open diamond strip, rather
+     // than the open park railings used along the rest of the parcel.
+     const n=Math.ceil(length/3.12),step=length/n;
+     streetParts(scene,'screen',Array.from({length:n},(_,i)=>({
+       ...offset(f,(i+.5)*step-half,0),width:step/3,base:0
+     })));
+     continue
+   }
+   if(u>277.8&&u<345&&v< -235&&v> -269){
+     q(0,0,1.037,length+.025,2.091,.216,'#9a5f48',brick);
+     q(0,0,2.129,length+.035,.118,.276,'#969283',stone);
+     q(0,0,.155,length,.286,.242,'#7d786a',stone);
+     const n=Math.ceil(length/4.79);
+     for(let i=0;i<n;i++){
+       const x=length*i/n-half+.145;
+       q(x,0,1.118,.284,2.23,.355,'#ac7151',brick);
+       q(x,0,2.268,.326,.098,.412,'#b7b1a1',stone)
+     }
+     continue
+   }
    if(kind==='gardenWall'){
      q(0,0,1.35,length+.042,2.71,.182,'#e0ddd5',stone);
      q(0,0,2.738,length+.051,.094,.244,'#b0aca6',stone);

@@ -1,7 +1,7 @@
 import {grid,offset} from './north-grid.js';
 import {plaques} from './video-kit.js';
 import {sortBins,serif} from './survey-props.js';
-import {fourthFace as quadFace,fieldDoor,institute,westEntry,linkAxis,back,cooling,palms,quad,speedHump,receptacles,teachingEntries} from './college-plan.js';
+import {fourthFace as quadFace,fieldDoor,institute,westEntry,linkAxis,back,cooling,palms,quad,receptacles,teachingEntries} from './college-plan.js';
 const blue='#273f8a',chalk='#eeeae0',grey='#c5c4bc',black='#273337',alloy='#9da7a8';
 
 function glazing(k,d){
@@ -199,10 +199,5 @@ export function campusCollege(k){
  north(k,art);south(k,art);fourthCourt(k,art);
  for(const p of palms)planter(k,p);
  for(const f of receptacles)sortBins(k,art,f,3,.727);
- const q=k.draw(speedHump);
- for(let i=-6;i<=6;i++){
-   q(i*.677,0,.073,.669,.069,.43,i%2?'#424644':'#dac264',k.bars);
-   q(i*.677,0,.102,.659,.031,.254,i%2?'#494c4b':'#e7c366',k.bars)
- }
  art.flush()
 }

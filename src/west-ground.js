@@ -110,14 +110,6 @@ function boulevard(kit){
        const curb=t===v?0:1,delta=curb?.069:.011;
        const [a,b]=line(t,v?1-delta:delta);
        if(curb)segment(a,b,.157,.188,.254,'#9b9d92',kit.stone);
-       else{
-         // Drop the two outside kerbs across the actual gate driveways.
-         const [lo,hi]=t?[73.28,81.38]:[2.86,12.53];
-         const x0=west.local(a)[0],x1=west.local(b)[0];
-         const edge=x=>lerpXY(a,b,(x-x0)/(x1-x0));
-         if(x0<lo)segment(a,edge(Math.min(lo,x1)),.093,.197,.162,'#9b9d92',kit.stone);
-         if(x1>hi)segment(edge(Math.max(hi,x0)),b,.093,.197,.162,'#9b9d92',kit.stone)
-       }
        const [l,r]=line(t,v?1-delta-.023:delta+.023);
        if(curb||m[0]>23||X<-9)segment(l,r,.052,.104,.014,'#cecfc1')
      }

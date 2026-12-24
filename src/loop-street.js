@@ -2,6 +2,9 @@ import * as T from 'three';
 import {at,az,rails,bins,boards,mirrors,lamps,bollards,bus,courtLights} from './loop-layout.js';
 import {roadArrows} from './north-land-plan.js';
 import {streetOrigin,rearOffset} from './loop-layout.js';
+import {cushions} from './speed-cushions.js';
+import {streetParts} from './street-mesh.js';
+import {offset} from './north-grid.js';
 import {basis} from './places.js';
 
 const white='#f5f4ed',stripe='#edebdf',iron='#535b5e',stone='#aaaead',yellow='#ebb73b',charcoal='#353e41';
@@ -12,32 +15,13 @@ export function loopStreet(scene,kit){
  function rule(x,z,u,v,w=.1,tint=stripe,h=.057){
    kit.segment(at(x,z),at(u,v),h,w,.01,tint)
  }
- function curb(x,z,u,v){kit.segment(at(x,z),at(u,v),.038,.19,.073,'#999d9c')}
- function drain(x,z,turn=0){
-   const draw=plane(at(x,z),az+turn*Math.PI/2);
-   draw(0,0,.054,.75,.019,.412,'#252a2b');
-   for(let j=-5;j<=5;j++)draw(j*.064,0,.068,.025,.015,.387,'#666b6d')
- }
  function fromTo(a,b,step,fn){for(let t=a;t<=b;t+=step)fn(t)}
  function stripeAcross(x,z,w,turn){
    const draw=plane(at(x,z),az+turn*Math.PI/2);
    for(let j=-4;j<=4;j++)draw(j*w/9,0,.062,w/18,.014,3.06,stripe)
  }
- function arrow(x,z,turn){
-   const draw=plane(at(x,z),az+turn*Math.PI/2);
-   draw(0,-.52,.059,.19,.013,2.59,stripe);
-   for(let k=0;k<15;k++)draw(0,.75+k*.076,.059,.94-.061*k,.012,.083,stripe)
- }
  // The green work fence occupies the former traffic lane. Both directions now share the paving.
- for(const x of [129.03,137.02]){
-   rule(x,-395,x,-330.87);
-   curb(x+(x<130?-.25:.25),-395,x+(x<130?-.25:.25),-330.87)
- }
  fromTo(-392,-330,6.45,v=>rule(133.05,v,133.05,v+2.85,.14,yellow));
- rule(-58.26,-297.75,128.63,-297.75);
- for(const x of [-2.46,5.32])rule(x,-290.36,x,-233.7);
- rule(-58.26,-290.66,-2.53,-290.66);rule(5.33,-290.66,128.78,-290.66);
- curb(5.07,-290.39,128.8,-290.39);curb(-58.7,-290.39,-2.7,-290.39);
  // Temporary modular offices rising above the corrugated wall.
  for(let i=0;i<8;i++){
    const v=-290.36+i*6.15;
@@ -50,33 +34,26 @@ export function loopStreet(scene,kit){
  }
  label('创新共生',at(138.2,-293.51),az+Math.PI,5.67,.78,4.22,'#206196',null,'sans','C01');
  for(const [a,b] of [[-59,-2.88],[5.71,28.94],[38.17,128.34],[137.49,220.95],[230.17,253.83]]){
-   for(const z of [-233.54,-223.45])curb(a,z,b,z);
-   for(const z of [-233.11,-223.88])rule(a,z,b,z);
    rule(a,-228.47,b,-228.47,.14,yellow);
-   fromTo(a+4,b-2,21,x=>drain(x,-232.83))
  }
- for(const x of [124.32,143.85]){
-   rule(x,-232.98,x,-224.01,.39);
-   for(let i=0;i<24;i++)q(x+.64,-232.82+i*.38,.085,.27,.081,.37,i%2?'#232729':'#deb34b')
+ const strips=[],caps=[];
+ for(const f of cushions){
+   const width=f.unit*f.units;
+   plane(f.center,f.az)(0,1.053,.056,width+.176,.012,.361,stripe);
+   for(let i=0;i<f.units;i++)strips.push(offset(f,f.unit*(i-(f.units-1)/2),0));
+   for(const s of [-1,1])caps.push(offset(f,s*width/2,0,s<0?Math.PI:0))
  }
- for(const [x,z,t] of roadArrows)arrow(x,z,t);
- for(const x of [128.65,136.04])rule(x,-222.73,x,-147.21);
- for(const z of [-220.93,-184.32,-160.46])drain(135.77,z,1);
- for(const z of [-146.69,-138.17])rule(38,z,128,z);
- for(const z of [-146.94,-137.97])curb(37.67,z,128.6,z);
+ streetParts(scene,'hump',strips,false);
+ streetParts(scene,'end',caps,false);
+ streetParts(scene,'arrow',roadArrows.map(([x,z,t])=>({center:at(x,z),az:az+t*Math.PI/2,base:.057})),false);
  rule(37.67,-142.52,128,-142.52,.141,yellow);
  // The east run passes the side storefronts. The gap at the rear crossing is kept clear.
- for(const z of [-107.43,-100.71])rule(-137,z,28.79,z);
  // The bend beyond this run is marked in the east gate frame.
- for(const z of [13.51,6.64])rule(-61,z,20,z);
  fromTo(-60,17.6,6.4,x=>rule(x,10,x+2.49,10,.141,yellow));
  for(const [a,b] of [[-133,-70.88],[-60.27,28.7]])fromTo(a,b-2.5,6.33,x=>rule(x,-104,x+2.5,-104,.145,yellow));
  for(const [a,b] of [[-219,-149],[-136,-109],[-99,-22.6]]){
-   for(const x of [29.58,37.17])rule(x,a,x,b);
-   for(const x of [29.29,37.4])curb(x,a,x,b);
    fromTo(a,b-2.8,6.56,z=>rule(33.3,z,33.3,z+2.7,.141,yellow))
  }
- for(const z of [-219,-187,-161,-118,-64,-22])drain(29.85,z,1);
 
  stripeAcross(rearOffset,10.07,7.14,1);
  // Granite bands end flush with the kerbs.

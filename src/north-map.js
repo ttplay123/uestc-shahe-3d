@@ -18,7 +18,7 @@ import {third,gymPorch} from './academic-plan.js';
 // The old survey treats roofs above paths as closed buildings. Draw the
 // actual ramps, access lanes and grandstand instead of the roof outlines.
 export const replacedFootprints=new Set(['A16','A23','A29','A31','A32','A34','A36','A37','A40','A42','A43','A45','A46']);
-const tones={asphalt:'#cdd2cd',slabs:'#efede1',plaza:'#f1eada',garden:'#e2d1a9',inlay:'#c7cbcb',
+const tones={asphalt:'#cdd2cd',slabs:'#efede1',plaza:'#f1eada',forecourt:'#eae7db',garden:'#e2d1a9',inlay:'#c7cbcb',
  soil:'#ab987d',beds:'#88a975',brick:'#dbb29e',concrete:'#dedbcf',grass:'#b4cca1'};
 const fieldSet=data.grounds.filter(([kind])=>['basketball','tennis','padel','swimming_pool'].includes(kind));
 const rect=(at,x,z,X,Z)=>[at(x,z),at(X,z),at(X,Z),at(x,Z)];

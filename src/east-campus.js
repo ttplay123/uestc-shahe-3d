@@ -1,3 +1,4 @@
+import {checkpoint,laneEdge} from './east-approach.js';
 import {grid,site,span,offset} from './north-grid.js';
 import {plaques} from './video-kit.js';
 import {hotelWindows,firstLong,firstSide,sideRamp,arcColumns,yifuCurve,yifu,teaching3,thirdSide,softLobby,annexLobby,
@@ -346,7 +347,7 @@ function whiteWing(k,art){
 }
 export function eastCampus(k){
  const art=plaques(k);
- betweenHalls(k,art);yifuArc(k,art);frontages(k,art);squares(k,art);
+ betweenHalls(k,art);checkpoint(k,art);laneEdge(k);yifuArc(k,art);frontages(k,art);squares(k,art);
  for(const [i,f] of buses.entries())coach(k,art,f,i);
  serviceEnd(k,art);whiteWing(k,art);
  art.flush()

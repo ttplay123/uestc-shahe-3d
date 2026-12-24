@@ -60,18 +60,33 @@ function sections(scene){
  return {quad,arch,relief,finish}
 }
 
-function cladding(dark){
+function cladding(dark,brick=false){
  const material=new T.MeshLambertMaterial();
- material.customProgramCacheKey=()=>dark?'south-sandstone':'south-ceramic';
+ material.customProgramCacheKey=()=>brick?'red-brick':dark?'south-sandstone':'south-ceramic';
  material.onBeforeCompile=s=>{
    const vary='varying vec2 panelUv;\n';
    s.vertexShader=vary+s.vertexShader.replace('#include <begin_vertex>',`
      #include <begin_vertex>
      vec3 dims=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
      vec2 span=abs(normal.y)>.5?dims.xz:(abs(normal.x)>.5?dims.zy:dims.xy);
-     vec2 pitch=${dark?'vec2(1.61,.69)':'vec2(.84,1.39)'};
+     vec2 pitch=${brick?'vec2(.265,.081)':dark?'vec2(1.61,.69)':'vec2(.84,1.39)'};
      panelUv=uv*max(vec2(1.),floor(span/pitch+.5));
    `);
+   if(brick){
+     s.fragmentShader=vary+s.fragmentShader.replace('#include <color_fragment>',`
+       #include <color_fragment>
+       vec2 fw=max(fwidth(panelUv),vec2(.0001));
+       vec2 q=panelUv+vec2(.5*mod(floor(panelUv.y),2.),0.);
+       vec2 d=abs(fract(q+.5)-.5);
+       vec2 gap=vec2(.013,.042);
+       vec2 seam=(1.-smoothstep(gap-.5*fw,gap+.5*fw,d))*min(vec2(1.),2.*gap/fw);
+       float shade=fract(sin(dot(floor(q),vec2(17.28,43.63)))*4237.34);
+       float fade=1.-smoothstep(.31,1.23,fw.y);
+       diffuseColor.rgb*=1.+.28*(shade-.5)*fade;
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.349,.285,.235),max(seam.x,seam.y)*.62*fade);
+     `);
+     return
+   }
    s.fragmentShader=vary+s.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      vec2 f=fract(panelUv),fw=max(fwidth(panelUv),vec2(.0001));
@@ -89,7 +104,7 @@ function cladding(dark){
 
 export function southKit(input){
  const kit=kitForWest(input),{scene,localBatches}=input;
- const cut=sections(scene),ceramic=[],block=[],tiny=[],panes=[];
+ const cut=sections(scene),ceramic=[],block=[],brick=[],tiny=[],panes=[];
  const mat=new T.MeshPhongMaterial({color:'#fcfdff',shininess:53,specular:'#566268',emissive:'#e9c58c',emissiveIntensity:0,
    envMap:input.reflection,reflectivity:.152,combine:T.MixOperation});
  // A small amount of roughness softens the low-resolution cube faces,
@@ -109,8 +124,9 @@ export function southKit(input){
    const box=new T.BoxGeometry();
    localBatches(ceramic,box,cladding(false),true,92);
    localBatches(block,box,cladding(true),true,112);
+   localBatches(brick,box,cladding(true,true),true,80);
    localBatches(panes,box,mat,false,110);
    kit.detailBatches(tiny,box,new T.MeshLambertMaterial(),input.low?25:43,input.low?53:83)
  }
- return {...kit,...cut,ceramic,block,tiny,panes,sign,finish,apply(night){mat.emissiveIntensity=night*.058}}
+ return {...kit,...cut,ceramic,block,brick,tiny,panes,sign,finish,apply(night){mat.emissiveIntensity=night*.058}}
 }

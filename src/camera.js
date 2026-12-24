@@ -36,13 +36,14 @@ import {student,readStudent} from './student.js';
 import {panelLabel,inMotion} from './xin3-panels.js';
 import {posture,outerSprint,actionKey,moveKeys} from './posture.js';
 import {bicycleScene} from './bicycle-view.js';
+import {hospitalNotice} from './east-campus-plan.js';
 import {pu,setLaneLight,settleGate,gateNotice} from './swim-lane.js';
 import {mountBike,cycleAt,pedalStep,dismountBike,brakeToRest,canRide} from './cycling.js';
 import {parking,fleetColors} from './bike-parking.js';
 import {walkKeys} from './walk-keys.js';
 import {rotated,screenAxes} from './walk-display.js';
 import {walkLens} from './walk-lens.js';
-import {steering,stickAxes,footLevel,groundLevel,cameraCeiling} from './walking.js';
+import {steering,stickAxes,footLevel,groundLevel,structuralLevel,cameraCeiling} from './walking.js';
 import {approachingDoor} from './closed-doors.js';
 import {hallZone,indoorPortals} from './hall.js';
 import {gui,guiZone,guiNotice,guiSeats,guiPillars,fixtures,alongGui} from './gui.js';
@@ -144,11 +145,11 @@ const streetViews={
  L09:[[122.38,167,1.91],[115.8,167,2.67],11.8,6.03],
  L10:[[133.74,195.21,2.23],[140.45,195.51,2.327],7.82,5.61],
  L01:[[...uv(pf(14.95,-6.63)),2.738],[...uv(pf(11,0)),1.741],12,5.27],
- A14:[[186.19,114.77,2.257],[194,117.51,2.047],11.9,4.42],
+ A14:[[184.41,118.08,2.235],[194,117.16,1.966],11.9,4.42],
  L12:[[190.8,85.53,2.416],[198.5,84.35,2.13],8.29,4.7],
  A17:[[188.1,92.58,2.057],[198.5,95.56,2.856],16.89,6.27],
- L13:[[180,104.55,3.16],[180.85,119.4,3.54],24.55,11.88],
- A12:[[159.45,106.62,2.982],[157.81,127,4.2],40.44,13.5],
+ L13:[[154.1,104.55,3.16],[155.35,119.4,3.54],24.55,11.88],
+ A12:[[164.14,105.16,3.117],[161.97,127,4.2],40.44,13.5],
  A27:[[-7.92,60.668,2.931],[-9.132,45.308,4.871],22.96,12.718],
  A44:[[16.62,-98.67,4.08],[23.09,-81.3,5.25],24.86,15.66],
  A33:[[-60.5,-27.87,2.51],[-53.36,-14.36,4.262],23.62,11.36],
@@ -797,7 +798,7 @@ export async function makeCamera(ui){
  const headroom=()=>cameraCeiling(position)-groundLevel(position);
  function resetWalk(){
    if(bike)running=walkingPace;
-   bike=null;parking.reset();bikeNotice.message='';
+   bike=null;parking.reset();bikeNotice=null;
    releaseInputs();pose.reset();resetDorm();avatar?.hide();lastLens=null;
    groundPitch=0
  }
@@ -814,9 +815,9 @@ export async function makeCamera(ui){
    bike=result.bike;keys.view(false,performance.now());
    ui.doorNotice(null,false);
    pitch=third?-.045:-.158;
-   ui.hint(pad.hidden?'W 踩踏 · A / D 转向 · S 或空格刹车 · B 下车':'上推骑行，左右转向，下拉刹车')
+   ui.hint(pad.hidden?'W 踩踏 · A / D 转向 · S 或空格刹车 · 1 下车':'上推骑行，左右转向，下拉刹车')
  }
- function action(kind){
+ function action(kind,allowLoan=false){
    if(active!=='walk'||document.querySelector('dialog[open]'))return;
    wake();
    if(kind==='cycle'||bike&&kind==='use'){
@@ -833,13 +834,15 @@ export async function makeCamera(ui){
      if(!pose.jump(headroom())&&!pose.airborne&&headroom()<1.89)ui.hint('头顶空间不足')
    }else if(kind==='use'){
      const item=dormAction(position,theta);
-     if(!item){
+     // A moving or obstructed door still owns the interaction. Never
+     // use an unsuccessful door operation as permission to mount.
+     if(item){
+       if(inMotion(item))return;
+       if(!useDormAction(position,theta))ui.hint('请让开门口，再试一次')
+     }else{
        const source=cycleAt(position,theta);
-       if(source)toggleBike(source);
-       return
+       if(source||allowLoan)toggleBike(source)
      }
-     if(inMotion(item))return;
-     if(!useDormAction(position,theta))ui.hint('请让开门口，再试一次')
    }
    dirty()
  }
@@ -987,7 +990,7 @@ export async function makeCamera(ui){
    dirty()
  }
  let joy=[0,0],yawOffset=0,wheelMotion=0,groundPitch=0,exitReady=true;
- const bikeNotice={name:'单车骑行',message:''};
+ let bikeNotice=null;
  function ride(dt,time){
    const input=keys.sample(time),forward=clamp(input.forward-joy[1]+wheelMotion,-1,1);
    const turn=input.turn/(Math.max(dt,.005)*2.618);
@@ -997,10 +1000,11 @@ export async function makeCamera(ui){
    if(pedalStep(bike,dt,{throttle:Math.max(forward,0),fast:sprint(),steering:turn+joy[0],
      brake:brakes.size>0||keys.braking||forward<-.11,looking:fingers.size>0}))dirty();
    theta=bike.yaw+bike.look;position=bike.point;
-   const message=gateNotice(position)?.message||bike.message;
-   if(message!==bikeNotice.message){
-     bikeNotice.message=message;ui.doorNotice(message?{...bikeNotice}:null,false)
-   }
+   // A rider may park and remount within the same gate's notice area.
+   // Pass the stable gate object again so the HUD can restore a cleared hint.
+   if(bike.message!==bikeNotice?.message)
+     bikeNotice=bike.message?{name:'单车骑行',message:bike.message}:null;
+   ui.doorNotice(hospitalNotice(position)??gateNotice(position)??bikeNotice,false)
    if(bike.done){
      actorYaw=bike.yaw;bike=null;running=walkingPace;releaseInputs();
      keys.view(third,time);pitch=third?-.126:-.044
@@ -1052,8 +1056,8 @@ export async function makeCamera(ui){
    position=control.point;theta=control.yaw;
    if(animateDorm(dt,position))dirty();
    const closed=insideDorm(position)?dormNotice(position,control.heading):
-     gateNotice(position)??(groundLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
-     (control.heading===null?null:approachingDoor(position,control.heading,groundLevel(position)));
+     hospitalNotice(position)??gateNotice(position)??(structuralLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
+     (control.heading===null?null:approachingDoor(position,control.heading,structuralLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    // Re-arm only after clearing the reader. A short shuffle after
    // cancelling the dialog should not immediately ask to exit again.
@@ -1273,7 +1277,7 @@ export async function makeCamera(ui){
   }
   const kind=actionKey(e.code);
   if(kind){
-    e.preventDefault();if(!e.repeat)action(kind);return
+    e.preventDefault();if(!e.repeat)action(kind,e.code==='Digit1'||e.code==='Numpad1');return
   }
   if(!moveKeys.includes(e.code)&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
   e.preventDefault();

@@ -5,6 +5,8 @@ import {basis,data,d2} from './places.js';
 // One grid for both walks. +x runs toward the track, +z toward the dorms.
 export const {center:streetOrigin,az}=data.edits.streetFrame;
 export const at=basis(streetOrigin,az);
+// [x, z, travel direction] on the two inbound halves of the cross street.
+export const bumpLanes=[[124.96,-226.09,1],[144.49,-230.85,-1]];
 export const rearOffset=-hallLocal(streetOrigin)[0];
 const fixtures=spatialIndex(),traces=spatialIndex();
 // The free-walk spawn looks down the aisle from across the plaza.
@@ -83,7 +85,7 @@ for(const [x,z,yaw] of [[129.17,-301.28,1],[130.53,-266,1],[129.85,-248,1],[128.
  if(traces.blocked(p,.95))continue;
  fixtures.box(p,angle,1.84,.6);bins.push({p,angle})
 }
-for(const [x,z,turn] of [[-113,-76,0],[-118,-76,0],[-21,-77,0],[-27,-77,0]]){
+for(const [x,z,turn] of [[-21,-77,0],[-27,-77,0]]){
  const p=at(x,z),angle=az+turn*Math.PI*.5;
  if(traces.blocked(p,1.99))continue;
  fixtures.box(p,angle,4.52,.36);boards.push({p,angle})
@@ -103,7 +105,7 @@ function park(x,z,n,turn){
    }
  }
 }
-for(const [x,z,n,turn] of [[-118,-78.89,13,0],[-101,-79.42,10,0],[-44,-86.7,21,0],[-20,-89.12,14,0],[4,-87.27,14,0],[40.84,-134,15,1],[105,-136.955,14,0],[85,-136.955,11,0],[94,-218.55,12,0],[43.49,-187.66,6,1],[117,-234.95,9,0]])park(x,z,n,turn);
+for(const [x,z,n,turn] of [[-44,-86.7,21,0],[-20,-89.12,14,0],[4,-87.27,14,0],[40.84,-134,15,1],[105,-136.955,14,0],[85,-136.955,11,0],[94,-218.55,12,0],[43.49,-187.66,6,1],[117,-234.95,9,0]])park(x,z,n,turn);
 export const bus=[102,-231.53];
 box(...bus,11.38,2.53);
 export const courtLights=[128.65,85.44,42.62];

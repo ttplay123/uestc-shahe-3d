@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {inflateSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {bicycleBytes} from './bundles.js';
+import {tyreLift} from './ground-contact.js';
 import {racks,parking,fleetColors} from './bike-parking.js';
 
 // The simple mesh is both the distance LOD and an immediately rideable
@@ -139,7 +140,12 @@ export function bicycleScene(scene,low,dirty){
  scene.add(root,far,dark);
  const colors=fleetColors.map(c=>new T.Color(c));
  const last=new T.Vector3(Infinity,0,0);
- const list=racks.map(b=>({b,d:Infinity,detail:false}));
+ const list=racks.map(b=>{
+   const c=Math.cos(b.az),s=Math.sin(b.az);
+   const at=d=>b.lift?.042+b.lift:tyreLift(b.p[0]+c*d,b.p[1]+s*d,c,s);
+   const a=at(.539),z=at(-.519);
+   return {b,d:Infinity,detail:false,y:.007+(.519*a+.539*z)/1.058,grade:Math.atan2(a-z,1.058)}
+ });
  const update=(camera,ride)=>{
    if(!loadStarted){
      loadStarted=true;
@@ -159,11 +165,11 @@ export function bicycleScene(scene,low,dirty){
      for(let i=0;i<Math.min(close.length,maxDetail);i++)close[i].detail=true;
      far.count=dark.count=0;
      if(near)near.count=0;
-     for(const {b,d,detail} of list){
+     for(const {b,d,detail,y,grade} of list){
        if(b.away||d>(low?68:105)**2)continue;
        const mesh=detail?near:far;
-       dummy.position.set(b.p[0],(b.lift||0)+.052,-b.p[1]);
-       dummy.rotation.set(0,Math.PI/2+b.az,0);
+       dummy.position.set(b.p[0],y,-b.p[1]);
+       dummy.rotation.set(-grade,Math.PI/2+b.az,0,'YXZ');
        dummy.updateMatrix();
        mesh.setMatrixAt(mesh.count,dummy.matrix);mesh.setColorAt(mesh.count++,colors[b.type]);
        dummy.position.y+=.017;dummy.updateMatrix();dark.setMatrixAt(dark.count++,dummy.matrix)
@@ -181,9 +187,9 @@ export function bicycleScene(scene,low,dirty){
    const q=ride?b.bikePoint:b.p;
    root.position.set(q[0],b.height,-q[1]);
    root.rotation.y=ride?Math.PI-b.yaw:Math.PI/2+b.az;
-   live.pose(ride||{phase:b.phase,wheel:0,lean:-.05,grade:0,steer:.055,kickUp:0});
+   live.pose(ride||{phase:b.phase,wheel:0,lean:-.05,grade:b.grade||0,steer:.055,kickUp:0});
    shadow.position.copy(root.position);shadow.position.y+=.017;
-   shadow.rotation.y=root.rotation.y
+   shadow.rotation.set(-b.grade||0,root.rotation.y,0,'YXZ')
  };
  // The moving footprint does not invalidate the stationary instance buffers.
  const shadow=new T.InstancedMesh(dark.geometry,dark.material,1);

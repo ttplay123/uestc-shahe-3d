@@ -22,19 +22,48 @@ export const firstStops=[
  [[262.09,-246.1],[278.09,-246.1]],
  [[338.24,-143.63],[345.79,-143.63]]
 ];
-for(const [a,b] of firstStops)fence([a,b],'sliding',1.61);
+// The pedestrian lane and the vehicle lane share a stop line. The
+// readers, shelter posts and the guard cabin have separate footprints.
+export const hospital=grid(280.4,-230.165,left);
+export const gateParts={
+ readers:[-2.54,-1.25,.04].map(x=>offset(hospital,x,.117)),
+ booth:offset(hospital,-3.835,-.177),
+ sorting:offset(hospital,-7.643,3.557),
+ canopy:offset(hospital,-1.25,.117),
+ shelter:{...offset(hospital,-5.943,2.148),width:.79,depth:.76}
+};
+const unavailable={name:'通行提示',message:'前方是校医院，暂未开放',priority:true};
+export function hospitalNotice(p){
+ const [x,z]=hospital.local(p);
+ return x>=-5.58&&x<=5.6&&z>-.46&&z<5.74?unavailable:null
+}
+fence(firstStops[0],'checkpoint',1.58);
+for(const edge of firstStops.slice(1))fence(edge,'sliding',1.61);
+box(gateParts.booth,0,.064,1.94,2.33);
+box(gateParts.sorting,0,0,1.737,.607);
+garden(277.464,-235.932,277.373,-245.586,1.179,.253);
+for(const r of gateParts.readers)box(r,0,0,.305,1.154);
+for(const f of [gateParts.shelter,gateParts.canopy]){
+ for(const x of [-1.33,1.33])for(const z of [-1.33,1.33])
+   box(f,x*(f.width||1),z*(f.depth||1),.061,.061)
+}
+box(gateParts.shelter,0,-.638,1.81,.64);
+box(hospital,4.928,0,.533,.53);
+box(hospital,2.51,0,4.19,.365);
 fence([[280.4,-224.9],[281.8,-222.1]],'upright',1.86);
 fence([[338.24,-143.63],[338.24,-153.62]],'upright',1.79);
 fence([[335.41,-131.21],[335.41,-142.19],[338.24,-142.19]],'dark',2.04);
 ball(262.7,-238.36,.151,'hydrant');ball(330.12,-89.12,.167,'hydrant');
 ball(336.48,-130.21,.142,'hydrant');
-area(roads,[264.98,-235.58,280.43,-229.37],[268.78,-246.36,275.61,-232.94]);
-lane(7.33,[272,-232.84],[274.36,-224.62],[274.7,-213],[274.45,-196],[272.25,-181],[267.51,-165],[264.13,-151],[263.98,-132],[265.96,-118],[270.57,-96.44]);
+area(roads,[264.98,-235.18,309.44,-230.49],[268.78,-246.36,275.61,-232.94]);
+lane(7.33,[271.67,-232.84],[272.63,-224.62],[273.86,-213],[274.45,-196],[272.25,-181],[267.51,-165],[264.13,-151],[263.98,-132],[265.96,-118],[270.57,-96.44]);
 area(slabs,[240,-241.37,279.97,-236.17],[253,-245.51,265.51,-237.65],[265,-246.31,278,-235.71],
- [262,-232.44,281.04,-185.11],[260.3,-216.84,275.62,-158.64],[187.33,-254.12,218.11,-236.19]);
-area(grass,[217.04,-246.02,277.93,-235.27],[258.71,-281.86,277.49,-246.23],[261,-229.44,282.84,-165.35]);
+ [262,-232.44,281.04,-185.11],[276.7,-230.76,281.73,-222.36],[280.71,-230.49,290.51,-227.33],[260.3,-216.84,275.62,-158.64],[187.33,-254.12,218.11,-236.19]);
+area(grass,[281.04,-230.49,308.99,-220.14],[217.04,-246.02,277.93,-235.27],[258.71,-281.86,277.49,-246.23],[261,-229.44,282.84,-165.35]);
 row(265,-249,264.82,-273.44,5);row(245.04,-242.51,223.13,-241.46,4,2.42,11.73);row(268.11,-219,268.07,-185,6,2.54,12,'ginkgo');
 row(279.25,-218.93,279.36,-189.08,5,2.46,10.93,'ginkgo');
+park(277.74,-227.51,277.74,-226.445,2,-.06);
+park(283.15,-228.57,287.71,-228.57,6,1.514);
 park(249.13,-239.48,258.42,-239.51,11,1.438);
 for(const v of [-214,-202,-194])park(267.91,v-1.43,267.91,v+1.43,4,.06);
 line(260,-232.76,276.76,-232.76,.097,yellow,3);
@@ -144,7 +173,7 @@ park(322.98,-86.41,327.624,-86.41,6,1.431);park(290.03,-87.52,293.78,-87.52,5,1.
 light(337.67,-126.52,337.67,-105.14,2,left);light(337.28,-90.31,337.28,-25.3,5,left);
 mark(330.91,-137.41,5.419,3.353);mark(327.75,-134.73,3.13,2.018);mark(336.71,-140.29,2.51,3.12);
 fence([[325.77,-139.91],[325.77,-132.91],[331.04,-132.91]],'dark',1.284);
-for(const v of [-130,-75,-46])line(339.153,v,339.153,v+7,.117);
+// The white edge line follows both bends at the T, including the drains.
 
 // 06A. White housing with a switchback stair, a short lawn cut-through,
 // then the street shops. This avoids the old empty green rectangle.

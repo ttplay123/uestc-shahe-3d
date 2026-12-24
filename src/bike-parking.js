@@ -23,8 +23,8 @@ export const parking={
    }
    parked=null;version++
  },
- park(p,yaw,type,height,phase){
-   parked={p:[...p],az:Math.PI/2-yaw,type,height,phase};version++
+ park(p,yaw,type,height,phase,grade=0){
+   parked={p:[...p],az:Math.PI/2-yaw,type,height,phase,grade};version++
  },
  reset(){
    if(home)home.away=false;

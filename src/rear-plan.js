@@ -19,13 +19,7 @@ area(grass,[-35.69,-192.66,147.73,-121.51],[62.57,-93.44,182.31,-37.37],[166.22,
 area(tile,[49.01,-176.13,61.18,-171.07]);
 area(concrete,[49.24,-87.4,51.31,-39.15],[58.2,-87.4,61.28,-38.46]);
 // The kerbs stop at each footway and at the apron where bicycles stand.
-for(const u of [-9.91,-4.26])line(u,-176.7,u,-101.92,.112,'#e0ded4');
 line(54.736,-87.34,54.736,-40,.138,'#f2e7bc',5.37);
-for(const side of [-1,1]){
- const u=side===1?60.31:49.32;
- line(u,-86.33,u,-39.44,.107);
-}
-for(const [u,v,U,V] of [[116.8,-99.99,178.84,-99.99],[117.42,-92.92,179.07,-92.92]])line(u,v,U,V,.122);
 line(116.33,-96.504,178.19,-96.504,.099,'#d7ba63',6.12);
 export const lightSchool=door('A35','光电科学与工程学院',grid(78.71,-82.901),8.208,.171,1,2.651,.49,2.392,'bare',5.93);
 lightSchool.depth=.497;box(lightSchool.f,0,-.25,8.208,.496);

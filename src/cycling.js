@@ -1,5 +1,6 @@
 import {angle,approach,clamp,smooth} from './motor.js';
-import {groundLevel,indoorAxis} from './walking.js';
+import {tyreLift} from './ground-contact.js';
+import {structuralLevel,indoorAxis} from './walking.js';
 import {cycleSpace,onCampus} from './routes.js';
 import {parking,nearbyCycle} from './bike-parking.js';
 import {inArcade} from './stand-plan.js';
@@ -17,14 +18,30 @@ function at(p,yaw,z,x=0){
  const c=Math.cos(yaw),s=Math.sin(yaw);
  return [p[0]+z*s-x*c,p[1]+z*c+x*s]
 }
-const floor=p=>Math.max(.049,groundLevel(p)+.005);
+function roll(b,dt){
+ const s=Math.sin(b.yaw),c=Math.cos(b.yaw);
+ function tyre(d){
+   const p=[b.bikePoint[0]+s*d,b.bikePoint[1]+c*d];
+   return Math.max(.007+tyreLift(p[0],p[1],s,c),structuralLevel(p)+.005)
+ }
+ const front=tyre(.539),rear=tyre(-.519);
+ b.grade=Math.atan2(front-rear,wheelbase);
+ b.height=(.519*front+.539*rear)/wheelbase+spinRadius*(1-Math.cos(b.grade));
+ // The frame follows both wheels, while the rider absorbs the impact
+ // through elbows and hips. No periodic or random camera shake.
+ const target=b.height-.049;
+ if(!dt)b.eyeBase=target;
+ else b.eyeBase+=-Math.expm1(-dt*21)*(target-b.eyeBase);
+ if(Math.abs(target-b.eyeBase)<.0003)b.eyeBase=target;
+ b.compression=clamp(target-b.eyeBase,-.029,.047)
+}
 const walkingOnly='前方是步行区域，请下车';
 const tooClose='前方有障碍，请转向或下车';
 const chooseSpot='空间不足，请移到宽一些的路面再取车';
 
 export function pedestrianZone(p){
  if(p[2]||indoorAxis(p)!==undefined||inArcade(p)||inCovered(p))return true;
- const h=groundLevel(p);
+ const h=structuralLevel(p);
  if(h<-.002||h>.117||onBridge(p)||nearExit(p,1.1))return true;
  const [u,v]=tunnelLocal(p);
  if(u>-.35&&u<tunnel.len+.35&&Math.abs(v)<tunnel.halfWidth+.04)return true;
@@ -91,11 +108,12 @@ export function mountBike(p,theta,source=null,restore=false){
  const t=restore?1:0;
  const bike={
    side:standingSide(p,center,yaw),yaw,point:p,bikePoint:center,sidePoint:p,type:source?.type??0,phase:source?.phase??2.14,
-   pose:t,boarding:!restore,leaving:false,done:false,kickUp:t,height:floor(center),
+   pose:t,boarding:!restore,leaving:false,done:false,kickUp:t,height:.049,
    lean:0,grade:0,steer:0,power:0,braking:0,brakeLoad:0,speed:0,turn:0,metres:0,
    wheel:0,foot:1,look:angle(theta-yaw),effort:0,wait:0,message:'',
    scan:0,clearance:Infinity,warning:'',elapsed:0
  };
+ roll(bike,0);
  return {bike}
 }
 export function dismountBike(b){
@@ -120,7 +138,7 @@ function transition(b,dt){
  if(b.boarding)b.look*=smooth(1,0,b.pose)/smooth(1,0,prev);
  if(b.pose===1)b.boarding=false;
  if(b.pose===0&&b.leaving){
-   parking.park(b.bikePoint,b.yaw,b.type,b.height,b.phase);
+   parking.park(b.bikePoint,b.yaw,b.type,b.height,b.phase,b.grade);
    b.done=true
  }
 }
@@ -216,10 +234,8 @@ export function pedalStep(b,dt,{throttle=0,steering=0,fast=false,brake=false,loo
      if(msg)tip(b,msg)
    }
  }
- const front=floor(at(b.bikePoint,b.yaw,.539)),rear=floor(at(b.bikePoint,b.yaw,-.519));
- b.height=(front+rear)*.5;
- b.grade=Math.atan2(front-rear,wheelbase);
- let settling=false;
+ roll(b,time);
+ let settling=!!b.compression;
  function ease(k,target,rate){
    const diff=(b[k]-target)*Math.exp(-time*rate);
    if(Math.abs(diff)<.0008)b[k]=target;

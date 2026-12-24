@@ -1,9 +1,12 @@
 import * as T from 'three';
 import {xinSurfaces} from './xin-surface-plan.js';
 import {xin,data,d2,lerpXY} from './places.js';
+import {groundPack} from './campus-visibility.js';
+import {levelFaces} from './landform.js';
 import {lawnFinish} from './lawn-surface.js';
 import {pavementMaterial} from './paving.js';
 import {lookoutRoads,streetSection,streetRibbon,xinGrove,parkedCars} from './xin-layout.js';
+import {xinOpenings} from './kerb-schedule.js';
 import {arrows,centerDashes} from './xin-markings.js';
 
 const {frame,gate,home,store,yard,parcel,gardenEdge:edge,guiFront:{facade,hall,roadside}}=xin;
@@ -40,22 +43,18 @@ function canopyShade(){
  map.channel=1;map.userData.origin=[462,264];return map
 }
 
-// Index all islands of one finish into a single draw call. All level paths
-// have the same elevation. They meet along the rings cut by the build step.
-export function surface(scene,parts,kind,base,size,ao,level=.042){
- const positions=[],uv=[],aux=[],indices=[];
- for(const [outer,...holes] of parts){
-   const points=pts=>pts.map(p=>new T.Vector2(...p));
-   const start=positions.length/3;
-   for(const point of [outer,...holes].flat()){
-     const [x,y]=point;
-     const [u,v]=base?base.local([x,y]):[x,-y];
-     positions.push(x,typeof level==='function'?level(point):level,-y);uv.push(u/size,-v/size);
-     if(ao){const span=ao.userData.span??256;aux.push((x+ao.userData.origin[0])/span,1-(y+ao.userData.origin[1])/span)}
-   }
-   for(const tri of T.ShapeUtils.triangulateShape(points(outer),holes.map(points))){
-     indices.push(start+tri[0],start+tri[1],start+tri[2])
-   }
+// Keep the surveyed outlines welded. Refine the actual walkways and
+// turf in-place, never overlay a coincident imitation of the pavement.
+export function surface(scene,parts,kind,base,size,ao,level=.042,atGrade=true){
+ const positions=[],uv=[],aux=[];
+ const raised=atGrade&&kind!=='asphalt'&&typeof level==='number'&&level>=.036&&level<=.057;
+ const {points,indices,delta}=levelFaces(scene,parts,raised);
+ for(let i=0;i<points.length;i++){
+   const p=points[i],[x,y]=p;
+   const [u,v]=base?base.local(p):[x,-y];
+   positions.push(x,typeof level==='function'?level(p):level+delta[i],-y);
+   uv.push(u/size,-v/size);
+   if(ao){const span=ao.userData.span??256;aux.push((x+ao.userData.origin[0])/span,1-(y+ao.userData.origin[1])/span)}
  }
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
@@ -69,7 +68,9 @@ export function surface(scene,parts,kind,base,size,ao,level=.042){
    mat.aoMap=ao;mat.aoMapIntensity=.82
  }
  if(turf)lawnFinish(scene,mat);
- const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;scene.add(mesh);return mesh
+ const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;
+ if(raised)groundPack(mesh);
+ scene.add(mesh);return mesh
 }
 
 export function xinGround(scene,{draw,segment}){
@@ -100,18 +101,8 @@ export function xinGround(scene,{draw,segment}){
  }
  // Follow the actual edge of the union, including the curved return of
  // the service drive. Never put a kerb across a sidewalk or a parking bay.
- const gaps=[
-   [xin.lookout,-1.74,19.44,6.02,1.21],
-   [home,36,8.25,3.28,5.64],[home,37,38.94,3.28,5.59],
-   [yard,0,33,3.21,6],[store,0,8.2,2.52,4.31],
-   [gate,0,-.85,7.94,11.06],[gate,-7.63,17.78,3.24,3.31],
-   [edge,53.46,-1.67,68.27,4.87],[parcel,0,2,5.21,2.83],
-   [xin.college,0,3.16,5.32,1.78],[xin.six,0,3.19,4.06,2.32],
-   [xin.reform,0,3.52,4.15,2.75],[xin.club,5.21,2.66,10.03,2.34],
-   [xin.platform,0,12.66,4.28,3.84],[facade,32.45,1.04,3.41,.72]
- ];
  function opening(p){
-   return gaps.some(([f,x,z,w,d])=>{
+   return xinOpenings.some(([f,x,z,w,d])=>{
      const [u,v]=f.local(p);return Math.abs(u-x)<w&&Math.abs(v-z)<d
    })
  }

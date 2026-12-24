@@ -194,12 +194,15 @@ function hallSkin(k,doors){
  }
  for(const {u,w} of [...frontDoors,stripeDoor]){
    const rear=u===stripeDoor.u,door=grid(u,rear?170.1:127,rear?Math.PI:0);
-   const a=draw(door),h=rear?2.295:2.641,r=rear?1.18:1.415,t=rear?1.55:2.25;
-   a(0,(t-r)/2,y*.5,w+.58,y,t-r,'#908f8a',k.stone);
-   for(let i=0;i<3;i++){
-     const v=t-(i+.5)*r/3,H=(i+1)*y/3;
-     a(0,v,H/2,w+.58,H,r/3,'#a8a59d',k.stone);
-     a(0,v+.125,H+.005,w+.49,.01,.038,'#736f64',k.fine)
+   const a=draw(door),h=rear?2.295:2.641;
+   if(rear){
+     const r=1.18,t=1.55;
+     a(0,(t-r)/2,y*.5,w+.58,y,t-r,'#908f8a',k.stone);
+     for(let i=0;i<3;i++){
+       const v=t-(i+.5)*r/3,H=(i+1)*y/3;
+       a(0,v,H/2,w+.58,H,r/3,'#a8a59d',k.stone);
+       a(0,v+.125,H+.005,w+.49,.01,.038,'#736f64',k.fine)
+     }
    }
    a(0,0,y+h+.105,w,.219,.216,silver,props);
    a(0,0,(4.268+h+y+.215)/2,w,4.268-h-y-.215,.119,rear?cream:'#95acb3',rear?props:k.glass);

@@ -1,6 +1,6 @@
 import {replant} from './north-land-plan.js';
 import {gymFace} from './west-layout.js';
-import {uv} from './north-grid.js';
+import {site,uv} from './north-grid.js';
 import {east} from './east-plan.js';
 import {trees as southTrees,southZone} from './south-layout.js';
 import {gateTrees} from './west-layout.js';
@@ -88,7 +88,19 @@ const backdropTrees=[[-47.97,53.46,5.6,13.94],[-54.52,55.84,6.06,15.19],
  [-57.72,64.53,6.32,15.31],[-43.86,57.03,3.59,9.76],
  [-12.4,-24.42,3.72,10.39],[9.46,-25.08,4.28,9.89],[15.61,-23.84,3.68,10.04]]
  .map(([x,v,r,h])=>[...xin.north.row.at(x,v),r,h,'evergreen',3.08]);
-export const trees=previous.concat(northTrees,riverTrees,avenueTrees,backdropTrees);
+// Shade on the narrow road between the third teaching block and
+// the white panels. Inside trunks are centred in the planting strip.
+const laneTrees=[];
+for(let i=0;i<20;i++){
+ const v=-25.68-i*5.971+.77*Math.sin(i*12.931);
+ laneTrees.push([...site(345.18,v),3.24+.41*Math.cos(i*4.69),12.12+1.68*Math.sin(i*5.28),'evergreen',2.89]);
+ if(i%3!==0)laneTrees.push([...site(347.44,v-2.75),3.67,14.66+2.17*Math.sin(i*3.18),'plane',3.83]);
+ if(i%2===0)laneTrees.push([...site(356.92,v+2.89),4.11,15.51+1.54*Math.sin(i),'evergreen',3.131])
+}
+for(const [u,v] of [[283.86,-227.01],[290.13,-227.77],[296.96,-226.55],[304.31,-227.39],
+                    [277.47,-236.855],[277.421,-241.621],[280.46,-239.39],[283.79,-237.32],[289.07,-237.18],[280.54,-245.82]])
+ laneTrees.push([...site(u,v),3.72,12.88+1.34*Math.sin(u),'evergreen',2.741]);
+export const trees=previous.concat(northTrees,riverTrees,avenueTrees,backdropTrees,laneTrees);
 const trunks=spatialIndex();
 for(const tree of trees)trunks.disc(tree,trunkRadius(tree));
 export const treeBlocked=trunks.blocked;

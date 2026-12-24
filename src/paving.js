@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
 
-const facings={grass:[9.6,'#808555'],court:[3.2,'#403934'],asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],garden:[2.4,'#9d776b'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
+const facings={forecourt:[2.4,'#66655d'],grass:[9.6,'#808555'],court:[3.2,'#403934'],asphalt:[4,'#585957'],brick:[3.2,'#544b42'],slabs:[4.8,'#858379'],concrete:[9,'#aba89f'],garden:[2.4,'#9d776b'],terracotta:[2.4,'#744e40'],plaza:[4.8,'#777a79']};
 function pavingMap(type){
  const [size,bg]=facings[type],rand=prng(5395+type.length);
  const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
@@ -18,6 +18,22 @@ function pavingMap(type){
      const x=rand()*size,y=rand()*size;
      c.fillStyle=['#bfa7778a','#d5c481a8','#434b318e','#5c6525a5'][i%4];
      c.fillRect(x,y,.008+rand()*.025,.005+rand()*.064)
+   }
+ }else if(type==='forecourt'){
+   // One whole 2.4 m repeat per texture. Keep full mipmaps for the
+   // stippled non-slip surface and the thin dark joints between blocks.
+   const w=size/14;
+   for(let i=0;i<14;i++)for(let j=0;j<14;j++){
+     const corner=i+j===0,band=!i||!j,edge=i===1||j===1||i===13||j===13;
+     const x=i*w,y=j*w;
+     const v=Math.round((corner?196:band?106:edge?164:195)+rand()*14);
+     c.fillStyle='rgb('+v+','+(v-1)+','+(v-(band?10:13))+')';
+     c.fillRect(x+.002,y+.002,w-.004,w-.004);
+     if(band||edge)continue;
+     for(const u of [.284,.718])for(const z of [.284,.718]){
+       c.fillStyle='#706f63';c.beginPath();c.arc(x+u*w,y+z*w,.0071,0,2*Math.PI);c.fill();
+       c.fillStyle='#ebebdd';c.fillRect(x+u*w-.006,y+z*w+.005,.012,.0037)
+     }
    }
  }else if(type==='court'){
    // Worn interlocking blocks run in long rows between the dorms. A
