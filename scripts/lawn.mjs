@@ -3,6 +3,7 @@
 // A texel records the surface height in mm. 255 is natural ground at
 // zero and 0 means no growth (including pavement, courts and buildings).
 import sharp from 'sharp';
+import {libraryPoint} from '../src/library-layout.js';
 import {fileURLToPath} from 'node:url';
 import {deflateRawSync} from 'node:zlib';
 import {campusPaving} from '../src/campus-paving.js';
@@ -128,6 +129,9 @@ export async function growable(){
    clear(path.at,0,0,path.len+.75,3.12)
  }
  clear(basis(shop.center,shop.az),0,1.23,shop.width+.33,2.61);
+ // Fully modelled courtyard. Keep map-derived turf and blades below the brick walks.
+ clear(libraryPoint,0,-31.32,38.64,36.61);
+ clear(libraryPoint,0,-47.25,65.54,4.67);
  for(const lake of data.context.water)paint(mask,lake,0);
  return mask
 }

@@ -1,5 +1,6 @@
+import {insideLibrary,libraryPitch} from './library-plan.js';
 import {smooth} from './motor.js';
-import {followCamera,groundLevel,reach,cameraCeiling,dormApproach} from './walking.js';
+import {followCamera,groundLevel,reach,cameraCeiling,dormApproach,libraryApproach} from './walking.js';
 import {inFood} from './food-plan.js';
 import {stairPitch,insideDorm} from './xin3-plan.js';
 
@@ -7,7 +8,7 @@ import {stairPitch,insideDorm} from './xin3-plan.js';
 // animation. Only a third-person camera owns a trailing arm. A small floor
 // transition (thresholds, WC platforms) must never be an eye-height step.
 export function walkLens(position,yaw,pitch,third,stance,previous,dt,portrait=false,journey=false){
- const room=insideDorm(position);
+ const lib=insideLibrary(position),room=lib||insideDorm(position);
  const prev=dt>0&&previous?.third===third?previous:null;
  let changing=false;
  function damp(start,target,rate,tolerance=.0006){
@@ -17,13 +18,13 @@ export function walkLens(position,yaw,pitch,third,stance,previous,dt,portrait=fa
    changing=true;
    return target+diff
  }
- const grade=room&&!journey?stairPitch(position,yaw)*(third?.82:.87):0;
+ const grade=room&&!journey?(lib?libraryPitch(position,yaw):stairPitch(position,yaw))*(third?.82:.87):0;
  const incline=damp(prev?.incline,grade,9);
  const bike=stance.bike;
  const angle=bike&&!third?Math.max(pitch,-.796):pitch+incline;
  const pace=bike?smooth(0,9,bike.speed):0;
  const boom=third?followCamera(position,yaw,angle,bike?4.7+.69*pace:reach,stance,prev,dt):null;
- const fov=bike?(third?(portrait?74:57):(portrait?84:79))+pace*5:third?(portrait?72:55)+11*Math.max(dormApproach(position),inFood(position)?.91:0):portrait?80:70;
+ const fov=bike?(third?(portrait?74:57):(portrait?84:79))+pace*5:third?(portrait?72:55)+11*Math.max(libraryApproach(position),dormApproach(position),inFood(position)?.91:0):portrait?80:70;
  // In a confined corner even a legal camera can be INSIDE the skull.
  // Finish fading the actor before reaching the head, then ease the
  // viewpoint down to eye level. Never move the eye through the wall.

@@ -24,6 +24,7 @@ import {sunshineStreet} from './sunshine-street.js';
 import {inLoop} from './loop-layout.js';
 import {styleFor,omitted,windowPitch} from './windows.js';
 import {glazing} from './glazing.js';
+import {libraryInterior} from './library-scene.js';
 import {buildLibrary} from './library.js';
 import {localLibrary} from './library-layout.js';
 import {clearOfSite} from './worksite.js';
@@ -280,7 +281,9 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
    const inCourts=/^A0[1-6]$|^A11$/.test(b.id);
    const mesh=new T.Mesh(geo,[top,court?peach:isRoof?flat('#858b85'):b.id==='A58'?flat('#858d92'):b.id==='A47'?flat('#cecfc9'):fac(b.id==='A04'?'brickHall':inCourts?'ivoryHall':style)]);
    mesh.castShadow=mesh.receiveShadow=true;mesh.userData.key=b.id==='A14'?'A12':b.id==='B16'&&part===1?'L20':b.id;
-   pick.push(mesh);scene.add(mesh);
+   pick.push(mesh);
+   // A58 stays available to picking. Only its open, four-storey model is drawn.
+   if(b.id!=='A58')scene.add(mesh);
    if(court||style==='limestone'||isRoof||b.id==='A58'||b.id==='B04'||b.id==='A47'||b.id==='A51')return;
    for(const ring of poly){
     for(let j=1;j<ring.length;j++){
@@ -533,7 +536,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  await batch('正在布置欣苑街区');
  const housing=buildXinyuan(scene,{...diningKit,localBatches,leaf,litPanes,marketMap:signs[2],subway,inside:guiInside,sign:atlas.sign});
  atlas.finish();
- const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye);northCampus.doors(p,eye)};
+ const doorway=(p,eye)=>{sunDoors(p,eye);housing.doors(p,eye);northCampus.doors(p,eye);lib.doors(p,eye)};
  loopStreet(scene,diningKit);
  sunshineStreet(scene,diningKit);
  await batch('正在布置西操场与看台');
@@ -542,6 +545,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  await entryGlass(scene,portalsGlass);
  const southCampus=buildSouth({...diningKit,scene,localBatches,leaf,litPanes});
  await batch('正在准备图书馆和林荫道');
+ const lib=libraryInterior(scene,low);
  const libraryTime=buildLibrary(scene,{...localKit,fittings:glazingLOD.fittings,low,leaf,lights,litPanes,finishBatch,localBatches,reflection});
  for(const [u,v,kind]of data.network.edges){
     if(kind!=='service')continue;
@@ -632,9 +636,9 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  spr.fillStyle=gl;spr.fillRect(0,0,64,64);
  const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,p[2]??5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
- return{pick,lights,doorway,update(camera){glazingLOD.update(camera);housing.update(camera);updateCrossings(camera);southCampus.update(camera);northCampus.update(camera)},apply(night){
+ return{pick,lights,doorway,update(camera){lib.update(camera);glazingLOD.update(camera);housing.update(camera);updateCrossings(camera);southCampus.update(camera);northCampus.update(camera)},apply(night){
     glazingLOD.light(night);housing.apply(night);
-    siteTime(night);libraryTime(night);southCampus.apply(night);northCampus.apply(night);
+    siteTime(night);libraryTime(night);lib.apply(night);southCampus.apply(night);northCampus.apply(night);
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;
     for(const m of lit)m.emissiveIntensity=night*.96;
     for(const m of names)m.emissiveIntensity=night*.43;

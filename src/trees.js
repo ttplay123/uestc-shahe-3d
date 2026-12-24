@@ -40,6 +40,7 @@ export function scenicTree([x,y,r,h]){
  if(inLoop([x,y])||loopBlocked([x,y],.48))return false;
  const [u,v]=porticoLocal(library,[x,y]);
  if(Math.abs(u)<36&&v>3&&v<65)return false;
+ if(Math.abs(u)<32.8&&v<0&&v> -49.2)return false; // A58 has its own planted court
  if(paths.blocked([x,y],.42))return false;
  if(!clearOfSite([x,y],r*.95))return false;
  if(!clearOfCrossing([x,y],r*.85+1.2)||data.edits.services.some(s=>d2(s.center,[x,y])<s.width*.57+r*.63))return false;

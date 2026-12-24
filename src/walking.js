@@ -1,3 +1,5 @@
+import {insideLibrary,librarySurface,libraryHeight,libraryGuide,libraryPace,libraryCeiling,libraryStairs} from './library-plan.js';
+import {library,nearLibrary,local} from './library-furniture.js';
 import {groundY,grassWeight} from './ground-contact.js';
 import {linkAxis,fieldDoor,institute,fourthFace} from './college-plan.js';
 import {districtLevel,districtCeiling} from './video-districts.js';
@@ -76,7 +78,7 @@ export function roomToRun(p,yaw){
 
 // The eye follows a smooth incline while shoes touch the top of each tread.
 function structuralFoot(p){
- const inside=standHeight(p,true)??dormHeight(p,true)??(fieldHeight(p)||undefined);
+ const inside=libraryHeight(p,true)??standHeight(p,true)??dormHeight(p,true)??(fieldHeight(p)||undefined);
  if(inside!==undefined)return inside;
  const exterior=roomFloor(p,true)||districtLevel(p,true)||gymHeight(p,true)||printLevel(p,true)||academicLevel(p,false)||foodLevel(p,true)||foodStairLevel(p,true)||wanHeight(p,true);
  if(exterior)return exterior;
@@ -95,13 +97,13 @@ function structuralFoot(p){
  if(Math.abs(u)<3.61&&z>=0&&z<4.03)return Math.abs(u)<1.6&&z>1.08&&z<2.42?.108:.07;
  return bridgeZ(p,true)??(xinLevel(p,true)||guiLevel(p,true)||libraryLevel(p)||southLevel(p,true)||entryLevel(porch)||walkHeight(p))
 }
-export const structuralLevel=p=>standHeight(p)??dormHeight(p)??(fieldHeight(p)||roomFloor(p)||districtLevel(p)||gymHeight(p)||printLevel(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
+export const structuralLevel=p=>libraryHeight(p)??standHeight(p)??dormHeight(p)??(fieldHeight(p)||roomFloor(p)||districtLevel(p)||gymHeight(p)||printLevel(p)||academicLevel(p)||foodLevel(p)||foodStairLevel(p)||xinLevel(p)||guiLevel(p)||libraryLevel(p,true)||southLevel(p,false)||entryLevel(entryAt(p),true)||walkHeight(p));
 // Low surface relief moves shoes and the eye, but is never an upper
 // floor, a stair, or a reason to disable jumping / sprinting / sliding.
 function surfaceHeight(p,h,eye){
  // The bottom of a ramp can meet an already raised slab. Never sink
  // into the slab or apply surface relief to the tunnel or other floors.
- if(h<0||h>=.16||p[2])return h;
+ if(h<0||h>=.16||p[2]||insideLibrary(p))return h;
  return Math.max(h,groundY(p[0],p[1],eye))
 }
 export const groundLevel=p=>surfaceHeight(p,structuralLevel(p),true);
@@ -109,19 +111,20 @@ export const footLevel=p=>surfaceHeight(p,structuralFoot(p),false);
 // A broad low-level slab can extend underneath a clipped planting bed.
 // Use the surface supporting the feet, never the lawn under a stair or bridge.
 export function touchesTerrain(p){
- if(p[2])return false;
+ if(p[2]||insideLibrary(p))return false;
  const base=structuralLevel(p);
  if(base===0)return true;
  if(base<0||base>=.16)return false;
  return groundY(p[0],p[1])>=structuralFoot(p)-.001
 }
-const nextSurface=(p,h)=>standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h);
+const nextSurface=(p,h)=>librarySurface(p,h)??standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h);
 
 // In an aisle the opposite wall can be just a few centimetres away.
 // A ring of probes there measures both walls. Instead resolve contact
 // on the building's own axes, retaining the full parallel displacement
 // and only the legal part of the component into the wall.
 export function indoorAxis(p){
+ if(insideLibrary(p))return library.az;
  if(insideDorm(p))return xin.home.az;
  if(p[0]<-297&&p[0]>-351&&insideMarket(...xin.store.local(p)))return xin.store.az;
  const hall=videoRoom(p);
@@ -177,7 +180,7 @@ export function advance(start,theta,forward,side,dt,running,pace=running?RUN:WAL
  const inShop=start[0]<-297&&start[0]>-351&&insideMarket(...xin.store.local(start));
  const grass=start[2]?0:grassWeight(start[0],start[1]);
  const terrain=grass&&touchesTerrain(start)?1-grass*(.065+.039*smooth(WALK,RUN,pace)):1;
- const stride=dt*(inShop?marketPace:insideDorm(start)?dormPace(start):terrain)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
+ const stride=dt*(inShop?marketPace:insideLibrary(start)?libraryPace(start):insideDorm(start)?dormPace(start):terrain)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
  const n=Math.ceil(Math.hypot(forward,side)*stride/.12);
  if(!n)return start;
  const x=(Math.sin(theta)*forward+Math.cos(theta)*side)*stride/n;
@@ -187,7 +190,7 @@ export function advance(start,theta,forward,side,dt,running,pace=running?RUN:WAL
    const height=structuralLevel(p);
    const next=q=>nextSurface(q,height);
    const legal=q=>canWalk(q)&&Math.abs(height-structuralLevel(q))<.24;
-   const q=next(dormGuide(p,[p[0]+x,p[1]+y]));
+   const q=next(libraryGuide(p,dormGuide(p,[p[0]+x,p[1]+y])));
    if(legal(q))p=q;
    else {
      const axis=indoorAxis(p);
@@ -237,7 +240,7 @@ export function cameraCeiling(p){
    const [a,b]=fieldDoor.local(p);if(Math.abs(a)<6.85&&b>0&&b<4.609)return 4.079;
    const [x,z]=fourthFace.local(p);if(Math.abs(x)<19.23&&z>0&&z<3.135)return 3.254
  }
- const cap3=roomCeiling(p)??districtCeiling(p)??gymCeiling(p)??foodCeiling(p)??standCeiling(p)??dormCeiling(p);
+ const cap3=libraryCeiling(p)??roomCeiling(p)??districtCeiling(p)??gymCeiling(p)??foodCeiling(p)??standCeiling(p)??dormCeiling(p);
  if(cap3!==undefined)return cap3;
  const [ex,ez]=escalator.local(p);
  if(Math.abs(ex)<1.76&&ez>0&&ez<13.76)return foodStairLevel(p)+2.29;
@@ -269,6 +272,12 @@ export const reach=4.32;
 function approachWeight([x,v],half){
  return 1-smooth(0,3.48,Math.hypot(Math.max(0,Math.abs(x)-half),v))
 }
+export function libraryApproach(p){
+ if(!nearLibrary(p))return 0;
+ if(insideLibrary(p))return 1;
+ const [x,d]=local(p);
+ return approachWeight([Math.abs(x)-5.22,d+.44],1.8)
+}
 export function dormApproach(p){
  if(insideDorm(p))return 1;
  if(Math.abs(p[0]-xin.home.center[0])>7||Math.abs(p[1]-xin.home.center[1])>7)return 0;
@@ -298,12 +307,12 @@ export function followCamera(position,theta,pitch,extension=reach,stance,previou
  let desired=stance?.bike?extension:reach;
  const liftBody=(stance?.lift||0)-(stance?.drop||0);
  const eye=level+1.29+liftBody*.74;
- const dorm=insideDorm(position),stairs=dorm?stairWeight(position):0;
- const entry=dormApproach(position),shop=inFood(position)||videoRoom(position)?1:marketApproach(position);
+ const lib=libraryApproach(position),dorm=insideDorm(position),stairs=dorm?stairWeight(position):lib?libraryStairs(position):0;
+ const entry=lib||dormApproach(position),shop=inFood(position)||videoRoom(position)?1:marketApproach(position);
  const terrace=position[2]===standLayer||inArcade(position);
  const inside=Math.max(entry,shop,terrace?.68:0);
  if(terrace)desired=3.06;
- if(entry)desired=Math.min(desired,reach+(armLength(position)-reach)*entry);
+ if(entry)desired=Math.min(desired,reach+((lib?2.72-.52*stairs:armLength(position))-reach)*entry);
  if(shop)desired=Math.min(desired,reach+(2.48-reach)*shop);
  const overhead=entry?cameraCeiling(position):Infinity;
  // In the low dead-end below the stairs the safe aim is just above
@@ -329,7 +338,7 @@ export function followCamera(position,theta,pitch,extension=reach,stance,previou
      d=lo;q=test(d,prior)
    }
    const cap=cameraCeiling(q);
-   if(dorm&&stairs<.01&&dist>.16&&cap<sight-.08)break;
+   if((dorm||lib)&&stairs<.01&&dist>.16&&cap<sight-.08)break;
    // A wall just behind the walker should not prevent looking away
    // from it when there is a clear path in front of the camera.
    const width=inside+(1-inside)*(.31+.69*smooth(.12,1.43,d));

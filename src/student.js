@@ -1,3 +1,4 @@
+import {insideLibrary} from './library-plan.js';
 import * as T from 'three'
 import {rider} from './rider.js'
 import {locomotion} from './locomotion.js'
@@ -77,7 +78,7 @@ export function student(scene,actor){
     `)
    }
  })
- avatar.traverse(x=>{x.layers.enable(shopLayer);x.layers.enable(dormRenderLayer)})
+ avatar.traverse(x=>{x.layers.enable(shopLayer);x.layers.enable(dormRenderLayer);x.layers.enable(5)})
  avatar.visible=false
  const pedal=rider(visual),drive=locomotion(actor)
  let facing=0,age=0,low=0,previous=null,finalH=0,timer=0,lastNight=null
@@ -131,7 +132,7 @@ export function student(scene,actor){
    if(bike)pedal(bike)
    previous=point
    const night=hemi?.intensity<.91
-   const inside=step<-.73||insideDorm(point)||inFood(point)||inArcade(point)||inHall(point)||inGui(point)||point[0]<-297&&point[0]>-351&&insideMarket(...xin.store.local(point))
+   const inside=step<-.73||insideDorm(point)||insideLibrary(point)||inFood(point)||inArcade(point)||inHall(point)||inGui(point)||point[0]<-297&&point[0]>-351&&insideMarket(...xin.store.local(point))
    // Ease the bounce at a threshold. A one-frame change is especially
    // visible in the dark when walking back and forth across a doorway.
    const bounce=night?(inside?.64:.33):inside?.15:.041

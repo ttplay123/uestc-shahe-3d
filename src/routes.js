@@ -1,3 +1,4 @@
+import {librarySpace} from './library-plan.js';
 import {leafBlocked,afterDark} from './swim-lane.js';
 import {districtBlocked} from './video-districts.js';
 import {roomSpace,serviceBlock} from './video-rooms.js';
@@ -346,6 +347,8 @@ function freeSpace(p,eye,padding,cycle=false){
  const[x,y]=p;
  const r=eye?.16+padding:body.street;
  if(!eye&&!cycle&&parkedObstacle(p,r))return false;
+ const lib=librarySpace(p,eye,eye?.135+padding:body.radius);
+ if(lib!==undefined)return lib&&!cycle;
  const dorm=dormSpace(p,eye,eye?.135+padding:undefined);
  if(dorm!==undefined)return dorm&&!xinBlocked(p,r);
  const meal=roomSpace(p,eye?r:body.radius);

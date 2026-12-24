@@ -1,3 +1,4 @@
+import {at as libraryAt,L as lib} from './library-furniture.js';
 import {streetParts} from './street-mesh.js';
 import {offset,uv} from './north-grid.js';
 import {data,d2,basis,main,xin,lerpXY} from './places.js';
@@ -29,7 +30,13 @@ const [left,right]=gateGlass;
 const east=data.edits.gates.find(g=>g.id==='G02'),at=basis(east.center,east.az);
 // The cadastral line crosses the open stairwell. Terminate on the two
 // existing parapets, leaving the whole flight and its camera envelope open.
-line([main(left[0],left[2]),...ring.slice(0,5),tunnelWorld(1.1,-portal.wall)]);
+// The surveyed rear path runs immediately inside its translucent fence.
+// Stop the campus ironwork at both masonry posts instead of drawing a
+// second, slightly diagonal fence straight through the path.
+const rearLeft=libraryAt(-lib.sideGate,lib.backRail),rearRight=libraryAt(lib.sideGate,lib.backRail);
+line([main(left[0],left[2]),...ring.slice(0,2),rearLeft]);
+line([rearLeft,rearRight],'library');
+line([rearRight,...ring.slice(2,5),tunnelWorld(1.1,-portal.wall)]);
 line([tunnelWorld(15.68,portal.wall),...ring.slice(7,12),west.at(...workFence[3])]);
 line(ring.slice(23,27),'gardenWall');
 line([...ring.slice(26,60),at(-8.87,-.18)]);
@@ -62,6 +69,7 @@ export function campusNotice(p,heading){
 // stone footing, posts and rails at distance; only thin pickets fade out.
 export function buildCampusRails({scene,draw,stone,brick,tiny,low,glowing,hitBox}){
  for(const {f,kind,length,half} of campusRails){
+   if(kind==='library')continue;
    const [u,v]=uv(f.center),silver=u>345||u< -92&&u> -109&&v>322&&v<351;
    const iron=silver?'#bdc4c4':'#314641',rim=silver?'#e1e3df':'#50615c';
    const q=draw(f);

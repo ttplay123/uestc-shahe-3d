@@ -27,7 +27,7 @@ for(const {id,origin,az,w} of porticos){
  if(id==='A15'||id==='B09')continue;
  const at=basis(origin,az);
  if(id==='A58'){
-   entrance(id,at(0,.44),az,15.8);
+   entrance(id,at(0,.44),az,4.31,'图书馆正门',0,'入口在右侧，出口在左侧');
    continue
  }
  const panes=Math.max(4,Math.round(w/2.7)*2);

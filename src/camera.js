@@ -1,3 +1,6 @@
+import {at as libraryAt,library as libraryFrame,libLayer} from './library-furniture.js';
+import {insideLibrary,libraryLocation,libraryNotice,libraryAction,useLibraryAction,animateLibrary,resetLibrary} from './library-plan.js';
+import {miniLibrary} from './library-map.js';
 import {surveyLocation} from './survey-location.js';
 import {videoRoom,parcel,pf} from './video-rooms.js';
 import * as T from 'three';
@@ -759,7 +762,7 @@ export async function makeCamera(ui){
   tiny.setTransform(d,0,0,d,0,0);
   const shop=active==='walk'&&(position[0]<-294?
     (miniDorm(tiny,w,h,position,theta)?'dorm':miniMarket(tiny,w,h,position,theta)&&'market'):
-    miniNorth(tiny,w,h,position,theta));
+    (miniLibrary(tiny,w,h,position,theta)?'library':miniNorth(tiny,w,h,position,theta)));
   if(shop!==indoorLocator){indoorLocator=shop;ui.locatorChanged(plan,shop)}
   if(shop)return;
   const mid=[-12,19],s=Math.min((w-8)/855,(h-7)/699);
@@ -801,7 +804,7 @@ export async function makeCamera(ui){
    prints?.clear();
    if(bike)running=walkingPace;
    bike=null;parking.reset();bikeNotice=null;
-   releaseInputs();pose.reset();resetDorm();avatar?.hide();lastLens=null;
+   releaseInputs();pose.reset();resetDorm();resetLibrary();avatar?.hide();lastLens=null;
    groundPitch=0
  }
  function toggleBike(source){
@@ -835,12 +838,12 @@ export async function makeCamera(ui){
    }else if(kind==='jump'){
      if(!pose.jump(headroom())&&!pose.airborne&&headroom()<1.89)ui.hint('头顶空间不足')
    }else if(kind==='use'){
-     const item=dormAction(position,theta);
+     const item=libraryAction(position,theta)??dormAction(position,theta);
      // A moving or obstructed door still owns the interaction. Never
      // use an unsuccessful door operation as permission to mount.
      if(item){
        if(inMotion(item))return;
-       if(!useDormAction(position,theta))ui.hint('请让开门口，再试一次')
+       if(!(item.floor>20?useLibraryAction:useDormAction)(position,theta))ui.hint('请让开门口，再试一次')
      }else{
        const source=cycleAt(position,theta);
        if(source||allowLoan)toggleBike(source)
@@ -849,6 +852,7 @@ export async function makeCamera(ui){
    dirty()
  }
  function placeAt(p){
+   const lib=libraryLocation(p);if(lib)return lib;
    const filmed=videoRoom(p);
    if(filmed==='feng')return '风华餐厅 · 一楼';
    if(filmed==='parcel')return '菜鸟驿站 · 取件区';
@@ -971,9 +975,9 @@ export async function makeCamera(ui){
    const grounded=!stance.jumping&&touchesTerrain(position);
    if(prints?.update(position,theta,dt,bike,grounded,sprint()))dirty();
    if(active==='walk')nearby=placeAt(position)||nearby;
-   const panel=!bike&&active==='walk'&&dormAction(position,theta);
+   const panel=!bike&&active==='walk'&&(libraryAction(position,theta)??dormAction(position,theta));
    const cycle=!panel&&!bike&&active==='walk'&&!pose.airborne&&cycleAt(position,theta);
-   ui.walkState({third,running:!!sprint(),fast:!!sprint()&&steeringInput.receipt?.real>4.79,nearby,crouched:stance.crouched,jumping:stance.jumping,
+   ui.walkState({third,inLibrary:insideLibrary(position),running:!!sprint(),fast:!!sprint()&&steeringInput.receipt?.real>4.79,nearby,crouched:stance.crouched,jumping:stance.jumping,
      auto:stickRun&&!running&&!pose.slow,bike,braking:!!bike&&(brakes.size>0||keys.braking||joy[1]>.14||bike.stopping),
      interact:panel?panelLabel(panel):cycle?'骑单车':'',busy:!!panel&&inMotion(panel)});
  }
@@ -1059,8 +1063,9 @@ export async function makeCamera(ui){
      ?steeringInput.keyboard(position,theta,input,dt,sprint(),pace)
      :steeringInput.drive(position,theta,f,side,dt,sprint(),fingers.size>0,joy[0]!==0||joy[1]!==0,pace);
    position=control.point;theta=control.yaw;
-   if(animateDorm(dt,position))dirty();
-   const closed=insideDorm(position)?dormNotice(position,control.heading):
+   const inLibrary=insideLibrary(position);
+   if((inLibrary?animateLibrary:animateDorm)(dt,position))dirty();
+   const closed=inLibrary?libraryNotice(position,control.heading):insideDorm(position)?dormNotice(position,control.heading):
      hospitalNotice(position)??gateNotice(position)??(structuralLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,structuralLevel(position)));
    ui.doorNotice(closed,control.heading===null);
@@ -1125,6 +1130,9 @@ export async function makeCamera(ui){
    }else if(id==='L02'&&entry==='shop'){
      position=xin.store.at(.04,-.64);
      theta=-xin.store.az;pitch=-.136
+   }else if(id==='A58'&&entry==='entrance'){
+     position=libraryAt(4.63,-2.89);
+     theta=-libraryFrame.az;pitch=-.03
    }else if(id==='B06'&&entry==='lobby'){
      position=dormAt(0,-.64);
      theta=-xin.home.az;pitch=-.126
@@ -1336,9 +1344,9 @@ export async function makeCamera(ui){
      keys.view(false,performance.now());lastLens=null;avatar?.hide();aimWalk();dirty();return true
    }
    const layer=number[6];
-   const saved=layer===1?surface(number.slice(0,2)):layer===pavementLayer||layer===standLayer||dormLayer(layer)?[number[0],number[1],layer]:number.slice(0,2);
+   const saved=layer===1?surface(number.slice(0,2)):layer===pavementLayer||layer===standLayer||dormLayer(layer)||libLayer(layer)?[number[0],number[1],layer]:number.slice(0,2);
    if(type==='w'&&[4,6,7].includes(number.length)&&number.slice(4,6).every(n=>n===1||n===0)&&
-      (number.length<7||[0,1,pavementLayer,standLayer].includes(layer)||dormLayer(layer))&&canWalk(saved)&&engine){
+      (number.length<7||[0,1,pavementLayer,standLayer].includes(layer)||dormLayer(layer)||libLayer(layer))&&canWalk(saved)&&engine){
      third=!!avatar&&number[4]!==0;running=!!number[5];
      ui.resumeWalk();position=saved;steeringInput.reset();avatar?.hide();theta=number[2];pitch=clamp(number[3],-1.19,1.09);aimWalk();dirty();return true
    }

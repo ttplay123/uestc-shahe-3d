@@ -104,6 +104,8 @@ export function panels(app){
      p.id==='B00'?{T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑餐厅',L21:'桂苑侧门',L02:'校园超市',L20:'欣苑活动室',L06:'顺丰驿站'}:p.id==='A17'?{L04:'好邻居校园超市'}:null;
    const canShop=p.id==='L02'&&app.can3D();
    const inCafe=p.id==='L09'&&app.can3D();
+   const libraryWalk=p.id==='A58'&&app.can3D()?'<div class="dormList" aria-label="图书馆室内漫游">'+
+     '<button id="enterLibrary">'+icon('DoorOpen',15)+'从正门入馆</button></div>':'';
    const dormWalk=p.id==='B06'&&app.can3D()?'<div class="dormList" aria-label="欣三室内漫游">'+
      '<button id="enterXin3">'+icon('DoorOpen',15)+'进入一楼大厅</button></div>':'';
    const paired=shortcut&&(crossing[p.id]||canShop);
@@ -126,7 +128,7 @@ export function panels(app){
    const nearby=p.id==='B00'?'<div class="dormList" aria-label="欣苑楼栋">'+['B10','B07','B06','B02','B05','B18'].map((k,i)=>'<button data-dorm="'+k+'">'+(i+1)+' 栋</button>').join('')+'</div>':'';
    show('detail',heading(p.zone+' · '+p.kind,true)+'<div class="scroll">'+
      '<div class="headerrow"><h3 class="placeTitle">'+esc(p.name)+'</h3><span class="glyph" data-kind="'+p.kind+'">'+icon(symbol(p),19)+'</span></div>'+
-     '<p class="intro">'+esc(p.detail)+'</p>'+(facts.length?'<p class="source">'+esc(facts.join(' · '))+'</p>':'')+dormWalk+nearby+pitchLinks+shortcuts+
+     '<p class="intro">'+esc(p.detail)+'</p>'+(facts.length?'<p class="source">'+esc(facts.join(' · '))+'</p>':'')+dormWalk+libraryWalk+nearby+pitchLinks+shortcuts+
      '<div class="actions"><button class="primary" id="routeHere">'+icon('Route')+(construction?'到围挡外':'到这里')+'</button>'+
      (app.can3D()?'<button class="secondary" id="walkHere">'+icon('Footprints')+(construction?'便道步行':p.id==='T00'?'从出口步行':'附近步行')+'</button>':'')+'</div>'+
      (refs.length?'<div class="extra">'+refs.join('')+'</div>':'')+'</div>');
@@ -146,6 +148,7 @@ export function panels(app){
    $('#routeHere').onclick=()=>app.plan(p.id==='G00'?'A51':'G00',p.id);
    if($('#enterMarket'))$('#enterMarket').onclick=()=>app.walk('L02',false,0,'shop');
    if(inCafe)$('#enterCafe').onclick=()=>app.walk('L09',false,0,'shop');
+   if(libraryWalk)$('#enterLibrary').onclick=()=>app.walk('A58',false,0,'entrance');
    if(dormWalk)$('#enterXin3').onclick=()=>app.walk('B06',false,0,'lobby');
    if($('#walkHere'))$('#walkHere').onclick=()=>app.walk(p.id)
  }

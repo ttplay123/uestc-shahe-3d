@@ -1,96 +1,18 @@
 import * as T from 'three';
 import {libraryFront} from './library-front.js';
-import {basis,places,height,d2} from './places.js';
-import {sitePoint,siteLocal,site} from './worksite.js';
-import {library,libraryPoint,entrance,ramp,sideDoor,rails,localLibrary} from './library-layout.js';
+import {sitePoint,site} from './worksite.js';
+import {library,libraryPoint,entrance,ramp,sideDoor,rails} from './library-layout.js';
 import {contours,lettering} from './west-gym.js';
 import inscription from './art/library-letters.json' with {type:'json'};
 import {buildPlaza} from './plaza.js';
 
-// A58 keeps the surveyed polygon as the weatherproof inner shell. The facade
-// carries a second skin of panel joints, sills, glazing, posts and interior bays.
 export function buildLibrary(scene,kit){
  const {plane,label,posts,boxes,glowing,hitBox,finishBatch,low}=kit;
  const {origin,az,post,row}=library,f=libraryPoint,q=plane(origin,az);
- const shell='#d2d5d4',silver='#b5bdc2',gap='#606e74',bar='#82929a',steel='#263541',night=[],glass=[],lit=[],foyer=[];
- const b=places.A58.b,ring=b.rings[0][0],H=height(b);
- let area=0;
- for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];
- for(let i=1;i<ring.length;i++){
-   const a=ring[area>0?i-1:i],end=ring[area>0?i:i-1],len=d2(a,end);
-   const at=Math.atan2(end[1]-a[1],end[0]-a[0]),w=plane(a,at),p=basis(a,at)(len/2,0);
-   const [x,z]=siteLocal(p),[u,v]=localLibrary(p);
-   const tower=x>41.1&&x<48.2&&z<43||x>41.45&&x<48.56&&z>108;
-   const center=Math.abs(u)<16.8&&v> -1.5;
-   const wing=Math.abs(u)<26&&v> -1.6,door=tower&&x>47.9&&z<43;
-   const n=Math.max(1,Math.round(len/1.14)),step=len/n;
-   w(len/2,.043,H/2,len,H,.086,tower?'#848981':'#7b8586');
-   w(len/2,.16,H+.095,len+.16,.35,.48,'#d4d6d5');
-   w(len/2,.16,H-.18,len+.21,.096,.59,'#889297');
-   for(let j=0;j<4;j++){
-     const y=j*H/4,base=j===0?.99:.72;
-     const stop=j===3?H-y-1:H/4-.64;
-     if(center&&!j)continue;
-     const high=wing&&j>0,opaque=tower&&(!door||j!==0);
-     const sill=high?.21:base,head=high?H/4-.18:stop;
-     for(let k=0;k<n;k++){
-       const s=step*(k+.5);
-       if(!door||j){
-         if(opaque){
-           for(let h=0;h<3;h++)w(s,.13,y+(h+.5)*H/12,step-.018,H/12-.015,.145,shell)
-         }else{
-           w(s,.13,y+sill*.5,step-.016,sill-.012,.144,j===0?'#b0b1ae':shell);
-           w(s,.13,y+(head+H/4)/2,step-.016,H/4-head-.015,.144,shell)
-         }
-       }
-     }
-     if(opaque||door)continue;
-     const span=head-sill,baseY=y+sill;
-     const glazingColour=high?'#396b9b':'#6785a1';
-     const dark=(i*3+j*7)%5===1;
-     for(let k=0;k<n;k++){
-       const room=(((k/4)|0)+j*3+i)%6;
-       const tone=dark||room===4?'#112234':['#617d8a','#3c5568','#808f92','#3c5568','#2c4765','#788e99'][room];
-       w((k+.5)*step,.103,baseY+span*.5,step,span,.028,tone,night)
-     }
-     w(len/2,.173,baseY+span*.5,len,span,.016,glazingColour,glass);
-     for(const y1 of [baseY,baseY+span*.61,baseY+span])w(len/2,.196,y1,len+.043,.047,.071,high?steel:silver);
-     for(let k=0;k<=n;k++){
-       w(k*step,.202,baseY+span*.5,high?.049:.061,span,.089,high?steel:silver);
-       if(k===n||!wing)continue;
-       const s=step*(k+.5),open=(k+3*j+i)%8;
-       if(j>0){
-         if(high&&(k+5*j+2*i)%11===3){
-           // Top-hung vents in the blue curtain wall, with their
-           // lower frame projecting beyond the continuous glass.
-           const t=baseY+span*.529;
-           w(s,.248,t,step-.079,.793,.091,'#1e2f3c');
-           w(s,.322,t+.097,step-.113,.547,.043,'#517a9c',glass);
-           w(s,.389,t-.291,step-.084,.071,.267,steel);
-           for(const side of [-1,1])w(s+side*(step/2-.039),.29,t,.05,.74,.133,steel)
-         }else if(open===5||open===4){
-           for(let h=-2;h<=2;h++)w(s+step*h*.184,.128,baseY+span*.56,step*.18,span*.86,.011,h%2?'#687585':'#acbabf',foyer);
-         }else{
-           if(k%3!==2&&!dark)w(s,.128,baseY+span*.81,step*.75,.052,.017,'#e6f9ff',lit);
-           w(s,.134,baseY+.66,step*.936,.085,.019,'#9d8d75');
-           if(!low){
-             for(let h=0;h<4;h++)w(s+(h-1.5)*.135,.139,baseY+.846,.122,.28+(h%3)*.046,.021,['#71776d','#344a5f','#a6885e','#365362'][h])
-           }
-         }
-         if(j===1){
-           for(let h=0;h<6;h++)w((k+h/6)*step,.246,baseY+.41,.023,.81,.036,steel);
-           w(s,.25,baseY+.82,step+.03,.063,.065,steel)
-         }
-       }
-     }
-   }
- }
- for(const x of [-15.5,-5.19,5.19,15.5]){
-   q(x,-.63,11.07,.61,13.42,.75,'#abb6bb');q(x,-.18,11.07,.5,13.44,.19,shell)
- }
+ const shell='#d2d5d4',silver='#b5bdc2',gap='#606e74',glass=[],lit=[],foyer=[];
  const {half,rise,run,front,steps}=entrance,base=.054;
  const bottom=rise+base;
- q(0,1.73,(bottom-.012)/2,half*2,bottom-.012,4.46,'#54534d');
+ q(0,2.2,(bottom-.012)/2,half*2,bottom-.012,3.52,'#54534d');
  for(let i=0;i<steps;i++){
    const depth=front+(i+.5)*run,top=bottom-i*rise/steps;
    q(0,depth,(top-.027)/2,half*2-.016,top-.027,run,'#5d5e5a');
@@ -99,10 +21,11 @@ export function buildLibrary(scene,kit){
    for(let j=-13;j<=13;j++)q(j*1.14,depth,top+.001,.01,.004,run-.012,'#545552')
  }
  const canopyH=5.62;
- q(0,1.21,canopyH,37.18,1.38,5.28,gap);
+ q(0,1.91,canopyH,33.15,1.38,3.88,gap);
+ for(const s of [-1,1])q(s*17.576,2.897,canopyH,2.04,1.38,1.901,gap);
  for(let i=-15;i<=15;i++)q(i*1.2,3.893,canopyH,1.187,1.363,.142,shell);
  q(0,3.918,6.331,37.46,.095,.28,'#e5eaeb');
- q(0,1.43,4.913,37.18,.059,4.89,'#44494a');
+ q(0,1.938,4.913,33.163,.059,3.876,'#44494a');
  for(let i=-15;i<=15;i++){
    q(i*1.17,3.41,4.865,.206,.063,.206,'#e8f9ff',glowing);
    q(i*1.17,1.71,4.877,.19,.053,.19,'#f5fcff',glowing)
@@ -122,9 +45,8 @@ export function buildLibrary(scene,kit){
  buildRamp(q,kit);buildSide(kit,glass);
  const shade=new T.MeshPhongMaterial({transparent:true,opacity:.58,depthWrite:false,specular:0x879cb5,shininess:83,
    envMap:kit.reflection,combine:T.MixOperation,reflectivity:.52});
- const rooms=new T.MeshLambertMaterial({emissive:'#b0d2ed',emissiveIntensity:0});
  const desk=new T.MeshLambertMaterial({emissive:'#fff8df',emissiveIntensity:0});
- for(const m of [rooms,desk]){
+ for(const m of [desk]){
    m.onBeforeCompile=s=>{
      s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
        '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;')
@@ -132,14 +54,14 @@ export function buildLibrary(scene,kit){
  }
  const lights=new T.MeshLambertMaterial({emissive:'#f8ffff',emissiveIntensity:0});
  const unit=new T.BoxGeometry();
- finishBatch(night,unit,rooms,false);finishBatch(foyer,unit,desk,false);
+ finishBatch(foyer,unit,desk,false);
  finishBatch(lit,unit,lights,false);
  const panes=finishBatch(glass,unit,shade,false);
  // The camera can see the glass, the reflection probe cannot see itself.
  panes.layers.set(1);
  buildPlaza(scene,kit);
  return value=>{
-   rooms.emissiveIntensity=value*1.77;desk.emissiveIntensity=.026+.95*value;
+   desk.emissiveIntensity=.026+.95*value;
    shade.opacity=.75-.58*value;lights.emissiveIntensity=.31+value*1.81;
    shade.reflectivity=.25-.15*value;entryTime(value);
  }

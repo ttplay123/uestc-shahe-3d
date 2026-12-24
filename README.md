@@ -4,6 +4,15 @@
 
 [![初冬银杏与主楼广场的三维鸟瞰图](preview/shahe.jpg)](https://uestcmap.cn/)
 
+## 走进图书馆
+
+打开[图书馆地点卡](https://uestcmap.cn/#place=A58)，选「从正门入馆」。站在广场面向正门时，右侧为入口，左侧为出口，中间的玻璃门常闭。靠近闸机，黑色翼板和透明门帘会自动让开。馆内全程步行，点小地图可查看本层布局、当前位置和朝向。
+
+- 一楼绕过流通服务台可到两翼阅览区和密集书库。左翼靠馆史墙的桌椅与右翼方向不同。右翼尽头的玻璃隔间旁是讨论室，门暂时关闭。
+- 从主梯上到半层平台，沿左右两股梯段折返上楼。二楼的木色中厅朝正门，两翼向前伸出，阅览桌椅面向左右。开架书库的玻璃门通向临院走廊。
+- 一楼左右长廊中段各有一组台阶通往内花园。后巷两头的黑铁门关闭，不能穿行到停车场。进门右侧是电梯间，换层请走楼梯。
+- 三、四楼开放楼梯和临院走廊。分享漫游位置时会保留楼层。一、二楼男卫生间的隔间可用 `1`、`E` 或手机上的交互键开关，女卫生间只做外观。
+
 ## 从图书馆到第二教学楼
 
 从[图书馆正门](https://uestcmap.cn/#place=A58)走出小广场，右转到校友之家前的丁字路口，再左转沿主楼前的林荫路走。主楼门前是写着「求实求真 大气大为」的柱廊，广场正对[南校门](https://uestcmap.cn/#place=G00)。经过路口和停车区，就能看到[第二教学楼](https://uestcmap.cn/#place=A47)转角的弧形玻璃雨棚。
@@ -254,6 +263,16 @@
 
 ## 构建与测试
 
+图书馆使用 `src/library-furniture.js` 和 `src/library-walls.js` 定义桌椅、墙体与通道，三维场景、碰撞和楼层图共用坐标。运行 `node --test test/library-interior.test.js` 可检查通行、门扇、楼梯和镜头等。日常构建直接读取 `src/art/library-fittings.bin`。
+
+需要重做模型时，在项目根目录用 Blender 5.2 运行下列命令。第一条更新网页构件，后两条生成带分层、导视贴图和相机的可编辑工程。生成导视图集需要已安装的 Chrome 和 Playwright，可将第二条命令末尾的 `playwright` 换成本地模块路径。修改网页模型后再运行 `npm run build`。
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python scripts/library.py
+node scripts/library-manifest.mjs ../library-assembly.json playwright
+blender -b --factory-startup --python-exit-code 1 --python scripts/library.py -- ../library-assembly.json ../shahe-library.blend
+```
+
 修改校内道路、白门或室内布局时，可先运行 `node --test test/video-survey.test.js`，检查实拍路线、各入口、门扇避让、室内绕行和夜间导航，再运行完整测试。
 
 仓库包含单车模型，日常构建无需 Blender。调整车架或部件时，可用 Blender 5.2 执行 `blender -b --factory-startup --python-exit-code 1 --python scripts/bicycle.py -- ../shahe-bike.blend`，同时写出可编辑的工程和网页用的 `src/art/bicycle.glb`。踏板、车轮和握把的轴心需与骑姿目标一致。正式模型在首帧后加载，下载期间可以用轻量模型骑行。
@@ -339,7 +358,8 @@ npm run build
 | `src/paving-mesh.js`、`src/campus-paving.js` | 构建时统一铺地交界处的顶点并校验三角形 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |
 | `src/construction.js`、`src/worksite.js` | 基坑、塔吊、停车场、施工围挡与便道通行边界 |
-| `src/library.js`、`src/library-layout.js`、`src/plaza.js` | 图书馆幕墙、台阶、坡道、门前广场与设施边界 |
+| `src/library.js`、`src/library-layout.js`、`src/plaza.js` | 图书馆正门、台阶、坡道、门前广场与设施边界 |
+| `src/library-design.js`、`src/library-scene.js`、`src/library-plan.js`、`src/library-map.js`、`scripts/library.py` | 图书馆室内、内花园、楼梯、分层碰撞、楼层图和 Blender 构件 |
 | `src/osmanthus.js`、`src/paving.js` | 桂花带、砖路、石板与广场铺装 |
 | `src/trees.js`、`src/woodland.js`、`src/windows.js`、`src/glazing.js` | 树干和窗格位置、近景模型与远景简化 |
 | `src/solids.js` | 人物和镜头使用的空间索引 |

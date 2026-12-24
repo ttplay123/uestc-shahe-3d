@@ -77,7 +77,7 @@ export function movement(rig,app){
    notice.querySelector('span').textContent=door.message||'室内场景暂未开放';
    notice.hidden=false
  }
- function walkState({third,running,fast,nearby,crouched,jumping,auto,interact,busy,bike,braking}){
+ function walkState({third,inLibrary,running,fast,nearby,crouched,jumping,auto,interact,busy,bike,braking}){
    if(walkBar.hidden)return;
    const on=!!bike;
    if(on!==riding())controls(on);
@@ -86,7 +86,7 @@ export function movement(rig,app){
      const station=$('#stationTitle');
      if(station.textContent!==label)station.textContent=label
    }
-   const flags=[third,running,fast,nearby,crouched,jumping,auto,interact,busy,on,braking,bike?.stopping].join();
+   const flags=[third,inLibrary,running,fast,nearby,crouched,jumping,auto,interact,busy,on,braking,bike?.stopping].join();
    if(flags===lastState)return;
    lastState=flags;
    function set(btn,on,glyph,text,action){
@@ -97,6 +97,7 @@ export function movement(rig,app){
    set($('#perspective'),third,third?'PersonStanding':'Eye',third?'第三人称':'第一人称',third?'切换到第一人称':'切换到第三人称');
    if(wasJourney)return;
    const toggle=$('#cycleToggle');
+   toggle.hidden=!!inLibrary&&!on;
    set(toggle,on,'Bike',bike?.stopping?'停车':on?'下车':'单车',on?'停车下车 (1 / B)':'室外骑车 (1 / B)');
    if(on)set($('#gait'),running,'Gauge',running?'加速中':'加速',running?'切回巡航速度 (R)':'加速骑行 (R)');
    else set($('#gait'),running,running?'Gauge':'Footprints',fast?'加速跑':running?'跑步':crouched?'蹲行':'步行',running?'切换到步行':'切换到跑步');
