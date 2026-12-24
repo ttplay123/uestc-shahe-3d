@@ -4,7 +4,8 @@ import * as T from 'three';
 import {growable} from '../scripts/lawn.mjs';
 import {campusPaving as paving} from '../src/campus-paving.js';
 import {prepareGround,landscapeFloor,levelFaces} from '../src/landform.js';
-import {groundY,tyreLift,earthLift} from '../src/ground-contact.js';
+import {sitePoint,groveSoil} from '../src/worksite.js';
+import {groundY,tyreLift,earthLift,surfaceIndex} from '../src/ground-contact.js';
 import {stripeRuns} from '../src/road-markings.js';
 import {roadArrows} from '../src/north-land-plan.js';
 import {at,az} from '../src/loop-layout.js';
@@ -15,7 +16,7 @@ import {campusVisibility} from '../src/campus-visibility.js';
 import {neighbourhood,groundForBlade} from '../src/lawn-blades.js';
 import {site,axis,uv} from '../src/north-grid.js';
 import {canWalk} from '../src/routes.js';
-import {groundLevel,footLevel,structuralLevel} from '../src/walking.js';
+import {groundLevel,footLevel,structuralLevel,touchesTerrain,advance,steering,walkingSpeed,runningSpeed} from '../src/walking.js';
 import {mountBike,dismountBike,pedalStep,canRide,cruise,cycleAt} from '../src/cycling.js';
 import {parking,racks} from '../src/bike-parking.js';
 import {frontDoors,frontNotice,porch,entryY,porches} from '../src/video-rooms.js';
@@ -33,7 +34,7 @@ for(const [zone,fields] of Object.entries(paving))for(const [kind,polys] of Obje
 test.afterEach(()=>parking.reset());
 
 test('The Blender meshes retain metric geometry, material indices and nondegenerate faces after quantisation',()=>{
- for(const key of ['reader','canopy','shelter','booth','arrow','hump','end','tuft','sprig','grill','screen','drain','canteen','sorting','sedge']){
+ for(const key of Object.keys(artwork).filter(k=>k!=='profile')){
    const [p,f,colors]=artwork[key];
    assert.equal(f.length%4,0);
    const g=streetGeometry(key),pos=g.attributes.position,normal=g.attributes.normal;
@@ -55,7 +56,7 @@ test('Refinement preserves the footprint, holes and winding of every paved or gr
  const area=ring=>Math.abs(T.ShapeUtils.area(ring.map(([x,y])=>new T.Vector2(x,y))));
  for(const {zone,kind,polys,points:p,indices:f,delta:z} of surfaces){
    let actual=0;
-   assert.ok(p.length===z.length&&z.every(h=>h>=0&&h<.11));
+   assert.ok(p.length===z.length&&z.every(h=>h>=0&&h<=(kind==='grass'||kind==='lawn'?.1821:.1281)));
    for(let i=0;i<f.length;i+=3){
      const a=p[f[i]],b=p[f[i+1]],c=p[f[i+2]];
      const twice=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
@@ -104,8 +105,8 @@ test('A profiled kerb has a real step, but a clear return at crossings, the curt
    assert.ok(h>.006&&h<.035);
  }
  const edge=site(338.88,-45),drive=site(339.6,-45);
- close(groundY(...edge)-groundY(...drive),.102);
- close(footLevel(edge),.144);
+ close(groundY(...edge)-groundY(...drive),.152);
+ close(footLevel(edge),.194);
  assert.equal(structuralLevel(edge),0);
  let prev=0;
  for(let i=0;i<=76;i++){
@@ -117,6 +118,126 @@ test('A profiled kerb has a real step, but a clear return at crossings, the curt
  const dir=axis-Math.PI/2;
  const before=site(339.12,-45);
  assert.ok(tyreLift(...before,Math.sin(dir),Math.cos(dir))>groundY(...before)+.023)
+});
+
+test('Planting beside a walkway has a lower, independently profiled stone and a raised soil bed',()=>{
+ const lengths={};
+ for(const {zone,len,a,b} of land.borders){
+   lengths[zone]=(lengths[zone]||0)+len;
+   assert.ok(a.h>=0&&a.h<=1&&b.h>=0&&b.h<=1);
+   assert.ok(Number.isFinite(a.height+b.height))
+ }
+ assert.ok(lengths.north>1000&&lengths.south>100);
+ const rim=site(337.52,-45),path=site(337.63,-45),sod=site(337.38,-45);
+ assert.ok(groundY(...rim)-groundY(...path)>.055);
+ assert.ok(groundY(...rim)-groundY(...path)<.084);
+ assert.ok(groundY(...sod)>groundY(...path)+.018);
+ close(groundY(...sod),.042+earthLift(...sod),.0005);
+ for(const u of [337.58,337.56,337.54,337.52,337.5])
+   assert.ok(groundY(...site(u,-45),true)>.14);
+ assert.ok(!land.turf(...path));
+ assert.ok(land.turf(...site(336.25,-45)))
+});
+
+test('Walkable lawn and paving share a stone edge along both campus districts',()=>{
+ const areas=surfaceIndex();
+ for(const group of Object.values(paving))for(const [name,polys] of Object.entries(group)){
+   if(['lawn','grass'].includes(name))areas.add(polys,2);
+   if(['slabs','concrete','brick','plaza','bands','forecourt','threshold'].includes(name))areas.add(polys,1)
+ }
+ let length=0;
+ for(const field of [paving.north.grass,paving.south.lawn])for(const poly of field)for(const ring of poly){
+   for(let j=0;j<ring.length;j++){
+     const a=ring[j],b=ring[(j+1)%ring.length];
+     const dx=b[0]-a[0],dy=b[1]-a[1],span=Math.hypot(dx,dy),n=Math.ceil(span/.25);
+     for(let i=0;i<n;i++){
+       const x=a[0]+dx*(i+.5)/n,y=a[1]+dy*(i+.5)/n;
+       let u=dy/span,v=-dx/span;
+       if(!(areas.sample(x+.08*u,y+.08*v)&2)){u=-u;v=-v}
+       if(!(areas.sample(x+.16*u,y+.16*v)&2)||!(areas.sample(x-.08*u,y-.08*v)&1))continue;
+       const k=land.bank(x,y),road=land.locate(x,y);
+       if(k.h&&Math.abs(k.side)<.042||road.h&&Math.abs(road.side)<.36){length+=span/n;continue}
+       if(land.turf(x+.25*u,y+.25*v)&&canWalk([x-.423*u,y-.423*v]))
+         assert.fail('untrimmed planting beside a path at '+uv([x,y]))
+     }
+   }
+ }
+ assert.ok(length>10000)
+});
+
+test('Grove soil above the library approach accepts prints and shortens strides only at ground level',()=>{
+ const grass=sitePoint(76,35.98),path=sitePoint(76,34);
+ assert.ok(land.turf(...grass)&&canWalk(grass));
+ assert.ok(!land.turf(...path));
+ assert.ok(structuralLevel(grass)>0);
+ close(footLevel(grass),groveSoil);
+ assert.ok(touchesTerrain(grass));
+ assert.ok(!touchesTerrain([...grass,1]));
+ assert.ok(!touchesTerrain(path));
+ const q=advance(grass,0,1,0,.08,false);
+ close(Math.hypot(q[0]-grass[0],q[1]-grass[1]),walkingSpeed*.08*.935)
+});
+
+test('Rolling over a full kerb rewards braking, with bounded rebound and a level horizon',()=>{
+ const dir=-Math.PI/2-axis;
+ for(const hz of [15,30,60,120]){
+   const trace=speed=>{
+     const b=mountBike(site(341.28,-45),dir,null,true).bike;
+     b.speed=speed;
+     let front=0,rear=0,slow=speed,lean=0,load=0,lens,step=0;
+     for(let k=0;k<hz*4.9;k++){
+       pedalStep(b,1/hz,{throttle:speed/9,fast:true});
+       const [u,v]=uv(b.point);
+       close(b.yaw,dir);close(v,-45);
+       const view=walkLens(b.point,dir,-.17,false,{bike:b,eye:1.55},lens,1/hz);
+       close(view.tilt,-.17);
+       if(lens)step=Math.max(step,Math.abs(view.eye-lens.eye));
+       lens=view;
+       for(const w of [b.front,b.rear]){
+         assert.ok(w.gap>=0&&w.gap<=.0911);
+         assert.ok(w.level>=w.base)
+       }
+       if(u>338.5)slow=Math.min(slow,b.speed);
+       if(b.rear.gap>.01)assert.ok(front>0);
+       front=Math.max(front,b.front.gap);rear=Math.max(rear,b.rear.gap);
+       lean=Math.max(lean,b.grade);load=Math.max(load,b.compression);
+       if(u<335)break
+     }
+     assert.ok(uv(b.point)[0]<335);
+     assert.ok(step<.039);
+     assert.ok(b.grass>.96&&b.speed<speed*.82&&b.speed>speed*.7);
+     parking.reset();return {front,rear,slow,lean,load}
+   };
+   const low=trace(1.6),high=trace(9);
+   close(low.front,0);close(low.rear,0);close(low.slow,1.6,.001);
+   assert.ok(high.front>.048&&high.rear>.042);
+   assert.ok(high.lean>low.lean+.012&&high.load>low.load+.012);
+   assert.ok(high.slow<8.2&&high.slow>6.5)
+ }
+});
+
+test('Both walk and sprint have shorter strides on turf, with extra rolling resistance at idle',()=>{
+ const dir=-axis;
+ for(const run of [false,true]){
+   const p=site(333,-56);
+   const q=advance(p,dir,1,0,.12,run);
+   const length=Math.hypot(q[0]-p[0],q[1]-p[1]);
+   close(length,.12*(run?runningSpeed*.896:walkingSpeed*.935));
+   const motor=steering();
+   let w=p,receipt;
+   for(let k=0;k<22;k++){
+     const next=motor.keyboard(w,dir,{forward:1,turn:0},1/60,run);
+     w=next.point;receipt=next.receipt
+   }
+   assert.ok(receipt.real<receipt.speed*.94&&receipt.real>receipt.speed*.78)
+ }
+ function coast(u,v){
+   const b=mountBike(site(u,v),dir,null,true).bike;assert.ok(b);
+   b.speed=3;
+   for(let j=0;j<40;j++)pedalStep(b,1/60);
+   parking.reset();return b.speed
+ }
+ assert.ok(coast(341.28,-45)>coast(333,-56)+.69)
 });
 
 test('Both Fenghua entrances have three footfalls, a smooth eye height and a continuous landing',()=>{
@@ -261,7 +382,7 @@ test('Borrow away from racks, roll from the road onto the lawn, park and resume 
    pedalStep(b,1/60,{throttle:.65});
    peak=Math.max(peak,b.grade)
  }
- assert.ok(peak>.067&&peak<.105&&uv(b.point)[0]<338);
+ assert.ok(peak>.119&&peak<.153&&uv(b.point)[0]<338);
  assert.ok(b.height>.065);
  dismountBike(b);
  for(let i=0;i<120;i++)pedalStep(b,1/60);

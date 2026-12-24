@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {earthLift} from './ground-contact.js';
 import {streetGeometry} from './street-mesh.js';
-import {grassContact} from './lawn-surface.js';
+import {bindTrail,trailShader} from './turf-trail.js';
 import {cell,atlasWidth,atlasHeight,texels} from './lawn-grid.js';
 
 // Never use a screen-space seed. Overlapping camera neighbourhoods must
@@ -95,20 +95,25 @@ export function shortGrass(scene,atlas,low){
  geometry.setAttribute('root',root);geometry.instanceCount=0;
  const material=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
  material.onBeforeCompile=shader=>{
-   shader.uniforms.grassStep=grassContact(scene);
-   shader.vertexShader='attribute vec4 root;\nuniform vec3 grassStep;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   bindTrail(scene,shader);
+   shader.vertexShader='attribute vec4 root;\n'+trailShader+shader.vertexShader.replace('#include <begin_vertex>',`
      float phase=fract(root.w*31.65);
      float phi=phase*6.2831853;
      float len=.58+fract(root.w*57.32)*.79;
-     float range=length(root.xyz-cameraPosition);
-     float fade=1.-smoothstep(root.w*.57,root.w,range);
-     float pressed=grassStep.z*(1.-smoothstep(.12,.41,distance(root.xz,grassStep.xy)));
+     // In a high chase view, measure the range chiefly along the
+     // ground. Overhead views still fade as they approach the cutoff.
+     float heightFade=smoothstep(3.,${low?'9.9':'13.9'},cameraPosition.y);
+     float range=length(root.xz-cameraPosition.xz);
+     float fade=(1.-smoothstep(root.w*.64,root.w,range))*(1.-heightFade);
+     vec3 press=traceAt(root.xz);
+     float pressed=press.x;
      vec2 point=mat2(cos(phi),sin(phi),-sin(phi),cos(phi))*position.xz;
-     vec3 transformed=root.xyz+vec3(point.x,position.y*len*(1.-.69*pressed),point.y)*fade;
+     point+=position.y*len*1.08*press.yz;
+     vec3 transformed=root.xyz+vec3(point.x,position.y*len*1.064*(1.-.845*pressed),point.y)*fade;
      float dry=fract(root.w*153.32);
      vColor.rgb*=vec3(.71+.77*dry,.86+.18*dry,.79+.20*dry)*(.82+.38*phase);
      vColor.rgb=mix(vColor.rgb,vec3(.132,.203,.055),smoothstep(3.,10.5,range)*.85);
-     vColor.rgb*=1.-.48*pressed;
+     vColor.rgb*=1.-.38*pressed;
    `);
    // Both sides of a blade scatter light. Avoid alternating dark backs
    // as a trail is approached from the reverse direction.

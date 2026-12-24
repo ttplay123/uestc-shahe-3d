@@ -1,20 +1,29 @@
+import {treeWells} from './tree-wells.js';
+import {streetGeometry} from './street-mesh.js';
+import {barkFinish} from './bark.js';
+import {foliage} from './xin-leaves.js';
 import {squareDisplays} from './square-type.js';
 import * as T from 'three';
 import {pavement} from './paving.js';
 import {prng} from './architecture.js';
-import {library,libraryPoint as f,news,lamps,trees,decor,cedar} from './library-layout.js';
+import {library,libraryPoint as f,news,lamps,trees,decor,cedar,cedarRadius} from './library-layout.js';
 import {sitePoint,site} from './worksite.js';
 
 export function buildPlaza(scene,kit){
  const {plane,posts,boxes,glowing,finishBatch,lights,low}=kit,{az,origin}=library;
  const group=new T.Group();group.position.set(origin[0],0,-origin[1]);group.rotation.y=az;scene.add(group);
  const q=plane(origin,az),rng=prng(729);
- pavement(group,'plaza',-31.72,5.08,32.68,40.24,.056);
+ // Cut both the facing tiles and inlaid bands around the old cedar.
+ const [cx,cz]=cedar,r=cedarRadius,x0=cx-r,x1=cx+r,z0=cz-r,z1=cz+r;
+ pavement(group,'plaza',-31.72,5.08,32.68,40.24,.056,[[x0,z0,x1,z1]]);
+ pavement(group,'grass',x0,z0,x1,z1,.051);
+ treeWells(scene,[[[f(x0,z1),f(x1,z1),f(x1,z0),f(x0,z0)]]],[f(...cedar)],az,r,.056);
  for(const side of [-1,1])for(const x of [3.25,3.56,14.83,15.08,26.67,26.91]){
    q(side*x,22.61,.059,.145,.006,34.98,'#464c50')
  }
  for(const z of [8.1,8.37,16.86,21.18,25.5,29.82,34.14,38.46])
-   q(0,z,.06,62.5,.006,.167,'#474c4a');
+   for(const [l,h] of z>z0&&z<z1?[[-31.25,x0],[x1,31.25]]:[[-31.25,31.25]])
+     q((l+h)/2,z,.06,h-l,.006,.167,'#474c4a');
  const inox='#adb8ba',steel='#57666b';
  for(const [u,v] of news){
    const n=plane(f(u,v),az+Math.sign(u)*Math.PI/2);
@@ -48,16 +57,27 @@ export function buildPlaza(scene,kit){
  }
  lights.push(f(-9,3),f(0,3),f(9,3));
  squareDisplays(scene,kit);
+ const shrubs=[],leafRandom=prng(1021),bush=new T.Object3D();
  for(const side of [-1,1]){
-   q(23.84*side,38,.274,21.7,.46,2.41,'#3b522e');
-   for(let i=0;i<65;i++)q((13.21+i*.33)*side,37.87,.51+rng()*.08,.33,.21,1.83,i%3?'#8e8a39':'#ac9e37');
+   q(23.84*side,38,.104,21.7,.16,2.41,'#918c78');
+   q(23.84*side,38,.185,21.49,.054,2.203,'#513c2c');
+   for(let i=0;i<39;i++)for(let j=-1;j<=1;j++){
+     const p=f((13.38+i*.551+.074*leafRandom())*side,38+j*.65+.092*(leafRandom()-.5));
+     const h=.25+leafRandom()*.07;
+     bush.position.set(p[0],.297+h*.29,-p[1]);
+     bush.scale.set(.421+leafRandom()*.09,h,.413+.07*leafRandom());
+     bush.rotation.y=leafRandom()*6.28;bush.updateMatrix();
+     const tone=new T.Color(['#636c30','#627330','#556125','#556532'][(i*3+j+3)%4]);
+     shrubs.push([bush.matrix.clone(),tone])
+   }
    q(25.67*side,31.1,.562,3.35,.146,.65,'#a6a193');
    for(const i of [-1,1])q(25.67*side+i*1.23,31.1,.297,.25,.5,.57,'#928f86')
  }
+ finishBatch(shrubs,new T.IcosahedronGeometry(1,low?0:1),kit.leaf?foliage(kit.leaf):new T.MeshLambertMaterial());
  const stone=new T.Mesh(new T.DodecahedronGeometry(1,0),new T.MeshLambertMaterial({color:'#9d9980'}));
  stone.position.set(-28.8,.634,23.84);stone.scale.set(1.34,1.25,1.12);stone.castShadow=true;group.add(stone);
 
- const o=new T.Object3D(),wood=[],leaves=[];
+ const o=new T.Object3D(),wood=[],leaves=[],roots=[];
  function branch(a,b,r,color){
    const p=f(a[0],a[1]),e=f(b[0],b[1]);
    const d=new T.Vector3(e[0]-p[0],b[2]-a[2],p[1]-e[1]);
@@ -70,8 +90,14 @@ export function buildPlaza(scene,kit){
    o.rotation.set(0,6.28*rng(),0);o.scale.set(r,h,r*.77);o.updateMatrix();
    leaves.push([o.matrix.clone(),new T.Color(c)])
  }
+ function foot(x,v,w,lean=0){
+   const p=f(x,v),q=f(x+lean,v+.133*lean),a=new T.Matrix4().makeRotationY(az+x);
+   a.scale(new T.Vector3(w,1,w));
+   a.elements[4]=q[0]-p[0];a.elements[6]=p[1]-q[1];a.setPosition(p[0],0,-p[1]);
+   roots.push([a,new T.Color('#e1e0d6')])
+ }
  for(const [x,v,h,r] of trees){
-   branch([x,v,0],[x,v,1.34],.268,'#ebe9df');branch([x,v,1.34],[x,v,h],.173,'#655c53');
+   foot(x,v,.218);branch([x,v,1.15],[x,v,h],.191,'#655c53');
    for(let i=0;i<16;i++){
      const y=3.1+(h-4)*i/16,a=i*2.4,reach=r*(1-.032*i),tip=[x+Math.cos(a)*reach,v+Math.sin(a)*reach,y+1.3+rng()*2.31];
      branch([x,v,y],tip,.054,'#55483e');
@@ -82,8 +108,8 @@ export function buildPlaza(scene,kit){
      }
    }
  }
- const [cx,cz]=cedar,stem=y=>[cx+.196*y,cz+.026*y,y];
- branch(stem(.04),stem(1.48),.384,'#ecece3');branch(stem(1.48),stem(17.6),.292,'#5a4a39');
+ const stem=y=>[cx+.196*y,cz+.026*y,y];
+ foot(cx,cz,.348,.196);branch(stem(1.16),stem(17.6),.31,'#5a4a39');
  for(const [u,v] of [[17.1,10.18],[20.05,9.58],[19,6.98]])branch([u,v,.02],stem(4.18),.085,'#466348');
  for(let i=0;i<53;i++){
    const y=3.81+i*.244,[u,v]=stem(y),a=i*2.399,k=(17.8-y)*(.235+.21*rng());
@@ -99,7 +125,8 @@ export function buildPlaza(scene,kit){
    }
  }
  const flat=new T.MeshLambertMaterial();
- finishBatch(wood,new T.CylinderGeometry(.49,1,1,7),flat);
+ finishBatch(roots,streetGeometry('treeFoot'),barkFinish(true));
+ finishBatch(wood,new T.CylinderGeometry(.49,1,1,8),barkFinish(false));
  finishBatch(leaves,new T.IcosahedronGeometry(1,0),flat);
  contact(scene)
 }

@@ -237,7 +237,7 @@ function outlet(k,art){
  k.hitBox('A17',a.at(0,-4.64),a.az,17.96,4.24,10.3,2.12);
  for(let i=0;i<9;i++){
    const x=-9.437+i*1.95;
-   k.reveal(a,x,.128,1.873,.153,2.978,k.lobby,i%2?'#495c59':'#394d4d',2,metal);
+   k.reveal(a,x,.128,1.873,.153,2.978,k.portalsGlass,i%2?'#495c59':'#394d4d',2,metal);
    b(x,.24,2.991,1.936,.654,.099,'#303c39');
    if(Math.abs(x)>1.5){
      b(x,.239,1.482,1.812,1.217,.043,i%2?'#efeadb':'#e6dcb7');
@@ -260,10 +260,10 @@ function outlet(k,art){
  d(0,-4.5,1.969,13,3.929,9,'#e2dece');
  d(0,-4.487,3.999,13.24,.217,9.346,grey);
  d(0,-4.487,4.209,13.13,.203,9.247,'#ede8d7');
- for(const x of [-4.146,-1.047])k.reveal(xj,x,.082,2.121,.96,1.62,k.glass,'#47525a',3);
+ for(const x of [-4.146,-1.047])k.reveal(xj,x,.082,2.121,.96,1.62,k.portalsGlass,'#47525a',3);
  const door=grid(194,117.26,-Math.PI/2);
  k.hitBox('A14',xj.at(0,-4.5),door.az,13,4.3,9,2.12);
- k.reveal(door,0,.063,2.518,.093,2.389,k.lobby,'#40504e',3,paper);
+ k.reveal(door,0,.063,2.518,.093,2.389,k.portalsGlass,'#40504e',3,paper);
  for(const s of [-1,1])k.draw(door)(s*.102,.201,1.247,.04,.484,.091,metal,k.caps);
  art.sign(door,0,.153,2.976,3.866,.836,'新疆菜',navy,'#edb954',149,'风华餐厅');
  k.draw(door)(0,.534,3.495,4.321,.127,1.303,'#ded3b4');

@@ -1,8 +1,11 @@
+import {firstElevation,thirdElevation,teachingGardens} from './teaching-facades.js';
+import {softwareElevation} from './software-elevation.js';
+import {memorialPlaza} from './memorial-plaza.js';
 import {checkpoint,laneEdge} from './east-approach.js';
 import {grid,site,span,offset} from './north-grid.js';
 import {plaques} from './video-kit.js';
 import {hotelWindows,firstLong,firstSide,sideRamp,arcColumns,yifuCurve,yifu,teaching3,thirdSide,softLobby,annexLobby,
- medicine,medStone,sculpture,buses,whiteFront} from './east-campus-plan.js';
+ medicine,medStone,buses,whiteFront} from './east-campus-plan.js';
 import {crest,cyclePanel,sortBins} from './survey-props.js';
 
 const dark='#354047',bright='#e4e7e3',warm='#e6e1d6',iron='#222e35',aluminium='#bac3c4';
@@ -36,15 +39,7 @@ function betweenHalls(k,art){
    }
    rod(sideRamp,[-3.68,z,1.58],[-2.97,z,1.58],.049,iron)
  }
- for(const [i,u] of [219.33,224.14,229.04,233.92,238.81,243.7,248.59].entries()){
-   const front=grid(u,-244.268,Math.PI),a=draw(front);
-   a(0,.05,.477,4.876,.859,.257,'#858886',stone);
-   a(0,.097,4.004,4.876,.156,.277,'#d5d3c8',stone);
-   if(i===0||i===5){
-     a(.21,-.101,2.221,1.092,1.86,.439,'#9da6a4');
-     for(let j=0;j<17;j++)a(.21,.13,1.43+j*.093,1.054,.032,.048,'#455356',k.fine)
-   }
- }
+ firstElevation(k);
  // A fixed alumni backdrop stood against the pier during the survey.
  const board=grid(213.17,-246.76,Math.PI-.04),t=draw(board);
  t(0,0,1.568,5.14,3.087,.131,'#486699');
@@ -113,15 +108,8 @@ function frontages(k,art){
    q(s*3.708,1.117,2.858,.549,4.959,.387,'#c3c3bd',stone);
    q(s*3.707,1.151,.647,.616,.394,.568,'#878884',stone)
  }
- for(const x of [5.871,10.137]){
-   q(x,-.406,2.377,3.622,4.653,.419,'#353f3f');
-   for(let j=0;j<=10;j++)q(x,0,.154+j*.431,3.724,.113,.392,'#d6d7d1');
-   for(let j=0;j<=8;j++){
-     q(x+(j-4)*.45,-.011,2.346,.127,4.346,.358,'#c1c4bd');
-     for(let i=0;i<10;i++)q(x+(j-4)*.45+.115,.021,.477+i*.431,.061,.233,.336,'#a8aba8',k.fine)
-   }
-   q(x,-.339,4.616,3.881,.343,1.197,'#d9d5cf',stone)
- }
+ thirdElevation(k);
+ teachingGardens(k);
  const b=draw(thirdSide.f);
  b(0,.566,4.144,4.471,.194,1.561,'#b0aeaa',stone);
  art.sign(thirdSide.f,0,.283,3.323,2.889,.437,'第三教学楼','#a1adb2');
@@ -133,20 +121,16 @@ function frontages(k,art){
  art.sign(annexLobby.f,0,1.22,4.157,3.787,.429,'信软大厦附楼','#4d5f63');
  const m=draw(medicine.f);
  for(let i=0;i<=2;i++)m(0,1.59-i*.31,5.351+i*.161,7.829-i*.21,.116,.911,'#b3aea6',stone);
- for(const [u,v,w,n] of [[234.02,4.73,60.617,4],[294.31,6.697,36.34,3],[241.5,-81.582,47.219,3]]){
-   const at=grid(u,v),a=draw(at);
-   for(let i=1;i<n;i++){
-     a(0,.419,i*3.868-.004,w,.547,1.132,'#dcd9cc',stone);
-     a(0,.557,i*3.868-.299,w,.061,.977,'#8d8a7d');
-     for(let j=0;j<w-3;j+=5.467){
-       const x=j-w/2+1.471;
-       if(Math.abs(x+9)<4&&v<6&&v>0||i===1&&v>6&&Math.abs(x)<4.1)continue;
-       a(x,.629,i*3.87+.487,.847,.569,.415,'#b6bbb8');
-       rod(at,[x+.096,.83,i*3.87+.487],[x+.096,.901,i*3.87+.487],.424,'#4b5354',k.caps);
-       for(let j=-2;j<=2;j++)a(x+.097+j*.076,.916,i*3.87+.487,.021,.379,.017,'#9fa3a0',k.fine)
-     }
-   }
+ softwareElevation(k);
+ const medical=grid(244.942,-81.502,.004),belt=draw(medical),units=[];
+ for(let level=1;level<3;level++){
+   const h=level*3.848;
+   belt(0,.419,h-.004,42.279,.547,1.132,'#dcd9cc',stone);
+   belt(0,.557,h-.299,42.279,.061,.977,'#8d8a7d');
+   for(let i=0;i<8;i++)
+     units.push({...offset(medical,(i-3.5)*5.467,.397),base:h+.645})
  }
+ k.fittings.condenser.push(...units)
 }
 
 // The granite stele has a broken top line and chamfered, uneven shoulders.
@@ -168,33 +152,7 @@ function squares(k,art){
    t('医学广场',w*.797,h*.821,h*.328,'#6b3625',w*.374,brush)
  },139);
  k.hitBox('A28',f.center,f.az,6.9,2.258,1.73,1.13);
- // Split stone leaves with different inclinations on a black plinth.
- const frame=sculpture,draw=k.draw(frame);
- draw(0,.129,.235,21.926,.405,11.451,'#bdbab3',k.stone);
- draw(0,0,.799,14.221,.734,5.617,'#353d41',k.stone);
- draw(0,0,1.192,14.451,.097,5.77,'#1e282c');
- for(const s of [-1,1]){
-   const a=offset(frame,s*2.846,s*.644,s*-.46),b=k.draw(a);
-   const point=(u,t,z=.33)=>k.pt(a.at((u-.5)*(4.497+1.92*t)+.461*t,z),1.237+t*(5.887-2.565*u));
-   for(const z of [-.331,.331])k.quad(point(0,0,z),point(1,0,z),point(1,1,z),point(0,1,z),'#878988');
-   for(const i of [0,1]){
-     k.quad(point(i,0,-.332),point(i,0,.332),point(i,1,.332),point(i,1,-.332),'#b1afaa');
-     k.quad(point(0,i,-.332),point(0,i,.332),point(1,i,.332),point(1,i,-.332),'#c7c6bf')
-   }
-   for(let j=0;j<7;j++)for(let i=0;i<4;i++){
-     const l=(i+.009)/4,r=(i+.991)/4,d=(j+.014)/7,t=(j+.986)/7;
-     const z=.349+.034*Math.sin(i*2.7+j*7.106);
-     k.quad(point(l,d,z),point(r,d,z),point(r,t,z),point(l,t,z),
-      ['#c0bfbc','#b0b2b1','#adadab','#c1c1c0','#aeafab'][(i+2*j)%5])
-   }
-   k.rod(a,[-1.68,.354,5.729],[-1.68,.411,5.729],.493,'#485153',k.caps);
-   b(0,0,1.284,4.822,.078,.882,'#434b4b')
- }
- for(const s of [-1,1]){
-   const b=k.draw(grid(209.02+9.829*s,-28.222));
-   b(0,0,.452,1.68,.082,1.68,'#847f6c');
-   k.tuft(grid(209.02+9.829*s,-28.222),0,0,.598,.858,.277,.847,'#445e29')
- }
+ memorialPlaza(k)
 }
 export function coach(k,art,f,idx){
  const q=k.draw(f),{rod,oval}=k;

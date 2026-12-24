@@ -1,4 +1,3 @@
-import {grassContact} from './lawn-surface.js'
 import * as T from 'three'
 import {rider} from './rider.js'
 import {locomotion} from './locomotion.js'
@@ -39,7 +38,6 @@ export async function readStudent(){
 const wrap=r=>Math.atan2(Math.sin(r),Math.cos(r))
 export function student(scene,actor){
  const {root:visual,actions,mixer}=actor
- const contact=grassContact(scene).value
  const avatar=new T.Group()
  avatar.name='ShaheStudent'
  scene.add(avatar)
@@ -84,7 +82,7 @@ export function student(scene,actor){
  const pedal=rider(visual),drive=locomotion(actor)
  let facing=0,age=0,low=0,previous=null,finalH=0,timer=0,lastNight=null
  const disable=()=>{
-   avatar.visible=false;contact.z=0;previous=null;clearTimeout(timer)
+   avatar.visible=false;previous=null;clearTimeout(timer)
    if(document.body.dataset.figure!=='hidden')document.body.dataset.figure='hidden'
  }
  const pose=({point,height,yaw,distance,dt,running,visible,coverage=1,motor,redraw,continuous,stance,bike,pov=false})=>{
@@ -125,9 +123,6 @@ export function student(scene,actor){
    low=Math.abs(target-low)>.39?target:low+(target-low)*(1-Math.exp(-h*34))
    if(Math.abs(target-low)<.0008)low=target
    avatar.position.set(point[0],bike?bike.height:low+stance.lift,-point[1]);avatar.rotation.y=-facing
-   // The usual ground shadow sits below the grass. Shade and bend only
-   // the fibres beneath the feet, leaving the collision height unchanged.
-   contact.set(point[0],-point[1],coverage*Math.max(0,1-Math.abs(height+stance.lift)*2.9))
    shadow.position.y=height-low-stance.lift+.0105
    shadow.scale.setScalar(1-.18*stance.air)
    if(bike)shadow.visible=false

@@ -52,6 +52,9 @@ export function videoSurvey(data,north){
  set(165,253.26,-232.87);set(166,207,-232.87);
  cut(159,38);cut(393,414);link([159,165,38],'service');link([393,166,414],'service');
  link([165,109]);link([166,161]);
+ // Leave clear standing space in front of the window sills at the
+ // side walkway and the plate-glass entrance of the upper classroom wing.
+ set(212,248.60,3.243);set(271,201.821,11.26);
  set(215,320.98,-86.41);set(216,269.24,-85.18);set(302,294.46,3.73);
  block('A30',199.83,-78.99,205.65,-67.7);
  for(const [id,node,u,v,U,V] of [['A22',375,224.58,-19.4,224.58,-2.13],
@@ -90,7 +93,7 @@ export function videoSurvey(data,north){
  data.edits.services.find(s=>s.id==='A14').facade='A14';
  shop('L12',198.5,84.35,6.59);
  // The cart sits against the front, on the supermarket side of the door.
- box(data.edits.grill,grid(193.08,114.31,-Math.PI/2),2.25,.79);
+ box(data.edits.grill,grid(193.08,120.21,-Math.PI/2),2.25,.79);
  set(450,191.77,117.26);set(456,191.77,110.15);
  set(412,193.61,108.5);set(466,203.11,108.45);
  cut(466,467);cut(467,372);cut(450,412);

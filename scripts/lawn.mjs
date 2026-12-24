@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {deflateRawSync} from 'node:zlib';
 import {campusPaving} from '../src/campus-paving.js';
 import {basis,data,south,xin} from '../src/places.js';
-import {span} from '../src/north-grid.js';
+import {span,site as toWorld} from '../src/north-grid.js';
 import {groves,planters} from '../src/north-land-plan.js';
 import {fourth} from '../src/academic-plan.js';
 import {estimatedDoors} from '../src/closed-doors.js';
@@ -18,7 +18,7 @@ import {lawn,planting,awningBeds,marketBeds} from '../src/xin-layout.js';
 import {palmBed} from '../src/xin-verges.js';
 import {reservedGround} from '../src/north-surface-plan.js';
 import {lawnTennis} from '../src/field-plan.js';
-import {site,siteRect,grove} from '../src/worksite.js';
+import {site,plantingCuts,groveSoil} from '../src/worksite.js';
 import {standRing,hallRing,turnWall} from '../src/stand-layout.js';
 import {atlasWidth as width,atlasHeight as height,texels} from '../src/lawn-grid.js';
 
@@ -51,6 +51,17 @@ function paint(map,rings,value){
    }
  }
 }
+// Thin strips inside the Xin walls are mostly a pale blur in the
+// low-resolution street drawing. Paint the full verge up to the fence.
+// The campus limit, actual paving, thresholds and buildings still win.
+const fenceLawns=[
+ [[-455,31.1],[-438.41,34.9],[-436.28,49.92],[-455,39.55]],
+ [[-446.95,-3.21],[-444.21,-33.88],[-439.17,-34.43],[-442.72,-1.72]],
+ [[-437.38,-55.36],[-435.56,-79.11],[-430.49,-78.41],[-433.62,-55.34]],
+ [[-428.51,52.16],[-407.91,58.48],[-416.72,77.33],[-426.22,61.12]],
+ [[-392.07,-79.05],[-363.74,-82.11],[-363.52,-78.067],[-391.97,-75.355]],
+ [[-400.06,-68.34],[-397.61,-68.64],[-395.18,-53.47],[-398.89,-53.04]]
+];
 export async function growable(){
  const {data:map,info}=await sharp(fileURLToPath(new URL('../src/art/terrain-campus.webp',import.meta.url)))
    .removeAlpha().raw().toBuffer({resolveWithObject:true});
@@ -59,7 +70,9 @@ export async function growable(){
  for(const land of data.campus)paint(mask,land,255);
  // The base drawing still covers many small courtyards. Its green wash
  // is only a fallback where no measured surface has claimed the ground.
- for(let i=0;i<mask.length;i++)if(mask[i]){
+ const verges=new Uint8Array(mask.length);
+ for(const outline of fenceLawns)paint(verges,[outline.map(p=>toWorld(...p))],1);
+ for(let i=0;i<mask.length;i++)if(mask[i]&&!verges[i]){
    const k=i*3,g=map[k+1];
    if(g<84||g-map[k]<5||g-map[k+2]<15)mask[i]=0
  }
@@ -91,7 +104,10 @@ export async function growable(){
  for(const {center,az,width} of estimatedDoors)clear(basis(center,az),0,.802,width+.28,1.01);
  for(const {f,booth} of carParks)if(booth)clear(f.at,...booth,2.95,2.923);
  for(const {x,z,w,d} of shrubRows)clear(south.axis.at,x,z,w+.08,d+.08);
- for(const box of grove.beds)paint(mask,[siteRect(box)],0);
+ for(const {cap,soil} of plantingCuts){
+   paint(mask,cap,0);
+   paint(mask,[soil],Math.round(1000*groveSoil))
+ }
  // Raised kerbs can separate two *green* surfaces of equal height.
  // The raster alone cannot distinguish those boundaries.
  for(const ring of [...groves,...planters])for(let j=0;j<ring.length;j++){

@@ -29,7 +29,7 @@ function cladding(){
  };
  return mat
 }
-export function marketWing({draw,low,finishBatch,lobby,disc,posts,rod,label,mirrors}){
+export function marketWing({draw,low,fittings,finishBatch,lobby,disc,posts,rod,label,mirrors}){
  const tiles=[];
  for(const [f,a,b,n] of [[sign,-7.267,36.815,13],[store,-12.45,4.14,5]]){
    const q=draw(f),width=b-a,mid=(a+b)/2,p=width/n,front=f===store;
@@ -77,13 +77,8 @@ export function marketWing({draw,low,finishBatch,lobby,disc,posts,rod,label,mirr
        q(u,.133,y-1.253,w+.018,.899,.043,'#bfa37f');
        if((i*13+j*3)%17===3||!front&&j>9&&(i+j)%3===0)continue;
        const base=y-.232;
-       q(vent,.384,base,.772,.561,.493,(j+i)%4?'#cbc8b6':'#ededdf');
-       disc(f,vent+.062*dir,.639,base,.225,'#394349');
-       if(!low){
-         for(let k=-2;k<=2;k++)q(vent+.062*dir,.65,base+k*.076,.419-Math.abs(k)*.055,.019,.027,steel);
-         for(const s of pair)q(vent+s*.309,.371,base-.307,.046,.054,.616,'#6c706e');
-         rod(f,[vent-dir*.287,.155,base+.121],[u+w*.431*dir,.202,base-.361],.026,steel)
-       }
+       fittings.condenser.push({center:f.at(vent,.139),az:f.az,base,width:.795,scaleY:.841,depth:1.023});
+       if(!low)rod(f,[vent-dir*.287,.155,base+.121],[u+w*.431*dir,.202,base-.361],.026,steel)
      }
    }
  }

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {bindTrail,trailShader} from './turf-trail.js';
+export {grassContact} from './turf-trail.js';
 import {atlasHeight,atlasWidth} from './lawn-grid.js';
 
 // A wrapping tile stores fine fibres, broad changes in vigour and a few
@@ -50,17 +52,8 @@ export function sward(){
  return grass
 }
 
-// Share the contact position within one scene, never between previews.
-// The third component is pressure, fading out on takeoff or camera cut.
-const contacts=new WeakMap();
-export function grassContact(scene){
- if(!contacts.has(scene))contacts.set(scene,{value:new T.Vector3()});
- return contacts.get(scene)
-}
-
-const tint=`
+const tint=trailShader+`
 uniform sampler2D turfDetail;
-uniform vec3 grassStep;
 vec3 lawnColour(vec2 p){
  vec3 large=texture2D(turfDetail,p*.0236).rgb;
  vec3 fine=texture2D(turfDetail,p*.387).rgb;
@@ -69,8 +62,8 @@ vec3 lawnColour(vec2 p){
  vec3 grass=mix(vec3(.068,.151,.041),vec3(.233,.269,.085),dry);
  float fibre=(fine.r-.48)*1.05+(crossing.r-.48)*.67;
  grass*=max(.32,.99+fibre+(crossing.g-.5)*.39);
- float weight=grassStep.z*(1.-smoothstep(.07,.46,distance(vec2(p.x,-p.y),grassStep.xy)));
- return mix(grass,vec3(.41,.342,.132),min(1.,fine.b*.73+crossing.b*.44))*(1.-.51*weight);
+ float weight=traceAt(vec2(p.x,-p.y)).x;
+ return mix(grass,vec3(.41,.342,.132),min(1.,fine.b*.73+crossing.b*.44))*(1.-.45*weight);
 }
 `;
 
@@ -78,9 +71,9 @@ vec3 lawnColour(vec2 p){
 // paving orientation or occlusion UVs. Keep the planted beds' own tint.
 export function lawnFinish(scene,material,beds=false){
  material.onBeforeCompile=s=>{
-   s.uniforms.turfDetail={value:sward()};s.uniforms.grassStep=grassContact(scene);
+   s.uniforms.turfDetail={value:sward()};bindTrail(scene,s);
    s.vertexShader='varying vec2 lawnPoint;\n'+s.vertexShader.replace('#include <begin_vertex>',
-     '#include <begin_vertex>\nlawnPoint=vec2(position.x,-position.z);');
+     '#include <begin_vertex>\nlawnPoint=(modelMatrix*vec4(position,1.)).xz*vec2(1.,-1.);');
    const pigment=beds?'mix(vec3(.46),lawnColour(lawnPoint)*vec3(2.9,2.44,4.1),.67)':'lawnColour(lawnPoint)';
    s.fragmentShader=tint+'varying vec2 lawnPoint;\n'+s.fragmentShader.replace('#include <map_fragment>',
       'diffuseColor.rgb*='+pigment+';')
@@ -94,7 +87,7 @@ export function groundLawn(scene,mask){
  tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
  tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
  return shader=>{
-   shader.uniforms.grassStep=grassContact(scene);
+   bindTrail(scene,shader);
    shader.uniforms.turfDetail={value:sward()};shader.uniforms.greenMask={value:tex};
    shader.fragmentShader=tint+'uniform sampler2D greenMask;\n'+shader.fragmentShader
      .replace('/* mapped lawns */',`

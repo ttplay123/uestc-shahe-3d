@@ -1,3 +1,5 @@
+import {treeWells} from './tree-wells.js';
+import {groundY} from './ground-contact.js';
 import * as T from 'three';
 import {surface} from './xin-ground.js';
 import {northSurfaces} from './north-surface-plan.js';
@@ -76,14 +78,10 @@ export function northGround(kit){
      draw(f)(0,0,.092,f.len+.06,.148,.16,'#b0aca3',stone)
    }
  }
+ treeWells(scene,northSurfaces.soil,trees,axis,.653,.042);
  for(const t of trees){
-   const [u,v]=uv(t);if(u< -285||u>350||v< -283||v>395)continue;
-   if(!northSurfaces.soil.some(([r,...holes])=>inside(t,r)&&holes.every(h=>!inside(t,h))))continue;
-   const q=draw({center:t,az:axis});
-   for(const s of [-1,1]){
-     q(s*.665,0,.066,.076,.048,1.406,'#9b9890',stone);
-     q(0,s*.665,.066,1.25,.048,.076,'#9b9890',stone)
-   }
-   if(u< -47&&v< -98&&u> -73&&v> -123)q(.606,.65,.094,.23,.029,.21,'#f2dbac',glowing)
+   const [u,v]=uv(t);
+   if(u< -47&&v< -98&&u> -73&&v> -123&&northSurfaces.soil.some(([r])=>inside(t,r)))
+     draw({center:t,az:axis})(.606,.65,groundY(t[0],t[1])+.052,.23,.029,.21,'#f2dbac',glowing)
  }
 }

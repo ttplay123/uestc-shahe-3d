@@ -1,5 +1,5 @@
 import {angle,approach,clamp,smooth} from './motor.js';
-import {tyreLift} from './ground-contact.js';
+import {tyreLift,grassWeight,lipWeight} from './ground-contact.js';
 import {structuralLevel,indoorAxis} from './walking.js';
 import {cycleSpace,onCampus} from './routes.js';
 import {parking,nearbyCycle} from './bike-parking.js';
@@ -18,22 +18,64 @@ function at(p,yaw,z,x=0){
  const c=Math.cos(yaw),s=Math.sin(yaw);
  return [p[0]+z*s-x*c,p[1]+z*c+x*s]
 }
+// Collision uses the actual tyre arc, not just the point below the axle.
+// The ground is a unilateral constraint. A fast impact can unweight a
+// wheel briefly, but it can never pass through the top of a kerbstone.
+function axle(){
+ return {level:0,v:0,gap:0,base:0,turf:0}
+}
+function tyre(w,b,s,c,d,dt){
+ const x=b.bikePoint[0]+s*d,y=b.bikePoint[1]+c*d;
+ const floor=Math.max(.007+tyreLift(x,y,s,c),structuralLevel([x,y])+.005);
+ const rise=floor-w.base;
+ w.turf=grassWeight(x,y);
+ const speed=b.speed,hard=dt?smooth(1.4,8.8,speed):0;
+ const edge=hard&&Math.abs(rise)>.0004?lipWeight(x,y):0;
+ const impact=hard*edge;
+ let level=floor;
+ if(dt&&(w.gap>0||w.v||impact)){
+   // For a rise, the impulse is proportional to normal approach speed
+   // and height climbed. Do not charge a second impact while airborne.
+   const wasAir=w.gap>.001;
+   const incoming=rise/dt;
+   if(rise>0&&impact&&!wasAir){
+     const kick=Math.min(1.04,.54*incoming)*impact;
+     w.v=Math.max(w.v,kick);
+     b.speed*=Math.exp(-rise*impact*1.04)
+   }
+   const next=w.level+dt*(w.v-4.905*dt);
+   w.v-=9.81*dt;
+   if(next>floor&&(w.v>0||wasAir||impact>.06)){
+     // A real drop unloads the tyre. Fork travel bounds the gap on
+     // tight successive edges, where the second axle still supports us.
+     level=Math.min(floor+.091,next)
+   }else if(w.v<0||wasAir){
+     if(wasAir)b.landLoad=Math.max(b.landLoad,clamp((incoming-w.v)*.014,0,.034));
+     w.v=0
+   }
+ }
+ w.level=level;w.base=floor;w.gap=level-floor;
+ return level
+}
 function roll(b,dt){
  const s=Math.sin(b.yaw),c=Math.cos(b.yaw);
- function tyre(d){
-   const p=[b.bikePoint[0]+s*d,b.bikePoint[1]+c*d];
-   return Math.max(.007+tyreLift(p[0],p[1],s,c),structuralLevel(p)+.005)
- }
- const front=tyre(.539),rear=tyre(-.519);
+ b.landLoad*=Math.exp(-dt*26);
+ if(b.landLoad<.0003)b.landLoad=0;
+ const front=tyre(b.front,b,s,c,.539,dt),rear=tyre(b.rear,b,s,c,-.519,dt);
+ // Blend the resistance over a fraction of the wheelbase. A strip of
+ // grass under the front wheel alone does not slow both wheels at once.
+ const load=.48*b.front.turf+.52*b.rear.turf;
+ b.grass=dt?b.grass+(load-b.grass)*-Math.expm1(-dt*15):load;
+ if(Math.abs(b.grass-load)<.001)b.grass=load;
  b.grade=Math.atan2(front-rear,wheelbase);
  b.height=(.519*front+.539*rear)/wheelbase+spinRadius*(1-Math.cos(b.grade));
- // The frame follows both wheels, while the rider absorbs the impact
- // through elbows and hips. No periodic or random camera shake.
+ // The frame follows both wheels. Elbows and hips absorb a landing
+ // before the horizon catches up. Camera yaw and pitch never change.
  const target=b.height-.049;
  if(!dt)b.eyeBase=target;
- else b.eyeBase+=-Math.expm1(-dt*21)*(target-b.eyeBase);
+ else b.eyeBase+=-Math.expm1(-dt*(b.front.gap||b.rear.gap?10:14.5))*(target-b.eyeBase);
  if(Math.abs(target-b.eyeBase)<.0003)b.eyeBase=target;
- b.compression=clamp(target-b.eyeBase,-.029,.047)
+ b.compression=clamp(target-b.eyeBase+b.landLoad,-.031,.054)
 }
 const walkingOnly='前方是步行区域，请下车';
 const tooClose='前方有障碍，请转向或下车';
@@ -111,7 +153,7 @@ export function mountBike(p,theta,source=null,restore=false){
    pose:t,boarding:!restore,leaving:false,done:false,kickUp:t,height:.049,
    lean:0,grade:0,steer:0,power:0,braking:0,brakeLoad:0,speed:0,turn:0,metres:0,
    wheel:0,foot:1,look:angle(theta-yaw),effort:0,wait:0,message:'',
-   scan:0,clearance:Infinity,warning:'',elapsed:0
+   front:axle(),rear:axle(),landLoad:0,grass:0,scan:0,clearance:Infinity,warning:'',elapsed:0
  };
  roll(bike,0);
  return {bike}
@@ -165,14 +207,14 @@ function travel(b,h,throttle,steering,fast,brake){
  b.scan-=h;
  if(b.scan<=0)scanAhead(b);
  const turn=Math.abs(steering);
- const wanted=throttle*(fast?rapid:cruise);
+ const wanted=throttle*(fast?rapid:cruise)*(1-.247*b.grass);
  const limit=(fast?rapid:cruise)-(fast?4.75:2.15)*turn*turn;
  const stopping=Math.sqrt(Math.max(0,b.clearance-.39)*14.8);
  const braking=brake||b.speed>stopping||!!(throttle&&stopping===0);
  const target=brake?0:Math.min(limit,wanted,stopping);
  const pressing=throttle>0&&!braking&&b.speed<=target+.02;
- const rate=braking?9.8:target>b.speed?(fast?4.6:3.75):
-   throttle?5.25:1.17+.13*b.speed;
+ const rate=braking?9.8:target>b.speed?(fast?4.6:3.75)*(1-.31*b.grass):
+   throttle?5.25+1.1*b.grass:1.17+.13*b.speed+b.grass*(1.28+.186*b.speed);
  const next=approach(b.speed,target,h*rate);
  const v=(b.speed+next)/2;
  const omega=steering*(2.32-1.47*smooth(1.3,8.8,v));
@@ -219,11 +261,13 @@ export function pedalStep(b,dt,{throttle=0,steering=0,fast=false,brake=false,loo
  b.elapsed+=time;
  b.wait=Math.max(0,b.wait-time);
  if(!b.wait)b.message='';
- if(b.boarding||b.leaving)transition(b,time);
+ if(b.boarding||b.leaving){transition(b,time);roll(b,time)}
  else{
    const count=Math.max(1,Math.ceil(time*90));
-   for(let i=0;i<count;i++)travel(b,time/count,clamp(throttle,0,1),
-     b.stopping?0:clamp(steering,-1,1),fast,brake||b.stopping);
+   for(let i=0;i<count;i++){
+     travel(b,time/count,clamp(throttle,0,1),b.stopping?0:clamp(steering,-1,1),fast,brake||b.stopping);
+     roll(b,time/count)
+   }
    if(!looking&&(b.speed>.12||b.turn)){
      b.look*=Math.exp(-time*5.6);
      if(Math.abs(b.look)<.001)b.look=0
@@ -234,8 +278,7 @@ export function pedalStep(b,dt,{throttle=0,steering=0,fast=false,brake=false,loo
      if(msg)tip(b,msg)
    }
  }
- roll(b,time);
- let settling=!!b.compression;
+ let settling=!!(b.compression||b.front.gap||b.rear.gap||b.front.v||b.rear.v);
  function ease(k,target,rate){
    const diff=(b[k]-target)*Math.exp(-time*rate);
    if(Math.abs(diff)<.0008)b[k]=target;

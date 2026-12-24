@@ -2,7 +2,8 @@
 // shares its cut edge with the neighbour, including the four radius returns.
 // The browser receives only open rings in campus coordinates.
 import clip from 'polygon-clipping';
-import {main} from './places.js';
+import {main,south as plan} from './places.js';
+import {trees} from './trees.js';
 import {compilePaving} from './paving-mesh.js';
 import {avenue as a,pits,secondGate} from './south-layout.js';
 const rect=(l,t,r,b)=>[[l,t],[r,t],[r,b],[l,b]];
@@ -27,7 +28,8 @@ for(const [x,width] of [[west,3.58],[east,4.64]]){
  }
 }
 // The portal, auditorium and diagonal entrance all meet the same forecourt.
-const aprons=union([
+const forecourts=union([
+ rect(61.66,14.076,67.551,19.41),
  rect(west-3.58,-62,west+7.29,70.8),rect(-137.88,-5,west,70.8),
  rect(east-7.02,-52.78,east+8.51,secondGate.z),
  rect(135.45,-3.64,164.43,20.1),rect(135.65,-31,143.98,-2.97),
@@ -45,7 +47,12 @@ const aprons=union([
    rect(s*121-1.29,28.32,s*121+1.29,67.4)
  ])
 ]);
+// Two lawns share the forecourt edge. Keep the row of parked bikes
+// on a hard apron between the two, with a full-width crossing at the door.
+const firstPlanting=[rect(162.21,31.04,172.49,35.51),rect(180.95,31.04,193.1,35.51)];
+const aprons=clip.difference(forecourts,union(firstPlanting));
 const lawn=union([
+ ...firstPlanting,
  rect(-131.4,-1.11,131.35,80.14),rect(-148.2,-54.01,-108.41,54.4),rect(-157.9,25.12,-141.82,55.69),
  rect(108.76,-50.34,143.98,80.14),rect(145.15,30.12,161.38,40.61),
  rect(-169,54.08,-127,80.14),rect(138.2,66.41,169,80.14)
@@ -67,7 +74,20 @@ for(const [l,r] of rails){
    strips.push(rect(l,end,r,cross[i+1]?.[0]??70.64))
 }
 const border=union(strips);
-const asphalt=union(streets),beds=union(pits.map(([x,z])=>rect(x-.71,z-.71,x+.71,z+.71)));
+// Earlier manual pits only covered the main gate. Both the independent
+// teaching rows and the older street trees need soil in this same mesh.
+const asphalt=union(streets);
+const under=(p,rings)=>rings.some(([outer,...holes])=>inside(p,outer)&&holes.every(h=>!inside(p,h)));
+function inside([x,y],ring){
+ let result=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+   const [a,b]=ring[j],[c,d]=ring[i];
+   if((b>y)!==(d>y)&&x<a+(c-a)*(y-b)/(d-b))result=!result
+ }
+ return result
+}
+const extra=trees.map(t=>plan.axis.local(t)).filter(p=>under(p,aprons)&&!under(p,library)&&!under(p,asphalt));
+const beds=clip.difference(union([...pits,...extra].map(([x,z])=>rect(x-.71,z-.71,x+.71,z+.71))),library,asphalt,squarePaving);
 const flags=clip.difference(squarePaving,library,asphalt);
 export const southSurfaces=compilePaving({
  asphalt:emit(clip.difference(asphalt,library)),

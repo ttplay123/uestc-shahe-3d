@@ -1,7 +1,9 @@
 import * as T from 'three';
 import {atlasWidth as width,atlasHeight as height,texels} from './lawn-grid.js';
 import {bindGround,contacts,pavingDatum} from './ground-contact.js';
-import {layKerbs,pavingRise,sidewalkRise} from './road-edges.js';
+import {layKerbs,pavingRise} from './road-edges.js';
+import {sidewalkRise,bankHeight} from './edge-profile.js';
+import {plantEdges} from './garden-edges.js';
 import {refineGround} from './terrain-faces.js';
 
 const sites=new WeakMap();
@@ -12,7 +14,7 @@ function undulation(x,y){
  // breaks up the long grade when cycling along a row of trees.
  const a=Math.sin(x*.79+Math.sin(y*.83))*Math.cos(y*.67-.29*x);
  const b=Math.sin(x*1.53+.92*y)*Math.sin(.54*x-1.35*y);
- return Math.max(.005,.049+.028*a+.014*b+.011*Math.sin(x*.284+y*.435))
+ return Math.max(.008,.061+.031*a+.018*b+.012*Math.sin(x*.284+y*.435))
 }
 
 // Natural, uncovered islands are part of the terrain mesh itself. A
@@ -40,7 +42,9 @@ export function landscapeFloor(extent,mask,faces){
    }
    prev=current
  }
- const stride=4,spacing=stride/texels,nx=width/stride,ny=height/stride;
+ // Small unmapped remnants are mostly the thin strips at the fence.
+ // Half-stride sampling retains their shallow relief right up to the path.
+ const stride=2,spacing=stride/texels,nx=width/stride,ny=height/stride;
  const heights=new Float32Array(nx*ny);
  for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){
    const pixel=(ny-j)*stride*width+i*stride;
@@ -74,6 +78,7 @@ export function landscapeFloor(extent,mask,faces){
 
 export function prepareGround(scene,paving,mask){
  const {locate,runs}=layKerbs(scene,paving),faces=contacts();
+ const garden=plantEdges(scene,paving,mask,locate);
  // Feather the measured turf to zero at the paving, kerb and courtyard
  // boundaries. A smooth sub-texel weight avoids a staircase at diagonals.
  function coverage(i,j){
@@ -96,7 +101,16 @@ export function prepareGround(scene,paving,mask){
                v*((1-u)*coverage(i,j+1)+u*coverage(i+1,j+1));
    return verge+wt*undulation(x,y)*(1-verge/sidewalkRise)
  }
- const obj={locate,lift,faces,runs,datum:pavingDatum(paving),asphalt:paving.north.asphalt};
+ // Grass has a separate, slightly higher shoulder behind its narrow
+ // edging. Interpolate toward the interior over one stride, so a blade
+ // and a tyre sample precisely the triangles drawn at the raised seam.
+ function liftLawn(x,y){
+   const ground=lift(x,y),b=garden.bank(x,y);
+   if(!b.h)return ground;
+   const r=fade(clamp(1-Math.abs(b.side)/1.34));
+   return ground+r*Math.max(0,pavingRise(locate,x,y)+bankHeight*b.h-ground)
+ }
+ const obj={...garden,locate,lift,liftLawn,faces,runs,datum:pavingDatum(paving),asphalt:paving.north.asphalt};
  sites.set(scene,obj);bindGround(obj);
  return obj
 }
@@ -109,7 +123,7 @@ export function levelFaces(scene,parts,raised){
    const vertices=[outer,...holes].flat(),offset=points.length;
    const base=T.ShapeUtils.triangulateShape(toV(outer),holes.map(toV)).flat();
    if(land){
-     const {points:list,z,tris}=refineGround(vertices,base,land.lift);
+     const {points:list,z,tris}=refineGround(vertices,base,land.plots.has(parts)?land.liftLawn:land.lift);
      for(let i=0;i<list.length;i++){
        points.push(list[i]);delta.push(z[i])
      }

@@ -1,3 +1,5 @@
+import {entryGlass} from './entry-glass.js';
+import {schoolFront} from './software-plan.js';
 import {staticPack} from './campus-visibility.js';
 import * as T from 'three';
 import {southZone,cornerWall} from './south-layout.js';
@@ -127,10 +129,7 @@ function facade(style){
     box(x,y+bu-5,bu,5,'rgba(85,70,60,.19)');
     box(x,y+bu-8,bu,3,'rgba(255,252,224,.42)');
   }
-  if((dorm||style==='office')&&rand()<.64){
-    box(lx+w-41,ly+h+6,46,26,'#666359');box(lx+w-44,ly+h+4,46,24,'#e0dfd5');
-    c.fillStyle='#6d7576';c.beginPath();c.arc(lx+w-27,ly+h+15,8.5,0,2*Math.PI);c.fill()
-  }
+
   if(pale){
     box(lx-5,ly-3,w+10,5,'#75918a');box(lx-2,ly+1,w+4,4,'rgba(20,80,65,.43)')
   }
@@ -287,7 +286,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
     for(let j=1;j<ring.length;j++){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
      if(l<.5||cornerWall(b.id,[(p[0]+q[0])/2,(p[1]+q[1])/2]))continue;
-     if(dorm&&xin3Opening(dorm,p,q))continue;
+     if(schoolFront(b.id,p,q)||dorm&&xin3Opening(dorm,p,q))continue;
      if(b.id==='B09'&&isCourtWall(p,q))continue;
      if(onDeckWing(b.id,p,q)||b.id==='B05'&&xin.marketFacade(p,q))continue;
      if(b.id==='B16'&&xin.customClubWall(part,p,q))continue;
@@ -298,7 +297,8 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
      if(l>3.5)segment(p,q,h-.11,.72,.23,'#bfb6a6',roofPieces);
      if(inCourts)continue;
      if(l>5&&style!=='gym'&&!(isDining&&partitionHeight(p,q))){
-       segment(p,q,.49,.39,.98,style==='cafe'?'#8f6752':'#a19887');
+       const plinth=b.id==='A26'?.536:.98;
+       segment(p,q,plinth/2,.39,plinth,style==='cafe'?'#8f6752':'#a19887');
        if(n>=3)segment(p,q,3.7,.45,.19,'#dad3c3');
      }
      if(l>14&&['dorm','hall','office','cafe'].includes(style)){
@@ -310,12 +310,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
           segment(p,q,h*z/n-.055,shopSide&&z===1?.5:style==='dorm'?1.22:.48,.18,style==='dorm'?'#d7d4c8':'#ebe6d8');
           if(style==='dorm')segment(p,q,h*z/n+.83,1.22,.07,'#777d7a');
        }
-       if(style==='dorm'||style==='office'){
-        for(let t=2;t<l;t+=style==='dorm'?7.5:9){
-          const u=t/l,pt=[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];
-          box(pt,h/2,.32,h,.85,Math.atan2(q[1]-p[1],q[0]-p[0]),'#cdc3ac')
-        }
-       }
+
      }
     }
    }
@@ -525,13 +520,14 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
    volume.userData.key=id;volume.position.copy(v3(p,y));
    volume.rotation.y=a;volume.scale.set(w,h,d);volume.updateMatrixWorld();pick.push(volume)
  }
- const localKit={plane,segment,label,posts,boxes,glowing:streetlamps,lobby,hitBox};
+ const portalsGlass=[];
+ const localKit={portalsGlass,plane,segment,label,posts,boxes,glowing:streetlamps,lobby,hitBox};
  const guiInside=[],atlas=signage(scene,signs);
  serviceFronts({...localKit,scene});
  const siteTime=buildSite(scene,{...localKit,low,reflection});
  // Street furniture is symbolic. Its placement is independent of the route geometry.
  const lights=[];
- const diningKit={...localKit,low,lights,finishBatch,reflection};
+ const diningKit={...localKit,low,lights,finishBatch,reflection,fittings:glazingLOD.fittings};
  await batch('正在准备西门与过街天桥');
  const updateCrossings=buildCrossings({...diningKit,scene,localBatches,leaf});
  await batch('正在布置欣苑街区');
@@ -543,9 +539,10 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  await batch('正在布置西操场与看台');
  const northCampus=buildNorth({...diningKit,scene,localBatches,leaf,litPanes,indoor,pick});
  await batch('正在布置主楼广场和教学区');
+ await entryGlass(scene,portalsGlass);
  const southCampus=buildSouth({...diningKit,scene,localBatches,leaf,litPanes});
  await batch('正在准备图书馆和林荫道');
- const libraryTime=buildLibrary(scene,{...localKit,low,lights,litPanes,finishBatch,localBatches,reflection});
+ const libraryTime=buildLibrary(scene,{...localKit,fittings:glazingLOD.fittings,low,leaf,lights,litPanes,finishBatch,localBatches,reflection});
  for(const [u,v,kind]of data.network.edges){
     if(kind!=='service')continue;
     const [x,y]=data.network.nodes[u],b=data.network.nodes[v];

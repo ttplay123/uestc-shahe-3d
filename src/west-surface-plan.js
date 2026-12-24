@@ -36,7 +36,7 @@ const union=polys=>clip.union(...polys.map(p=>[p]));
 const paths=union([street,footpath([[-24,2.91],[-17.69,-17.1],[-5.49,-29.3],[-3.27,-9.11],[-1.48,-5.71],[-1.23,2.114]]),
  footpath([[-83.23,29.31],[-47.32,14.25],[-33.8,13.92],[-38.41,22.85],[-81.82,42.31]]),outline(gym,-34,.07,35.12,22.911),footpath(sidewalk),forecourt]);
 const road=union(base);
-const frontageTrees=trees.map(t=>west.local(t)).filter(([x,z])=>x>115&&x<134&&z>-16.4&&z<3.65);
+const frontageTrees=trees.map(t=>west.local(t)).filter(([x,z])=>x>115&&x<134&&z>-16.4&&z<3.65||x< -75&&x> -80&&z>32&&z<37);
 const pits=gateTrees.map(p=>west.local(p)).filter(([x,z])=>x< -40||x>24&&z<0);
 const beds=union([...[...frontageTrees,...pits].map(([x,z])=>outline(west,x-.92,z-.92,x+.92,z+.92)),band(1,2),bridgeTreePit,
   outline(west,-27.417,3.621,-24.63,5.79),outline(west,-10.06,-25.37,-6.18,-8.76),outline(west,-15.87,-6.78,-12.31,-4.04),outline(gym,-12.64,18.78,-4.191,22.64)]);

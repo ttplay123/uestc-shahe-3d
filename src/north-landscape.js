@@ -1,3 +1,4 @@
+import {graniteStones} from './street-mesh.js';
 import {curbBins,noticeStrip} from './stand-layout.js';
 import {site,span,grid,frame,axis,gates,offset,stand} from './north-grid.js';
 import {planters,hedges,balls,benches,northLights,boards,northFences} from './north-land-plan.js';
@@ -37,11 +38,7 @@ function streetFurniture(k){
    rod(stand,[s,-t,.713],[s,-t,.721],.413,'#1b405d',k.caps);
    for(const d of [-1,1])q(s+d*.241,-t,.581,.063,.055,.155,'#21589b',bars)
  }
- for(const {p,r} of balls){
-   const f=frame(p);
-   draw(f)(0,0,.103,.521,.134,.521,'#aba79b',posts);
-   oval(f,0,0,r+.105,r,r,r,'#c6c2b2')
- }
+ graniteStones(k.scene,balls);
  for(const {f,back} of benches){
    if(back)bench(f,0,0,.05,f.len,true);
    else {

@@ -36,12 +36,7 @@ function cassette(kit,f,u,y,w,h,level,cross=false,curtain=false){
  if(cross)q(u,.337,y-h*.19,w,.069,.044,frame)
 }
 function aircon(kit,f,x,y){
- const q=kit.draw(f);
- q(x,.636,y,.995,.824,.58,'#d9d6c7');
- q(x-.109,.945,y,.612,.631,.064,'#999d9a');
- kit.oval(f,x-.109,.991,y,.265,.265,.025,'#505554');
- for(let i=-4;i<=4;i++)q(x-.11,1.024,y+i*.067,.62,.025,.023,sill,kit.tiny);
- q(x+.344,.935,y+.163,.21,.072,.028,'#60868a')
+ kit.fittings.condenser.push({center:f.at(x,.333),az:f.az,base:y,width:1.034,scaleY:1.156,depth:1.298})
 }
 function cornerRibbon(kit){
  const {draw,ceramic,panes,litPanes}=kit;

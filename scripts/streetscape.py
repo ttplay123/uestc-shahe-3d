@@ -398,6 +398,14 @@ for i,col in enumerate(('238ba9','b64034','567c46','7c8380')):
         block(x,.685,s*.3,.202,.028,.012,'d6dacc')
 finish(-13)
 
+# These subassemblies share this scene, its metric axes and mesh baker.
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import stonework
+import frontage
+for group in [stonework,frontage]:
+    group.build(sys.modules[__name__])
+
 dst=root/'src'/'art'/'streetscape.json'
 dst.parent.mkdir(parents=True,exist_ok=True)
 dst.write_text(json.dumps(output,separators=(',',':'))+'\n',encoding='utf-8')

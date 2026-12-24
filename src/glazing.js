@@ -1,59 +1,112 @@
 import * as T from 'three';
 import {windows} from './windows.js';
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {streetGeometry} from './street-mesh.js';
+import {fittings,serviceLOD,paneCount} from './frontage-details.js';
 
-// One instanced sash and one pane per bay. The original UV facade stays for the skyline.
-function frame(columns,main){
- const parts=[];
- const bar=(x,y,z,w,h,d)=>parts.push(new T.BoxGeometry(w,h,d).translate(x,y,z));
- for(const s of [-1,1])bar(0,s*.487,.095,1.02,.036,.16);
- for(let i=0;i<=columns;i++)bar(i/columns-.5,0,.10,i%columns?.018:.029,1,.132);
- bar(0,.19,.09,1,.024,.121);
- if(main)bar(0,-.18,.09,1,.024,.121);
- bar(0,-.519,.142,1.048,.052,.29);
- return mergeGeometries(parts)
+// The far skin uses the original projected window pitch. Near the eye
+// the glass is recessed behind a profiled sill, seal and frame. A thin
+// virtual curtain behind the pane shifts with the observer, without
+// turning a closed room into a transparent opening.
+function coatedGlass(){
+ const m=new T.MeshPhongMaterial({specular:0x677988,shininess:54,emissive:0xffffff,emissiveIntensity:0});
+ m.onBeforeCompile=s=>{
+   const header='varying vec4 room;varying vec3 toViewer;\n';
+   s.vertexShader=header+s.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     vec3 wpos=(instanceMatrix*vec4(position,1.)).xyz;
+     vec3 ray=cameraPosition-wpos;
+     vec3 along=normalize(instanceMatrix[0].xyz);
+     toViewer=vec3(dot(ray,along),ray.y,dot(ray,instanceMatrix[2].xyz));
+     vec3 t=instanceMatrix[3].xyz;
+     vec3 rnd=fract(t.zxy*vec3(.1327,.1943,.2295));
+     room=vec4(uv,fract(dot(rnd,rnd.yzx+vec3(6.71))),
+                fract(dot(rnd,rnd.zxy+vec3(5.37,7.51,4.17))));
+   `);
+   s.fragmentShader=header+s.fragmentShader
+    .replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec3 eye=normalize(toViewer);
+     vec2 aperture=room.xy;
+     vec2 fabric=aperture-.062*eye.xy/max(.27,eye.z);
+     float t=room.z<.48?fabric.x:1.-fabric.x;
+     float edge=room.w*.434+.051;
+     float drape=(1.-smoothstep(edge-.016,edge+.003,t))*smoothstep(.14,.31,room.w);
+     float nearPane=1.-smoothstep(12.,46.,length(toViewer));
+     float fold=sin(t*119.+room.z*53.)*.117*nearPane;
+     vec3 cloth=mix(vec3(.217,.273,.293),vec3(.342,.317,.247),room.z);
+     float closed=1.-smoothstep(.12,.19,room.z);
+     drape=max(drape,closed*.82);
+     float frameDist=min(min(aperture.x,1.-aperture.x),min(aperture.y,1.-aperture.y));
+     float shadow=.692+.308*smoothstep(.025,.078,frameDist);
+     float skyline=smoothstep(-.095,.515,-eye.y);
+     float glint=.03+.27*pow(1.-clamp(eye.z,0.,1.),3.);
+     vec3 sky=mix(vec3(.12,.156,.162),vec3(.469,.581,.662),skyline);
+     vec3 roomLight=diffuseColor.rgb*mix(.73,1.075,aperture.y);
+     roomLight=mix(roomLight,cloth*(.93+fold),.66*drape);
+     diffuseColor.rgb=mix(roomLight,sky,glint+.095*skyline)*shadow;
+    `)
+    .replace('#include <emissivemap_fragment>',`
+     #include <emissivemap_fragment>
+     totalEmissiveRadiance*=vColor.rgb*shadow*(1.-.43*drape);
+    `)
+ };
+ return m
 }
+
+const tones=['#495e64','#3f5260','#62767d','#485b67','#384d58'].map(c=>new T.Color(c));
+const lights=['#232a30','#f9ce90','#aec5ca'].map(c=>new T.Color(c));
+
 export function glazing(scene,low){
- const panes=new T.MeshPhongMaterial({specular:0x8799ab,shininess:45,emissive:0xffffff,emissiveIntensity:0});
- const trim=new T.MeshLambertMaterial(),o=new T.Object3D();
- const groups=[2,3,4].map(k=>{
-   const bays=windows.filter(({style})=>style!=='limestone'&&style!=='court'&&(style==='main'?3:['cafe','hall'].includes(style)?4:2)===k);
-   const frames=new T.InstancedMesh(frame(k,k===3),trim,bays.length);
-   const glass=new T.InstancedMesh(new T.BoxGeometry(1,1,.038).translate(0,0,.049),panes,bays.length);
+ const panes=coatedGlass(),trim=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ const o=new T.Object3D(),ink=new T.Color();
+ const details=fittings(windows);
+ const groups=[];
+ for(const k of [2,3,4]){
+   const list=windows.filter(({style,id})=>style!=='limestone'&&style!=='court'&&style!=='curtain'&&paneCount(style,id)===k);
+   if(!list.length)continue;
+   const frames=new T.InstancedMesh(streetGeometry('sash'+k),trim,list.length);
+   const glass=new T.InstancedMesh(new T.PlaneGeometry(1,1).translate(0,0,.068),panes,list.length);
+   frames.name='Elevation · sash'+k;glass.name='Elevation · glass'+k;
+   glass.setColorAt(0,ink);glass.instanceColor.setUsage(T.DynamicDrawUsage);
    for(const m of [frames,glass]){
+     m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage);
      m.receiveShadow=true;m.frustumCulled=false;scene.add(m)
    }
-   for(const [i,b] of bays.entries()){
-     const [x,y]=b.center;
-     o.position.set(x,b.y,-y);o.rotation.set(0,b.az,0);o.scale.set(b.w,b.h,1);o.updateMatrix();
-     b.matrix=o.matrix.clone();
-     b.tint=new T.Color(['#4b626b','#3e5362','#6c8087','#485b6a','#374d59'][i%5]);
-     b.light=new T.Color(i%3===1?'#f5cc8e':i%7===2?'#a9bcc6':'#262b31')
-   }
-   return {bays,frames,glass,colour:new T.Color(k===3?'#faf6e9':'#bcc4c3')}
- });
+   const bays=list.map(({center:[x,y],az,w,h,y:level})=>{
+     o.position.set(x,level,-y);o.rotation.set(0,az,0);o.scale.set(w,h,1);o.updateMatrix();
+     const seed=Math.abs(Math.round(35*x+29*y+67*level));
+     return {x,z:-y,y:level,dx:Math.sin(az),dz:Math.cos(az),matrix:o.matrix.clone(),
+       tint:tones[seed%5],light:lights[seed%3===1?1:seed%7===2?2:0]}
+   });
+   groups.push({bays,frames,glass})
+ }
  const last=new T.Vector3(1e4,0,0);
- let night=0;
- panes.onBeforeCompile=s=>{
-   s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
-     '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;')
- };
+ let night=0,hardware;
+ function dirty(attribute,n){
+   attribute.clearUpdateRanges();attribute.addUpdateRange(0,n*attribute.itemSize);
+   attribute.needsUpdate=true
+ }
  function update(camera){
-   if(camera.position.distanceToSquared(last)<9)return;
+   if(camera.position.distanceToSquared(last)<3.61)return;
    last.copy(camera.position);
-   const d=(low?52:88)**2;
-   for(const {bays,frames,glass,colour} of groups){
+   // Hand-placed equipment is registered by each district during setup.
+   hardware??=serviceLOD(scene,low,details);
+   hardware(last);
+   const d=(low?55:89)**2;
+   for(const {bays,frames,glass} of groups){
      let n=0;
      for(const b of bays){
-       if((b.center[0]-last.x)**2+(b.center[1]+last.z)**2+(b.y-last.y)**2>d)continue;
+       const x=last.x-b.x,z=last.z-b.z;
+       if(x*x+z*z+(b.y-last.y)**2>d||x*b.dx+z*b.dz< -2.6)continue;
        frames.setMatrixAt(n,b.matrix);glass.setMatrixAt(n,b.matrix);
-       frames.setColorAt(n,colour);glass.setColorAt(n,b.tint.clone().lerp(b.light,night));n++
+       glass.setColorAt(n,ink.copy(b.tint).lerp(b.light,night));n++
      }
      for(const m of [frames,glass]){
-       m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;
-       if(m.instanceColor)m.instanceColor.needsUpdate=true
+       m.count=n;m.visible=n>0;
+       if(n)dirty(m.instanceMatrix,n)
      }
+     if(n)dirty(glass.instanceColor,n)
    }
  }
- return {update,light(v){night=v;panes.emissiveIntensity=v*.86;last.set(1e4,0,0)}}
+ return {fittings:details,update,light(v){night=v;panes.emissiveIntensity=v*.86;last.set(1e4,0,0)}}
 }

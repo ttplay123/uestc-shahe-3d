@@ -56,7 +56,7 @@ function thirdDepartment(k){
  for(const x of [-2.27,0,2.27]){
    const w=x?1.08:1.965;
    q(x,.179,1.544,w+.19,2.973,.101,'#272724');
-   k.reveal(f,x,.233,w,.139,2.791,glass,'#1c292a',x?1:2,'#414443');
+   k.reveal(f,x,.233,w,.139,2.791,k.portalsGlass,'#1c292a',x?1:2,'#414443');
    q(x,.303,2.362,w,.064,.068,charcoal,bars);
    q(x,1.94,3.862,.175,.057,.175,'#fff7df',glowing);
    for(const s of [-1,1])q(x+.079*s,.345,1.34,.026,.576,.073,'#babdb7',matte)

@@ -160,14 +160,9 @@ function fittings(k){
    }
    if(num===13&&t> -1)continue;
    if(ground||t< -1.34&&num!==14||!ground&&Math.abs(s)<entry.w/2+.83&&y<6.1)continue;
-   q(0,.296,y+h/2+.061,w+.191,.074,.689,'#79998e',k.bars);
-   q(0,.623,y+h/2-.025,w+.193,.159,.079,'#547e71',k.bars);
+   k.fittings.rainHood.push({...offset(f,0,.022),base:y+h/2+.111,width:w+.18});
    if(i%3!==1){
-     const x=w*.41;
-     q(x,.234,y-h*.58,.712,.478,.483,'#cecfc8',k.bars);
-     q(x-.124,.474,y-h*.58,.31,.305,.031,'#707a75',k.bars);
-     q(x-.124,.494,y-h*.58,.237,.233,.019,'#a4aca3',k.fine);
-     for(const dx of [-.211,.242])q(x+dx,.212,y-h*.58-.284,.05,.05,.545,'#49545a',k.fine)
+     k.fittings.condenser.push({...offset(f,w*.412,.013),base:y-h*.602,width:.746,scaleY:.754,depth:.98})
    }
    if(i%7===0&&num!==16){
      q(0,.642,y+.12,w,.041,.048,silver,k.fine);

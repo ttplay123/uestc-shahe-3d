@@ -1,3 +1,4 @@
+import {plazaTrees} from './memorial-plan.js';
 import {squareBeds,terrace,terraceLevel} from './garden-plan.js';
 import {districts,districtBlocked} from './video-districts.js';
 import {site,span,grid,frame,axis,gates,st,uv,stand} from './north-grid.js';
@@ -108,7 +109,7 @@ for(const [u,v,r=.36] of [
  ...[50.72,52.573,54.335,56.319,58.374].map(x=>[x,-102.16,.333]),
  ...[32.07,34.25,36.82,39.37].map(x=>[x,203.57,.298]),
  ...[42.84,45.18,47.57].map(x=>[x,214.16,.341]),
- ...[58.49,60.75,63.01,65.27,67.53,89.46,91.72,93.98,96.24,98.5].map(x=>[x,214.28,.341])
+ ...[58.49,60.75,63.01,65.27,67.53,89.46,91.72,93.98,96.66,98.5].map(x=>[x,214.28,.341])
 ]){
  const p=site(u,v);if(v!==-102.16&&!clear(p,r+.12))continue;
  balls.push({p,r});fixtures.disc(p,r)
@@ -193,12 +194,25 @@ export function replant(existing){
  const trees=[];
  const trunks=spatialIndex(8);
  for(const p of existing)trunks.disc(p,.4);
+ for(const {center} of plazaTrees){
+   trees.push([...center,3.69,14.65,'evergreen',4.24]);trunks.disc(center,.46)
+ }
  for(const [i,{u,v,w}] of squareBeds.entries()){
    const t=site(u,v);
    trees.push([...t,w*.65,11.71+(i%5)*.83,['evergreen','plane','ginkgo','plane'][i%4],2.52]);trunks.disc(t,.451)
  }
  const buildings=data.buildings.filter(b=>!['A31','A23','A38'].includes(b.id)).flatMap(b=>b.rings);
  function add(p,r=3.23,h=11.7,kind='evergreen',stem=1.04){
+   // Set trunks in from the surveyed path edge and keep the end of
+   // the pool rack off the tree well. Apply before indexing solids.
+   const [u,v]=uv(p);
+   if(Math.hypot(u+180.45,v+2.3)<.03)p=site(u,v-.43);
+   else if(Math.hypot(u+208.48,v-169.99)<.03)p=site(u,v+.42);
+   else if(Math.hypot(u+65.16,v-14.36)<.03)p=site(u-.51,v);
+   else if(Math.hypot(u+163.23,v-291.55)<.03)p=site(u+.44,v+.44);
+   else if(Math.hypot(u+21.302,v-220.93)<.024)p=site(u+.18,v-.39);
+   else if(Math.hypot(u-219.56,v-26.83)<.03)p=site(u-.48,v);
+   else if(Math.hypot(u-335.78,v+83.38)<.03)p=site(u+.46,v);
    if(terraceLevel(p)>.01||!clear(p,.61)||trunks.blocked(p,2.5)||within(p,plateau)||within(p,pitchFence)||within(p,poolWall))return;
    if(buildings.some(([outer,...holes])=>within(p,outer)&&!holes.some(g=>within(p,g))))return;
    if([...balls,...cycleRow].some(t=>d2(t.p,p)<1.33)||benches.some(({f})=>{
@@ -223,7 +237,7 @@ export function replant(existing){
  for(const x of [-3.88,3.64])row(gates.A.at(x,-21.42),gates.A.at(x,-5.33),4,x<0?'evergreen':'plane',2.38,9.22,2.26);
  hedge([89.58,203.23],[110.51,203.28],5,'evergreen',3.12,10.61,2.06);
  hedge([-31.55,194.43],[-42,191.32],3,'evergreen',4.03,12.4);
- hedge([-50.91,253.18],[-69.371,282.51],6,'ginkgo',2.64,10.3);
+ hedge([-50.91,253.18],[-67.45,282.51],6,'ginkgo',2.64,10.3);
  hedge([-33.71,230.29],[-13.03,214.69],6,'evergreen',3.89,13.4);
  hedge([4.52,232.81],[12.26,242.86],4,'evergreen',3.02,12.6);
 

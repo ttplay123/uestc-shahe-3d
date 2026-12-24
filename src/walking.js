@@ -1,4 +1,4 @@
-import {groundY} from './ground-contact.js';
+import {groundY,grassWeight} from './ground-contact.js';
 import {linkAxis,fieldDoor,institute,fourthFace} from './college-plan.js';
 import {districtLevel,districtCeiling} from './video-districts.js';
 import {videoRoom,parcel,feng,roomFloor,roomCeiling} from './video-rooms.js';
@@ -106,6 +106,15 @@ function surfaceHeight(p,h,eye){
 }
 export const groundLevel=p=>surfaceHeight(p,structuralLevel(p),true);
 export const footLevel=p=>surfaceHeight(p,structuralFoot(p),false);
+// A broad low-level slab can extend underneath a clipped planting bed.
+// Use the surface supporting the feet, never the lawn under a stair or bridge.
+export function touchesTerrain(p){
+ if(p[2])return false;
+ const base=structuralLevel(p);
+ if(base===0)return true;
+ if(base<0||base>=.16)return false;
+ return groundY(p[0],p[1])>=structuralFoot(p)-.001
+}
 const nextSurface=(p,h)=>standSurface(p,h)??dormSurface(p,h)??travelSurface(p,h);
 
 // In an aisle the opposite wall can be just a few centimetres away.
@@ -163,10 +172,12 @@ function slideIndoor(p,q,axis,next,legal){
 }
 
 // Bound substeps even on slow devices, so a sprint cannot skip over a rail or a thin wall.
-export function advance(start,theta,forward,side,dt,running){
+export function advance(start,theta,forward,side,dt,running,pace=running?RUN:WALK){
  // Give the thumb room to turn between the 1.1–1.5 m shelf aisles.
  const inShop=start[0]<-297&&start[0]>-351&&insideMarket(...xin.store.local(start));
- const stride=dt*(inShop?marketPace:insideDorm(start)?dormPace(start):1)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
+ const grass=start[2]?0:grassWeight(start[0],start[1]);
+ const terrain=grass&&touchesTerrain(start)?1-grass*(.065+.039*smooth(WALK,RUN,pace)):1;
+ const stride=dt*(inShop?marketPace:insideDorm(start)?dormPace(start):terrain)*(running?runningSpeed:walkingSpeed)/Math.max(1,Math.hypot(forward,side));
  const n=Math.ceil(Math.hypot(forward,side)*stride/.12);
  if(!n)return start;
  const x=(Math.sin(theta)*forward+Math.cos(theta)*side)*stride/n;

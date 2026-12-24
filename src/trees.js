@@ -3,7 +3,7 @@ import {gymFace} from './west-layout.js';
 import {site,uv} from './north-grid.js';
 import {east} from './east-plan.js';
 import {trees as southTrees,southZone} from './south-layout.js';
-import {gateTrees} from './west-layout.js';
+import {gateTrees,west,streetLine} from './west-layout.js';
 import {d2,angle,places,data,xin} from './places.js';
 import {tunnel,tunnelLocal} from './passage.js';
 import {frontPoint as dining} from './activity.js';
@@ -30,6 +30,12 @@ gaps.push([dining(-7,0),Math.cos(angle),Math.sin(angle),47,14.9]);
 const pitchViews=data.edits.pitches.map(({id,az})=>[places[id].entry,Math.cos(az),Math.sin(az)]);
 export function scenicTree([x,y,r,h]){
  if(southZone([x,y],.35))return false;
+ // Retire backdrop points swallowed by the extended carriageway and
+ // by the bicycle bay at the rear garden. Surveyed trees are added below.
+ const [wx,wz]=west.local([x,y]);
+ if(wx>115&&wx<135.25&&wz>=streetLine(wx)-.52&&wz<=streetLine(wx,3)+.52)return false;
+ const [ru,rv]=uv([x,y]);
+ if(ru>92.8&&ru<101.21&&Math.abs(rv+90.75)<1.671)return false;
  if(x< -215&&(inXinRoad([x,y],.46)||xinBlocked([x,y],.49)||xinGrove.some(t=>d2(t,[x,y])<2.8)))return false;
  if(inLoop([x,y])||loopBlocked([x,y],.48))return false;
  const [u,v]=porticoLocal(library,[x,y]);
@@ -67,6 +73,10 @@ function keep([x,y]){
 }
 // Preserve the gap in the canopies over the bend beyond the east gate.
 const previous=candidates.filter(scenicTree).concat(avenue).filter(keep).map(t=>{
+ // The older survey put these two trunks against the edge of the
+ // footway behind the main building, one under a parked front wheel.
+ if(t[0]===139.9&&t[1]===-47.2)return [...site(116.92,-90.71),...t.slice(2)];
+ if(t[0]===70.2&&t[1]===-70.4)return [...site(43.47,-89.91),...t.slice(2)];
  const [u,v]=east.local(t);
  if(Math.abs(u)>=2.1||v>=-10||v<=-26)return t;
  return [...(v< -19?east.at(-9.36,-21.39):east.at(2.04,-17.69)),...t.slice(2)]

@@ -1,4 +1,5 @@
-import {frontageBays} from './east-campus-plan.js';
+import {schoolFront,ribbonWindows} from './software-plan.js';
+import {frontageBays,firstFace,firstCurtains,paneSetback} from './east-campus-plan.js';
 import {sportsWindows,utilityWindows} from './lane-plan.js';
 import {fourthPanes} from './college-plan.js';
 import {portalBay} from './video-districts.js';
@@ -46,7 +47,7 @@ function facade(b,poly,part){
    const reverse=(index===0)===(area<0);
    for(let j=1;j<ring.length;j++){
      const a=ring[reverse?j:j-1],p=ring[reverse?j-1:j],len=d2(a,p);
-     if(xin3Opening(b.id,a,p)===Infinity)continue;
+     if(schoolFront(b.id,a,p)||xin3Opening(b.id,a,p)===Infinity)continue;
      if(b.id==='B09'&&isCourtWall(a,p))continue;
      if(b.id==='B16'&&xin.customClubWall(part,a,p))continue;
      if(b.id==='B12'&&Math.abs(xin.reform.local(a)[1])<.11&&Math.abs(xin.reform.local(p)[1])<.11)continue;
@@ -74,7 +75,9 @@ function facade(b,poly,part){
          }
          if(b.id==='A33'&&i===0&&fourthPanes.some(({f,w})=>{const [x,z]=f.local(center);return Math.abs(x)<w*.5+1.043&&Math.abs(z)<.551}))continue;
          if(portalBay(b.id,center,i)||cornerWall(b.id,center)||customBay(b.id,center)&&(b.id!=='A44'||i===0))continue;
-         windows.push({id:b.id,center,az,w,h,y,style,ground:i===0});
+         const tall=b.id==='A26';
+         windows.push({id:b.id,center,az,w,h:tall?(i?2.304:2.658):h,y:tall&&!i?2.076:y,style,
+           ground:i===0,level:i,storey,pitch,left:s,right:len-s});
          if(i===0)solids.box(point(s,.144),az,w+.14,.29)
        }
      }
@@ -89,6 +92,10 @@ for(const [index,part,polys] of data.solid){
    else facade(b,poly,part)
  }
 }
+for(const bay of ribbonWindows){
+ windows.push(bay);
+ if(bay.ground)solids.box(basis(bay.center,bay.az)(0,.152),bay.az,bay.w+.15,.336)
+}
 for(const [frames,w,h,y] of [[sportsWindows,1.777,1.429,1.818],[utilityWindows,1.284,.891,2.361]]){
  for(const f of frames){
    windows.push({id:'S04',center:f.center,az:f.az,w,h,y,style:'sand',ground:true});
@@ -102,6 +109,12 @@ for(const {f,w} of fourthPanes){
 for(const {id,face,x,y,w,h} of courtWindows){
  windows.push({id,center:face.at(x,0),az:face.az,w,h,y,style:'court',ground:true});
  solids.box(face.at(x,.144),face.az,w+.221,.29)
+}
+for(const [x,w] of firstCurtains.flat()){
+ const center=firstFace.at(x,-paneSetback);
+ windows.push({id:'A54',center,az:firstFace.az,w,h:2.61,y:2.182,style:'curtain',ground:true});
+ const reach=.116+paneSetback;
+ solids.box(firstFace.at(x,.116-reach/2),firstFace.az,w+.13,reach)
 }
 for(const {id,f,x,y,w,h,ground} of frontageBays){
  windows.push({id,center:f.at(x,0),az:f.az,w,h,y,style:'sand',ground});

@@ -32,6 +32,7 @@ import {walkHeight,stairRim,frontPoint,dining,stair,wanPoint,wanHeight,wanSpace,
 import {standing,fronts} from './entrances.js';
 import {shops} from './loop-layout.js';
 import {details} from './bundles.js';
+import {grassContact} from './turf-trail.js';
 import {student,readStudent} from './student.js';
 import {panelLabel,inMotion} from './xin3-panels.js';
 import {posture,outerSprint,actionKey,moveKeys} from './posture.js';
@@ -43,7 +44,7 @@ import {parking,fleetColors} from './bike-parking.js';
 import {walkKeys} from './walk-keys.js';
 import {rotated,screenAxes} from './walk-display.js';
 import {walkLens} from './walk-lens.js';
-import {steering,stickAxes,footLevel,groundLevel,structuralLevel,cameraCeiling} from './walking.js';
+import {steering,stickAxes,footLevel,groundLevel,structuralLevel,touchesTerrain,cameraCeiling} from './walking.js';
 import {approachingDoor} from './closed-doors.js';
 import {hallZone,indoorPortals} from './hall.js';
 import {gui,guiZone,guiNotice,guiSeats,guiPillars,fixtures,alongGui} from './gui.js';
@@ -784,7 +785,7 @@ export async function makeCamera(ui){
  // Only initialize the rig after WebGL succeeds. A decoder failure must
  // never take the flat map or first-person exploration down with it.
  let avatar=null,drawBikes=null,bike=null,walkingPace=false;
- const brakes=new Set();
+ const brakes=new Set(),prints=engine&&grassContact(engine.scene);
  if(engine){
    const model=await actor;
    if(model)avatar=student(engine.scene,model);
@@ -797,6 +798,7 @@ export async function makeCamera(ui){
  let stickRun=false,lastLens=null;
  const headroom=()=>cameraCeiling(position)-groundLevel(position);
  function resetWalk(){
+   prints?.clear();
    if(bike)running=walkingPace;
    bike=null;parking.reset();bikeNotice=null;
    releaseInputs();pose.reset();resetDorm();avatar?.hide();lastLens=null;
@@ -965,6 +967,9 @@ export async function makeCamera(ui){
      if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,coverage:third?lens.coverage:1,pov:!third,
        bike,motor:active==='walk'&&!bike?steeringInput.receipt:null,redraw:dirty,continuous:active==='walk'&&!reduced(),stance}))dirty()
    }else avatar?.hide();
+   // Foot and tyre pressure also works with a hidden first-person model.
+   const grounded=!stance.jumping&&touchesTerrain(position);
+   if(prints?.update(position,theta,dt,bike,grounded,sprint()))dirty();
    if(active==='walk')nearby=placeAt(position)||nearby;
    const panel=!bike&&active==='walk'&&dormAction(position,theta);
    const cycle=!panel&&!bike&&active==='walk'&&!pose.airborne&&cycleAt(position,theta);

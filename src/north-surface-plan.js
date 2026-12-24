@@ -16,7 +16,7 @@ import {southSurfaces} from './south-surface-plan.js';
 import {sitePoint} from './worksite.js';
 import {libraryPoint} from './library-layout.js';
 import {data} from './places.js';
-import {plateau,ramps,poolWall,pitchFence,frames,within} from './field-plan.js';
+import {plateau,ramps,poolWall,pitchFence,frames,lawnTennis,within} from './field-plan.js';
 import {carParks} from './garage-layout.js';
 import {east,gatePaving} from './east-plan.js';
 import {garden,groves,planters,garageBorder} from './north-land-plan.js';
@@ -54,7 +54,7 @@ function ribbon(dest,points,w){
  road(128.41,-138.03,137.71,-132.37);
  path(118.39,-138.09,128.42,-136.25);
  path(128.36,-132.48,137.63,-128.36);
- path(38.84,-137.89,128.6,-136.11);
+ path(38.84,-138.18,128.6,-136.11);
  path(39.1,-150.58,128.42,-146.87);
  path(126.34,-222.8,128.43,-147.1);
  road(29.26,-223.97,37.42,13.47);
@@ -65,7 +65,7 @@ function ribbon(dest,points,w){
  path(25.55,-221.9,29.31,-146.9);
  path(25.72,-146.94,29.27,-107.68);
  path(37.4,-137.93,38.86,-29.97);
- path(24.45,-100.28,29.28,6.42);
+ path(24.45,-100.54,29.28,6.42);
  path(rearOffset-4.9,13.83,rearOffset+4.9,21.86);
  path(5.2,51.54,12.97,55.72);
  plaza(-62.23,-100.44,25.79,-68.85);
@@ -96,7 +96,7 @@ grass.push(rect(-73.86,-148.7,141.8,-86),rect(-77,-93.21,166.49,-32),
 path(37.38,-137.93,39.1,-20.94);
 // Finish the straight road to the school gate. The curb is level at
 // each car-park entrance and raised along the grass embankment.
-path(136.22,-225.97,255.72,-219.66);
+path(136.22,-225.97,255.72,-219.23);
 path(136.92,-236.71,255.72,-233.21);
 for(const {f,len,width,name} of carParks){
  asphalt.push(ring(f.at,-width/2,-1,width/2,name==='gym'?10.3:name==='corner'?5.31:5.56));
@@ -106,8 +106,8 @@ grass.push(rect(-177.9,-26.35,-78.07,-12.9),rect(-171.2,38.25,-78.1,64.19));
 // The middle apron has no painted traffic lane between the shops.
 slabs.push(rect(98.99,116.27,130.19,181.42),rect(104,171.16,140,205.24),
  rect(131.28,181.5,148,202.52),rect(46.13,211.36,117.72,218.18),
- rect(41.76,210,48.74,254.38),rect(26.44,239.15,46.77,245.29),
- rect(112.07,204.83,130.13,243.21),rect(120,211.48,148.32,217.48));
+ rect(41.76,210,48.74,254.38),rect(26.44,239.15,46.77,245.89),
+ rect(111.91,204.83,130.13,243.21),rect(120,211.48,148.32,217.48));
 asphalt.push(rect(117.22,93.76,124.75,206.81),gatePaving);
 // Keep the view through the barrier open to the tree-lined side road.
 // It follows the mapped bend along the river outside the walkable campus.
@@ -181,15 +181,15 @@ slabs.push(ring(gym.at,-40.38,-65.47,36.17,-49.67),ring(gym.at,-40.49,-51.27,-31
  ring(gym.at,-37.32,-.74,37.94,15.6),ring(gym.at,31.1,-55.52,41.43,13.81),
  [st(-.17,8.61),st(5.9,8.61),st(5.9,flank(5.9)+.07),st(-.17,flank(-.17)+.07)],
  ring(st,0,-.65,107.1,11.97),ring(st,4.08,8.68,arcade.right,arcade.outer),
- ring(st,arcade.left,arcade.outer,arcade.right,arcade.end),
+ ring(st,arcade.left-.036,arcade.outer-.034,arcade.right+.078,arcade.end+.054),
  ring(st,arcade.right,11.92,107.1,18.26),ring(st,hall.far,18.12,94.7,44.13));
 // The passage behind the club and the wide space in front of the gable
 // are connected, but have different widths. The point where the diagonal
 // ends is shared by both paving polygons.
 concrete.push([st(-1.12,11.56),st(-1.12,16.14),st(.42,flank(.42)+7.92),st(31.14,44.91),st(hall.near,45.29),
  st(hall.near,arcade.end),st((arcade.end-flank(0))/.82,arcade.end),st(.42,flank(.42))],
- ring(st,arcade.right,arcade.end,hall.far,hall.inner),ring(st,hall.near-.32,hall.outer,hall.far,44.21),
- ring(st,arcade.glassEnd,18.12,hall.far,arcade.end));
+ ring(st,arcade.right,arcade.end-.084,hall.far,hall.inner),ring(st,hall.near-.32,hall.outer,hall.far,44.21),
+ ring(st,arcade.glassEnd-.075,18.12,hall.far+.072,arcade.end+.066));
 grass.push(ring(wallHedge.at,-wallHedge.len/2-1,-1.03,wallHedge.len/2+1,1.03),rect(-203.82,-24.94,-160.84,96.22),rect(-227.6,62,-122.14,223.62),
  ring(st,3.4,12.51,106.08,45.4));
  // Follow the campus wall past the badminton hall. The old bounding
@@ -198,6 +198,22 @@ grass.push(ring(wallHedge.at,-wallHedge.len/2-1,-1.03,wallHedge.len/2+1,1.03),re
  const verge=ring(st,21,40,100,91);
  for(const [strip] of clip.intersection([verge],data.campus[0]))grass.push(strip);
 
+// The planted verge tapers into the outside of the bend. At the
+// construction bypass and the side of the library, carry the stone
+// apron past the trunks so that the pit cut below has a complete rim.
+grass.push(uvRing([[244.92,82.26],[257.72,82.26],[249.46,98.14],[247.97,100.04],[245.18,101.58]]));
+slabs.push(uvRing([[-224.16,-20.28],[-211.01,-24.26],[-203.79,-23.879],[-203.79,-11.752]]),
+ rect(-157.76,-210.61,-114.54,-203.734),rect(-114.73,-211.37,-106.796,-203.611));
+
+// Finish hard against the planter. Extra coverage here is cut away
+// by the planters and the carriageway before any triangles are emitted.
+slabs.push(rect(-17.839,-7.49,-12.403,-4.98),rect(206.37,111.99,209.463,119.446));
+// At the tennis courts the brick path and concrete sideline were
+// surveyed on different bearings. Close the taper on the court side.
+concrete.push(uvRing([[21.07,288.047],[22.179,288.727],[10.738,306.178],[10.132,305.673]]));
+// Carry the paving through the tee where two almost collinear
+// segments of the gym approach used to leave a thin grass notch.
+slabs.push(uvRing([[-189.89,-6.094],[-189.012,-5.725],[-189.06,-5.582],[-189.94,-5.949]]));
 const byKind={asphalt,slabs,plazaTiles,brick,grass,concrete,gardenTiles};
 for(const d of districts){
  asphalt.push(...d.roads);slabs.push(...d.slabs);plazaTiles.push(...d.tile);
@@ -210,7 +226,8 @@ for(const d of districts){
 // are discarded before sending the opaque geometry to the browser.
 const previous=[...Object.values(westSurfaces),...Object.values(southSurfaces)].flat();
 export const reservedGround=[
- ...carParks.map(c=>c.hole),plateau,poolWall,pitchFence,
+ ...carParks.map(c=>c.hole),plateau,poolWall,pitchFence,lawnTennis,
+ ...data.grounds.filter(([k])=>k==='tennis').map(([,r])=>r[0]),
  ...ramps.map(({f,half,len})=>ring(f.at,-half,-len,half,0)),
  ring(libraryPoint,-31.72,5.08,32.68,40.24),
  ...[[-.68,-2.64,14.21,1.65],[11.04,1.46,14.29,28.6],[9,28.59,14.3,35.96],
@@ -227,7 +244,7 @@ function emit(rings){
  return out
 }
 // Paved parking beside the gym, kitchen and recessed annex.
-const bikeBays=emit([rect(334.206,-18.42,339.435,-11.55),ring(gym.at,21.14,-66.77,23.36,-64.72),ring(gym.at,21.14,-62.03,23.36,-60.41),
+const bikeBays=emit([rect(14.18,62.77,16.85,79.043),rect(334.206,-18.42,339.435,-11.55),ring(gym.at,21.14,-66.77,23.36,-64.72),ring(gym.at,21.14,-62.03,23.36,-60.41),
  rect(130.67,170.21,140.48,172.17),rect(146.08,174.411,161.61,176.84),
  rect(137.19,177.6,139.69,193.43),rect(140.11,184.93,150.61,192.07),rect(136.21,191.47,140.29,199.86),
  rect(191.15,88.34,193.31,102.22),parcelApron,
@@ -237,10 +254,57 @@ const border=emit([garageBorder]);
 const gateApron=emit([levelApron]);
 const diagonal=[];
 for(const path of innerPaths)ribbon(diagonal,uvRing(path),1.969);
+// Carve the screen garden out of the forecourt before laying the flags.
+const carriageways=emit(asphalt),screenLawn=emit([rect(304.54,-87.68,317.21,-81.14)]);
 const parts={
- asphalt:emit(asphalt),beds:[...border,...emit([...groves,...planters.filter(p=>p!==garageBorder)])],garden:emit(gardenTiles),
- brick:emit(brick),plaza:emit(plazaTiles),slabs:emit(slabs),concrete:[...bikeBays,...gateApron,...emit(concrete)],grass:emit(grass)
+ asphalt:carriageways,beds:[...border,...emit([...groves,...planters.filter(p=>p!==garageBorder)])],garden:emit(gardenTiles),
+ brick:emit(brick),plaza:emit(plazaTiles),slabs:emit(slabs),concrete:[...bikeBays,...gateApron,...emit(concrete)],grass:clip.union(screenLawn,emit(grass))
 };
+
+// Finish the strips *between* survey districts. Earlier surfaces keep
+// their exact boundaries, even on a diagonal. End the last strips at
+// the campus fence, leaving the river path and the courts untouched.
+function finish(kind,...bounds){
+ const area=clip.intersection(data.campus[0],union(bounds.map(b=>rect(...b))));
+ const patch=clip.difference(area,occupied);
+ if(patch.length){
+   parts[kind]=clip.union(parts[kind],patch);
+   occupied=clip.union(occupied,patch)
+ }
+}
+// Stone flags at the library, including the side returns on the two
+// sides of the flight. The striped centre has its own floor mesh.
+finish('plaza',[-121.3,-197.9,-114.47,-146.2]);
+// Short paved returns into the two library courtyards follow the
+// buildings. Keep the central lawns, instead of paving the whole lot.
+finish('slabs',[-169.5,-271.4,-164.31,-131.8],
+ [-167,-267.36,-113.49,-262.74],[-166.48,-263.67,-161.21,-247.11],
+ [-165.06,-251.59,-115.78,-247.07],[-119.31,-248.11,-113.54,-233.85],
+ [-124.91,-236.24,-115.76,-229.36],[-156.86,-231.11,-121.65,-226.93],
+ [-156.92,-249.71,-152.18,-226.93],[-167.32,-219.98,-121.62,-210.57],
+ [-165.79,-204.39,-157.72,-188.25],[-165.79,-190.69,-133.34,-186.79],
+ [-138,-187.19,-133.34,-176.79],[-143.46,-180.95,-134.46,-176.86],
+ [-143.82,-177.64,-141.63,-158.81],[-143.42,-164.94,-134.83,-161.1],
+ [-138.64,-164.21,-133.4,-155.08],[-166.08,-158.97,-133.49,-155.06],
+ [-131.1,-139.61,-78.84,-132.55],[-116,-212.18,-79.43,-200.05],
+ [-116,-225.55,-92.73,-215.88],[-243,-34.55,-233.5,-32.58],[-219,-28.04,-199.77,-25.61],
+ [248.8,-177.09,260.39,-165.9],[190,102.22,209.3,119.4],[167.5,126.74,193.48,171.64],
+ [-143,218.98,-67.6,247.3],[-232.95,215.7,-227.38,220.81],
+ [-165.81,351,-112.46,361.07],[-153.68,376.28,-3.45,379.14],
+ [64.62,233.98,112.2,244.49],[-277.06,40.9,-226.67,69.51]);
+finish('grass',
+ // Both sides of the small tennis court and the triangular returns at
+ // the turn to the dormitories. The small gate remains on paving.
+ [-233.63,223.1,-141.59,302.21],[-154.78,274.7,-70,337.61],[-139,229,-68,255],
+ [-167,324,54.1,392.5],[21.38,232.05,109.8,326.38],[129.7,203.77,161,220.33],
+ // From the foot of the academic buildings to the perimeter, including
+ // the long, former one-metre break next to the software school.
+ [115.79,-39.7,179.32,92.07],[163.54,-163,178.31,-126.45],
+ [168.83,78.67,291.13,172.05],[274.97,-236.34,346.53,81],
+ [217.37,-205.46,247.24,-179.75],[223.64,-288.33,278.55,-241],
+ [198,-275.47,211.27,-270.94],[-36.07,-207.92,146.33,-191.2],
+ [-170,-289.69,-108.49,-132.26],[-68.64,-155.32,-53,-146.44],[14.9,170.34,17.74,176.28],
+ [25.89,97.13,30.89,98.41]);
 
 // In the footage the dining forecourt has its own grid of small, pale
 // pavers, bounded by dark bands. Cut it out of the plaza only once.

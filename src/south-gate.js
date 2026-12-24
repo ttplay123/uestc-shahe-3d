@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {graniteStones} from './street-mesh.js';
 import {main,angle,south} from './places.js';
 import {contours} from './west-gym.js';
 import lettering from './art/west-letters.json' with {type:'json'};
@@ -143,7 +144,7 @@ function shelter({draw,quad,put,rod,glowing,panes,hitBox}){
  }
  hitBox('G00',main(x,z),angle,w,1.076,d,3.45)
 }
-function boundaries({draw,put,rod,oval,caps,clear,stone,tiny,glowing,hitBox}){
+function boundaries({scene,draw,put,rod,caps,clear,stone,tiny,glowing,hitBox}){
  const q=draw(axis);
  for(const [a,b] of gateShutters){
    const n=Math.max(3,Math.round((b-a)/.42)),dx=(b-a)/n,v=72.31;
@@ -166,10 +167,7 @@ function boundaries({draw,put,rod,oval,caps,clear,stone,tiny,glowing,hitBox}){
    q(end,v+.25,1.603,.169,.087,.029,'#d23229',glowing);
    hitBox('G00',main((a+b)/2,v),angle,b-a,1.94,.49,.997)
  }
- for(const x of gateBallX){
-   q(x,78.5,.114,.527,.16,.527,'#7c8280',caps);
-   oval(axis,x,78.5,.449,.338,.339,.338,'#acb1ac')
- }
+ graniteStones(scene,gateBallX.map(x=>({p:main(x,78.5),r:.338})));
  for(const [a,b,z] of gateGlass){
    const n=Math.round((b-a)/3.41),step=(b-a)/n;
    q((a+b)/2,z,.342,b-a,.613,.468,'#b5b7b1',stone);

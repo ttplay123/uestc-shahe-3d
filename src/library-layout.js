@@ -34,12 +34,16 @@ for(const sign of [-1,1]){
  for(const [u,v] of [[14.9,38.42],[25.06,32.26],[30.2,17.7],[9.4,48.95],[25.78,50.16]]){
    const t=[u*sign,v];lamps.push(t);solids.disc(libraryPoint(...t),.128)
  }
- for(const [u,v,h,r] of [[17,37.7,14.7,3.47],[23.3,37.8,15.4,3.81],[30.4,37.68,16.1,3.4],[7.9,51.3,13.65,2.86],[14.6,51.3,15.1,3],[23.7,51.28,14.2,3.1],[30.06,51.29,13.3,3.06]]){
+ // The avenue owns the ginkgos across the road as far as the corner.
+ // Only its continuation into the east planting strip belongs here.
+ const group=[[17,37.7,14.7,3.47],[23.3,37.8,15.4,3.81],[30.4,37.68,16.1,3.4]];
+ if(sign>0)group.push([23.7,52.1,14.2,3.1],[30.06,52.1,13.3,3.06]);
+ for(const [u,v,h,r] of group){
    trees.push([sign*u,v,h,r]);solids.disc(libraryPoint(sign*u,v),.265)
  }
  rectangle(sign*23.84,38,21.7,2.41);
 }
-export const cedar=[18.85,8.2];
+export const cedar=[18.85,8.2],cedarRadius=.932;
 solids.disc(libraryPoint(...cedar),.45);
 for(const [u,v] of [[17.1,10.18],[20.05,9.58],[19,6.98]])solids.disc(libraryPoint(u,v),.17);
 solids.disc(libraryPoint(-28.8,23.84),1.21);

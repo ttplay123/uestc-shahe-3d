@@ -1,7 +1,8 @@
 import * as T from 'three';
+import {libraryFront} from './library-front.js';
 import {basis,places,height,d2} from './places.js';
 import {sitePoint,siteLocal,site} from './worksite.js';
-import {library,libraryPoint,entrance,ramp,sideDoor,rails,cases,localLibrary} from './library-layout.js';
+import {library,libraryPoint,entrance,ramp,sideDoor,rails,localLibrary} from './library-layout.js';
 import {contours,lettering} from './west-gym.js';
 import inscription from './art/library-letters.json' with {type:'json'};
 import {buildPlaza} from './plaza.js';
@@ -107,38 +108,7 @@ export function buildLibrary(scene,kit){
    q(i*1.17,1.71,4.877,.19,.053,.19,'#f5fcff',glowing)
  }
  for(const u of [-post,post])q(u,row,2.86,.53,3.97,.53,silver);
- for(const u of [-12.928,-7.8,-2.64,2.64,7.8,12.928]){
-   q(u,.168,2.94,.52,4,.53,shell);
-   for(let i=0;i<4;i++)q(u,.168,1.54+i*.87,.528,.025,.536,gap);
-   q(u,.168,4.69,.78,.27,.69,'#758287')
- }
- for(const x of [-7.6,0,7.6])q(x,.04,2.93,10.07,4,.24,'#1c252b');
- for(let i=-12;i<=12;i++){
-   const x=i*1.22,door=Math.abs(Math.abs(x)-5.2)<2.17;
-   q(x,.245,2.84,1.2,3.61,.048,'#889498',foyer);
-   q(x,.305,4.11,1.09,.052,.026,'#f0fbfb',lit);
-   for(const y of [1.31,1.91])q(x,.311,y,1.06,.06,.039,'#665c4e');
-   q(x,.386,2.85,1.21,3.72,.026,'#596f78',glass);
-   if(!door)q(x,.344,2.757,1.19,1.46,.029,'#abb2aa',foyer);
-   if(door)for(const dx of [-.47,.47])q(x+dx,.46,2.19,.037,.67,.056,'#c9cdcb');
-   q(x+.61,.403,2.85,.06,3.82,.07,'#abb4b5');
- }
- for(let i=0;i<3;i++)q(0,.41,1.03+i*1.44,30.7,.064,.065,silver);
- for(const s of [-1,1]){
-   const x=s*5.17;
-   label(s<0?'出口  EXIT':'入口  ENTRANCE',f(x,.493),az,3.12,.44,4.19,'#ffffff','#334146','sans','A58');
- }
- q(0,.46,4.24,4.59,.82,.09,'#251e21');
- for(let i=-19;i<20;i++){
-   const h=.16+.31*(.5+.5*Math.cos(i*.44));
-   q(i*.108,.517,4.07+h/2,.078,h,.022,i%3?'#d75956':'#dedcb8',lit)
- }
- for(const [idx,[u,v,w,d]] of cases.entries()){
-   const h=idx===0?2.21:1.63;
-   q(u,v,bottom+h/2,w,h,d,['#473f40','#436a63','#5c6e92','#903729','#8d9999'][idx]);
-   q(u,v+d/2+.014,bottom+.47*h,w*.91,h*.79,.018,idx===0?'#58808f':'#e6ece9',foyer);
-   for(let i=0;i<5;i++)q(u,v+d/2+.03,bottom+(.25+.12*i)*h,w*.68,.042,.016,idx?'#627588':'#ccaa69')
- }
+ const entryTime=libraryFront(scene,kit,q,bottom,lit,foyer);
  // 图书馆 — traced from the front of the three connected-script metal
  // characters. The thin supports remain visible against the glazing.
  const script=contours(inscription,3.12,1.869,0);
@@ -171,7 +141,7 @@ export function buildLibrary(scene,kit){
  return value=>{
    rooms.emissiveIntensity=value*1.77;desk.emissiveIntensity=.026+.95*value;
    shade.opacity=.75-.58*value;lights.emissiveIntensity=.31+value*1.81;
-   shade.reflectivity=.25-.15*value;
+   shade.reflectivity=.25-.15*value;entryTime(value);
  }
 }
 
@@ -198,7 +168,7 @@ function buildRamp(q,{boxes}){
    }
  }
 }
-function buildSide({plane,posts},glass){
+function buildSide({plane,posts,fittings},glass){
  const q=plane(site.origin,site.az),s=sideDoor;
  const top=s.rise+.04;
  q((s.x+s.top)/2,s.z,top/2,s.top-s.x,top,s.width,'#8a8a81');
@@ -215,7 +185,12 @@ function buildSide({plane,posts},glass){
    q(48.34,s.z+(i+.5)*1.01,2.33,.04,2.79,.98,'#648ca8',glass)
  }
  for(const y of [.98,2.96,3.74])q(48.34,s.z,y,.11,.072,4.13,'#bec4c6');
- for(const d of [-1,1])q(48.45,s.z+.14*d,2.08,.053,.74,.035,'#a3b1b5');
+ const az=site.az+Math.PI/2;
+ for(const d of [-1,1]){
+   fittings.pull.push({center:sitePoint(48.385,s.z+.14*d),az,base:2.08});
+   fittings.closer.push({center:sitePoint(48.393,s.z+.82*d),az,base:2.857})
+ }
+ fittings.threshold.push({center:sitePoint(48.396,s.z),az,base:top,width:4.16});
  q(48.27,s.z,4.03,.39,.41,6.7,'#bdc1c2');
  q(52.34,41.79,.56,2.3,1.06,2.31,'#d0ccc1');
  q(52.34,41.79,1.08,2.23,.028,2.22,'#52503b');

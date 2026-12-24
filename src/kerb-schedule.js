@@ -118,8 +118,10 @@ export function kerbRuns(paving){
        // A footpath entering the road lowers the same run of stones
        // to a 9 mm reveal. This keeps its paint continuous. Gateways,
        // zebra crossings and driveways get a completely clear opening.
-       const ramp=cuts.some(u=>Math.abs(t*len-u)<1.24);
-       const h=open?0:ramp?.09:1;
+       // Include the whole segment meeting the 2.5 m path, even when
+       // a long straight is sampled off-centre.
+       const ramp=cuts.some(u=>Math.abs(t*len-u)<1.25+len/steps);
+       const h=open?0:ramp?.06:1;
        pts.push({x,y,h,nx:dv,ny:-du,step:len/steps,alone,valid,corner:!j})
      }
    }

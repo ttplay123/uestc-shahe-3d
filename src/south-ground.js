@@ -1,8 +1,10 @@
+import {treeWells} from './tree-wells.js';
+import {trees as grove} from './trees.js';
 import * as T from 'three';
 import {south,main,angle} from './places.js';
 import {surface} from './xin-ground.js';
 import {southSurfaces} from './south-surface-plan.js';
-import {trees,cycles,mopeds,gateBallX,gateGlass,secondGate,avenue as a,grates,studs,pits,poles} from './south-layout.js';
+import {trees,cycles,mopeds,gateBallX,gateGlass,secondGate,avenue as a,grates,studs,poles} from './south-layout.js';
 
 const {axis}=south;
 const white='#e7e4d5',yellow='#e4bc69',curb='#b4b4ac';
@@ -78,12 +80,7 @@ function markings(kit){
    f(0,0,.048,.715,.014,.347,'#222527');
    for(let j=-6;j<=6;j++)f(j*.052,0,.057,.024,.009,.339,'#55534c')
  }
- for(const [x,v] of pits){
-   for(const s of [-1,1]){
-     q(x+s*.704,v,.047,.071,.08,1.48,curb,stone);
-     q(x,v+s*.704,.047,1.34,.08,.071,curb,stone)
-   }
- }
+
 }
 
 function outside(kit){
@@ -143,5 +140,6 @@ export function southGround(kit){
    const mesh=surface(kit.scene,southSurfaces[key],type,axis,size,ao,.036);
    mesh.material.color.set(tint);mesh.name='south-'+key
  }
+ treeWells(kit.scene,southSurfaces.beds,grove,axis.az,.71,.036);
  markings(kit);outside(kit)
 }

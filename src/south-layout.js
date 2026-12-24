@@ -115,7 +115,7 @@ tree(137.88,16.39,2.18,13.89,'plane',2.38,false,true);
 for(const x of [170.8,177.47,195.65,201.78])tree(x,18.54,2.58,12.3,'evergreen',2.91,false,true);
 for(const z of [37.3,46.09,57.96,66.4])tree(124.74,z,2.24,11.61,'evergreen',2.98,z===46.09);
 for(const x of [142.81,145.58,148.35,152.75])cones.push([x,18.87]);
-for(let i=0;i<8;i++)cycle(174+i*.81,33.93,-1.42+.225*Math.sin(i),i);
+for(let i=0;i<8;i++)cycle(174+i*.81,33.702,-1.42+.225*Math.sin(i),i);
 for(const [x,z] of [[-6,83.77],[-1.4,83.77],[2.8,83.77],[7.4,83.77],[11.7,83.77],[15.7,83.77],[20,83.77],[32.66,83.77]])cones.push([x,z]);
 for(let i=0;i<13;i++)cycle(37.1+i*.764,81.43,-1.18+.12*Math.cos(4*i),i);
 
@@ -190,7 +190,7 @@ export function southZone(p,r=0){
  return x>=-158-r&&x<=138+r&&z>=-3-r&&z<=86+r||
     x>=-142-r&&x<=-118+r&&z>=-62-r&&z<0||
     x>118-r&&x<211+r&&z> -47-r&&z<79+r||
-    x>=-135-r&&x<=135+r&&z>=77-r&&z<111+r
+    x>=-169-r&&x<=169+r&&z>=80.1-r&&z<110.16+r
 }
 export function firstLanding(p,r){
  const [u,v]=first.local(p);

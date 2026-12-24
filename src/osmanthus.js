@@ -1,6 +1,9 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
-import {site,grove} from './worksite.js';
+import {site,grove,groveHalf,groveLip,groveSoil} from './worksite.js';
+import {lawnFinish} from './lawn-surface.js';
+import {streetGeometry} from './street-mesh.js';
+import {barkFinish} from './bark.js';
 
 // Dense, slightly glossy evergreen sprays. Texture is generated once for all crowns.
 function sprayMap(rng){
@@ -29,24 +32,13 @@ export function plantOsmanthus(scene,low){
  const parcel=new T.Group(),rng=prng(121515);
  parcel.position.set(site.origin[0],0,-site.origin[1]);parcel.rotation.y=site.az;
  scene.add(parcel);
- const ctx=document.createElement('canvas').getContext('2d');
- ctx.canvas.width=ctx.canvas.height=512;
- ctx.fillStyle='#303d26';ctx.fillRect(0,0,512,512);
- for(let i=0;i<21000;i++){
-   ctx.fillStyle=['#374429','#535929','#425332','#2f4a32','#5a6c39'][i%5];
-   ctx.save();ctx.translate(512*rng(),512*rng());ctx.rotate(rng()*6.28);
-   ctx.fillRect(0,0,2,7+12*rng());ctx.restore()
- }
- const leavesMap=new T.CanvasTexture(ctx.canvas);
- leavesMap.wrapS=leavesMap.wrapT=T.RepeatWrapping;leavesMap.colorSpace=T.SRGBColorSpace;
+ const turf=lawnFinish(scene,new T.MeshLambertMaterial({color:'#c2cbab'}));
  for(const [x,z,u,v] of grove.beds){
-   const g=new T.PlaneGeometry(u-x,v-z),uv=g.attributes.uv;
-   for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*(u-x)/4,uv.getY(j)*(v-z)/4);
-   const bed=new T.Mesh(g,new T.MeshLambertMaterial({map:leavesMap}));
-   bed.rotation.x=-Math.PI/2;bed.position.set((x+u)/2,.115,(z+v)/2);
+   const bed=new T.Mesh(new T.PlaneGeometry(u-x,v-z),turf);
+   bed.rotation.x=-Math.PI/2;bed.position.set((x+u)/2,groveSoil,(z+v)/2);
    bed.receiveShadow=true;parcel.add(bed)
  }
- const wood=[],leaves=[],curbs=[],o=new T.Object3D(),up=new T.Vector3(0,1,0);
+ const wood=[],roots=[],leaves=[],curbs=[],o=new T.Object3D(),up=new T.Vector3(0,1,0);
  function branch(a,b,r,col){
    const v=b.clone().sub(a);
    o.position.copy(a).addScaledVector(v,.5);o.scale.set(r,v.length()+r*.43,r);
@@ -57,13 +49,16 @@ export function plantOsmanthus(scene,low){
  for(const [x,z,u,v] of grove.beds){
    for(const j of [0,1])for(const axis of [0,1]){
      o.position.set(axis?(j?u:x):(x+u)/2,.086,axis?(v+z)/2:(j?v:z));
-     o.scale.set(axis?.145:u-x,.16,axis?v-z:.145);o.updateMatrix();
+     o.scale.set(axis?groveHalf*2:u-x,2*(groveLip-.086),axis?v-z:groveHalf*2);o.updateMatrix();
      curbs.push([o.matrix.clone(),new T.Color('#989689')])
    }
  }
  for(const [x,z,r,h] of grove.trees){
    const knee=V(x+.05*rng(),1.22,z-.06*rng()),fork=V(x+.075,1.65+rng()*.34,z+.04);
-   branch(V(x,0,z),knee,.244,'#e0dfd1');
+   const collar=new T.Matrix4().makeRotationY(x);
+   collar.scale(V(.214,1,.214));collar.elements[4]=(knee.x-x)/1.22;
+   collar.elements[6]=(knee.z-z)/1.22;collar.setPosition(x,0,z);
+   roots.push([collar,new T.Color('#deddd2')]);
    branch(knee,fork,.175,'#615346');
    const rotation=rng()*6.283;
    for(let i=0;i<10;i++){
@@ -96,7 +91,8 @@ export function plantOsmanthus(scene,low){
  }
  const solid=new T.MeshLambertMaterial();
  batch(new T.BoxGeometry(),solid,curbs);
- batch(new T.CylinderGeometry(.65,1,1,8),solid,wood);
+ batch(streetGeometry('treeFoot'),barkFinish(true),roots);
+ batch(new T.CylinderGeometry(.65,1,1,8),barkFinish(false),wood);
  const sprays=new T.MeshLambertMaterial({map:sprayMap(rng),alphaTest:.48,side:T.DoubleSide});
  sprays.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',

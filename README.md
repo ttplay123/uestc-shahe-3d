@@ -41,6 +41,10 @@
 
 打开[减速带前的骑行视角](https://uestcmap.cn/#place=A44&labels=0&view=r,-50.04841,-47.10052,-1.90554,-0.21,1,0)，按住 W 直行。前后轮依次压过橡胶带，车架会先抬头再回落。沿[三教侧路](https://uestcmap.cn/#place=A26&labels=0&view=w,343.61312,16.26866,1.24126,0.1,0,0)可看到围墙、树带和路缘。二教往里的[校医院入口](https://uestcmap.cn/#place=A47&labels=0&view=w,337.24187,-130.12532,1.2393,0.035,1,0)保留人行闸机和车道，靠近会提示前方暂未开放。
 
+从[车道骑向路肩](https://uestcmap.cn/#place=A22&labels=0&light=0&view=r,337.34486,68.52359,-1.9023,-0.292,1,0)，按住 W 对比加速和点刹过坎的区别。车速较快时，前后轮会先后弹起，车身落回地面后恢复平稳。过街的位置有降坡。切到[草地步行](https://uestcmap.cn/#place=A22&labels=0&light=0&view=w,333.77921,53.442,-0.3315,-0.65,1,0)或[骑车](https://uestcmap.cn/#place=A22&labels=0&light=0&view=r,333.77921,53.442,-0.3315,-0.65,1,0)继续往前，草叶随脚步和轮胎压低，几秒后回弹。走在草上步幅略短，单车滑行也会更快减速。
+
+在[雕塑正面](https://uestcmap.cn/#place=A22&labels=0&light=0&view=w,192.48006,32.87475,1.22816,0.094,0,0)能看到三层弧形台阶和「爱国力行　奋斗逐梦」。右边是[信软大厦](https://uestcmap.cn/#place=A22&labels=0&light=0&view=w,215.03105,54.31135,-0.15886,0.167,0,0)，沿楼侧走可看到[折返外梯](https://uestcmap.cn/#place=A22&labels=0&light=0&view=w,181.99951,67.93244,0.34324,0.21,0,0)。外梯只复原了外观。
+
 全景模式下，镜头拉远时会逐渐限制俯瞰角度，减少校外远景露出。拉近后仍能仰看建筑。步行和骑行可独立调整视角。
 
 在操场或宽路上持续向前跑，约 0.6 秒后开始加速，约 1.5 秒达到最高 6 米/秒。转弯、接近闸机或进入窄道会自动降速。普通跑步约 4.48 米/秒，步行 1.65 米/秒。
@@ -202,7 +206,7 @@
 
 [阳光餐厅](https://uestcmap.cn/#place=A15)正面左侧是[瑞幸咖啡](https://uestcmap.cn/#place=L03)。瑞幸右侧的粉色墙面上有斜线装饰和金色的「学生活动中心」。[玻璃门](https://uestcmap.cn/#place=L05&view=w,14.04266,134.2155,-0.3315,0.073,0,0)与瑞幸的店门齐平，进门后才到[室内楼梯](https://uestcmap.cn/#place=L05&view=w,12.00527,140.13467,-0.3315,0.182,0,0)。楼梯通向二楼[学生活动中心](https://uestcmap.cn/#place=L05)，可以[从正门沿楼梯上楼](https://uestcmap.cn/#from=A15&to=L05)。[好邻居校园超市](https://uestcmap.cn/#place=L04)面朝[蓝色篮球场](https://uestcmap.cn/#place=S02)，风华餐厅东侧另有[校园超市](https://uestcmap.cn/#place=A17)。
 
-[风华餐厅](https://uestcmap.cn/#place=A12)旁的[新疆菜小餐厅](https://uestcmap.cn/#place=A14)店门右侧有烧烤架。沿[风华的黄色室外楼梯](https://uestcmap.cn/#from=A12&to=L13)可走到二楼[万友餐厅](https://uestcmap.cn/#place=L13)门前，餐厅通常不对外开放。餐厅后方靠近东门的是[文印中心](https://uestcmap.cn/#place=L10)，可搜索“打印”或“补办学生卡”。[西北美食屋](https://uestcmap.cn/#place=L09)在阳光餐厅的东侧单层凸出部分，搜索“西北美食坊”也能找到。
+[风华餐厅](https://uestcmap.cn/#place=A12)旁的[新疆菜小餐厅](https://uestcmap.cn/#place=A14)[店门左侧有烧烤架](https://uestcmap.cn/#place=A14&labels=0&light=0&view=w,139.52359,172.83981,1.2685,0.078,0,0)。沿[风华的黄色室外楼梯](https://uestcmap.cn/#from=A12&to=L13)可走到二楼[万友餐厅](https://uestcmap.cn/#place=L13)门前，餐厅通常不对外开放。餐厅后方靠近东门的是[文印中心](https://uestcmap.cn/#place=L10)，可搜索“打印”或“补办学生卡”。[西北美食屋](https://uestcmap.cn/#place=L09)在阳光餐厅的东侧单层凸出部分，搜索“西北美食坊”也能找到。
 
 
 [校园超市三分店](https://uestcmap.cn/#place=L02)位于欣5底层。[欣苑顺丰驿站](https://uestcmap.cn/#place=L06)在欣6对面，可查看[从地下通道欣苑口到顺丰的路线](https://uestcmap.cn/#from=T01&to=L06)。从主区学生宿舍 14 栋沿花园边走，经过顺丰，就到蓝色铁皮房里的[菜鸟驿站](https://uestcmap.cn/#place=L01)。
@@ -242,7 +246,7 @@
 ## 复原依据
 
 - 按 [OpenStreetMap 校园范围](https://www.openstreetmap.org/relation/19816230) 的两个地块、周边道路和建筑轮廓制作。84 条现状主体记录含独立顶棚及重叠轮廓，实际建筑数量与记录数有差别。主楼、南校门、图书馆及一教、二教的入口和局部构件结合现场素材与公开资料制作。
-- 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，万友外梯在风华一楼正门左侧，新疆菜小屋门前右侧是烧烤架。
+- 欣苑 1 至 6 栋依次为 B10、B07、B06、B02、B05、B18。校内使用者补充 A12 为风华餐厅、A15 为阳光餐厅。新疆菜小餐厅保留原分享编号 A14，万友外梯在风华一楼正门左侧，新疆菜小屋门前左侧是烧烤架。
 - [楼栋核查表](data/buildings.csv) 中的高度是按层数与外观估算的模型值。树木、楼门、台阶、灯光及交通设施位置均为示意。校园全景可能反映较早年份。
 - 南侧四片场地各有独立的公开地图轮廓，五人制场线按校内使用者描述绘制。北侧板式网球场按两片示意。第一教学楼与菜鸟驿站的名称参考学校地图。沙河主区和欣苑用金黄的银杏表现初冬，未逐株核实树种。
 - 校准后的路网含 671 个节点、728 条边。默认允许部分推定广场通路、西门校名墙外侧步道、施工便道、阳光餐厅室内楼梯和风华餐厅室外楼梯。阳光餐厅附近地点间可经一楼通道，进出欣苑时可选穿过桂苑餐厅。只走地图已记录道路时，起终点可能移动到附近的已记录节点，施工封路仍生效。路线用时按步速 1.27 米每秒估计，台阶另计。路线用于虚拟参观，现场通行、施工、开放时间和无障碍条件以实地为准。
@@ -254,7 +258,9 @@
 
 仓库包含单车模型，日常构建无需 Blender。调整车架或部件时，可用 Blender 5.2 执行 `blender -b --factory-startup --python-exit-code 1 --python scripts/bicycle.py -- ../shahe-bike.blend`，同时写出可编辑的工程和网页用的 `src/art/bicycle.glb`。踏板、车轮和握把的轴心需与骑姿目标一致。正式模型在首帧后加载，下载期间可以用轻量模型骑行。
 
-闸机、雨棚、烧烤架、连排桌椅、排水篦子、橡胶减速带与近景草丛可用 `blender -b --factory-startup --python-exit-code 1 --python scripts/streetscape.py -- ../ShaheStreets.blend` 重新生成。网页使用脚本同时导出的 `src/art/streetscape.json`。调整路口或路面时，运行 `node --test test/streetscape.test.js` 检查铺装范围、实物高差、轮胎接触与视角稳定性。
+街景部件由 `scripts/streetscape.py`、`scripts/frontage.py`、`scripts/stonework.py` 生成，包括门窗及管件、雕塑和立体字、树池、草丛、减速带与街边设施。用 `blender -b --factory-startup --python-exit-code 1 --python scripts/streetscape.py -- ../ShaheCampusExteriors.blend` 同时生成可编辑工程和网页所用的 `src/art/streetscape.json`。更改门位或门前街景后，可在能加载 Playwright 且安装了 Chrome 的环境下执行 `node scripts/entry-views.mjs`，从三维场景重新烘焙门玻璃反射图集。日常构建直接使用已提交的图集。
+
+改动地形、街景或立面后，运行 `node --test test/streetscape.test.js test/turf-trail.test.js test/exteriors.test.js` 检查铺装范围、路草交界、落脚点、轮胎接触、视角稳定性、玻璃和门窗构件。
 
 天桥和隧道投影重合处，分享链接保留人物所在层。调整主区梯口、桥下人行道或西门石碑后，运行 `node --test test/bridge-pass.test.js test/crossings.test.js test/west-gate.test.js` 检查通行、净空、镜头、铺装和刻字。
 
@@ -325,6 +331,11 @@ npm run build
 | `src/video-rooms.js`、`src/feng-hall.js`、`src/parcel-room.js`、`src/north-locator.js` | 风华和菜鸟的室内布局、陈设与地图 |
 | `src/swim-lane.js`、`src/lane-plan.js`、`src/lane-scene.js` | 泳池旁白门的状态、小院和铁门的通行范围 |
 | `src/east-plan.js`、`src/east-scene.js` | 东门人车通道、岗亭、升降柱和文印中心 |
+| `src/edge-profile.js`、`src/garden-edges.js`、`src/ground-contact.js` | 道路与绿地剖面、脚下高度、车轮接触 |
+| `src/turf-trail.js`、`src/lawn-blades.js`、`src/lawn-surface.js` | 草叶、地表纤维、足迹与轮迹恢复 |
+| `src/memorial-plan.js`、`src/memorial-plaza.js`、`src/tree-wells.js` | 雕塑朝向、石墙、弧形台阶与树池 |
+| `src/software-elevation.js`、`src/teaching-facades.js`、`src/library-front.js` | 信软大厦、一教、三教与图书馆的立面 |
+| `src/frontage-details.js`、`src/entry-glass.js` | 近景门窗附件和各入口的玻璃倒影 |
 | `src/paving-mesh.js`、`src/campus-paving.js` | 构建时统一铺地交界处的顶点并校验三角形 |
 | `src/routes.js`、`src/passage.js` | 路径规划、碰撞检测与地下通道 |
 | `src/construction.js`、`src/worksite.js` | 基坑、塔吊、停车场、施工围挡与便道通行边界 |

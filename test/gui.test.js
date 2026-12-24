@@ -12,7 +12,7 @@ import {approachingDoor} from '../src/closed-doors.js';
 import {roadLines} from '../src/xin-layout.js';
 import {portal,tunnel,tunnelLocal,tunnelWorld} from '../src/passage.js';
 
-test('The Xinjiang shop faces the plaza from the detached white house. The cart is to the right on the same frontage',()=>{
+test('The Xinjiang shop faces the plaza from the detached white house. The cart is to the left on the same frontage',()=>{
  const shop=data.edits.services.find(s=>s.id==='A14'),grill=data.edits.grill;
  const left=data.buildings.find(b=>b.id==='A14');
  assert.equal(contains(shop.center,left.rings[0][0])||left.rings[0][0].some((p,i,r)=>i&&Math.abs(d2(p,shop.center)+d2(r[i-1],shop.center)-d2(p,r[i-1]))<1e-5),true);
@@ -22,7 +22,7 @@ test('The Xinjiang shop faces the plaza from the detached white house. The cart 
  assert.ok(Math.abs(grill.az-shop.az)<1e-6);
  const dx=grill.center[0]-shop.center[0],dy=grill.center[1]-shop.center[1];
  const along=dx*Math.cos(shop.az)+dy*Math.sin(shop.az),out=dx*Math.sin(shop.az)-dy*Math.cos(shop.az);
- assert.ok(along-grill.width/2>1.55&&along+grill.width/2<4.26);
+ assert.ok(-along-grill.width/2>1.55&&-along+grill.width/2<4.26);
  assert.ok(out>grill.depth/2&&out<1.13);
  assert.ok(d2(places.A14.entry,shop.center)<3.5);
  assert.ok(!canWalk(grill.center)&&!canWalk(grill.center,true));

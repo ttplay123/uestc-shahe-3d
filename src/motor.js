@@ -60,7 +60,7 @@ export function makeMotor(advance,roomToRun){
    const prevSpeed=speed
    speed=heading===null?0:accelerate(speed,target,dt)
    const avg=.5*(prevSpeed+speed)
-   const point=heading!==null&&avg>0&&dt>0?advance(p,heading,1,0,dt*avg/WALK,false):p
+   const point=heading!==null&&avg>0&&dt>0?advance(p,heading,1,0,dt*avg/WALK,false,avg):p
    const dx=point[0]-p[0],dy=point[1]-p[1]
    const real=Math.hypot(dx,dy)/Math.max(1e-6,dt)
    if(real<.001&&dt>.001&&avg>.04)speed=0

@@ -144,10 +144,22 @@ export function pavementMaterial(type){
  if(!materials.has(type))materials.set(type,pavingMap(type));
  return materials.get(type)
 }
-export function pavement(group,type,x0,z0,x1,z1,level=.042){
+export function pavement(group,type,x0,z0,x1,z1,level=.042,holes=[]){
  const mat=pavementMaterial(type);
- const w=x1-x0,h=z1-z0,g=new T.PlaneGeometry(w,h),uv=g.attributes.uv,size=facings[type][0];
- for(let j=0;j<4;j++)uv.setXY(j,uv.getX(j)*w/size,uv.getY(j)*h/size);
+ const w=x1-x0,h=z1-z0,size=facings[type][0];
+ let g;
+ if(holes.length){
+   const corners=([l,t,r,b])=>[[l,t],[r,t],[r,b],[l,b]].map(([x,z])=>new T.Vector2(x-x0,h+z0-z));
+   const outer=corners([x0,z0,x1,z1]),cuts=holes.map(corners),points=[outer,...cuts].flat();
+   g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(points.flatMap(p=>[p.x-w/2,p.y-h/2,0]),3));
+   g.setAttribute('uv',new T.Float32BufferAttribute(points.flatMap(p=>[p.x/size,p.y/size]),2));
+   g.setIndex(T.ShapeUtils.triangulateShape(outer,cuts).flat());g.computeVertexNormals()
+ }else{
+   g=new T.PlaneGeometry(w,h);
+   const uv=g.attributes.uv;
+   for(let j=0;j<4;j++)uv.setXY(j,uv.getX(j)*w/size,uv.getY(j)*h/size)
+ }
  const m=new T.Mesh(g,mat);
  m.rotation.x=-Math.PI/2;m.position.set(x0+w/2,level,z0+h/2);m.receiveShadow=true;
  group.add(m)

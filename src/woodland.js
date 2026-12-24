@@ -1,3 +1,5 @@
+import {barkFinish} from './bark.js';
+import {streetGeometry} from './street-mesh.js';
 import * as T from 'three';
 import {foliage} from './xin-leaves.js';
 import {trunkRadius} from './trees.js';
@@ -146,9 +148,9 @@ export function trimCourtyard(geometry,matrix,side='dorm'){
  g.computeVertexNormals();g.computeBoundingSphere();return g
 }
 export function woodland(scene,trees,autumn,low,leaf,msaa=false){
- const rng=prng(autumn?457:981),o=new T.Object3D(),wood=new T.MeshLambertMaterial();
- const total=trees.length,stem=new T.InstancedMesh(new T.CylinderGeometry(.41,1,1,7),wood,total);
- const wash=new T.InstancedMesh(new T.CylinderGeometry(.93,1,1,7),wood,total);
+ const rng=prng(autumn?457:981),o=new T.Object3D();
+ const total=trees.length,stem=new T.InstancedMesh(new T.CylinderGeometry(.411,.907,1,low?7:10,1,true),barkFinish(false),total);
+ const wash=new T.InstancedMesh(streetGeometry('treeFoot'),barkFinish(true),total);
  const closeRange=low?27:40,midRange=low?78:121;
  const eye=new T.Vector3(),fade=new T.Vector4(closeRange*.57,closeRange-2.1,midRange*.67,midRange-2.1);
  const bark=new T.MeshLambertMaterial({vertexColors:true}),spray=leaves(autumn,msaa);
@@ -174,9 +176,10 @@ export function woodland(scene,trees,autumn,low,leaf,msaa=false){
  });
  const records=trees.map((tree,i)=>{
    const [x,y,r,h]=tree,rot=rng()*6.28,radius=trunkRadius(tree);
-   o.position.set(x,h*.383,-y);o.rotation.set(0,rot,0);o.scale.set(radius,h*.77,radius);
+   const length=Math.max(.42,h*.768-1.16);
+   o.position.set(x,1.16+length*.5,-y);o.rotation.set(0,rot,0);o.scale.set(radius,length,radius);
    o.updateMatrix();stem.setMatrixAt(i,o.matrix);stem.setColorAt(i,new T.Color('#574334').multiplyScalar(.79+rng()*.42));
-   o.position.y=.605;o.scale.set(radius*1.033,1.21,radius*1.033);o.updateMatrix();wash.setMatrixAt(i,o.matrix);
+   o.position.y=0;o.scale.set(radius,1,radius);o.updateMatrix();wash.setMatrixAt(i,o.matrix);
    wash.setColorAt(i,new T.Color(autumn||tree[4]?'#e0ded1':'#61513a'));
    const clearStem=tree[5]??0;
    o.position.y=clearStem;o.scale.set(r,h-clearStem,r*(.82+.31*rng()));o.updateMatrix();

@@ -1,3 +1,4 @@
+import {graniteStones} from './street-mesh.js';
 import {offset} from './north-grid.js';
 import {districts} from './video-districts.js';
 import {plaques} from './video-kit.js';
@@ -32,8 +33,9 @@ export function portal(k,d,art){
    }
  }
  q(0,.115,mid,g+.182,high+.154,.193,'#263335');
- k.reveal(f,0,.203,g,sill,high,k.glass,panel?'#54737e':'#364b51',count,trim);
+ k.reveal(f,0,.203,g,sill,high,k.portalsGlass,panel?'#54737e':'#364b51',count,trim);
  const cross=sill+(wide?2.474:2.37);
+ k.fittings.threshold.push({...offset(f,0,.283),width:g+.027,base:h+.002});
  q(0,.284,cross,g+.09,.086,.083,trim);
  for(let i=0;i<count;i++){
    const dx=g/count,x=-g/2+dx*(i+.5),door=i>=count/2-pairs&&i<count/2+pairs;
@@ -41,8 +43,14 @@ export function portal(k,d,art){
      q(x,.304,sill+.073,dx-.084,.122,.046,alloy);
      const sign=(i-count/2+pairs)%2?1:-1;
      const a=x-sign*(dx*.5-.148);
-     for(const y of [sill+.733,sill+1.566])q(a,.352,y,.031,.038,.125,alloy);
-     q(a,.397,sill+1.149,.034,.881,.034,alloy)
+     k.fittings.pull.push({...offset(f,a,.277),base:sill+1.146});
+     k.fittings.closer.push({...offset(f,x+sign*(dx*.5-.243),.284),base:cross-.096});
+     // Anodised stiles with a recessed rubber lip. The opening and
+     // its glass remain in the same plane as the collision enclosure.
+     q(a+sign*.067,.274,(cross+sill)*.5,.052,cross-sill,.068,trim);
+     q(a+sign*.091,.311,(cross+sill)*.5,.009,cross-sill,.01,'#293239',k.fine);
+     for(const y of [sill+.214,cross-.286])
+       q(x+sign*(dx*.5-.083),.308,y,.119,.104,.054,'#9ea7a6',k.bars)
    }else q(x,.273,sill+.756,dx-.014,.061,.123,trim);
    if(style!=='gold')q(x,.293,sill+1.189,dx-.073,.095,.026,panel?'#35819b':'#a4b7be')
  }
@@ -146,15 +154,14 @@ function paint(k,d){
  }
 }
 export function districtsScene(k){
- const art=plaques(k);
+ const art=plaques(k),stones=[];
  for(const d of districts){
    for(const t of d.steps)flight(k,t);
    for(const entry of d.doors)if(!entry.custom)portal(k,entry,art);
    for(const {f,length,back,base} of d.seats)k.bench(f,0,0,base,length,back);
    for(const {f,r,kind} of d.posts){
      if(kind==='hydrant'){firePlug(k,f,r);continue}
-     k.draw(f)(0,0,.089,r*1.78,.16,r*1.78,'#8f908a',k.caps);
-     k.oval(f,0,0,r+.113,r,r,r,'#aaa9a4')
+     stones.push({p:f.center,r})
    }
    for(const {f,w,h,flowers} of d.green){
      const rows=Math.max(1,Math.ceil(w/1.57)),m=Math.ceil(f.len/1.113);
@@ -170,5 +177,6 @@ export function districtsScene(k){
    for(const e of d.edges)perimeter(k,e);
    paint(k,d)
  }
+ graniteStones(k.scene,stones);
  art.flush()
 }

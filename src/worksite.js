@@ -14,6 +14,17 @@ export const barrierHeight=2.46;
 export const lanePost=[14.32,34.38];
 export const junction=site.junction.map(i=>nodes[i]);
 export const grove=site.osmanthus;
+// At the open end of the construction passage the planting stops at
+// the seam of the library plaza. Leave the scooter row on the flags.
+grove.beds[2]=[72.12,35.1,90.25,42.99];
+grove.trees[7]=[88.79,40.37,2.56,6.21];
+// The three osmanthus beds have their own cast edging beside the
+// library. Keep the planting mask, the wheels and the mesh in step.
+export const groveSoil=.115,groveLip=.166,groveHalf=.0725;
+export const plantingCuts=grove.beds.map(([x,z,u,v])=>{
+ const rim=d=>siteRect([x-d,z-d,u+d,v+d]);
+ return {cap:[rim(groveHalf),rim(-groveHalf)],soil:rim(-groveHalf)}
+});
 export const osmanthus=grove.trees.map(([x,z,r,h])=>({p:sitePoint(x,z),r,h}));
 const inBox=([x,y],[a,b,u,v],r)=>x>a-r&&x<u+r&&y>b-r&&y<v+r;
 const fenceDepth=.14;

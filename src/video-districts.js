@@ -18,7 +18,7 @@ export function districtLevel(p,foot=false){
    const y=d.level(p,foot);
    if(y)return y
  }
- return terraceLevel(p,foot)||regraded(p)
+ return terraceLevel(p,foot)||regraded(p,foot)
 }
 // Bound the full camera sweep under the lighter secondary roofs too.
 // Index the plan rectangles once, since the chase boom samples each
