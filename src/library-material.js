@@ -133,8 +133,8 @@ const fs=`
    }else if(h<6.5){
      float row=floor(q.y/.195);
      vec2 a=vec2(q.x+sin(row*137.)*.638,q.y);
-     scale+=.13*sin(row*23.)+.32*(texture2D(grain,a*vec2(.34,3.07)).g-.5)+.083*grainy;
-     scale-=.212*grid(a/vec2(1.698,.195),.008);reflectance=.047;
+     scale+=.068*sin(row*23.)+.285*(texture2D(grain,a*vec2(.34,3.07)).g-.5)+.144*grainy;
+     scale-=.136*grid(a/vec2(1.698,.195),.008);reflectance=.047;
    }else if(h<7.5){
      scale+=.047*soft+.038*grainy-.593*grid((q+vec2(.173,.234))/vec2(1.128,1.034),.006);
      shine=.113;outdoor=.67;

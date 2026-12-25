@@ -1,13 +1,13 @@
 // One plan for the model, indoor locator and collision. Coordinates are
 // in metres in the entrance frame. A gap in these spans is a real aperture.
-import {L,sides,interior,shelfDoors,wet} from './library-furniture.js';
+import {L,sides,interior,shelfDoors,wet,room,recessX,cornerRoom} from './library-furniture.js';
 
 export const returnShelf=[3.33,11.84,2.19,.45];
-export const boothEdge=29.34;
+export const boothEdge=room.glass;
 export const fireScreen=[28.44,41.35,1.39,.123];
 export const wcDoor= [27.552,28.96];
 export const innerGlass=7.38;
-export const secondBand=[5.17,7.33];
+export const secondBand=[room.aisle-room.sideDoor/2,room.aisle+room.sideDoor/2];
 export const gateReaders=[L.entry-L.channel,L.entry,L.entry+L.channel];
 // Local endpoints also determine the side where each glass leaf is held.
 // Looking down the long passage, the V10 stack doors push outward towards the court.
@@ -100,15 +100,22 @@ function make(n){
    if(n===1){
      edge('fixed',7.445,L.corner,L.threshold,.12);
      for(const x of [2.64,7.8,12.928,15.64])line('post',x,-.399,.931,.535);
-     line('wall',L.corner,L.threshold,3.844,.214);
-     edge(s>0?'historyShort':'history',L.corner,s>0?27.687:L.side,3.844,.211);
+     // Recessed return at the joint between the straight storefront and
+     // the slanted glazing. Beyond it the reading lounge continues.
+     line('post',L.corner,L.threshold,room.cornerD,.137);
+     add('angle',s*L.corner,room.cornerD,s*recessX,room.alcove,.227);
+     edge('loungeGlass',recessX,room.end,room.alcove,.16);
+     line('loungeEnd',room.end,room.alcove,room.wall,.196);
+     edge(s>0?'historyShort':'history',room.divider,s>0?27.687:L.side,room.wall,.211);
      if(s>0){
        edge('discussion',27.687,29.043,3.844,.148);
        edge('historyShort',29.043,L.side,3.844,.2);
        for(const d of interior[1].booths){
          edge('booth',boothEdge,L.side,d-1.24,.058);
          line('booth',boothEdge,d-1.24,d-.52,.056);
-         line('booth',boothEdge,d+.53,d+1.24,.056)
+         line('booth',boothEdge,d+.53,d+1.24,.056);
+         // The open glass panel lies against the wall side of the entrance.
+         edge('boothLeaf',boothEdge+.026,boothEdge+.89,d-.489,.035)
        }
        edge('booth',boothEdge,L.side,11.532,.058)
      }
@@ -118,8 +125,9 @@ function make(n){
      line('hall',innerGlass,.232,secondBand[0],.135);
      line('hall',innerGlass,secondBand[1],L.walk,.135);
      if(s<0){
-       line('cubicle',10.615,8.045,L.walk,.093);
-       edge('cubicle',9.35,10.615,8.045,.093)
+       const {inner,outer,front,back}=cornerRoom;
+       line('cornerGlass',outer,front,back,.076);
+       edge('cornerReturn',inner,outer,back,.076)
      }
    }
  }

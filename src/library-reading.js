@@ -1,27 +1,29 @@
-import {L,sides,interior} from './library-furniture.js';
+import {L,sides,interior,room} from './library-furniture.js';
 import {walls} from './library-walls.js';
 import {H,PI,chrome,bronze,milk,split,lamp,fan,random,floorShade} from './library-kit.js';
 import {bookWalls} from './library-books.js';
 
-const black='#3d4246',walnut='#7d5840';
+const black='#3d4246';
 function history(k,wall){
- const {x,d,X,D,kind}=wall,{box,label}=k;
+ const {x,d,X,kind}=wall,{box,label}=k;
  const w=Math.abs(X-x),m=(x+X)/2;
  const left=m<0;
  if(kind==='discussion'){
-   box(m,d,2.984,w,.166,1.481,'#926943','wood');
-   for(const s of sides)box(m+s*(w*.5-.047),d,1.181,.09,.213,2.36,'#553b2a','wood');
-   box(m,d,1.147,w-.154,.149,2.287,'#674733','wood');
-   box(m,d+.092,1.536,w*.443,.057,.66,'#59808d','pane');
-   box(m-.397,d+.129,1.011,.073,.089,.281,chrome,'metal');
-   box(m-.331,d+.178,1.036,.194,.048,.037,chrome,'metal');
-   label(m,d+.092,2.483,1.088,.241,PI,'讨论室','#443631','#f4f1df','DISCUSSION ROOM');
+   // The small door immediately beside the last exhibition bay is closed.
+   box(m,d,2.961,w,.173,1.464,'#956e50','wood');
+   box(m,d,1.138,w-.084,.077,2.267,'#3d5056','pane');
+   for(const y of [.097,2.235])box(m,d,y,w,.137,.142,'#372d29','metal');
+   for(const s of sides)box(m+s*(w*.5-.047),d,1.141,.091,.135,2.278,'#382f27','metal');
+   box(m,d+.052,1.228,w-.155,.028,.318,'#a4aca7','frost');
+   k.beam(m-.47,d+.132,.869,m-.47,d+.132,1.329,.019,chrome);
+   for(const y of [.892,1.307])k.beam(m-.47,d+.056,y,m-.47,d+.136,y,.016,chrome);
+   label(m,d+.093,2.481,1.061,.233,PI,'讨论室','#443631','#f4f1df','DISCUSSION ROOM');
    return
  }
  box(m,d,1.834,w,.206,3.668,'#926949','wood');
  box(m,d+.112,.061,w,.057,.122,black,'stone');
  if(w<4)return;
- const n=left?4:3;
+ const n=Math.round(w/4.332);
  split(Math.min(x,X),Math.max(x,X),n,(u,b,i)=>{
    box(u,d+.108,1.909,b-.35,.075,2.341,'#b48b69','wood');
    box(u,d+.148,1.913,b-.467,.025,2.219,'#e9e7dc','paper');
@@ -32,21 +34,54 @@ function history(k,wall){
  })
 }
 function booths(k){
- const {box,label}=k;
+ const {box,label}=k,posts=new Set();
  for(const {x,d,X,D,kind} of walls[1]){
+   if(kind==='boothLeaf'){
+     const {q,w,rod}=k.face(x,d,X,D);
+     q(w/2,0,1.224,w,.017,2.347,'#91a3a9','glass');
+     q(w-.014,0,1.211,.028,.035,2.368,black,'metal');
+     for(const s of sides){
+       rod(w-.103,.041*s,.953,w-.103,.041*s,1.352,.013,black);
+       for(const h of [.972,1.333])rod(w-.103,0,h,w-.103,.041*s,h,.009,black)
+     }
+     continue
+   }
    if(kind!=='booth')continue;
    const f=k.face(x,d,X,D),{q,w}=f;
    q(w/2,0,1.247,w,.021,2.452,'#94a8b1','glass');
    for(const h of [.036,2.463])q(w/2,0,h,w+.04,.062,.056,black,'metal');
-   for(const u of [0,w])q(u,0,1.247,.046,.057,2.457,'#323c3e','metal')
+   for(const u of [0,w]){
+     const key=f.pt(u).map(t=>Math.round(t*1000)).join();
+     if(posts.has(key))continue;
+     posts.add(key);
+     q(u,0,1.247,.046,.057,2.457,'#323c3e','metal')
+   }
+   if(w>2){
+     q(w*.49,0,1.253,w*.897,.045,2.282,'#e2e2de','mat');
+     q(w*.49,0,.052,w*.896,.063,.098,black,'metal')
+   }
  }
  for(const [j,d] of interior[1].booths.entries()){
    box(29.362,d,2.467,1.133,.068,.056,black,'metal',H);
    label(29.307,d+.763,1.532,.292,.133,-H,String(j+1).padStart(2,'0'),'#d3d5d0','#363e40');
-   box(29.427,d-.497,1.224,.187,.017,2.347,'#91a3a9','glass');
-   k.beam(29.491,d-.459,.953,29.491,d-.459,1.352,.016,black);
+   box(29.321,d-.864,1.551,.014,.224,.309,'#efebde','paper');
    lamp(k,30.49,d,3.53,.956,.203)
  }
+}
+function cornerPanel(k,r){
+ // P41–42. The short return is against the entrance wall. A white-framed
+ // frosted panel occupies just the corner, well clear of the open door.
+ const {q,w,rod}=k.face(r.x,r.d,r.X,r.D);
+ const count=r.kind==='cornerGlass'?3:2;
+ split(0,w,count,(u,b,i)=>{
+   q(u,0,.541,b-.046,.047,1.012,'#e3e2d9');
+   q(u,0,1.51,b-.049,.037,.892,'#98aab4','frost');
+   q(u-b/2,0,1.009,.053,.075,2.015,milk,'metal');
+   if(i===count-1&&count===2)q(w,0,1.009,.053,.075,2.015,milk,'metal');
+   if(count===3&&i===1)q(u,-.03,1.586,.224,.012,.283,'#eae7dc','paper');
+   if(count===3&&i===2)rod(u-b*.394,-.071,.921,u-b*.394,-.071,1.188,.014,chrome)
+ });
+ for(const z of [.044,1.043,1.984])q(w/2,0,z,w,.081,.062,milk,'metal')
 }
 function ledge(k,x,d,w,b){
  k.box(x,d,1.788,w,b,3.576,'#eeefec');
@@ -84,14 +119,19 @@ export function reading(k){
    // with the reading floor so a distant exterior never decodes the atlas.
    if(s===1)label(31.839,7.103,2.777,1.618,.338,-H,'闭架阅览服务处','#292b2c','#e8e5db','Closed Stack');
    for(const [x,d,w,b] of interior[2].pillars)if(Math.sign(x)===s)ledge(k,x,d,w,b);
-   if(s===-1)for(const r of walls[2].filter(r=>r.kind==='cubicle')){
-     const {q,w}=k.face(r.x,r.d,r.X,r.D);
-     q(w/2,0,.546,w,.057,1.052,'#deddd6');
-     q(w/2,0,1.545,w,.039,.924,'#b5cacf','frost');
-     for(const z of [.058,1.086,2.026])q(w/2,0,z,w+.02,.086,.072,'#ebece4','metal');
-     split(0,w,Math.round(w/1.217),(u,b,i)=>{
-       q(u-b/2,0,1.023,.057,.087,2.046,milk,'metal')
-     })
+   if(s<0)for(const r of walls[2]){
+     if(r.kind==='cornerGlass'||r.kind==='cornerReturn')cornerPanel(k,r)
+   }
+   const bin=interior[2].tables.find(q=>q.kind==='bin'&&Math.sign(q.x)===s);
+   box(bin.x,bin.d,.284,bin.w-.04,bin.b-.04,.558,'#265792','mat');
+   box(bin.x,bin.d,.544,bin.w,bin.b,.102,'#292d32','mat');
+   box(bin.x,bin.d,.593,bin.w-.047,bin.b-.049,.014,'#111618');
+   // V08 f555: the suspended sign is over the turn before the end shelf.
+   if(s<0){
+     const x=-21.847,d=room.aisle+.627;
+     box(x,d,2.887,.059,1.588,.396,milk,'metal');
+     for(const z of [-.612,.612])k.beam(x,d+z,3.061,x,d+z,L.lid,.009,black);
+     label(x+.035,d,2.887,1.574,.394,H,'二楼A区','#253058','#eee7d5','Area A, 2F','zone')
    }
    for(let i=0;i<8;i++)for(let j=-3;j<=3;j++){
      const x=9.177+i*3.02,d=1.659+j*2.726;
@@ -102,57 +142,66 @@ export function reading(k){
    for(const a of [12.83,21.345,29.195])fan(k,a*s,6.349,3.637)
  }
 }
+const chairModels={grey:'cantilever',wood:'timber',slat:'slat',bow:'bow',stool:'stool'};
 function seating(k,item,rng){
- const {x,d,az,len,kind,w,b,id}=item;
+ const {x,d,az,len,kind,w,b,id,seats}=item;
  const {n,part,shade,box}=k;
  const round=kind==='round';
- if(round)part('round',x,d);
- else part(kind,x,d,0,az,len*.5,kind==='ledge'?1:az?w:b,1);
+ if(kind==='reader')part(kind,x,d,0,az,len*.5,b,1);
+ else if(kind==='ledge')part(kind,x,d,0,az,len*.5,1,1.31);
+ else part(kind==='study'?kind+seats:kind,x,d,0,az);
  floorShade(k,x,d,w,b);
  const t=(a,v)=>[x+a*Math.cos(az)-v*Math.sin(az),d+a*Math.sin(az)+v*Math.cos(az)];
- const y=round?.756:.748;
+ const y=round?.755:kind==='ledge'?.978:.747;
  if(kind==='ledge'){
-   part('volumes',x+len*.373,d,y,.26,.793);
-   part('cup',x-len*.272,d-.079,y);
+   part('volumes',x+len*.358,d,y,.26,.793);
+   part('cup',x-len*.269,d-.079,y);
    if(len>2)part('laptop',x+.116,d,y,PI+.045);
    return
  }
- // Keep a clear strip for the central power sockets. The main computer
- // and its lead share a seat, books occupy the two corners opposite.
- const side=item.mode?(az?-item.mode:item.mode):id%2?-1:1;
  const laptop=(u,v,s,turn=.045)=>{
    part('laptop',...t(u,v),y,az+(s>0?PI:0)+turn,.974);
-   shade(...t(u,v-.024*s),.443,.343,y+.004,.238,az)
+   shade(...t(u,v-.024*s),.443,.343,y+.003,.238,az)
  };
- const pc=(id*5+n*2)%8<=4;
  if(round){
-   if(pc)laptop(0,.078*side,side);
+   if((id*5+n*2)%8<=4)laptop(0,.078*(item.mode||1),item.mode||1);
    if(id%3===0)part('thermos',...t(-.317,.139),y,0,.937);
    return
  }
- const cable=pc&&id%3===0,second=pc&&id%5===0&&!item.mode;
- if(pc){
-   const u=len*.138*(rng()-.5);
-   laptop(u,.267*side,side,.104*(rng()-.5));
-   if(cable)part('adaptor',...t(u-.574,side*.267+.029),y,az,.889);
-   if(id%2===1)part('cup',...t(len*.358,side*.297),y+.002);
-   if(second)laptop(.289*len,-side*.273,-side,-.054)
- }
- if((id*13+n)%7<5){
-   if(!second)part('volumes',...t(len*.316,-side*.213),y,az+.38*rng(),.921);
-   if(id%4===2)part('thermos',...t(len*.375,-side*.426),y);
-   if(id%3){
-     for(const i of sides){
-       const u=-len*.284+i*.092;
-       box(...t(u,-side*.265),y+.012,.181,.239,.021,'#e8e3d7','paper',az);
-       for(let j=0;j<5;j++)box(...t(u,-side*(.198+j*.034)),y+.024,.132,.003,.0014,'#888478','',az)
+ // Scatter per work place. Leave the seam, the sockets and the opposite
+ // place free. The shallow desks have a single occupied edge.
+ const sideDesk=kind==='sideDesk',square=kind==='square';
+ const space=len/seats;
+ for(const side of item.mode?[item.mode]:sides){
+   if(square&&!item.edges.includes(side>0?'b':'f'))continue;
+   const v=sideDesk?-.054:side*(square?.347:.293);
+   for(let i=0;i<seats;i++){
+     const u=(i-(seats-1)*.5)*space+(rng()-.5)*.076;
+     const which=rng();
+     if(square&&which>=.603&&side>0){
+       part('thermos',...t(u-.183,v-.074),y);
+       part('volumes',...t(u+.138,v),y,az-.097,.792)
+     }else if(which<((square||sideDesk)?.41:.236)){
+       laptop(u,v,side,.128*(rng()-.5));
+       if(rng()<.375)part('cup',...t(u+.246,v+.073*side),y);
+       if(square&&u>-.01)part('adaptor',...t(u-.545,v+.052),y,az,.82)
+     }else if(which<.5){
+       part('volumes',...t(u-.08,v),y,az+.48*(rng()-.5),.885);
+       if(rng()<.53)part('thermos',...t(u+.132,v+.096*side),y)
+     }else if(which<.603){
+       for(const a of sides){
+         const p=u+a*.092;
+         box(...t(p,v),y+.008,.181,.239,.015,'#e8e3d7','paper',az);
+         for(let j=-2;j<=2;j++)box(...t(p,v+j*.034),y+.017,.132,.003,.0014,'#847e74','',az)
+       }
+     }else if(which<.69){
+       box(...t(u,v),y+.012,.104,.188,.024,'#453a32','mat',az);
+       box(...t(u,v),y+.026,.096,.175,.005,'#34404a','pane',az)
+     }
+     if(kind==='study'){
+       box(...t((i-seats*.5)*space+.164,side*.502),y+.002,.138,.069,.003,'#304e7c','mat',az)
      }
    }
- }
- if(id%5===0&&!cable){
-   const p=t(-len*.306,.261*side);
-   box(...p,y+.013,.123,.219,.024,'#453a32','mat',az);
-   box(...p,y+.027,.111,.203,.006,'#34404a','pane',az)
  }
 }
 export function desks(k){
@@ -161,9 +210,9 @@ export function desks(k){
  const want=x=>side===0?Math.abs(x)<7.38:Math.sign(x)===side&&Math.abs(x)>=7.38;
  for(const it of desks)if(want(it.x))seating(k,it,rand);
  for(const {x,d,az,kind,id} of chairs){
-   if(!want(x))continue;
-   const angle=az+(rand()-.5)*(id%7===3?.189:.051);
-   part(kind==='grey'?'cantilever':'timber',x,d,0,angle,1);
+   if(!want(desks[id].x))continue;
+   const angle=az+(rand()-.5)*(desks[id].kind==='square'?.245:.051);
+   part(chairModels[kind],x,d,0,angle);
    shade(x,d,.731,.706,.007,.341,angle)
  }
 }

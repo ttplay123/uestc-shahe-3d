@@ -36,9 +36,9 @@ export const portal=()=>section('正门 · 入口外廊与台阶',0,'porch',0,k=
    else{
      box(x,-.339,2.159,b,.027,2.317,'#a3b1b3','glass');
      if(j!==3){
-       const low=1.719+.063*Math.cos(j*2.17);
-       box(x,-.116,(3.216+low)/2,b-.114,.021,3.216-low,'#d4dad7','drape');
-       box(x,-.129,low-.013,b-.096,.037,.036,gray,'metal')
+       const low=2.05+.063*Math.cos(j*2.17);
+       box(x,-.242,(3.216+low)/2,b-.114,.021,3.216-low,'#d4dad7','drape');
+       box(x,-.255,low-.013,b-.096,.037,.036,gray,'metal')
      }
      for(let i=-1;i<=1;i++)box(x+b*i/4,-.35,2.843,.038,.054,3.58,gray,'metal')
    }

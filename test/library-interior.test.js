@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {L,sides,wet,library,at,local,base,interior,libFloor} from '../src/library-furniture.js';
+import {L,sides,wet,library,at,local,base,interior,libFloor,room,cornerRoom,queue} from '../src/library-furniture.js';
 import {walls,passage} from '../src/library-walls.js';
 import {insideLibrary,librarySpace,libraryAction,useLibraryAction,animateLibrary,resetLibrary,wcPanels,
   libraryLocation,libraryNotice} from '../src/library-plan.js';
@@ -89,11 +89,14 @@ test('The left and right reading wings keep different desk axes, every chair fac
    assert.ok(chairs.length>100);
    for(const {x,d,az,id} of chairs){
      const t=desks[id];
-     const along=t.kind==='round'||t.kind==='ledge'||(n===1?t.x>0&&t.x<29:Math.abs(t.x)<7.38);
-     // The timber backs are on Blender -Y. Their seated forward is +Y.
+     // Blender fronts point along local +Y. The ray of sight must strike
+     // the seat's own edge, including the end seats on the square tables.
      const fx=-Math.sin(az),fd=Math.cos(az);
-     close(Math.abs(fd),+along);
-     assert.ok((t.x-x)*fx+(t.d-d)*fd>.493,'chair faces away '+n+'F '+[x,d,t.kind]);
+     const dx=t.x-x,dd=t.d-d,reach=dx*fx+dd*fd;
+     const half=Math.abs(fx)*t.w/2+Math.abs(fd)*t.b/2;
+     assert.ok(reach>half+.1&&reach<half+.35,'seat pitch '+n+'F '+[x,d,t.kind]);
+     assert.ok(Math.abs(dx*fd-dd*fx)<(t.w+t.b)*.5-half,'seat points beyond the corner');
+     if(t.kind!=='square')close(Math.abs(fd),Math.abs(Math.cos(t.az)));
      assert.ok(!canWalk(at(x,d,n)))
    }
  }
@@ -105,20 +108,145 @@ test('The left and right reading wings keep different desk axes, every chair fac
    assert.equal(interior[2].shelves.filter(o=>o.kind==='open'&&o.s===s).length,5)
  }
 });
+test('V04 square tables, P59 paired tables and the two rows outside the carrels stay distinct',()=>{
+ const {desks,chairs}=interior[1];
+ const type=k=>desks.filter(t=>t.kind===k);
+ assert.equal(type('square').length,12);
+ for(const t of type('square')){
+   close(t.w,t.b);
+   assert.ok(t.x>0);
+   const seats=chairs.filter(c=>c.id===t.id);
+   assert.ok(seats.length>=2&&seats.length<=4);
+   assert.equal(new Set(seats.map(c=>c.az)).size,seats.length);
+ }
+ for(const t of type('history')){
+   assert.ok(t.x<0&&t.b>t.w);
+   for(const s of sides)assert.equal(chairs.filter(c=>c.id===t.id&&Math.sign(c.x-t.x)===s).length,4)
+ }
+ const last=type('pair');
+ assert.equal(last.length,3);
+ assert.ok(last.every(t=>t.b>t.w&&t.seats===2));
+ assert.equal(last.filter(t=>t.d<7.9).length,2);
+ assert.equal(last.filter(t=>t.d>7.9).length,1);
+ assert.ok(last.every(t=>t.d<7.9||t.x>26));
+ // Continuous clearance along the exhibition wall and room to turn
+ // beside the final pair into the stacks.
+ walk([8.992,4.623],[[22.625,4.623],[22.625,7.953],[23.097,9.882],[23.097,13.347]]);
+});
+test('Three glazed carrels have desks against a side wall and both chairs face into the desktop',()=>{
+ const {desks,chairs,booths}=interior[1];
+ const bays=desks.filter(o=>o.kind==='sideDesk');
+ assert.equal(bays.length,3);
+ assert.equal(walls[1].filter(w=>w.kind==='boothLeaf').length,3);
+ for(const [i,d] of booths.entries()){
+   const t=bays[i],seats=chairs.filter(c=>c.id===t.id);
+   assert.ok(t.w>2*t.b&&t.x-t.w/2>room.glass);
+   close(t.d+t.b/2,d+1.24-.029,.03);
+   assert.equal(seats.length,2);
+   assert.ok(seats[0].x<t.x&&seats[1].x>t.x);
+   for(const c of seats){
+     assert.ok(c.d<t.d-t.b*.5);close(Math.cos(c.az),1)
+   }
+   assert.ok(!canWalk(at(29.95,d-.489)));
+   const path=[[28.639,d-.17],[29.665,d-.17],[30.573,d-.17],[30.916,d-.413],[31.346,d-.413]];
+   walk([28.639,7.846],[...path,...path.slice(0,-1).reverse(),[28.639,7.846]])
+ }
+});
+test('Both entrance lounges can be traversed past the display and back without leaking outdoors',()=>{
+ const {tables,chairs,shelves}=interior[1];
+ assert.equal(tables.filter(t=>t.kind==='display').length,2);
+ assert.equal(tables.filter(t=>t.kind==='tea').length,10);
+ assert.equal(tables.filter(t=>t.kind==='wing').length,24);
+ assert.ok(chairs.some(t=>t.kind==='stool'&&t.d<0));
+ assert.ok(shelves.some(t=>t.kind==='periodicals'&&t.x<0));
+ assert.ok(!canWalk(at(queue[0],queue[1])));
+ for(const s of sides){
+   const path=[[5.805,3.612],[7.112,2.885],[9.46,2.885],[16.876,2.885],[25.279,2.885],
+     [25.38,1.719],[25.38,-.837]].map(([x,d])=>[x*s,d]);
+   const start=[5.805*s,2.155];
+   for(const running of [true,false])walk(start,[...path,...path.slice(0,-1).reverse(),start],{running});
+   assert.match(libraryLocation(at(24.347*s,2.592)),/休息区/);
+   for(const d of [-.91,.52,2.86])assert.ok(!canWalk(at(room.end*s,d)));
+   for(const x of [19,21,24,25.54])assert.ok(!canWalk(at(s*x,room.alcove)));
+   // Enough clearance for the 54.6 cm avatar plus walking tolerance.
+   for(let u=7.03;u<25.33;u+=.083)for(const d of [2.773,3.042])assert.ok(canWalk(at(s*u,d)),[s*u,d].join());
+ }
+});
+test('The two upper banks have opposite lengths from each doorway, six vs three seats per side',()=>{
+ const {desks,chairs,shelves}=interior[2];
+ const upper=desks.filter(o=>o.bank);
+ assert.ok(upper.length>20);
+ for(const t of upper){
+   const seating=chairs.filter(c=>c.id===t.id);
+   for(const s of sides)assert.equal(seating.filter(c=>Math.sign(c.x-t.x)===s).length,t.seats);
+   if(t.bank==='window'||t.x<0||t.bank==='short'){
+     assert.equal(t.kind,'study');assert.ok(seating.every(c=>c.kind==='grey'))
+   }else assert.ok(t.kind==='joined'&&seating.every(c=>c.kind==='slat'));
+   if(t.bank==='window')continue;
+   assert.ok(t.b>t.w);
+   const long=t.bank==='long';
+   assert.equal(t.seats,long?6:3);close(t.b,long?2*room.short:room.short);
+   assert.ok(long?t.d-t.b/2>room.aisle+.97:t.d+t.b/2<room.aisle-.97);
+ }
+ assert.equal(walls[2].filter(w=>w.kind==='cornerGlass').length,1);
+ assert.ok(walls[2].every(w=>w.kind!=='cubicle'));
+ assert.ok(!canWalk(at(-8,1.8,2)));
+ assert.ok(canWalk(at(8,1.8,2)));
+ assert.ok(cornerRoom.back<room.aisle-room.sideDoor/2);
+ assert.ok(canWalk(at(-10.6,8,2)));
+ for(const s of sides){
+   const end=shelves.find(q=>q.kind==='end'&&Math.sign(q.x)===s);
+   assert.ok(Math.abs(end.d-room.aisle)<end.b*.5);
+   // Aisle, nearer return around the shelf, then the light steel tables.
+   const path=[[0,room.aisle],[21.659*s,room.aisle],[23.24*s,2.885],[25.668*s,2.885],
+     [25.668*s,-2.036],[25.475*s,-3.518],[29.067*s,-3.518],[31.413*s,-3.518],[31.413*s,-7.45]];
+   walk([0,10.344,2],[...path,...path.slice(0,-1).reverse(),[0,10.344]],{running:s>0});
+   for(let u=0;u<23.45;u+=.073)for(const d of [room.aisle-.667,room.aisle+.667])
+     assert.ok(canWalk(at(u*s,d,2)),[u*s,d].join())
+ }
+});
+test('Each reading seat, tea group and stool can be approached from the hall with the actual player radius',()=>{
+ // Flood only the two reading floors. Starting beyond the turnstiles on
+ // 1F and inside the central hall on 2F rules out detours via the garden.
+ for(const n of [1,2]){
+   const unit=.08,W=801,H=271,cells=new Uint8Array(W*H);
+   const index=(x,d)=>Math.round(x/unit)+400+(Math.round(d/unit)+120)*W;
+   for(let row=0;row<H;row++)for(let col=0;col<W;col++){
+     const p=at((col-400)*unit,(row-120)*unit,n);
+     if(librarySpace(p)===true)cells[row*W+col]=1
+   }
+   const flood=[n===1?index(5.8,4.6):index(0,4.6)];
+   assert.equal(cells[flood[0]],1);
+   cells[flood[0]]=2;
+   for(let j=0;j<flood.length;j++)for(const shift of [-1,1,W,-W]){
+     const i=flood[j]+shift;
+     if(cells[i]===1){cells[i]=2;flood.push(i)}
+   }
+   const {chairs,tables}=interior[n];
+   for(const {x,d,kind} of [...chairs,...tables.filter(t=>t.kind==='wing')]){
+     if(d>=L.walk)continue;
+     let near=false;
+     for(let i=-12;i<=12&&!near;i++)for(let j=-12;j<=12;j++){
+       if(i*i+j*j<=144&&cells[index(x,d)+i+j*W]===2){near=true;break}
+     }
+     assert.ok(near,n+'F inaccessible '+[kind,x,d])
+   }
+ }
+});
 test('The two V03/V04 reading routes and 2F V08/V11 routes join the stacks, court door and stairs',()=>{
  for(const s of sides){
-   walk([s*5.703,4.216],[[6.75*s,3.034],[9.383*s,3.039],[9.383*s,1.82],[15.58*s,1.82]]);
    walk([5.37*s,6.33],[[5.37*s,7.92],[22.88*s,7.92],[22.88*s,25.15],[19.54*s,25.15],[19.54*s,12.53],[0,12.53]]);
-   walk([0,12.54,2],[[0,6.33],[21.95*s,6.33],[21.95*s,33.68],[21.95*s,25.15],[19.54*s,25.15],[19.54*s,12.53],[0,12.53]]);
+   walk([0,12.54,2],[[0,room.aisle],[22.24*s,room.aisle],[22.24*s,12.52],[21.95*s,13.16],
+     [21.95*s,33.68],[21.95*s,25.15],[19.54*s,25.15],[19.54*s,12.53],[0,12.53]]);
    for(const [x,d] of [[22.94,16.34],[22.94,27.98]])assert.ok(canWalk(at(x*s,d)));
    for(let j=0;j<4;j++){
      const x=(24.192+1.864*j)*s;
      walk([x,12.731,2],[[x,36.166]],{running:true})
    }
  }
- const room=stride(at(28.34,6.85),0,-1);
- assert.ok(local(room)[1]>3.844);
- assert.match(libraryNotice(room,yaw(0,-1)).name,/讨论室/);
+ const closed=stride(at(28.34,6.85),0,-1);
+ assert.ok(local(closed)[1]>3.844);
+ assert.match(libraryNotice(closed,yaw(0,-1)).name,/讨论室/);
  assert.match(libraryNotice(at(30.99,7.05,2),yaw(1,0)).message,/未开放/);
  assert.ok(!canWalk(at(28.365,3.84)))
 });
@@ -320,6 +448,27 @@ test('Every placed Blender mesh decodes from the actual packed website geometry,
    }
  }
  assert.ok(used.size>=27);
+ for(const n of [1,2]){
+   const placed=records.filter(o=>o.n===n&&(o.role==='tables'||o.role==='hall'))
+     .flatMap(o=>o.items).filter(o=>o[0]==='m');
+   const {chairs,desks}=interior[n];
+   for(const t of desks){
+     const name=t.kind==='study'?'study'+t.seats:t.kind;
+     const found=placed.filter(o=>o[1]===name&&o[2]===t.x&&o[3]===t.d);
+     assert.equal(found.length,1,'desk omitted or placed twice '+[n,name,t.x,t.d]);
+     const [,,,,,a,sx,sd]=found[0];
+     const mesh=g[name];mesh.computeBoundingBox();
+     const {max,min}=mesh.boundingBox;
+     close(a,t.az);
+     close((max.x-min.x)*sx,t.len,.012);
+     close((max.z-min.z)*sd,t.az?t.w:t.b,.018)
+   }
+   for(const c of chairs){
+     const seats=placed.filter(o=>o[2]===c.x&&o[3]===c.d);
+     assert.equal(seats.length,1,'chair omitted or placed twice '+[n,c.x,c.d]);
+     close(seats[0][5],c.az,.124)
+   }
+ }
  for(const part of Object.values(g)){
    const {position,normal,color,finish}=part.attributes;
    for(const a of [normal,color,finish])assert.equal(position.count,a.count);

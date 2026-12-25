@@ -1,4 +1,4 @@
-import {L,library,local,sides,libFloor,interior,islands,trees,parasols} from './library-furniture.js';
+import {L,library,local,sides,libFloor,interior,extension,cornerRoom,queue,room,islands,trees,parasols} from './library-furniture.js';
 import {insideLibrary,libraryLocation} from './library-plan.js';
 import {walls,gateReaders} from './library-walls.js';
 
@@ -20,6 +20,8 @@ function shape(n,rect,poly,stroke){
    b(32,10.81,6.9,6.58,grey);
    poly([[16.6,.231],[25.88,-9.26],[32,-9.26],[32,3.855],[16.6,3.855]].map(([x,d])=>[x*s,d]),n===2?shell:grey);
    if(n===1){
+     poly(extension(s),shell);
+     if(s>0)b(queue[0]-.05,queue[1],.1,queue[2]-queue[1],teal);
      b(16.43,L.first,2.37,5.5,'#e7c693');
      for(let j=0;j<6;j++)b(16.43+j*.39,L.first,.069,5.5,'#ab845b');
      for(const a of gateReaders)b(a-.11,1,.22,1.49,teal)
@@ -30,15 +32,22 @@ function shape(n,rect,poly,stroke){
  rect(L.core,13.76,3.57,3.66,'#c6d9dd');
  rect(-L.core,L.start,L.core*2,L.landing-L.start,'#f5dfbb');
  for(let j=1;j<12;j++)rect(-5.5,14.08+j*.415,11,.058,'#c09d70');
+ if(n===2){
+   const {inner,outer,front,back}=cornerRoom;
+   rect(-outer,front,outer-inner,back-front,'#b5cacf')
+ }
  if(n<3){
-   for(const {x,d,w,b,kind} of [...interior[n].tables,...interior[n].shelves]){
-     rect(x-w/2,d-b/2,w,b,['compact','open','show','end','low'].includes(kind)?'#9cafbd':oak)
+   for(const {x,d,w,b} of interior[n].shelves)rect(x-w/2,d-b/2,w,b,'#9cafbd');
+   for(const {x,d,w,b,kind,model} of interior[n].tables){
+     const col=kind==='wing'?(model==='sand'?'#b49a71':'#578990'):kind==='bin'?'#365271':kind==='study'?'#adbcbf':oak;
+     rect(x-w/2,d-b/2,w,b,col)
    }
-   for(const {x,d} of interior[n].chairs)rect(x-.188,d-.185,.375,.37,'#dabaab')
+   for(const [x,d,w,b] of interior[n].pillars)rect(x-w/2,d-b/2,w,b,'#697d81');
+   for(const {x,d,kind} of interior[n].chairs)rect(x-.188,d-.185,.375,.37,kind==='grey'?'#a5b3b6':'#dabaab')
  }
  for(const {x,d,X,D,kind,t} of walls[n]){
    if(kind==='plinth')continue;
-   stroke(x,d,X,D,kind==='lowDesk'?oak:/Window|outer|court|inner|fixed|hall|upperFront|angle|openGlass/.test(kind)?glass:teal,Math.max(t,.133))
+   stroke(x,d,X,D,kind==='lowDesk'?oak:/Window|outer|court|inner|fixed|hall|upperFront|angle|loungeGlass|booth|cornerGlass|cornerReturn|openGlass/.test(kind)?glass:teal,Math.max(t,.133))
  }
 }
 // The plan has hundreds of desks, chairs and walls. Redraw only the
@@ -86,7 +95,8 @@ export function libraryDiagram(p,yaw){
  for(const s of sides){
    if(n<3){
      text(s*26.7,25.13,n===1?'密集书库':'开架书库');
-     text(s*17,6.45,(s<0?'左翼':'右翼')+'阅览区');
+     text(s*16,n===1?7.356:room.aisle-.46,(s<0?'左翼':'右翼')+'阅览区');
+     if(n===1)text(s*18.845,.871,'休息区',12);
      text(s*23.8,39.1,'女卫',12);text(s*29.41,39.1,'男卫',12);
      if(n===1)text(s*13.87,24.78,'台阶',12)
    }else text(s*26.6,23.93,'未开放',13,'#6f7e7e');

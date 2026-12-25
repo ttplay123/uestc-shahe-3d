@@ -7,6 +7,7 @@ import * as T from 'three';
 import {pavement} from './paving.js';
 import {prng} from './architecture.js';
 import {library,libraryPoint as f,news,lamps,trees,decor,cedar,cedarRadius} from './library-layout.js';
+import {L,room} from './library-furniture.js';
 import {sitePoint,site} from './worksite.js';
 
 export function buildPlaza(scene,kit){
@@ -108,11 +109,17 @@ export function buildPlaza(scene,kit){
      }
    }
  }
+ // Prune only growth towards the oblique reading-room window. Leave
+ // clearance for the full leaf cluster, including offset secondary tips.
+ const slope=(room.cornerD-L.front)/(L.tip-L.corner);
+ const margin=1.955*Math.hypot(1,slope);
  const stem=y=>[cx+.196*y,cz+.026*y,y];
  foot(cx,cz,.348,.196);branch(stem(1.16),stem(17.6),.31,'#5a4a39');
  for(const [u,v] of [[17.1,10.18],[20.05,9.58],[19,6.98]])branch([u,v,.02],stem(4.18),.085,'#466348');
  for(let i=0;i<53;i++){
-   const y=3.81+i*.244,[u,v]=stem(y),a=i*2.399,k=(17.8-y)*(.235+.21*rng());
+   const y=3.81+i*.244,[u,v]=stem(y),a=i*2.399,reach=(17.8-y)*(.235+.21*rng());
+   const toward=slope*Math.cos(a)-Math.sin(a),clear=v+room.cornerD-slope*(u-L.corner)-margin;
+   const k=toward>0?Math.min(reach,Math.max(0,clear)/toward):reach;
    const tip=[u+k*Math.cos(a),v+k*Math.sin(a),y-.12*k];
    branch(stem(y),tip,.061,'#4b4035');
    for(let n=0;n<12;n++){

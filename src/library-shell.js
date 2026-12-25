@@ -1,4 +1,4 @@
-import {L,base,sides} from './library-furniture.js';
+import {L,base,sides,room,recessX,extension} from './library-furniture.js';
 import {split,curtain,milk,sill,chrome,trim} from './library-kit.js';
 
 const skin='#d5d8d6',dark='#363f41';
@@ -19,7 +19,14 @@ export function floors(k){
    floor(-7.25,7.25,3.844,L.walk);
    for(const s of sides){
      floor(...wing(s,7.25,7.481,3.844,L.walk),black,'stone');
-     floor(...wing(s,7.481,32,3.844,L.walk),'#949698','plank')
+     floor(...wing(s,7.481,32,room.wall,L.walk),'#949698','plank');
+     // The lounge continues past the front mullion. Its marble floor turns
+     // to the grey end bay at a joint, without a second surface under it.
+     polygon([[s*L.corner,room.cornerD],[s*recessX,room.alcove],[s*recessX,room.wall],[s*L.corner,room.wall]],0,h,stone,'stone');
+     floor(...wing(s,recessX,room.end,room.alcove,room.wall),'#989695','plank');
+     const shell=[[recessX,room.alcove],[L.tip,L.front],[L.side,L.front],[L.side,room.wall],
+       [room.end,room.wall],[room.end,room.alcove]].map(([x,d])=>[x*s,d]);
+     polygon(shell,-.013,.922,grey,'shell')
    }
  }else{
    floor(-7.38,7.38,front,L.walk,stone);
@@ -42,7 +49,8 @@ export function floors(k){
  cap(-L.corner,L.corner,front,L.walk,first,n===1?'slat':'');
  for(const s of sides){
    cap(...wing(s,L.corner,32,3.844,L.walk),first,n===1?'slat':'');
-   if(n>1)polygon([[s*L.corner,.231],[s*L.tip,L.front],[s*32,L.front],[s*32,3.844],[s*L.corner,3.844]],L.lid+.087,.087,milk);
+   if(n===1)polygon(extension(s),L.lid+.087,.087,first,'slat');
+   else polygon([[s*L.corner,.231],[s*L.tip,L.front],[s*32,L.front],[s*32,3.844],[s*L.corner,3.844]],L.lid+.087,.087,milk);
    cap(...wing(s,L.core,L.inner,L.walk,L.rail),'#77776f','slat');
    cap(...wing(s,L.inner,L.glass,L.walk,L.end),'#6c6f69','slat');
    cap(...wing(s,L.glass,L.side,L.walk,L.end),milk,'strip');
@@ -53,10 +61,7 @@ export function floors(k){
  // The one lift stack sits to the right of the stair. No extra route to the garden.
  slab(L.core,9.17,L.rail,17.42,0,h,grey);
  cap(L.core,9.17,L.rail,17.42);
- if(n===1){
-   slab(-L.core,L.core,L.start,L.stairEnd,-.014,.889,grey);
-   for(const s of sides)polygon([[s*L.corner,.231],[s*L.tip,L.front],[s*L.side,L.front],[s*L.side,3.844],[s*L.corner,3.844]],-.013,.922,grey,'shell')
- }
+ if(n===1)slab(-L.core,L.core,L.start,L.stairEnd,-.014,.889,grey);
 }
 export function roof(k){
  const {box,slab,polygon}=k,t=L.roof;
@@ -147,7 +152,10 @@ export function envelope(k){
  for(const s of sides){
    const front=(a,d,b,e,t,c=n!==2)=>s<0?exterior(k,-b,e,-a,d,t,c):exterior(k,a,d,b,e,t,c);
    const outside=(d,e,t,c=n>2)=>front(32,d,32,e,t,c);
-   front(L.corner,.231,L.tip,L.front,'blueFront');
+   if(n===1){
+     front(L.corner,room.cornerD,recessX,room.alcove,'blueFront',false);
+     front(recessX,room.alcove,L.tip,L.front,'blueFront',true)
+   }else front(L.corner,room.cornerD,L.tip,L.front,'blueFront');
    front(L.tip,L.front,32,L.front,'blueFront');
    outside(L.front,3.844,n===1?'outer':'uncovered',n!==2);
    outside(3.844,6.07,n===1?'blue':'outer');
@@ -159,7 +167,7 @@ export function envelope(k){
    outside(L.end,L.back,'end',false);
    front(L.side,L.back,L.inner,L.back,'rear',false);
    box(s*31.982,L.back-.01,1.985,.271,.346,4.14,skin,'skin');
-   if(n===1)box(16.602*s,1.714,1.915,.216,4.31,3.83,milk,'wall');
+   if(n===1)box(16.602*s,-.105,1.915,.228,.816,3.83,skin,'skin');
    if(n===1)box(s*31.89,(L.front+L.back)/2,-.481,.408,L.back-L.front,.963,'#878984','shell');
    const joints=[L.front,3.84,10.77,17.63,27.46,L.bath,L.end];
    for(const d of joints)box(s*31.943,d,1.965,.395,.25,4.14,skin,'skin');
@@ -176,10 +184,5 @@ export function envelope(k){
  if(n>1)for(const x of [-15.5,-5.19,5.19,15.5]){
    box(x,.197,1.96,.524,.584,4.14,'#b0b8ba','skin');
    box(x,-.107,1.96,.436,.067,4.14,'#e3e5e4','shell')
- }
- if(n===1){
-   // First-floor projecting ends are sealed. From the reading room one
-   // sees displays to the left, display + discussion room door to the right.
-   for(const s of sides)box(s*16.598,.001,1.775,.137,.949,4.24,skin,'skin')
  }
 }

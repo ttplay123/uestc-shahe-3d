@@ -157,8 +157,9 @@ export function printPlate(c,w,h,[caption,bg,fg,sub,mode]){
    text(caption,.213,.351,.268,'#f0c97e',.347);
    text(sub,.212,.742,.218,'#eeeef2',.342);
    const left=caption.includes('A'),u=left?.666:.773;
-   text(left?'经济、文化、教育':'阅览区　书库',u,.316,.189,'#264475',.377);
-   if(left)text('体育、艺术类图书',u,.551,.169,'#264475',.376);
+   const history=left&&caption.startsWith('一');
+   text(history?'经济、文化、教育':'阅览区　书库',u,.316,.189,'#264475',.377);
+   if(history)text('体育、艺术类图书',u,.551,.169,'#264475',.376);
    text('READING AREA',u,.777,.098,'#374d83',.351);
    text(left?'→':'←',left?.917:.516,.5,.446,'#2c4573',.116);
    return

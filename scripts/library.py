@@ -171,29 +171,158 @@ for i in range(-2,3):
     block((.091*i,-.239+.009*i*i,.662),(.095,.029,.29-.006*i*i),ash,.007,(.155,0,.176*i))
 finish()
 
-for t in ['oak','metal','reader']:
-    construct(t,{'oak':'阅览长桌','reader':'中厅深木方桌','metal':'浅色钢脚自习桌'}[t])
-    steel=t=='metal';oak=t=='oak';h=.746
-    shade=('c3aa82','wood') if oak else ('d9d4c6','wood') if steel else ('774932','wood')
-    box(0,0,h-.023,2,1,.046,shade,.007)
-    box(0,0,h-.054,1.979,.982,.023,silver if steel else brown,.004)
-    for a in sides:
-        if steel:
-            box(a*.843,0,.35,.072,.089,.676,silver,.006)
-            box(a*.843,0,.044,.086,.893,.046,silver,.009)
-            box(a*.843,0,.666,.076,.895,.043,silver)
-            for s in sides:pipe((a*.843,s*.396,0),(a*.843,s*.396,.025),.0264,rubber)
-        else:
-            box(a*.866,0,.348,.063,.889,.678,tobacco if oak else brown,.005)
-            box(a*.866,0,.029,.089,.927,.049,brown,.004)
-            for s in sides:
-                box(a*.865,s*.432,.351,.086,.06,.677,brown,.004)
-        box(0,a*.316,.642,1.711,.04,.082,silver if steel else brown,.003)
-    if not steel:box(0,0,.489,1.69,.067,.378,brown)
-    else:
-        box(0,.0,.739,.393,.124,.022,'7b8082',.003)
-        for s in sides:box(s*.108,.0,.75,.152,.083,.003,ink)
+# V04: light ash hoop chairs alternate with slatted dark chairs. The
+# curve joins the two arms through a single back, with a black pad below.
+construct('bow','一层 B 区 · 黄木弧背扶手椅')
+birch=('c39d65','wood')
+for sx in sides:
+    for sd in sides:
+        pipe((sx*.211,sd*.204,.009),(sx*.183,sd*.163,.648),.019,birch,.023,8)
+        pipe((sx*.211,sd*.204,0),(sx*.211,sd*.204,.018),.021,rubber)
+    box(sx*.181,0,.393,.043,.379,.053,birch,.005)
+    box(0,sx*.172,.401,.392,.035,.053,birch,.004)
+    block((sx*.191,.059,.642),(.043,.248,.041),birch,.008,(-.189,0,0))
+block((0,0,.439),(.419,.419,.068),('332e29','mat'),.032,cuts=2)
+for j in range(12):
+    t=(j+.5)*pi/12
+    block((-.192*cos(t),-.054-.154*sin(t),.67+.042*sin(t)),
+        (.052,.034,.057+.024*sin(t)),birch,.004,(0.,-.19*cos(t),t-pi/2))
+finish()
+
+construct('slat','二层 B 区 · 弧面三档木椅')
+for a in sides:
+    for b in sides:
+        block((a*.189,b*.174,.213),(.04,.042,.424),brown,.003,(b*.058,0,0))
+        box(a*.19,b*.187,.009,.042,.047,.018,rubber)
+    block((a*.189,-.192,.651),(.042,.043,.447),brown,.004,(.129,0,0))
+    box(a*.191,0,.381,.04,.386,.071,brown)
+    box(0,.18*a,.381,.397,.036,.071,brown)
+box(0,0,.434,.421,.417,.043,('8f5a36','wood'),.01)
+for i in range(3):
+    for j in range(-2,3):
+        box(.079*j,-.212-i*.016+.007*j*j,.562+i*.123,.083,.029,.093,
+            ('865033','wood'),.003,j*.169)
+finish()
+
+construct('stool','门厅 · 临窗高脚椅')
+for a in sides:
+    for b in sides:
+        pipe((a*.179,b*.187,.002),(a*.138,b*.148,.656),.021,birch,.024)
+    pipe((a*.159,-.156,.263),(a*.159,.156,.263),.014,birch)
+    pipe((-.159,a*.162,.268),(.159,a*.162,.268),.013,birch)
+    pipe((a*.143,-.147,.607),(a*.147,-.195,.925),.017,birch)
+for j in range(-2,3):
+    box(j*.077,-.202+j*j*.008,.912,.082,.039,.095,birch,.011,j*.207)
+pipe((0,0,.627),(0,0,.668),.207,birch,n=18)
+finish()
+
+construct('reader','中厅深木方桌')
+box(0,0,.723,2,1,.046,('774932','wood'),.007)
+box(0,0,.692,1.979,.982,.023,brown,.004)
+for a in sides:
+    box(a*.866,0,.348,.063,.889,.678,brown,.005)
+    box(a*.866,0,.029,.089,.927,.049,brown,.004)
+    for s in sides:
+        box(a*.865,s*.432,.351,.086,.06,.677,brown,.004)
+    box(0,a*.316,.642,1.711,.04,.082,brown,.003)
+box(0,0,.489,1.69,.067,.378,brown)
+finish()
+
+# One seat per edge. Diagonal panels support the square rather than
+# blocking the legroom between the chair and the edge of a long slab.
+construct('square','一楼 B 区 · 十字脚方桌')
+gold=('c29a60','wood')
+box(0,0,.719,1.246,1.246,.055,gold,.008)
+box(0,0,.673,1.205,1.205,.038,('92693e','wood'),.006)
+for a in sides:
+    box(0,0,.357,1.404,.046,.646,('976d47','wood'),.005,a*pi/4)
+    for b in sides:
+        box(.498*a,.498*b,.354,.058,.06,.657,gold,.006)
+        box(.498*a,.498*b,.039,.079,.079,.064,('72563c','wood'),.008)
+        box(.498*a,.498*b,.01,.083,.082,.014,silver)
+finish()
+
+construct('history','一层 A 区 · 双联深木桌')
+mahogany=('74452d','wood')
+for i in sides:
+    box(i*.7035,0,.721,1.404,1.088,.051,mahogany,.007)
+    box(i*.7035,0,.54,1.366,.048,.269,brown,.004)
+    for j in sides:
+        x=i*(.7035+j*.606)
+        box(x,0,.368,.059,.914,.668,mahogany,.004)
+        box(x,0,.034,.086,.987,.066,brown,.008)
+    for j in sides:box(.7035*i,j*.473,.674,1.363,.04,.053,mahogany)
+finish()
+
+# V04 f552. Two independent dark rectangular steel frames meeting
+# along their short ends. The glass carrel uses a shallower wall desk.
+for name,label,length,dep,count in [('pair','隔间外 · 黑框双联阅览桌',2.348,1.014,2),
+        ('sideDesk','隔间内 · 贴墙双人桌',1.818,.612,1)]:
+    construct(name,label)
+    frame=('2b2926','metal')
+    for j in range(count):
+        w=length/count
+        cx=w*(.5+j)-length/2
+        box(cx,0,.726,w-.004,dep,.04,('a47d58','wood'),.005)
+        for a in sides:
+            x=cx+a*(w*.5-.048)
+            for b in sides:box(x,b*(dep/2-.041),.358,.04,.04,.709,frame,.004)
+            box(x,0,.046,.041,dep-.054,.038,frame,.003)
+            box(x,0,.685,.044,dep-.042,.044,frame,.003)
+            box(cx,a*(dep/2-.041),.683,w-.048,.041,.047,frame,.004)
     finish()
+
+def shaped_top(width,depth,top,thick,color,rim):
+    # Subtly bowed short ends and clipped corners in P40–42. A real
+    # dark laminate edge follows the top all around the perimeter.
+    a=width/2;b=depth/2
+    xy=[(sx*(a-.076+.076*cos(pi*i/8)),sx*b*sin(pi*i/8))
+        for sx in sides for i in range(-4,5)]
+    upper=[bm.verts.new((x,y,top)) for x,y in xy]
+    lower=[bm.verts.new((x,y,top-thick)) for x,y in xy]
+    bm.faces.new(upper).material_index=matid(color)
+    bm.faces.new(lower[::-1]).material_index=matid(rim)
+    for i in range(len(xy)):
+        bm.faces.new([lower[i-1],lower[i],upper[i],upper[i-1]]).material_index=matid(rim)
+
+# Long banks have two real joined spans at the same height. No scaled
+# feet, no coincident faces and no strip of floor through the joint.
+for seats in (3,5,6):
+    construct('study'+str(seats),'二层 · 浅色连桌 '+str(seats)+' 座边')
+    length=.885*seats;steel=('686a66','metal')
+    shaped_top(length,1.126,.746,.027,('d5d0be','wood'),'5d5850')
+    if seats>3:
+        box(0,0,.746,.005,1.121,.0016,'9d978d')
+    for x in ([-length/2+.129,length/2-.129] if seats==3 else [-length/2+.129,0,length/2-.129]):
+        for s in sides:
+            pipe((x,.319*s,.047),(x,.319*s,.697),.0295,steel,n=10)
+            pipe((x,.467*s,0),(x,.467*s,.032),.031,rubber)
+            block((x,.436*s,.039),(.069,.19,.036),steel,.006,(-.161*s,0,0))
+        box(x,0,.057,.077,.742,.045,steel,.008)
+        box(x,0,.685,.068,1.022,.066,steel,.004)
+    for s in sides:box(0,s*.172,.67,length-.282,.048,.069,steel)
+    box(0,0,.594,length-.303,.376,.024,'767470')
+    for j in range(seats//3):
+        x=(j-(seats//3-1)*.5)*2.655
+        box(x,0,.749,.216,.083,.008,'878780',.003)
+        for s in sides:box(x+s*.05,0,.753,.078,.052,.004,ink)
+    finish()
+
+# V11 f759: warm tops with narrow grey metal legs and a central seam.
+construct('joined','二层 B 区 · 木面联排长桌')
+for j in range(3):
+    x=(j-1)*1.77
+    for a in sides:
+        box(x,.282*a,.729,1.765,.56,.035,('8b5334','wood'),.004)
+        box(x,.496*a,.697,1.696,.038,.046,('57321f','wood'))
+        for b in sides:
+            xx=x+.79*b
+            pipe((xx,.482*a,.018),(xx,.482*a,.711),.021,('555453','metal'),.034,8)
+            pipe((xx,.482*a,.002),(xx,.482*a,.027),.028,iron)
+            box(xx,.269*a,.674,.039,.519,.078,('555453','metal'))
+    box(x,0,.687,1.729,.089,.066,iron)
+finish()
+
 construct('round','窗边单人圆桌')
 pipe((0,0,.704),(0,0,.747),.528,tobacco,n=28)
 pipe((0,0,.747),(0,0,.754),.52,('cab488','wood'),n=28)
@@ -343,8 +472,53 @@ for i in range(3):
     for z in [.002,.038]:box(.004*i,0,.04*i+z,.191,.242,.004,c,0,a)
     box(.004*i,0,.04*i+.02,.185,.238,.032,'efe8d7',0,a)
 finish()
+# P63 and V04. Small irregular clusters, not wall-to-wall book covers.
+construct('books','门厅书架 · 书脊组')
+paper=['dad9cb','f1efdf','c6d3d7','e6e0d4','818d91','b39586','d6dfcc','e8e3ca','95aebe','d7d7d5']
+x=-.15
+for j,c in enumerate(paper):
+    w=(.022,.031,.035,.021,.032,.043,.026,.024,.031,.034)[j]
+    h=.231+.011*((3*j+1)%5)
+    edge=.098+sin(j*1.57)*.008
+    box(x+w/2,-edge+.083,h/2,w-.0015,.166,h,c)
+    box(x+w/2,-edge-.001,h*.222,w-.002,.003,.026,'f4ead8')
+    for z in [.71,.81]:
+        box(x+w/2,-edge-.001,h*z,w*.57,.003,.004,'696962')
+    x+=w
+finish()
+for name,color in [('blueStand','536782'),('wineStand','531f2c')]:
+    construct(name,'门厅 · 展书桌')
+    cloth=(color,'mat')
+    for a in sides:
+        box(a*.677,0,.417,.072,.091,.804,iron,.004)
+        box(a*.677,0,.032,.107,.753,.058,iron,.006)
+    box(0,0,.823,1.716,.901,.052,cloth,.015)
+    # Joined fabric around all four edges. Each fold deepens towards
+    # the hem; the lighter stripe follows the hem instead of floating.
+    perimeter=[]
+    for a in sides:
+        for j in range(40):perimeter.append((-a*.858*(1-j/20),a*.4505,0,a))
+        for j in range(22):perimeter.append((a*.858,a*.4505*(1-j/11),a,0))
+    stripes='b4babb' if name=='blueStand' else '592338'
+    layers=[]
+    for z in [0,.163,.549,.958,1]:
+        rim=[]
+        for j,(x,y,dx,dy) in enumerate(perimeter):
+            angle=2*pi*j/len(perimeter)
+            m=.009*z+.022*sin(20*angle+.218)*z+.009*cos(9*angle)*z*z
+            h=.419+.026*sin(5*angle)+.018*cos(3*angle+.943)
+            rim.append(bm.verts.new((x+dx*m,y+dy*m,.833-z*h)))
+        if layers:
+            prev=layers[-1]
+            index=matid(stripes if z==1 else cloth)
+            for j in range(len(rim)):
+                panel=bm.faces.new([rim[j],rim[j-1],prev[j-1],prev[j]])
+                panel.material_index=index;panel.smooth=True
+        layers.append(rim)
+    finish()
+
 # P63 and the turn at V03 / 36 s. Curved high backs, ash sleds, and small round tables.
-for name,label,pigment in [('petrol','阅览角 · 湖蓝高背椅','3d7470'),('marine','阅览角 · 深蓝高背椅','344d63')]:
+for name,label,pigment in [('petrol','阅览角 · 湖蓝高背椅','3d7470'),('marine','阅览角 · 深蓝高背椅','344d63'),('sand','阅览角 · 米色高背椅','b0a17a')]:
     construct(name,label)
     fab=(pigment,'mat')
     birch=('c7ab76','wood')

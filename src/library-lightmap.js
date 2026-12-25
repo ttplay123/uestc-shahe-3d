@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {L,sides,interior,machines,trees,benches,parasols} from './library-furniture.js';
+import {L,sides,interior,queue,machines,trees,benches,parasols} from './library-furniture.js';
 import {walls} from './library-walls.js';
 
 // Small baked floor shadow and bounce map. This runs once, without a
@@ -30,7 +30,7 @@ export function libraryLightmap(low){
    ctx.translate(ox+res*.5,oy+res*.2);ctx.scale(k,k);
    for(const {kind,x,d,X,D,t} of walls[n]){
      const a=Math.atan2(D-d,X-x);
-     const clear=['booth','post','fixed','inner','hall','endWindow','court','outer','parapet','openGlass'].includes(kind);
+     const clear=['booth','boothLeaf','post','fixed','inner','hall','loungeGlass','cornerGlass','cornerReturn','endWindow','court','outer','parapet','openGlass'].includes(kind);
      shade((x+X)/2,(d+D)/2,Math.hypot(X-x,D-d),t,clear?.263:.521,clear?.395:.673,a)
    }
    if(n<=2){
@@ -53,6 +53,7 @@ export function libraryLightmap(low){
        shade(3.653*s,2.247,.274,.389,.451,.266);
        shade(2.732*s,3.248,.471,.475,.557,.377)
      }
+     shade(queue[0],(queue[1]+queue[2])/2,.221,queue[2]-queue[1],.39,.27);
      shade(-6.094,10.681,.391,1.388,.401,.451);
      shade(1.481,2.036,.516,.516,.443,.374);
      shade(0,5.72,6.6,3.79,.432,1.285);

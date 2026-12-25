@@ -73,9 +73,9 @@ export function libraryFront(scene,kit,q,bottom,lit,foyer){
        signs.face(f,0,.492,3.917,span-.229,1.173,display,100)
      }else{
        // V03 near the exit, P63: white blinds over the reading ledge.
-       const low=1.719+.063*Math.cos(j*2.17);
-       q(x,.116,(y+low)/2,span-.114,y-low,.021,'#d4dad7',foyer);
-       rollers.push(place(x,.129,low-.013,span-.096))
+       const low=2.05+.063*Math.cos(j*2.17);
+       q(x,.242,(y+low)/2,span-.114,y-low,.021,'#d4dad7',foyer);
+       rollers.push(place(x,.255,low-.013,span-.096))
      }
    }
  }

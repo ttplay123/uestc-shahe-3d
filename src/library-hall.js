@@ -1,7 +1,8 @@
-import {L,interior,machines,sides} from './library-furniture.js';
-import {gateReaders,passage} from './library-walls.js';
+import {L,room,interior,machines,sides} from './library-furniture.js';
+import {gateReaders,passage,secondBand,innerGlass} from './library-walls.js';
+import {lounges} from './library-lounge.js';
 import {strips} from './library-entrance.js';
-import {H,PI,milk,trim,chrome,lamp,split,fan,glassDoor,floorShade} from './library-kit.js';
+import {H,PI,milk,trim,chrome,lamp,split,fan,glassDoor} from './library-kit.js';
 
 const dark='#4b3426',walnut='#885e41',oak='#b18457';
 function entry(k,s){
@@ -32,27 +33,11 @@ function entry(k,s){
  label(x,-.154,2.357,.446,.186,PI,s>0?'入 口':'出 口','#25251e','#f0e7ca',s>0?'ENTRANCE':'EXIT');
  part('pot',s*3.403,.535,.003,0,2.42,2.42,3.81);
  part('pot',s*7.148,.391,.003,.875,1.936,1.936,2.874);
- for(const a of [7.88,12.95]){
-   box(s*a,3.844,1.791,.616,.653,3.582,walnut,'wood');
-   box(s*a,3.844,.084,.667,.683,.168,'#47382e','stone')
+ for(const [u,d,w,b] of interior[1].pillars){
+   if(Math.sign(u)!==s)continue;
+   box(u,d,1.791,w,b,3.582,walnut,'wood');
+   box(u,d,.084,w+.043,b+.039,.168,'#47382e','stone')
  }
-}
-function displayCase(k,x,d,id){
- const {label}=k;
- const c=x>0?'#74829c':'#4b2027';
- const {q}=k.face(x,d+.776,x,d-.776);
- q(.776,0,.444,1.55,.941,.793,c,'mat');
- q(.776,0,.836,1.573,.987,.042,c,'mat');
- for(let j=-2;j<=2;j++){
-   const v=.776+j*.292;
-   for(const side of sides){
-     q(v,side*.31,1.025,.241,.058,.333,'#d6cbb6','wood');
-     label(x-side*.346,d+.776-v,1.025,.233,.319,-side*H,
-       String((j+7+3*id+side)%9),'#e8d8ba','#904534','','cover')
-   }
-   k.part('volumes',x,d+.776-v,.861,H,.888)
- }
- floorShade(k,x,d,1.118,1.64)
 }
 function desk(k){
  const {box,part,shade,label}=k;
@@ -172,28 +157,10 @@ function machinesAtWall(k){
  part('extinguisher',5.977,10.095,.008)
 }
 export function foyer(k){
- const {box,label,part,shade}=k;
+ const {box}=k;
  for(const s of sides)entry(k,s);
  desk(k);machinesAtWall(k);lowCabinet(k);register(k);
- const {lounges,tables}=interior[1];
- for(const [x,d] of lounges){
-   part('tea',x,d);
-   part('volumes',x,d,.544,.345,.824);
-   for(const s of sides){
-     part(s>0?'marine':'petrol',x+s*.939,d,0,s*(H-.152));
-     shade(x+s*.94,d,1.13,1.077)
-   }
- }
- for(const [i,t] of tables.filter(o=>o.kind==='display').entries())displayCase(k,t.x,t.d,i);
- for(const s of sides){
-   const x=s*8.326,text=s<0?'报刊阅览区':'新书推荐';
-   box(x,2.45,2.484,.076,2.037,.333,'#394571','metal');
-   for(const u of [-.729,.729])k.beam(x,2.446+u,2.623,x,2.446+u,3.55,.008,trim);
-   for(const dir of sides)label(x+.044*dir,2.45,2.481,1.956,.292,H*dir,text,'#394571','#f7e6ba',s<0?'Foyer, 1F':'New Arrivals');
-   for(const d of [1.57,2.468])part('stanchion',s*7.14,d);
-   box(s*7.14,2.019,.896,.011,.895,.053,'#a12631','mat');
-   k.shade(s*7.14,2.019,.4,1.099);
- }
+ lounges(k);
  // Alternating extruded timber ribs and recessed linear fixtures.
  split(.127,11.36,64,(v,b)=>box(0,v,3.601,33.11,.043,.121,'#a68d6f','wood'));
  for(const x of [-4.616,-1.45,1.45,4.616]){
@@ -209,14 +176,26 @@ export function central(k){
  const c='#d7d9d6';
  for(const s of sides){
    for(const d of [1.013,3.764,8.16,10.683])lamp(k,s*3.811,d,L.lid,1.226,.185);
-   for(const [d,l] of [[2.701,4.94],[9.356,4.017]]){
-     box(s*7.38,d,1.78,.111,l,3.56,'#c6c8c8','skin');
-     box(s*7.38,d,.079,.173,l,.159,'#444746','stone')
+   for(const [l,r] of [[room.cornerD,secondBand[0]],[secondBand[1],L.walk]]){
+     box(s*innerGlass,(l+r)/2,1.83,.111,r-l,3.66,'#e4e3dd','wall');
+     box(s*innerGlass,(l+r)/2,.079,.173,r-l,.159,'#444746','stone')
    }
    glassDoor(k,passage.side(s),'red');
-   box(7.38*s,6.25,.007,1.667,1.998,.014,'#474b50','mat');
-   box(7.379*s,6.25,3.158,.246,2.52,.916,c,'skin');
-   for(const d of [5.108,7.399])box(7.379*s,d,1.846,.207,.181,3.69,chrome,'metal');
+   box(innerGlass*s,room.aisle,.007,1.667,room.sideDoor-.152,.014,'#474b50','mat');
+   box(innerGlass*s,room.aisle,3.158,.246,room.sideDoor+.36,1.004,c,'wall');
+   if(s<0){
+     // P41: distribution boxes on the return wall opposite the frosted room.
+     box(-7.516,6.948,1.605,.13,.46,.867,'#d5d0b9','metal');
+     for(const y of [1.35,1.612,1.874]){
+       box(-7.588,6.948,y,.026,.367,.117,'#504c41','metal');
+       for(const v of [-.12,-.04,.04,.12])box(-7.605,6.948+v,y,.021,.051,.068,'#e7e3d0')
+     }
+     for(const d of [6.836,6.977])k.beam(-7.48,d,1.976,-7.48,d,3.656,.016,chrome);
+     box(-7.453,6.071,1.469,.022,.443,.562,'#ebe8d8','paper');
+     box(-7.469,6.071,1.623,.013,.4,.055,'#91382e');
+     for(let j=0;j<5;j++)box(-7.469,6.071,1.533-.059*j,.013,.344,.009,'#66635f')
+   }
+   for(const d of secondBand)box(innerGlass*s,d,1.846,.207,.159,3.69,chrome,'metal');
    for(const d of [1.187,10.168]){
      box(s*6.737,d,1.766,.802,.447,3.532,c,'skin');
      box(s*6.737,d,.078,.866,.516,.156,'#414444','metal')

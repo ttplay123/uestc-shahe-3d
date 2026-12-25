@@ -2,7 +2,7 @@ import {body} from './posture.js';
 import {spatialIndex} from './solids.js';
 import {roomPanels,panelBlocked,focusPanel,togglePanel,tickPanels,closePanels} from './xin3-panels.js';
 import {L,nearLibrary,libLayer,at,local,library,libFloor,base,interior,sides,wet,acUnits,
-  machines,stairsInGarden,courtAt,islands,trees,benches,parasols} from './library-furniture.js';
+  machines,room,cornerRoom,queue,shoulder,loungeFront,stairsInGarden,courtAt,islands,trees,benches,parasols} from './library-furniture.js';
 import {walls,gateReaders,returnShelf,isBalustrade} from './library-walls.js';
 
 const clip=t=>Math.min(1,Math.max(0,t));
@@ -12,11 +12,11 @@ function volume(x,d,n){
  const u=Math.abs(x);
  if(n===1){
    if(d>=L.back-.22)return d<=L.backRail&&u<=L.sideGate;
-   if(d>=3.844)return u<=L.side;
-   return d>=L.threshold&&u<=L.corner
+   if(d>=room.wall)return u<=L.side;
+   return u<=room.end&&d>=loungeFront(u)
  }
  if(d>L.back||u>L.side)return false;
- if(d<L.walk)return n===2&&d>=Math.max(L.front,.231-Math.max(u-L.corner,0)*(.231-L.front)/(L.tip-L.corner));
+ if(d<L.walk)return n===2&&d>=shoulder(u);
  if(u<L.core)return d<L.stairEnd;
  if(d<=L.rail)return n<=2||u<L.glass;
  if(u<L.inner)return false;
@@ -74,7 +74,11 @@ function footprint(n){
    box(4.979,11.753,.486,.328)
  }
  if(n===2)for(const s of sides)box(21.292*s,14.561,.389,.731,true);
- if(n===2)low.disc([-19.3,44.41],.31);
+ if(n===2){
+   low.disc([-19.3,44.41],.31);
+   const {inner,outer,front,back}=cornerRoom;
+   box(-(inner+outer)/2,(front+back)/2,outer-inner,back-front,true)
+ }
  if(n<=2){
    const {chairs,tables,pillars,shelves}=interior[n];
    for(const {x,d,w,b} of tables)box(x,d,w,b);
@@ -95,7 +99,8 @@ function footprint(n){
      }
      low.disc([s*3.395,.497],.321);
      low.disc([s*7.148,.391],.248);
-     box(7.14*s,2.02,.184,1.012);
+     if(s>0)box(queue[0],(queue[1]+queue[2])/2,.25,queue[2]-queue[1]+.178);
+     box(8.171*s,4.437,.916,.411);
      box(s*5.61,10.65,.494,1.615,true);
      if(s>0)low.disc([5.977,10.095],.113);
      low.disc([3.653*s,2.247],.171);
@@ -118,9 +123,8 @@ export function librarySpace(p,eye=false,r=eye?.135:body.radius){
  const [x,d]=local(p),u=Math.abs(x),n=libFloor(p);
  if(!volume(x,d,n)&&!(n===1&&apron(u,d)))return tagged?false:undefined;
  // The garden is one enclosed outdoor room, never a campus shortcut.
- if(p[2]&&!tagged||n===1&&u>L.side&&d<L.back||n===1&&d<3.844&&u>L.corner)return false;
- if(n===1&&d<.165&&Math.abs(u-L.entry)>2.223-r)return false;
- if(n===1&&d>3.844&&u>L.corner&&d<3.844+r)return false;
+ if(p[2]&&!tagged||n===1&&u>L.side&&d<L.back)return false;
+ if(n===1&&d<.165&&u<L.corner&&Math.abs(u-L.entry)>2.223-r)return false;
  if(n<3&&d>L.bath&&d<L.end&&u>L.glass&&u<wet.x)return false;
  if(x>L.core&&x<9.17&&d>L.rail&&d<17.42)return false;
  if(flier(u,d)){
@@ -182,7 +186,7 @@ export function libraryCeiling(p){
  if(flier(u,d))return Math.min(L.roof-.284,libraryHeight(p)+3.36);
  if(n===1&&d<1.38&&Math.abs(u-L.entry)<2.48)return L.floor+Math.min(3.38,2.067+Math.max(0,d-.065)*1.03);
  const leftRight=(u>5.01&&u<6&&d>=L.walk&&d<=L.rail)||(Math.abs(d-L.bookDoor)<1.51&&Math.abs(u-L.glass)<.66);
- const underGlass=leftRight||n===2&&Math.abs(d-L.walk)<.62&&u<1.55||n===2&&Math.abs(u-7.38)<.6&&Math.abs(d-6.25)<1.4;
+ const underGlass=leftRight||n===2&&Math.abs(d-L.walk)<.62&&u<1.55||n===2&&Math.abs(u-7.38)<.6&&Math.abs(d-room.aisle)<room.sideDoor*.5+.286;
  return base(n)+(underGlass?2.5:d>37&&u>L.glass?2.54:L.lid-.178)
 }
 
@@ -232,6 +236,7 @@ export function libraryLocation(p){
    if(u>L.core)return title+' 临院走廊';
    return title+' 楼梯厅'
  }
+ if(n===1&&u>7.38&&d<room.wall)return title+' '+wing+'休息区';
  if(u>7.38)return title+' '+wing+'阅览区';
  return title+(n===2?' 中厅':d<3.51?' 门厅':' 流通服务台')
 }
@@ -248,7 +253,7 @@ export function libraryNotice(p,yaw){
      return note(n+'楼','本层仅开放走廊，阅览区暂未开放')
  }
  if(n===1){
-   if(x>27.28&&x<29.34&&d<5.347&&dd<-.5)return note('讨论室','暂未开放');
+   if(x>27.28&&x<room.glass&&d<5.347&&dd<-.5)return note('讨论室','暂未开放');
    if(d>47.81&&dd>.56||u>31.36&&dx>.52&&d>45.1)
      return note('后院','这里不通往停车场，请从正门出馆');
    if(u<3.09&&d<2.166&&dd<-.56)return note('门厅','正面玻璃门常闭，请从两侧闸机通行')

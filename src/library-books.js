@@ -1,14 +1,14 @@
 import {L,interior,sides} from './library-furniture.js';
-import {H,PI,lamp,split,trim,chrome,floorShade} from './library-kit.js';
-const steel='#c4c4ba',inside='#4f5555',edge='#8a8e89';
+import {H,PI,lamp,split} from './library-kit.js';
+const steel='#c4c4ba',edge='#8a8e89';
 // Solid shelves, not just a book photograph. Each bay gets its own
 // procedurally typeset book spines, back panel, rails and end plates.
 function bay(k,x,d,len,dep,az,style='open',faces=sides,id=0){
  const {box,shade}=k;
- const tall=style==='display',low=style==='low',wood=tall||low;
+ const low=style==='low',wood=low;
  const unit=wood?'#704a33':steel;
- const levels=low?3:tall?7:6;
- const pitch=low?.304:tall?.412:.354;
+ const levels=low?3:6;
+ const pitch=low?.304:.354;
  const b=.146,h=pitch*levels+b;
  const w=dep*.5;
  const count=Math.max(1,Math.round(len/(wood?1.071:.911)));
@@ -23,23 +23,11 @@ function bay(k,x,d,len,dep,az,style='open',faces=sides,id=0){
  }
  for(const s of faces){
    const ff=face(s);
-   if(tall){
-     split(0,len,count,(u,step,i)=>{
-       for(let j=0;j<levels;j++){
-         const w1=step*(.24+(i*j)%2*.06),col=(i*5+j*3+id)%9;
-         for(const a of sides){
-           ff.q(u+a*step*.192,w*.634,b+j*pitch+.16,w1,.048,.291,'#d9d8cc');
-           ff.sign(u+a*step*.192,w*.634+.028,b+j*pitch+.16,w1-.014,.284,String((col+a+9)%9),'#decfad','#633928','','cover')
-         }
-       }
-     })
-   }else{
-     split(0,len,Math.max(1,Math.round(len/3.3)),(u,bayWidth,i)=>{
-       const color=wood?'#604534':'#39464a';
-       ff.q(u,w*.391,b+(h-b)/2,bayWidth-.04,.69*w,h-b-.043,color);
-       ff.sign(u,w*.753,b+(h-b)*.5,bayWidth-.055,h-b,String((id*17+i*3+1+s)%7),'#4b4643','#d9d7cf','',low?'periodicals':'books')
-     })
-   }
+   split(0,len,Math.max(1,Math.round(len/3.3)),(u,bayWidth,i)=>{
+     const color=wood?'#604534':'#39464a';
+     ff.q(u,w*.391,b+(h-b)/2,bayWidth-.04,.69*w,h-b-.043,color);
+     ff.sign(u,w*.753,b+(h-b)*.5,bayWidth-.055,h-b,String((id*17+i*3+1+s)%7),'#4b4643','#d9d7cf','',low?'periodicals':'books')
+   })
  }
  shade(x,d,len+.322,dep+.324,.008,.36,az)
 }
@@ -101,11 +89,33 @@ export function stacks(k){
    label(21.5*s,14.561,1.272,.653,.762,H*s,'阅览须知','#e9e7d7','#22554e','','notice')
  }
 }
+// Only the lounge side of the wall has book spines. V04 f108 shows
+// isolated groups separated by long spans of empty dark timber.
+function displayShelves(k,r,index){
+ const {x,d,w,b,kind}=r,s=Math.sign(x),high=kind==='foyer';
+ const f=high?k.face(x-w/2,d,x+w/2,d):k.face(x,d+s*b/2,x,d-s*b/2);
+ const dep=high?b:w,c='#483428',rail='#68503d';
+ const count=high?Math.round(f.w/1.208):Math.round(f.w/.88);
+ const levels=high?8:kind==='periodicals'?4:3,pitch=high?.391:.34,foot=.147;
+ const h=pitch*levels+foot;
+ f.q(f.w/2,0,foot/2,f.w,dep,foot,c,'wood');
+ f.q(f.w/2,-dep*.427,h/2,f.w,.036,h,'#33271f','wood');
+ for(let j=0;j<=levels;j++)f.q(f.w/2,0,foot+pitch*j,f.w,dep,.032,rail,'wood');
+ for(let j=0;j<=count;j++)f.q(f.w*j/count,0,(h+foot)*.5,.035,dep+.015,h-foot+.026,c,'wood');
+ split(0,f.w,count,(u,width,i)=>{
+   for(let j=0;j<levels;j++){
+     const v=(j*5+i*2+index*3)%11;
+     if(v===2||j===0&&high||v===8&&high)continue;
+     const span=(v%4)*.12+.76;
+     f.model('books',u+(v%3-1)*width*.182,.023,foot+pitch*j+.017,0,span,1,.89+.046*(v%5));
+     if(v===4||!high&&v%2===1)
+       f.model('books',u+(v%3===2?-1:1)*width*.287,.016,foot+pitch*j+.017,0,.739,1,.957)
+   }
+ });
+ k.shade(x,d,w+.313,b+.327,.008,.473)
+}
 export function bookWalls(k){
  const {n,side:s}=k;
  if(n===2)bay(k,s*5.51,10.971,2.99,.435,0,'low',[1],4);
- else{
-   for(const [x,w] of [[10.794,3.507],[14.931,3.297]])bay(k,s*x,3.844,w,.49,0,'display',sides,3);
-   bay(k,s*16.186,2.195,2.561,.429,H,'low',[-s],2)
- }
+ else interior[1].shelves.filter(r=>r.d<4&&Math.sign(r.x)===s).forEach((r,i)=>displayShelves(k,r,i))
 }

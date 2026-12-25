@@ -23,85 +23,144 @@ export const libLayer=k=>Number.isInteger(k)&&k>=22&&k<=24;
 export const libFloor=p=>libLayer(p[2])?p[2]-20:1;
 export const nearLibrary=p=>!!p&&p[0]>-119&&p[0]<-35&&p[1]>-253&&p[1]<-165;
 export const sides=[-1,1];
-// Furniture is listed once for the rendering, collision and locator layers.
-// Blender seats face +d at zero yaw. Both banks must face the tabletop
-// even when only one of the two longitudinal seats is present.
+// A single schedule drives both the WebGL / Blender instances and the
+// collision, shadow and map layers. X increases towards area B. A visitor
+// walking out of the central stair faces the plaza, so B is on their left.
+export const room={
+ wall:3.844,divider:8.176,cornerD:.231,alcove:-1.68,end:26.36,
+ glass:29.34,aisle:4.49,sideDoor:2.32,short:2.655,long:5.31
+};
+export const recessX=L.corner+(room.cornerD-room.alcove)*(L.tip-L.corner)/(room.cornerD-L.front);
+export const shoulder=u=>Math.max(L.front,room.cornerD-Math.max(0,u-L.corner)*(room.cornerD-L.front)/(L.tip-L.corner));
+export const loungeFront=u=>u<=L.corner?L.threshold:Math.max(room.alcove,shoulder(u));
+export const extension=s=>[[L.corner,room.cornerD],[recessX,room.alcove],[room.end,room.alcove],
+ [room.end,room.wall],[L.corner,room.wall]].map(([x,d])=>[s*x,d]);
+// The two corners are different. The frosted room sits between the window
+// and the short tables on the way into A; it never projects into the aisle.
+export const cornerRoom={inner:7.38,outer:8.66,front:.302,back:2.672};
+export const queue=[7.42,1.26,1.996];
+const sizes={round:1.06,reader:1.21,ledge:.529,square:1.246,history:1.088,
+ pair:1.014,sideDesk:.612,study:1.126,joined:1.128};
 export function furniture(n){
  const desks=[],chairs=[],tables=[],pillars=[],shelves=[],booths=[],lounges=[];
- function desk(x,d,kind='oak',turn=false,len=2.22,seats=3,mode=0){
-   const depth=kind==='round'?1.06:kind==='reader'?1.21:kind==='ledge'?.529:1.01;
-   const w=turn?depth:len,b=turn?len:depth,az=turn?Math.PI/2:0;
+ function desk(x,d,kind,turn,len,seats,mode=0,extra={}){
+   const depth=sizes[kind],w=turn?depth:len,b=turn?len:depth,az=turn?Math.PI/2:0;
    const id=desks.length;
-   const item={x,d,w,b,kind,az,len,id,mode};
-   desks.push(item);tables.push({...item});
+   const item={x,d,w,b,kind,az,len,id,mode,seats,...extra};
+   desks.push(item);tables.push(item);
+   const spacing=len/seats;
+   // Chair backs are on the local -Y of the Blender mesh. The unrotated
+   // front is +d. Seat orientation is independent of how the player entered.
+   function chair(dx,dd,face,type){
+     chairs.push({x:x+dx,d:d+dd,kind:type,az:face,id})
+   }
+   if(kind==='square'){
+     // V04 06–17. A cruciform base leaves room for one person on each
+     // occupied face. Several sides have no chair in the tracking shot.
+     const offset=.791;
+     for(const code of extra.edges){
+       const i='bflr'.indexOf(code),face=[Math.PI,0,-Math.PI/2,Math.PI/2][i];
+       chair(offset*Math.sin(face),-offset*Math.cos(face),face,
+        extra.pale||code==='f'&&id%3===0?'bow':'wood')
+     }
+     return
+   }
+   const type=kind==='study'||kind==='round'?'grey':kind==='joined'?'slat':kind==='ledge'?'stool':'wood';
+   const inset=kind==='ledge'?.124:kind==='round'||kind==='reader'?.254:.197;
    for(const sign of mode?[mode]:sides){
      for(let i=0;i<seats;i++){
-       const z=(i-(seats-1)/2)*len/seats;
-       const off=sign*(depth*.5+.247+(id*7+i*13)%6*.017);
+       const z=(i-(seats-1)/2)*spacing;
+       const off=sign*(depth*.5+inset+(id*7+i*13)%5*.012);
        const face=turn?(sign>0?Math.PI/2:-Math.PI/2):(sign>0?Math.PI:0);
-       chairs.push({x:x+(turn?off:z),d:d+(turn?-z:off),kind:kind==='metal'||kind==='round'?'grey':'wood',
-         az:face,id})
+       chair(turn?off:z,turn?-z:off,face,type)
      }
    }
  }
+ function lounge(s,x,d,colors,extra=false,turnClearance=0){
+   const center={x:x*s,d,w:.696,b:.696,kind:'tea'};
+   lounges.push(center);tables.push(center);
+   for(const j of sides){
+     const angle=s*j*(Math.PI*.5-.21);
+     tables.push({x:s*(x+.876*j),d:d+.046*j+(j<0?turnClearance:0),w:.805,b:.836,kind:'wing',az:angle,model:colors[+(j>0)]})
+   }
+   if(extra)tables.push({x:s*x,d:d-.852,w:.816,b:.832,kind:'wing',az:s*.14,model:'petrol'})
+ }
  if(n===1)for(const s of sides){
-   // V03 29-31 and P59–60 show end-on desks on the history wall side.
-   // V04 7-21 shows the other orientation and the glass booths at the far end.
-   for(const x of [8.96,11.89,14.82,17.75,20.68,23.61,26.54,29.58]){
-     if(x<28||s<0)desk(s*x,5.97,'oak',s<0)
+   if(s>0){
+     // Follow the tabletops past the 3 curtain bays and exhibition panels.
+     // The last two near-wall desks have a clear edge towards the aisle.
+     const window=['bflr','bf','bf','bf','bf','bf'],wall=['bflr','bflr','bfl','bfr','br','bl'];
+     for(let j=0;j<6;j++){
+       desk(9.83+j*2.266,6.214,'square',false,sizes.square,1,0,{edges:wall[j],pale:j!==3});
+       desk(j?14.112+(j-1)*1.896:11.802,9.956,'square',false,sizes.square,1,0,{edges:window[j],pale:j===0||j===5})
+     }
+     // V04 f495–604. Two black trestle pairs near the wall, only the
+     // rear one by the stacks; the missing fourth group is the turn.
+     for(const [x,d] of [[24.415,6.079],[27.041,6.079],[27.041,9.808]])
+       desk(x,d,'pair',true,2.348,2);
+     for(let i=0;i<3;i++){
+       const d=5.292+2.48*i;
+       booths.push(d);
+       desk(30.667,d+.885,'sideDesk',false,1.818,2,-1)
+     }
+   }else{
+     // P59–60 and V03 f908: two joined, dark tables per row; the four
+     // chair backs on the near edge face along the wing, not across it.
+     for(const x of [9.32,12.336,15.352,18.368,21.384,25.921,29.371]){
+       for(const d of [5.636,9.756])desk(-x,d,'history',true,2.814,4)
+     }
    }
-   for(const x of [11.86,14.78,17.7,20.55,25.52,28.6]){
-     if(x<28||s<0)desk(s*x,9.92,'oak',s<0)
+   // V03 f1098/f1137, P63 and V04 f108. Keep the length beside the
+   // book wall completely clear from the stanchion to the far end.
+   tables.push({x:s*9.012,d:1.024,w:.901,b:1.716,kind:'display'});
+   lounge(s,10.873,1.72,['petrol','marine']);
+   lounge(s,14.197,1.72,['marine','petrol'],false,.31);
+   lounge(s,17.276,1.586,['petrol','sand']);
+   lounge(s,20.666,1.278,['sand','marine'],true);
+   lounge(s,23.695,1.276,['marine','sand'],true);
+   desk(s*11.24,-.002,'ledge',false,2.758,3,1);
+   desk(s*14.251,-.002,'ledge',false,1.863,2,1);
+   desk(s*20.68,-1.286,'ledge',false,3.458,4,1);
+   desk(s*23.399,-1.286,'ledge',false,1.743,2,1);
+   if(s<0)shelves.push({x:-26.026,d:1.487,w:.427,b:3.414,kind:'periodicals'});
+   else shelves.push({x:26.036,d:2.347,w:.427,b:1.827,kind:'low'});
+   for(const x of [7.88,12.95,17.311,21.573])pillars.push([s*x,room.wall-.086,.59,.605]);
+   for(const [l,r] of [[8.189,12.661],[13.239,17.021],[17.6,21.281],[21.862,25.991]]){
+     shelves.push({x:s*(l+r)/2,d:room.wall-.248,w:r-l,b:.316,kind:'foyer'})
    }
-   // P63 and V03 36.7 s: low displays at the entrance, wing chairs around
-   // small tables, a clear aisle, then a counter against the street windows.
-   tables.push({x:s*8.317,d:1.754,w:.971,b:1.553,kind:'display'});
-   for(const x of [11.184,14.277]){
-     const d=2.786;
-     lounges.push([x*s,d]);tables.push({x:s*x,d,w:.696,b:.696,kind:'tea'});
-     for(const j of sides)tables.push({x:s*x+.939*j,d,w:.842,b:.839,kind:'wing'})
-   }
-   desk(s*10.23,.478,'ledge',false,2.675,3,1);
-   desk(s*13.972,.478,'ledge',false,1.464,2,1);
-   shelves.push({x:16.186*s,d:2.195,w:.429,b:2.561,kind:'low'});
-   for(const x of [7.83,12.91])pillars.push([s*x,3.84,.52,.57]);
-   // Small round tables against the blue curtains, with individual chairs
-   // before/after the tabletop along the direction of travel, never across.
+   // Chairs before/after the round tables follow the stacks, not the aisle width.
    for(const [i,d] of [13.65,16.34,19.02,21.72,28.26,30.94,33.62,35.98].entries())
      desk(s*21.76,d,'round',false,1.06,1,i%2?-1:0);
-   shelves.push({x:s*13.08,d:3.844,w:8.36,b:.49,kind:'show'});
    shelves.push({x:s*28.07,d:12.07,w:7.5,b:.59,kind:'show'});
    for(let j=0;j<26;j++){
      const d=12.99+j*.815+(j>=4?.995:0)+(j>=17?1.06:0);
      shelves.push({x:s*27.72,d,w:7.62,b:.796,kind:'compact',s,j})
    }
-   if(s>0)for(let i=0;i<3;i++){
-     const d=5.292+2.48*i;
-     booths.push(d);desk(30.82,d,'reader',true,1.72,2,-1)
-   }
  }
  if(n===2){
    for(const s of sides){
-     // Middle room: dark wooden square tables parallel to the red band.
      for(const x of [1.93,5.33])desk(x*s,2.04,'reader',false,1.68,2);
      desk(4.94*s,9.11,'reader',false,1.71,2);
      shelves.push({x:5.51*s,d:10.971,w:2.99,b:.435,kind:'low'});
-     // All the wing chairs face left/right. On the right the court side
-     // has wood chairs and the street side has pale cantilever chairs.
-     for(const x of [9.43,12.19,14.95,17.71,20.47]){
-       desk(s*x,4.04,'metal',true,2.06);
-       if(x>10||s>0)desk(s*x,9.52,s>0?'reader':'metal',true,2.07)
+     // V08 f361–562 and V11 f221–428 / f761. These are crosswise
+     // continuous spans, not scattered individual tables. When viewed
+     // from the centre, the long run is on the left in B, right in A.
+     tables.push({kind:'bin',x:7.933*s,d:2.992,w:.414,b:.419});
+     const long=s>0?[10.207,13.492,16.777,20.062]:[9.23,12.08,14.93,17.78,20.63];
+     const short=s>0?[9.96,13.198,16.436]:[10.424,13.432,16.44,19.448];
+     for(const x of long)desk(s*x,8.216,s>0?'joined':'study',true,room.long,6,0,{bank:'long'});
+     for(const x of short)desk(s*x,2.081,'study',true,room.short,3,0,{bank:'short'});
+     // P12, P16–18, P65. The bright corner has pale tops and steel legs
+     // right up to the outside windows. Leave both sides of the columns clear.
+     for(const [x,d,len,count] of [[24.22,-.225,5.31,6],[27.111,-.225,5.31,6],[30.002,-.225,5.31,6],
+       [24.22,-5.061,2.655,3],[27.111,-6.266,4.425,5],[30.002,-6.266,4.425,5]]){
+       desk(s*x,d,'study',true,len,count,0,{bank:'window'})
      }
-     if(s<0)desk(-8.91,9.65,'metal',true,1.68,2);
-     for(const x of [10.57,13.35,16.13,18.91])desk(x*s,1.425,'metal',true,1.83,2);
-     for(const x of [21.94,24.82,27.7,30.58])for(const d of [1.04,-1.91,-4.82,-7.62]){
-       if(d+x>18.86)desk(x*s,d,s>0&&x>=24?'reader':'metal',true,d< -7?1.72:2.06,d< -7?2:3)
-     }
-     for(const x of [24.95,27.78,30.61])desk(x*s,4.025,'metal',true,1.88,2);
-     for(const [x,d] of [[22.89,3.91],[28.97,2.48],[18.91,2.79],[13.96,2.76],[22.46,-3.66],[28.961,-6.067],[25.04,9.8]]){
-       if(x+d>18.3)pillars.push([s*x,d,.5,.51])
-     }
-     shelves.push({x:24.17*s,d:8.976,w:.66,b:4.883,kind:'end'});
+     for(const [x,d] of [[19.794,.22],[22.458,3.061],[28.847,3.043],[24.221,-3.189],[28.56,-8.137],[24.221,10.871]])
+       pillars.push([s*x,d,.512,.517]);
+     // V08 f555 / V11 f429: a six-bay shelf faces the central aisle.
+     // Visitors turn round its ends for the stacks or the bright corner.
+     shelves.push({x:24.221*s,d:6.22,w:.637,b:5.67,kind:'end'});
      shelves.push({x:28.43*s,d:11.79,w:6.76,b:.618,kind:'show'});
      for(let j=0;j<5;j++)shelves.push({x:s*(23.26+j*1.864),d:24.49,w:.747,b:21.92,kind:'open',j,s})
    }
