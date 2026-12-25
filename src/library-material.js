@@ -4,6 +4,26 @@ import {random} from './library-kit.js';
 
 const styles=['','metal','wood','tile','lamp','stone','plank','skin','floor','walkway','mat','drape','pane','shell','slat','strip','bark','lawn','leaf','frost','mirror','wall','paper','glass'];
 export const finishId=m=>Math.max(0,styles.indexOf(m));
+// One repeating patch of punched steel. A mip chain preserves the
+// average opening area as the small holes become subpixel on a phone.
+// Only a single face is drawn from either direction, without alpha test.
+export function punchedSteel({columns,rows,holes,radius}){
+ const side=256,pitch=side/holes,texels=new Uint8Array(side*side*4);
+ for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+   const i=4*(x+y*side),u=(x+.5)/pitch,v=(y+.5)/pitch;
+   const du=u-Math.floor(u),dv=v-Math.floor(v);
+   const d=Math.min(Math.hypot(du-.5,dv-.5),Math.hypot(Math.min(du,1-du),Math.min(dv,1-dv)));
+   texels[i]=texels[i+1]=texels[i+2]=255;
+   texels[i+3]=Math.round(255*T.MathUtils.clamp((d-radius)*pitch,0,1))
+ }
+ const map=new T.DataTexture(texels,side,side);
+ map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(columns,rows);
+ map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;
+ map.magFilter=T.LinearFilter;map.anisotropy=4;map.needsUpdate=true;
+ const mat=new T.MeshLambertMaterial({map,side:T.DoubleSide,transparent:true,depthWrite:false});
+ mat.forceSinglePass=true;
+ return mat
+}
 function noise(){
  const n=256,bytes=new Uint8Array(n*n*4),r=random(55473);
  const field=Array.from({length:n*n},()=>r());

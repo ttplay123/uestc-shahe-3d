@@ -1,7 +1,7 @@
 import {body} from './posture.js';
 import {spatialIndex} from './solids.js';
 import {roomPanels,panelBlocked,focusPanel,togglePanel,tickPanels,closePanels} from './xin3-panels.js';
-import {L,nearLibrary,libLayer,at,local,library,libFloor,base,interior,sides,wet,acUnits,
+import {L,rearGate,nearLibrary,libLayer,at,local,library,libFloor,base,interior,sides,wet,acUnits,
   machines,room,binsX,cornerRoom,queue,cartX,serviceSeats,shoulder,loungeFront,stairsInGarden,courtAt,islands,trees,benches,parasols} from './library-furniture.js';
 import {walls,gateReaders,returnShelf,isBalustrade} from './library-walls.js';
 
@@ -11,7 +11,7 @@ const flier=(u,d)=>u<L.core&&d>=L.start&&d<L.stairEnd;
 function volume(x,d,n){
  const u=Math.abs(x);
  if(n===1){
-   if(d>=L.back-.22)return d<=L.backRail&&u<=L.sideGate;
+   if(d>=rearGate.near)return d<=L.backRail&&u<=L.sideGate;
    if(d>=room.wall)return u<=L.side;
    return u<=room.end&&d>=loungeFront(u)
  }
@@ -125,7 +125,14 @@ export function librarySpace(p,eye=false,r=eye?.135:body.radius,ignore){
  const tagged=libLayer(p[2]);
  if(!nearLibrary(p))return tagged?false:undefined;
  const [x,d]=local(p),u=Math.abs(x),n=libFloor(p);
- if(!volume(x,d,n)&&!(n===1&&apron(u,d)))return tagged?false:undefined;
+ if(!volume(x,d,n)&&!(n===1&&apron(u,d))){
+   // Use the very same wall index when approaching the closed gate from
+   // the outside. Returning true here would override the street obstacles.
+   if(n===1&&u<L.sideGate+1+r&&d>rearGate.near-.5-r&&d<rearGate.far+.5+r){
+     if((colliders[1]??=footprint(1)).high.blocked([x,d],r))return false
+   }
+   return tagged?false:undefined
+ }
  // The garden is one enclosed outdoor room, never a campus shortcut.
  if(p[2]&&!tagged||n===1&&u>L.side&&d<L.back)return false;
  if(n===1&&d<.165&&u<L.corner&&Math.abs(u-L.entry)>2.223-r)return false;

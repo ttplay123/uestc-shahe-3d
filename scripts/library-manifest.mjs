@@ -1,7 +1,7 @@
 // Run from the repository root. Only compact geometry is shipped to the game.
 import {libraryAreas} from '../src/library-design.js';
 import {writeFile} from 'node:fs/promises';
-import {at,library} from '../src/library-furniture.js';
+import {at,library,rearGate} from '../src/library-furniture.js';
 import {bladeProfile} from '../src/library-entrance.js';
 import {portal} from './library-portal.mjs';
 import {createRequire} from 'node:module';
@@ -19,7 +19,7 @@ for(const {name,items} of zones)for(const item of items){
  if(item[0]==='m')components.set(item[1],(components.get(item[1])||0)+1);
  if(item[0]==='l')styles.add(item[11])
 }
-const data={title:'电子科技大学沙河校区 · 图书馆',origin:at(0,0),az:library.az,zones,bladeProfile};
+const data={title:'电子科技大学沙河校区 · 图书馆',origin:at(0,0),az:library.az,zones,bladeProfile,rearGate};
 const dest=process.argv[2];
 // Optional Playwright installation to bake browser typography into
 // the .blend. The normal site build does not need a browser.

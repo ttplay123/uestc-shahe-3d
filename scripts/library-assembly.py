@@ -16,12 +16,14 @@ lights=sub(views,'室内补光')
 parts={}
 colLabel={'skin':'银灰金属板','wall':'内墙','metal':'五金','wood':'木饰面','slat':'格栅顶','tile':'瓷砖','floor':'水磨石','walkway':'地砖',
            'stone':'棕纹石材','drape':'窗帘','frost':'磨砂窗','pane':'窗板','glass':'玻璃','lamp':'灯具','mat':'织物','leaf':'叶簇',
-           'shell':'封边','lawn':'草地','strip':'条板','bark':'树干','mirror':'镜面','plank':'木地板','paper':'纸'}
+           'shell':'封边','lawn':'草地','strip':'条板','bark':'树干','mirror':'镜面','plank':'木地板','paper':'纸','punched':'冲孔钢板'}
 def geom(t,col,style):
     k=(t,col,style)
     if k in parts:return parts[k]
     g=bmesh.new()
-    if t=='b':bmesh.ops.create_cube(g,size=1)
+    if style=='punched':
+        g.faces.new([g.verts.new(pos) for pos in [(-.5,0,-.5),(.5,0,-.5),(.5,0,.5),(-.5,0,.5)]])
+    elif t=='b':bmesh.ops.create_cube(g,size=1)
     elif t=='c':bmesh.ops.create_cone(g,segments=16,radius1=1,radius2=1,depth=1,cap_ends=True)
     else:bmesh.ops.create_icosphere(g,subdivisions=2,radius=.5)
     m=bpy.data.meshes.new(colLabel.get(style,'构造')+' · '+t)
@@ -136,6 +138,41 @@ print('Created',len(bpy.data.objects),'objects in',round(time.monotonic()-stamp,
 # Metre-space procedures. Reinstancing a desk or moving a wall never
 # stretches the grain with the relative scale of the object.
 for (hexcol,style),m in materials.items():
+    if style=='punched':
+        # A single plane with the same offset rows of round perforations
+        # as the game. A linked shader keeps the thin slots open on both
+        # faces without modelling tens of thousands of tiny cylinders.
+        face=data['rearGate']
+        nt=m.node_tree
+        def gate_node(kind,x,y,op=None):
+            node=nt.nodes.new('ShaderNode'+kind)
+            node.location=(x,y)
+            if op is not None:node.operation=op
+            return node
+        def gate_vec(op,p,v,x,y):
+            node=gate_node('VectorMath',x,y,op)
+            nt.links.new(p,node.inputs[0])
+            if v is not None:node.inputs[1].default_value=v
+            return node.outputs['Value' if op=='LENGTH' else 'Vector']
+        coord=gate_node('TexCoord',-1820,150)
+        pitch=face['holes']
+        a=gate_vec('MULTIPLY',coord.outputs['Object'],(pitch*face['columns'],0,pitch*face['rows']),-1610,150)
+        choose=gate_node('Math',-536,150,'MINIMUM')
+        for row in range(2):
+            y=425-406*row
+            p=gate_vec('ADD',a,(row*.5,0,row*.5),-1390,y)
+            p=gate_vec('FRACTION',p,None,-1174,y)
+            p=gate_vec('SUBTRACT',p,(.5,0,.5),-963,y)
+            nt.links.new(gate_vec('LENGTH',p,None,-745,y),choose.inputs[row])
+        cut=gate_node('Math',-327,150,'GREATER_THAN')
+        cut.inputs[1].default_value=face['radius']
+        nt.links.new(choose.outputs[0],cut.inputs[0])
+        bsdf=nt.nodes.get('Principled BSDF')
+        bsdf.inputs['Metallic'].default_value=.57
+        bsdf.inputs['Roughness'].default_value=.49
+        nt.links.new(cut.outputs[0],bsdf.inputs['Alpha'])
+        m.surface_render_method='DITHERED'
+        continue
     if style=='mirror':
         bsdf=m.node_tree.nodes.get('Principled BSDF')
         bsdf.inputs['Metallic'].default_value=1;bsdf.inputs['Roughness'].default_value=.045
@@ -264,7 +301,9 @@ for i,(title,eye,target,focal) in enumerate([
  ('21 · 回看靠窗休息区',(24.707,2.611,2.537),(13.917,1.088,1.41),18),
  ('22 · 二层中厅左转 · B区',(8.883,4.531,6.673),(22.724,4.58,5.324),20.5),
  ('23 · A区回看门和窗角隔间',(-13.153,4.49,6.613),(-7.492,4.236,6.175),19),
- ('24 · 书架转角的临窗桌',(25.655,2.67,6.691),(28.714,-5.565,5.873),19)]):
+ ('24 · 书架转角的临窗桌',(25.655,2.67,6.691),(28.714,-5.565,5.873),19),
+ ('25 · 从后巷看双扇铁门',(28.116,47.032,1.78),(32.75,46.91,1.38),29),
+ ('26 · 外墙转角与铁门',(36.424,46.301,1.615),(32.75,46.84,1.265),26)]):
     obj=camera(title,eye,target,focal)
     if i==15:scene.camera=obj
 def light(name,xyz,energy,w,b,temp):
@@ -319,6 +358,7 @@ notes.write('沙河图书馆 · 同源可编辑场景\n正对图书馆时 X 向�
     '01 为建筑外围和内花园，02 至 05 分别为一至四楼，06 有预设镜头。\n'
     '镜头 16 至 21 记录一楼方桌、过道、隔间和两侧临窗休息区。二楼从中厅右转看 09，左转看 22。\n'
     '镜头 23 回看窗角小隔间。镜头 24 位于浅色桌椅区。\n'
+    '镜头 25 和 26 从内外看同一道双扇铁门。切换材质预览或渲染视图可查看冲孔钢板。馆外施工便道和车辆由网页场景单独绘制。\n'
     '桌数、尺寸和未完整拍到的细部为画面估计。左翼一楼书库参照对侧，楼上未拍房间仅保留界面。\n'
     '从正门入馆。中央为锁闭玻璃，顺两翼走廊至中段可进入花园。停车场方向不通行。\n'
     '本工程保留静态构件和机位。闸门感应、门帘摆动、人物操作和楼层图在网页内运行。\n')

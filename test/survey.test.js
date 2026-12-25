@@ -60,7 +60,10 @@ test('All pedestrian links, including branches at relocated windows, have usable
 test('The photographed passage runs along the wing. The ramp and six treads meet the entrance platform',()=>{
  const [third]=siteLocal(corners[2]);
  assert.ok(third>69.5&&third<71);
- assert.ok(!canWalk(sitePoint(12.76,34.4))&&!canWalk(sitePoint(15.6,38)));
+ assert.ok(!canWalk(sitePoint(12.76,34.4)));
+ // The hoarding return is closed, but the former second barrier on
+ // the approach to the library is an open, paved gap between bikes.
+ assert.ok(canWalk(sitePoint(15.6,38))&&canWalk(sitePoint(15.6,38),true));
  for(const p of [sitePoint(12.76,32.1),sitePoint(24,32.12),sitePoint(70.36,43)])assert.ok(canWalk(p));
  let prev=0;
  for(let z=ramp.foot;z>=2;z-=.08){

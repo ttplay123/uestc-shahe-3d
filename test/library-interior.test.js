@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {L,sides,wet,library,at,local,base,interior,libFloor,room,cornerRoom,queue} from '../src/library-furniture.js';
+import {L,rearGate,sides,wet,library,at,local,base,interior,libFloor,room,cornerRoom,queue} from '../src/library-furniture.js';
 import {walls,passage,wcDoor} from '../src/library-walls.js';
 import {insideLibrary,librarySpace,libraryAction,useLibraryAction,animateLibrary,resetLibrary,wcPanels,
   libraryLocation,libraryNotice} from '../src/library-plan.js';
@@ -8,7 +8,10 @@ import {canWalk,cycleSpace} from '../src/routes.js';
 import {advance,groundLevel,footLevel,walkingSpeed,cameraCeiling,indoorAxis} from '../src/walking.js';
 import {walkLens} from '../src/walk-lens.js';
 import {body} from '../src/posture.js';
-import {mountBike} from '../src/cycling.js';
+import {mountBike,dismountBike,pedalStep,cycleAt,canRide} from '../src/cycling.js';
+import {parking} from '../src/bike-parking.js';
+import {rearBikes} from '../src/library-layout.js';
+import {siteLocal,rearFlags,bikePad,apronPaving} from '../src/worksite.js';
 import {libraryDiagram} from '../src/library-map.js';
 import {libraryAreas} from '../src/library-design.js';
 import {distantLibrary} from '../src/library-far.js';
@@ -337,6 +340,82 @@ test('Only the two mid-gallery staircases descend into the garden. Both rear iro
  }
  for(let x=-32.74;x<=32.74;x+=.085)assert.ok(!canWalk(at(x,L.backRail-.036)));
  assert.equal(cameraCeiling(at(0,36)),Infinity)
+});
+
+test('The worksite lane has a single closed grille and a clear paved return around the parked cycles',()=>{
+ const yard=libraryAreas().find(z=>z.role==='yard').make().items;
+ const outer=yard.filter(([t,x,d,y,w,b,h,col,style])=>t==='b'&&x>0&&style==='punched');
+ assert.equal(outer.length,2,'one pair of steel leaves');
+ assert.deepEqual([rearGate.columns,rearGate.rows],[4,5]);
+ for(const [,x,d,h,w,b,t] of outer){
+   close(x,L.sideGate);
+   assert.ok(d-w/2>rearGate.near&&d+w/2<rearGate.far);
+   assert.ok(t>2&&t<2.22&&b<.01)
+ }
+ const path=[[43.56,39.14],[43.56,42.068],[40.204,42.068],[40.204,46.124],[33.48,46.124]];
+ for(const running of [false,true]){
+   const end=walk(path[0],path.slice(1),{running});
+   assert.ok(!insideLibrary(end));
+   const stop=stride(end,-1,0);
+   assert.ok(local(stop)[0]>L.sideGate&&local(stop)[0]<L.sideGate+.642);
+   walk(path.at(-1),path.slice(0,-1).reverse(),{running});
+   walk([36.37,42.542],[[40.64,42.542]],{running})
+ }
+ for(const s of sides){
+   for(let d=rearGate.near;d<=rearGate.far+.001;d+=.037){
+     for(const delta of [-.022,0,.022]){
+       const p=at((L.sideGate+delta)*s,d);
+       assert.ok(!canWalk(p)&&!canWalk(p,true)&&!cycleSpace(p),'gate leakage '+show(p))
+     }
+   }
+ }
+ for(let x=33.41;x<40.63;x+=.066){
+   const p=at(x,46.124);
+   assert.ok(canWalk(p)&&canWalk(p,true)&&cycleSpace(p),show(p));
+   close(groundLevel(p),.049,.002);
+   close(footLevel(p),.049,.002)
+ }
+ for(const [x,d] of [[33.36,42.816],[36.25,48.552],[38.23,47.275],[38.35,43.68]]){
+   assert.ok(!canWalk(at(x,d)),'planting or bicycle missing '+[x,d])
+ }
+});
+
+test('Rear parking meets the flags without overlapping, and every cycle is retrievable and rideable',()=>{
+ const spans=[...apronPaving,bikePad,rearFlags];
+ for(const [i,[x,d,u,v]] of spans.entries()){
+   assert.ok(x<u&&d<v);
+   for(const [a,b,c,e] of spans.slice(0,i))assert.ok(a>=u||b>=v||c<=x||e<=d)
+ }
+ assert.equal(rearBikes.length,8);
+ for(const [i,source] of rearBikes.entries()){
+   const {p,az,lift}=source,[x,d]=local(p);
+   const [a,b,c,e]=i<5?rearFlags:bikePad;
+   const axles=[-.519,.539].map(t=>[p[0]+Math.cos(az)*t,p[1]+Math.sin(az)*t]);
+   for(const q of axles){
+     const [u,v]=siteLocal(q);
+     assert.ok(a<u&&u<c&&b<v&&v<e&&cycleSpace(q,source));
+     close(.042+lift,groundLevel(q),.001)
+   }
+   if(i>=5){
+     const [[u,v],[U,V]]=axles.map(siteLocal);
+     assert.ok(U<u&&V<v,'front wheel angled left towards the green fence')
+   }
+   const approach=i<2?at(x+1.66,d):i<5?at(x,d-1.66):at(x-1.66,d);
+   const dir=Math.atan2(p[0]-approach[0],p[1]-approach[1]);
+   assert.ok(canWalk(approach)&&!canWalk(p)&&!cycleSpace(p));
+   assert.equal(cycleAt(approach,dir),source);
+   assert.ok(!cycleSpace(p,rearBikes[(i+1)%rearBikes.length]));
+   try{
+     const {bike}=mountBike(approach,dir,source);
+     assert.ok(bike&&source.away);
+     for(let k=0;k<75;k++)pedalStep(bike,1/60,{throttle:1});
+     assert.ok(!bike.boarding&&bike.metres>.8&&canRide(bike.point,bike.yaw));
+     dismountBike(bike);
+     for(let k=0;k<95;k++)pedalStep(bike,1/60);
+     assert.ok(bike.done&&canWalk(bike.point))
+   }finally{parking.reset()}
+   assert.ok(!canWalk(p))
+ }
 });
 
 test('Men’s rooms have a privacy turn, an operable row of three and a safe way back. Women’s doors are closed',()=>{

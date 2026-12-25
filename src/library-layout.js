@@ -1,6 +1,6 @@
 import {basis} from './places.js';
 import {porticos,porticoLocal} from './porticos.js';
-import {siteLocal,sitePoint,site} from './worksite.js';
+import {siteLocal,sitePoint,site,rearFlags} from './worksite.js';
 import {spatialIndex} from './solids.js';
 
 export const library=porticos.find(p=>p.id==='A58');
@@ -64,7 +64,19 @@ for(const [u,v,n] of [[9.4,7.79,8],[16.73,13.71,10],[24.06,14.19,9],[-28.82,13.8
  }
 }
 cycle(sitePoint(5.54,.91),site.az-.12,1);
-cycle(sitePoint(10.1,34.7),site.az+.09,0);
+// Leave a walking line between the parked bikes from the bypass
+// to the closed iron gate at the end of the flagstones.
+export const rearBikes=[];
+// The final reverse shot shows two yellow bicycles and a blue one
+// parked front wheel in, with the blue one more nearly parallel to the wall.
+for(const [x,d,a,type] of [[38.35,43.68,1.451,1],[35.886,45.03,2.625,3],
+ [36.22,47.439,2.996,3],[38.23,47.275,.684,2],[40.13,47.235,.579,0],
+ [45.274,39.615,1.038,1],[45.149,41.076,.375,0],[45.133,42.574,.538,2]]){
+ cycle(libraryPoint(x,-d),library.az+a,type);
+ const bike=bikes.at(-1);
+ bike.lift=libraryLevel(bike.p)-.042;
+ rearBikes.push(bike)
+}
 
 // Flats and ramps return independent tread heights for the feet and a continuous eye path.
 export function libraryLevel(p,smooth=false){
@@ -77,6 +89,7 @@ export function libraryLevel(p,smooth=false){
    return .054+rise*(smooth?k:Math.ceil(k))/steps
  }
  const [x,z]=siteLocal(p),s=sideDoor;
+ if(x>=rearFlags[0]&&x<rearFlags[2]&&z>=rearFlags[1]&&z<rearFlags[3])return .049;
  if(Math.abs(z-s.z)<s.width/2&&x>s.x&&x<s.top+s.steps*s.run){
    const k=Math.min(s.steps,(s.top+s.steps*s.run-x)/s.run);
    return .04+s.rise*(smooth?k:Math.ceil(k))/s.steps

@@ -12,6 +12,12 @@ export const L={
  entry:5.22,gate:.44,channel:1.18,threshold:-.44,portal:1.68,
  garden:.136,low:16.43,first:22.4,last:27.9,flights:6,bookDoor:25.15
 };
+// The service path is shut at both ends. Each end has one double
+// gate at the building corner, shared by the interior and street views.
+export const rearGate={
+ near:L.back-.22,far:L.backRail,pier:.498,base:.18,height:2.159,depth:.078,columns:4,rows:5,holes:16,radius:.256
+};
+export const rearLamps=[L.end+.384,L.back-.419].map(d=>[L.side+.323,d,3.857]);
 export const at=(x,d,n=1)=>{
  const p=libraryPoint(x,-d);
  if(n>1)p.push(20+n);

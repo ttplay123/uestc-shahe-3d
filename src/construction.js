@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {pavement} from './paving.js';
 import {prng} from './architecture.js';
-import {site,sitePoint,siteOutline,barrierHeight,lanePost} from './worksite.js';
+import {rearLamps,at as libraryAt} from './library-furniture.js';
+import {site,sitePoint,siteLocal,siteOutline,barrierHeight,lanePost,apronPaving,rearFlags,bambooBed,alleyLamps,bikePad,bikePadLamp} from './worksite.js';
 
 const {az,origin,pit:[west,north,east,south]}=site;
 const floor=-6.4;
@@ -73,6 +74,13 @@ export function buildSite(scene,{label,hitBox,low,reflection}){
    mesh.setMatrixAt(i,items[i][0]);mesh.setColorAt(i,color.set(items[i][1]))
  }
  mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();group.add(mesh);
+ // The gate and the return have white floodlights. Use the worksite's
+ // existing glow batch, with the centres on the exposed faces of the lamps.
+ const wall=rearLamps.map(([x,d,h])=>[...siteLocal(libraryAt(x,d)),h]);
+ for(const [x,z,h] of [...wall,...alleyLamps])beacons.push([x,z,h-.058,.406]);
+ beacons.push([bikePadLamp[0],bikePadLamp[1]+.103,bikePadLamp[2]-.039,.48]);
+ const wash=lightPaving(power,[...wall,...alleyLamps,bikePadLamp]);
+ group.add(wash);
  const lights=new T.BufferGeometry().setFromPoints(beacons.map(([x,z,y])=>new T.Vector3(x,y,z)));
  lights.setAttribute('size',new T.Float32BufferAttribute(beacons.map(p=>p[3]),1));
  const sparkle=new T.Points(lights,new T.ShaderMaterial({
@@ -88,7 +96,30 @@ export function buildSite(scene,{label,hitBox,low,reflection}){
    }`
  }));
  group.add(sparkle);
- return amount=>{power.value=amount;sparkle.visible=amount>0;fenceLight(amount)}
+ return amount=>{power.value=amount;wash.visible=sparkle.visible=amount>0;fenceLight(amount)}
+}
+
+// Keep the light on the ground, below the height of rims, tyres and
+// garden paving. The falloff stays in local metres at both phone and PC LOD.
+function lightPaving(power,lamps){
+ const mat=new T.ShaderMaterial({
+   transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:{power},
+   vertexShader:`varying vec2 offset;void main(){
+     offset=uv-.5;
+     gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+   }`,
+   fragmentShader:`varying vec2 offset;uniform float power;void main(){
+     float falloff=max(0.,1.-dot(offset,offset)*4.);
+     gl_FragColor=vec4(.96,.964,1.,.245*power*falloff*falloff);
+   }`
+ });
+ const wash=new T.InstancedMesh(new T.PlaneGeometry(1,1),mat,lamps.length);
+ const o=new T.Object3D();o.rotation.x=-Math.PI/2;
+ lamps.forEach(([x,z,h],i)=>{
+   o.position.set(x,.064,z);o.scale.setScalar(h*2.95);o.updateMatrix();
+   wash.setMatrixAt(i,o.matrix)
+ });
+ return wash
 }
 
 function excavation({part,beam,lamp,low}){
@@ -361,7 +392,7 @@ function hoardings({part,beam,panel,lamp,hitBox,group}){
  }
  for(const y of [.424,H])part(11.215,17.96,y,.084,.075,length,'#979c8d');
  for(const side of [-1,1]){
-   part(12.76+side*.79,34.4,1.31,1.57,2.59,.09,'#355644');
+   part(12.76+side*.79,34.4,1.31,1.58,2.59,.09,'#355644');
    for(const y of [.06,2.57])part(12.76+side*.79,34.32,y,1.62,.07,.068,'#859487')
  }
  panel(12.71,34.31,1.54,1.08,.46,'施工区域','#fff','#28699a',Math.PI);
@@ -426,9 +457,18 @@ function parking({part,lamp,group}){
 function pavements({part,panel,beam,lamp,group,low,reflection}){
  pavement(group,'asphalt',-.68,-2.64,14.21,1.65);
  pavement(group,'terracotta',11.04,1.46,14.29,28.6,.049);
- pavement(group,'concrete',9,28.59,14.3,35.96);
- pavement(group,'concrete',14.28,29.4,100,36.61);
- pavement(group,'concrete',13.58,35.91,54.2,43.16,.039);
+ for(const span of apronPaving)pavement(group,'concrete',...span);
+ pavement(group,'slabs',...rearFlags,.049);
+ // Light flags against the green hoarding, with a grey edge band
+ // flush with the bypass. No second surface under the band.
+ const [start,wall,end,edge]=bikePad,band=.31;
+ pavement(group,'slabs',start,wall,end,edge-band,.043);
+ part((start+end)/2,edge-band/2,.027,end-start,.032,band,'#757571');
+ const [lx,lz,ly]=bikePadLamp;
+ part(lx,wall+.092,ly-.156,.122,.498,.108,'#364946');
+ part(lx,(wall+lz)/2,ly+.067,.084,.08,lz-wall,'#3e5a51');
+ part(lx,lz-.063,ly,.436,.182,.157,'#354843');
+ part(lx,lz+.054,ly-.039,.375,.149,.081,'#fffff7');
  pavement(group,'slabs',68.24,33.99,72.12,56.52,.059);
  pavement(group,'concrete',96.35,27.7,105.69,36.4,.037);
  for(const z of [29.97,34.38]){
@@ -437,10 +477,6 @@ function pavements({part,panel,beam,lamp,group,low,reflection}){
    for(let i=0;i<9;i++)part(x,z,.127+i*.252,.651,.244,.676,['#899283','#9ba28c','#7e8377'][i%3]);
    part(x,z,2.29,.71,.114,.701,'#686e61')
  }
- for(const x of [14.52,17.11])part(x,38,1.01,.145,2.02,.205,'#394247');
- for(let i=0;i<8;i++)for(const d of [-1,1])
-   beam([14.52+i*.31,38,.87+d*.73],[15.06+i*.31,38,.87-d*.73],.036,'#323435');
- for(const h of [.15,1.6])part(15.87,38,h,2.66,.04,.047,'#313638');
  for(let i=0;i<18;i++)part(11.32+i*.044,33.95,.05,.019,.017,1.09,'#535455');
  const [x,z]=lanePost;
  part(x,z,1.1,.063,2.2,.063,'#b05028');
@@ -452,12 +488,22 @@ function pavements({part,panel,beam,lamp,group,low,reflection}){
  beam([x-.29,z-.4,2.05],[x,z-.06,2.06],.065,'#6c7777');
  part(14.1,30.13,.57,.061,1.17,.065,'#434b4c');
  panel(14.07,30.06,1.1,.46,.35,'P','#fff','#185485',Math.PI);
+ part(11.197,28.61,2.674,.068,.559,.073,'#5b6b64');
+ part(11.305,28.61,2.921,.23,.079,.074,'#58645f');
  lamp(11.4,28.61,2.92,.37);
- bamboo(group,part,beam,low)
+ bamboo(group,part,beam,low);
+ // The long arm lights the gate and the short one lights the return.
+ for(const [x,z,h] of alleyLamps){
+   const base=10.62+(z<35?.67:0);
+   part(base,z,h/2,.071,h,.076,'#6a756f');
+   part((x+base)/2,z,h+.088,x-base+.093,.082,.075,'#7b8785');
+   part(x,z,h+.068,.441,.079,.289,'#949d95');
+   part(x,z,h,.394,.058,.262,'#fffbe8')
+ }
 }
 
 function bamboo(group,part,beam,low){
- const rng=prng(1359),o=new T.Object3D(),v=new T.Color(),n=low?5200:8700;
+ const rng=prng(1359),o=new T.Object3D(),v=new T.Color(),n=low?5200:8700,extra=low?1037:1935;
  // Three curved, folded blades per spray; the ridge catches the sunlight.
  const pos=[],idx=[];
  for(let j=-1;j<=1;j++){
@@ -467,7 +513,7 @@ function bamboo(group,part,beam,low){
  }
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
- const leaves=new T.InstancedMesh(g,new T.MeshLambertMaterial({side:T.DoubleSide}),n);
+ const leaves=new T.InstancedMesh(g,new T.MeshLambertMaterial({side:T.DoubleSide}),n+extra);
  for(const axis of [0,1]){
    const size=axis?28.1:11.06,count=Math.ceil(size/.2);
    const at=(s,d=0)=>axis?[14.04+d*.42,1.54+s]:[s,1.6+d];
@@ -486,6 +532,32 @@ function bamboo(group,part,beam,low){
    const k=(low?1.4:1)*(.7+rng()*.61);
    o.scale.set(.308*k,.097*k,.053*k);o.updateMatrix();leaves.setMatrixAt(i,o.matrix);
    leaves.setColorAt(i,v.set(['#40592c','#506329','#273f1f','#465129','#576b39'][i%5]).multiplyScalar(.62+o.position.y*.13))
+ }
+ // A third, shorter bed faces the washroom window across the flags.
+ // The bamboo turns back at the pale gatepost and starts below the
+ // site light. Reuse the tunnel canopy's geometry and draw call.
+ const [x0,z0,x1,z1]=bambooBed,mid=(x0+x1)*.5,d=(z0+z1)/2,run=z1-z0;
+ part(mid,d,.252,x1-x0,.411,run,'#878b7f');
+ part(mid,d,.47,x1-x0+.032,.091,run+.021,'#acada2');
+ part(mid,d,.526,x1-x0-.115,.04,run-.114,'#504839');
+ const stems=[];
+ for(let i=0;i<61;i++){
+   const z=z0+.155+(run-.419)*i/60,x=mid+(rng()-.5)*.365;
+   const h=2.32+rng()*.977,dx=(rng()-.496)*.264,dz=(rng()-.52)*.215;
+   stems.push([x,z,h,dx,dz]);
+   beam([x,z,.526],[x+dx,z+dz,h],.027,i%2?'#555e2c':'#687343');
+   if(i%3===0)beam([x+dx*.47,z+dz*.47,h*.5+.255],[x+dx+.297,z+dz-.15,h-.434],.017,'#5d6b38')
+ }
+ for(let i=n;i<n+extra;i++){
+   const [x,z,h,dx,dz]=stems[i%stems.length];
+   const t=.05+.994*Math.pow(rng(),.79),a=rng()*Math.PI*2;
+   const r=.145+rng()*.285,drift=.07+.25*t;
+   o.position.set(x+t*dx+r*.613*Math.cos(a),.574+t*(h-.43)+.217*Math.sin(1.82*a),
+     z+t*dz+r*.73*Math.sin(a));
+   o.rotation.set((rng()-.5)*1.22,a,-.51+rng()*.789);
+   const f=(low?1.21:1)*(.764+rng()*.648);
+   o.scale.set((.252+drift*.14)*f,.073*f,.065*f);o.updateMatrix();leaves.setMatrixAt(i,o.matrix);
+   leaves.setColorAt(i,v.set(['#344222','#627635','#2e4620','#536837','#436330'][i%5]).multiplyScalar(.723+.281*t))
  }
  leaves.castShadow=leaves.receiveShadow=true;group.add(leaves)
 }

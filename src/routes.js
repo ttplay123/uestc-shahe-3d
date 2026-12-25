@@ -341,9 +341,10 @@ export function canWalk(p,camera=false){
 export function lensSpace(p,padding){
  return freeSpace(p,true,padding)
 }
-// The bike being retrieved must not collide with itself.
-export const cycleSpace=p=>freeSpace(p,false,0,true);
-function freeSpace(p,eye,padding,cycle=false){
+// Only a retrieval probe may ignore the selected stationary bike.
+// Normal riding still collides with the entire row until one is borrowed.
+export const cycleSpace=(p,source)=>freeSpace(p,false,0,true,source);
+function freeSpace(p,eye,padding,cycle=false,source){
  const[x,y]=p;
  const r=eye?.16+padding:body.street;
  if(!eye&&!cycle&&parkedObstacle(p,r))return false;
@@ -361,7 +362,7 @@ function freeSpace(p,eye,padding,cycle=false){
  const upper=standSpace(p,r,eye);
  if(upper!==undefined)return upper;
  if(fieldBlocked(p,r)||garageBlocked(p,r)||landBlocked(p,r)||academicBlocked(p,r))return false;
- if(campusRailBlocked(p,r)||southBlocked(p,r)||treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;
+ if(campusRailBlocked(p,r)||southBlocked(p,r)||treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r,source)||loopBlocked(p,r)||xinBlocked(p,r))return false;
  if(x< -298&&x> -350&&y> -155&&y< -105){
    const interior=shopSpace(...xin.store.local(p),eye?r:body.radius);
    if(interior!==undefined)return interior

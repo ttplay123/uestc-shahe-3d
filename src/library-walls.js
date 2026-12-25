@@ -1,6 +1,6 @@
 // One plan for the model, indoor locator and collision. Coordinates are
 // in metres in the entrance frame. A gap in these spans is a real aperture.
-import {L,sides,interior,shelfDoors,wet,room,recessX,cornerRoom} from './library-furniture.js';
+import {L,rearGate,sides,interior,shelfDoors,wet,room,recessX,cornerRoom} from './library-furniture.js';
 
 export const returnShelf=[3.33,11.84,2.19,.45];
 export const boothEdge=room.glass;
@@ -136,9 +136,14 @@ function make(n){
    }
  }
  if(n===1){
-   for(const s of sides)along('iron',s*L.sideGate,L.back-.22,L.backRail,.102);
-   across('barrier',-L.sideGate,L.sideGate,L.backRail,.238);
-   for(const s of sides)across('ironTip',s*L.side,s*L.sideGate,L.back-.22,.125)
+   const {near,far,pier,depth}=rearGate;
+   for(const s of sides){
+     const x=s*L.sideGate;
+     along('iron',x,near,far,depth);
+     across('ironTip',s*L.side,x,near,.213);
+     for(const d of [near,far])along('ironPier',x,d-pier/2,d+pier/2,pier)
+   }
+   across('barrier',-L.sideGate,L.sideGate,far,.238)
  }
  return walls
 }

@@ -90,15 +90,15 @@ export function pedestrianZone(p){
  if(portals.some(({center:[x,y]})=>(p[0]-x)**2+(p[1]-y)**2<1.45**2))return true;
  return !!sportAt(p)||!onCampus(p)
 }
-const clear=p=>cycleSpace(p)&&!pedestrianZone(p);
+const clear=(p,source)=>cycleSpace(p,source)&&!pedestrianZone(p);
 // Three overlapping body disks cover the 1.72 m silhouette. Even at
 // top speed, both axle probes move by less than 12 cm per substep.
 export function canRide(p,yaw){
  return !p[2]&&clear(p)&&clear(at(p,yaw,.544))&&clear(at(p,yaw,-.538))
 }
-function aisle(a,b){
+function aisle(a,b,source){
  const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.17);
- for(let i=1;i<=n;i++)if(!clear(between(a,b,i/n)))return false;
+ for(let i=1;i<=n;i++)if(!clear(between(a,b,i/n),source))return false;
  return true
 }
 
@@ -107,7 +107,10 @@ export function cycleAt(p,yaw){
  if(!b||pedestrianZone(p))return null;
  const d=Math.hypot(b.p[0]-p[0],b.p[1]-p[1]);
  // A row can be reached from either end of a bike, not through a wall.
- return aisle(p,between(p,b.p,Math.max(0,1-1.185/d)))?b:null
+ // At the angle of the library's racks the front tyre and the player
+ // radius can meet just before the usual reach point. Do not treat
+ // the selected cycle itself as an intervening obstacle.
+ return aisle(p,between(p,b.p,Math.max(0,1-1.185/d)),b)?b:null
 }
 function readySpot(p,yaw,bike){
  if(bike&&bike===parking.parked){

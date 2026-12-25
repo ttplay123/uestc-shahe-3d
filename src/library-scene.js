@@ -1,13 +1,13 @@
 import * as T from 'three';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {chairInstance} from './chair-rig.js';
-import {at,libFloor,local,library,base,L,wet} from './library-furniture.js';
+import {at,libFloor,local,library,base,L,rearGate,wet} from './library-furniture.js';
 import {insideLibrary,wcPanels} from './library-plan.js';
 import {panelLines} from './xin3-panels.js';
 import {bladeProfile,shutter} from './library-entrance.js';
 import {libraryAreas} from './library-design.js';
 import {distantLibrary} from './library-far.js';
-import {finishId,finishes} from './library-material.js';
+import {finishId,finishes,punchedSteel} from './library-material.js';
 import {unpackLibrary} from './library-mesh.js';
 import {plates,plateKey} from './library-graphics.js';
 
@@ -56,7 +56,7 @@ function createGeometry(low){
  const foot=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
  const wing=new T.ExtrudeGeometry(new T.Shape(bladeProfile.map(([x,y])=>new T.Vector2(x,y))),
    {depth:1,steps:1,bevelEnabled:false}).translate(0,0,-.5);
- return {b:cube,c:rod,o:ball,s:foot,r:rod,glass:cube,'k:flap':wing,'k:knob':ball}
+ return {b:cube,c:rod,o:ball,s:foot,r:rod,glass:cube,punched:new T.PlaneGeometry(),'k:flap':wing,'k:knob':ball}
 }
 function instantiate(z,kit){
  const g=new T.Group(),labels=[],polys=[],batches=new Map(),moving=[];
@@ -65,7 +65,7 @@ function instantiate(z,kit){
  for(const a of z.items){
    if(a[0]==='l'){labels.push(a);continue}
    if(a[0]==='p'){polys.push(a);continue}
-   const kind=a[0]==='m'?'m:'+a[1]:a[0]==='r'&&a[10]?'b':a[8]==='glass'?'glass':
+   const kind=a[0]==='m'?'m:'+a[1]:a[0]==='r'&&a[10]?'b':a[8]==='glass'||a[8]==='punched'?a[8]:
      a[0]==='k'?a[1]==='flap'||a[1]==='knob'?'k:'+a[1]:a[10]==='glass'?'k:glass':'k':a[0];
    if(!batches.has(kind))batches.set(kind,[]);
    batches.get(kind).push(a)
@@ -79,7 +79,8 @@ function instantiate(z,kit){
  for(const [kind,arr] of batches){
    const part=kind.startsWith('m:'),shade=kind==='s',dynamic=kind.startsWith('k');
    const geo=part?kit.parts()[kind.slice(2)]:(proto[kind]||proto.b).clone();
-   const material=kind.includes('glass')?mat.glass:shade?mat.blob:part?mat.fittings:mat.regular;
+   const material=kind==='punched'?punchedSteel(rearGate):
+     kind.includes('glass')?mat.glass:shade?mat.blob:part?mat.fittings:mat.regular;
    const mesh=new T.InstancedMesh(geo,material,arr.length);
    mesh.name=z.name+' / '+kind;
    const styles=new Float32Array(arr.length);
@@ -115,6 +116,7 @@ function instantiate(z,kit){
    }
    if(shade)mesh.renderOrder=1;
    if(kind.includes('glass'))mesh.renderOrder=3;
+   if(kind==='punched')mesh.renderOrder=4;
    if((z.role==='skin'||z.role==='roof')&&kind==='b')mesh.castShadow=true;
    g.add(mesh)
  }

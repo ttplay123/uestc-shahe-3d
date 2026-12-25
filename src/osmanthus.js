@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {prng} from './architecture.js';
-import {site,grove,groveHalf,groveLip,groveSoil} from './worksite.js';
+import {site,grove,groveHalf,groveLip,groveSoil,gateTree} from './worksite.js';
 import {lawnFinish} from './lawn-surface.js';
 import {streetGeometry} from './street-mesh.js';
 import {barkFinish} from './bark.js';
@@ -83,6 +83,19 @@ export function plantOsmanthus(scene,low){
      o.updateMatrix();
      leaves.push([o.matrix.clone(),new T.Color().setScalar((.84+.36*rng())*(1+y*.22))])
    }
+ }
+ // The small forked tree by the library gate shares these leaf sprays.
+ // Its full trunk, hedge and painted branches belong to the yard model.
+ const [tx,tz]=gateTree,tip=prng(899);
+ for(let i=0;i<(low?147:223);i++){
+   const y=tip()*2-1,a=tip()*Math.PI*2;
+   const rad=Math.sqrt(1-y*y)*(.31+.71*Math.sqrt(tip()));
+   const size=(.457+.379*tip())*(low?1.19:1);
+   o.position.set(tx+1.06*Math.cos(a)*rad,2.944+y*1.356,tz+.942*Math.sin(a)*rad);
+   o.scale.set(size,size*(.741+.342*tip()),1);
+   o.rotation.set((tip()-.5)*2.12,a,(tip()-.5)*1.871);
+   o.updateMatrix();
+   leaves.push([o.matrix.clone(),new T.Color().setScalar((.741+.249*tip())*(1+y*.25))])
  }
  function batch(geometry,material,items){
    const mesh=new T.InstancedMesh(geometry,material,items.length);

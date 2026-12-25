@@ -1,32 +1,102 @@
-import {L,sides,trees,benches,islands,parasols} from './library-furniture.js';
+import {gateHedge,gateTree,sitePoint} from './worksite.js';
+import {L,rearGate,rearLamps,local,sides,trees,benches,islands,parasols} from './library-furniture.js';
 import {PI,H,split,random} from './library-kit.js';
 
 const stone='#c6c7be',coping='#d9dad4',iron='#263438';
 const paving='#b3b5ad';
 function grille(k,s){
- const f=k.face(s*L.sideGate,L.back-.22,s*L.sideGate,L.backRail);
- const {w,q,rod}=f;
- const start=L.garden;
- for(const j of [0,.5,1]){
-   const x=j*w;
-   q(x,0,1.188,.094,.122,2.211,iron,'metal');
-   q(x,0,2.317,.156,.146,.092,'#66726f','metal');
-   q(x,0,.202,.196,.232,.218,iron)
+ const {near,far,pier,base,height,depth,columns,rows}=rearGate;
+ const {q,w,rod}=k.face(s*L.sideGate,near,s*L.sideGate,far);
+ const steel='#222929',hinge='#484e4c',white='#e0e2db';
+ // A single pair of leaves between masonry posts. The corner pier
+ // returns along the frosted parking screen, as seen from the gallery.
+ for(const u of [0,w]){
+   q(u,0,1.324,pier,pier,2.604,white,'skin');
+   q(u,0,2.638,pier+.008,pier+.008,.042,'#999c97','stone');
+   q(u,0,2.713,pier+.041,pier+.041,.11,'#e2e1da','stone');
+   q(u,0,.126,pier+.01,pier+.01,.184,'#bcbeb7','stone')
  }
- for(const h of [.094,.354,1.378,1.702,2.025])q(w*.5,0,h+start,w,.057,.065,iron,'metal');
- split(0,w,24,(x,r,i)=>{
-   q(x,0,1.193,.029,.034,1.961,iron,'metal');
-   if(i%2)return;
-   for(const y of [.357,1.546,1.998]){
-     for(const a of sides){
-       rod(x+r*.51,0,y-.113,x+r*.51+a*.143,0,y,.011,iron,'metal',1);
-       rod(x+r*.51,0,y+.113,x+r*.51+a*.143,0,y,.011,iron,'metal',1)
-     }
+ const between=L.sideGate-L.side-pier/2;
+ k.box(s*(L.side+between/2),near,1.301,between,.213,2.58,white,'skin');
+ k.box(s*(L.side+between/2),near,2.618,between,.253,.057,white,'stone');
+ k.box(s*L.sideGate,(near+far)/2,.089,.291,w-pier,.1,'#a09f96','stone');
+ const half=w/2,span=(w-pier)/2-.046,m=base+height/2;
+ for(const side of sides){
+   const ctr=half+side*(span/2+.012),post=ctr+side*span/2;
+   for(const edge of [-1,1]){
+     q(ctr+edge*(span-.047)/2,0,m,.047,depth,height,steel,'metal');
+     q(ctr,0,m+edge*(height-.041)/2,span-.094,depth,.041,steel,'metal')
    }
- });
- q(w*.5,.046,1.071,.337,.055,.183,'#454c4a','metal');
- k.box(s*(L.sideGate+32)/2,L.back-.22,1.141,.781,.22,2.16,'#c1c5c2','skin');
- k.box(s*L.sideGate,L.backRail,1.253,.485,.511,2.359,'#d0d3cc','skin')
+   // A single perforated sheet on each leaf. Keep the rails, stiles,
+   // hinges and 4 x 5 diamond borders as actual three-dimensional parts.
+   const a=(span-.085)/columns,b=(height-.076)/rows;
+   q(ctr,0,m,a*columns,.006,b*rows,'#1b2021','punched');
+   for(let l=1;l<columns*2;l++)q(ctr+(l-columns)*a/2,-.017,m,l%2?.013:.019,.024,height-.082,steel);
+   q(ctr,-.041,m,span-.094,.033,.037,steel,'metal');
+   for(let i=0;i<columns;i++)for(let j=0;j<rows;j++){
+     const x=ctr+(i-(columns-1)/2)*a,y=m+(j-(rows-1)/2)*b;
+     for(const dx of sides)for(const dy of sides)
+       rod(x,.006,y+dy*b*.314,x+dx*a*.289,.006,y,.029,steel,'',1)
+   }
+   for(const y of [base+.286,base+height-.298]){
+     q(post+side*.021,0,y,.046,.135,.173,hinge,'metal');
+     q(post+side*.044,0,y,.016,.272,.212,'#505554','metal')
+   }
+ }
+ q(half,-.065,m-.024,.293,.053,.103,'#363c3b','metal');
+ q(half,.057,m-.058,.099,.046,.159,'#303638','metal');
+ q(half,.079,m-.071,.053,.022,.076,'#74746a','metal');
+ k.shade(s*L.sideGate,(near+far)/2,.389,w-.28,L.garden+.012,.42)
+}
+// Looking into the closed right-hand lane from the construction bypass:
+// a low hedge, the whitewashed fork and a short mesh return before the
+// frosted window. The long strip of bamboo faces this planting.
+function serviceBed(k){
+ const {box,part,beam,shade}=k;
+ const [u,v,U,V]=gateHedge;
+ const [right,end]=local(sitePoint(u,v)),[left,start]=local(sitePoint(U,V));
+ const w=right-left,b=end-start,x=(right+left)*.5,d=(end+start)*.5;
+ const rnd=random(49);
+ box(x,d,.083,w,.001+b,.11,'#84847c','stone');
+ box(x,d,.143,w-.121,b-.125,.035,'#584d38','bark');
+ for(const a of sides){
+   box(x+a*(w-.069)/2,d,.145,.071,b,.138,'#a6a69b','stone');
+   box(x,d+a*(b-.064)/2,.145,w-.138,.067,.138,'#aaa99d','stone')
+ }
+ for(let i=0;i<11;i++)for(const r of [0,1]){
+   part('hedge',right-.337-r*.617,start+.214+i*(b-.428)/10,
+     .384+.048*rnd(),rnd()*.21,.774,.521+.078*rnd(),.481+.081*rnd())
+ }
+ shade(right,d,.625,b+.187,.06,.356);
+ // The short dark return on the tiled wall is behind the foliage.
+ const post=left+.194;
+ for(let i=0;i<4;i++)box(post,start+i*(b-.03)/3,1.343,.054,.061,2.44,'#3c4543','metal');
+ const rails=[.646,1.507,2.548];
+ for(const h of rails)box(post,d,h,.046,b,.034,'#353f3e');
+ for(let i=0;i<32;i++)box(post,start+.059+i*(b-.118)/31,1.586,.018,.012,1.906,'#343e3c');
+ for(let i=0;i<14;i++){
+   const h=.706+i*.133;
+   if(!rails.some(y=>Math.abs(h-y)<.023))box(post+.017,d,h,.012,b,.011,'#343e3c')
+ }
+ for(const [tx,u,h] of rearLamps){
+   box(tx-.226,u,h+.049,.454,.148,.109,'#59615c','metal');
+   box(tx,u,h,.265,.44,.099,'#edfcff','lamp')
+ }
+ const paint='#e6e7dd',wood='#584d3b';
+ const [X,D]=local(sitePoint(...gateTree));
+ beam(X,D,.154,X-.056,D,.834,.093,paint,'bark');
+ for(const a of sides){
+   const e=X-.065+a*.093,j=D+a*.214;
+   beam(X-.056,D,.811,e,j,1.356,.071,paint,'bark');
+   beam(e,j,1.356,e-.142,j+a*.079,2.401,.074,wood,'bark');
+   for(let i=0;i<6;i++){
+     const angle=2.397*i,rad=.264+.384*rnd();
+     const l=e+.143+rad*Math.cos(angle),z=j+a*.139+rad*Math.sin(angle);
+     const h=2.032+i*.253+rnd()*.257;
+     beam(e-.114,j+a*.067,1.818+i*.09,l,z,h,.036,wood,'bark');
+     part('olive',l,z,h-.081,rnd()*PI,.594,.72,.513)
+   }
+ }
 }
 function smoothLine(ring){
  for(let i=0;i<2;i++)ring=ring.flatMap(([x,d],j)=>{
@@ -138,10 +208,13 @@ export function garden(k){
    for(const d of [21.199,28.864,40.667])box(s*18.644,d,.454,.138,.704,.613,stone,'skin');
    hedgeBeds(k,s);grille(k,s)
  }
- split(-L.sideGate,L.sideGate,22,(x,b,i)=>{
+ serviceBed(k);
+ const span=L.sideGate-rearGate.pier/2;
+ split(-span,span,22,(x,b,i)=>{
    box(x,L.backRail,.266,b,.234,.335,'#aaa99d','stone');
    box(x,L.backRail,1.306,b-.133,.084,1.779,'#a9d6cf','frost');
    box(x,L.backRail,2.211,b+.076,.177,.13,'#4e5854','metal');
+   if(i===0)return;
    box(x-b*.5,L.backRail,1.231,.147,.169,2.192,iron,'metal');
    if(i%4===0){
      box(x-b*.5,L.backRail,1.175,.369,.399,2.22,'#c5c6be','skin');

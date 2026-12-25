@@ -13,7 +13,7 @@ import {at,rearOffset} from './loop-layout.js';
 import {gymFace as gym} from './west-layout.js';
 import {westSurfaces} from './west-surface-plan.js';
 import {southSurfaces} from './south-surface-plan.js';
-import {sitePoint} from './worksite.js';
+import {sitePoint,apronPaving,rearFlags,bikePad} from './worksite.js';
 import {libraryPoint} from './library-layout.js';
 import {data} from './places.js';
 import {plateau,ramps,poolWall,pitchFence,frames,lawnTennis,within} from './field-plan.js';
@@ -227,14 +227,18 @@ for(const d of districts){
 // approximate bounding box. Narrow slivers from CSV source precision
 // are discarded before sending the opaque geometry to the browser.
 const previous=[...Object.values(westSurfaces),...Object.values(southSurfaces)].flat();
+// The bay, flags and bypass use one continuous outline. Merge their
+// local edges before rotating and rounding to avoid thin gaps between
+// a long edge and the two shorter edges that meet it.
+const siteBounds=[[-.68,-2.64,14.21,1.65],[11.04,1.46,14.29,28.6],
+ ...apronPaving,rearFlags,bikePad,[68.24,33.99,72.12,56.52],[96.35,27.7,105.69,36.4]];
+const siteGround=clip.union(...siteBounds.map(bounds=>[ring((x,z)=>[x,z],...bounds)]));
 export const reservedGround=[
  ...carParks.map(c=>c.hole),plateau,poolWall,pitchFence,lawnTennis,
  ...data.grounds.filter(([k])=>k==='tennis').map(([,r])=>r[0]),
  ...ramps.map(({f,half,len})=>ring(f.at,-half,-len,half,0)),
  ring(libraryPoint,-31.72,5.08,32.68,40.24),
- ...[[-.68,-2.64,14.21,1.65],[11.04,1.46,14.29,28.6],[9,28.59,14.3,35.96],
-  [14.28,29.4,100,36.61],[13.58,35.91,54.2,43.16],[68.24,33.99,72.12,56.52],
-  [96.35,27.7,105.69,36.4]].map(args=>ring(sitePoint,...args))
+ ...siteGround.map(([outer])=>outer.slice(0,-1).map(p=>sitePoint(...p)))
 ];
 const snap=([x,y])=>[Math.round(x*10000)/10000,Math.round(y*10000)/10000];
 const union=rings=>clip.union(...rings.map(r=>[r.map(snap)]));
