@@ -13,7 +13,19 @@ export const sections=[
  [12.15,28.7,0,'blue'],[30.85,43.05,0,'gold'],[45.2,63.3,6,'dark'],
  [65.45,77.65,0,'gold'],[79.8,103.6,0,'blue']
 ];
+// Each shell sits on the riser behind its own footway.
+export const toeSpace=.223;
 export const rowHeight=i=>front+(i+1)*(rear-front)/rows;
+// Single source for both the molded shells and their interaction points.
+export function standSeats(put){
+ for(const [x,X,first,key] of sections){
+   const count=Math.floor((X-x-.28)/.556);
+   for(let row=first;row<rows;row++)for(let i=0;i<count;i++){
+     const u=x+.14+(X-x-.28)*(i+.5)/count;
+     put(u,aisle+run*(row+.5)+.08,rowHeight(row),key,i,row)
+   }
+ }
+}
 export const steps=[[10.12,12.15],[28.7,30.85],[43.05,45.2],[63.3,65.45],[77.65,79.8],[103.6,106]];
 export const towers=[8.6,28.3,46.2,63.4,81.5,103.5];
 export const walkPads=[
@@ -43,10 +55,28 @@ for(const {x,t,X,T,h,H,along} of flights){
 }
 for(const x of [10.12,106])balustrades.push([x,aisle,x,top,front,rear]);
 for(const [x,t,X,T] of balustrades)box(up,Math.min(x,X)-.044,Math.min(t,T)-.044,Math.max(x,X)+.044,Math.max(t,T)+.044);
-for(const [x,X,i] of sections)box(up,x,aisle+i*run,X,top);
-// Allow entry from the front edge of the unseated central platform,
- // but no sideways step through the full-height end of a stepped aisle.
-for(const x of [45.21,63.29])box(up,x-.031,aisle+.51,x+.031,aisle+6*run);
+// Walk along the front of a row from the stepped aisles. Keep the
+// seat shells solid even if a long frame spans an entire gap. The narrow
+// part is above the ankles, so use the foot lane, not the outdoor radius.
+function rowAt(s,t){
+ if(t<aisle||t>=top)return;
+ const row=Math.floor((t-aisle)/run);
+ for(const [l,r,first] of sections)if(s>=l&&s<=r&&row>=first)
+   return {row,l,r,first,gap:t-aisle-row*run}
+}
+export function standGuide(p,q){
+ if(p[2]!==standLayer)return q;
+ const [u,v]=standLocal(p),[s,t]=standLocal(q);
+ if(Math.abs(s-u)<Math.abs(t-v)*.85)return q;
+ const row=rowAt(s,t)??rowAt(s,v);
+ if(!row||row.gap>.324)return q;
+ const line=aisle+row.row*run+.117;
+ if(Math.abs(v-line)>.21)return q;
+ const shift=Math.min(Math.abs(s-u)*.46,Math.abs(line-v));
+ return st(s,v+Math.sign(line-v)*shift)
+}
+// No sideways step through the tall side of the empty centre.
+for(const x of [45.21,63.29])box(up,x-.031,aisle+.51,x+.031,aisle+6*run-.31);
 for(const x of towers)box(up,x-.64,12.44,x+.64,13.78);
 // On the ground floor the diagonal is the outside of a wedge-shaped
 // room. Its inside face ends at the turn, leaving the entire passage free.
@@ -88,6 +118,10 @@ export function terrace(s,t,feet=false){
  for(const [x,z,X,T,h] of walkPads)if(test(s,t,x,z,X,T))return h;
  if(test(s,t,10.12,aisle,106,top)){
   if(s>=45.2&&s<=63.3&&t<aisle+6*run)return front;
+  const a=rowAt(s,t);
+  if(a){
+   return rowHeight(a.gap<toeSpace?a.row-1:a.row)
+  }
   return rise(front,rear,(t-aisle)/(top-aisle),rows*2,feet)
  }
 }
@@ -104,11 +138,19 @@ export function standSurface(q,h){
 export function standHeight(p,feet=false){
  if(p[2]===standLayer)return terrace(...standLocal(p),feet)
 }
-export function standSpace(p,r){
+export function standSpace(p,r,eye=false){
  const upper=p[2]===standLayer;
  const [s,t]=standLocal(p);
  if(!band(s,t))return upper?false:undefined;
- if(upper)return terrace(s,t)!==undefined&&!up.blocked(p,r);
+ if(upper){
+   if(terrace(s,t)===undefined||up.blocked(p,r))return false;
+   // A full retaining wall supports the first occupied central row.
+   // Bound the lower plaza at its face, including the railing foot.
+   if(s>=45.2&&s<=63.3&&t>=aisle+6*run-.374&&t<aisle+6*run)return false;
+   const a=rowAt(s,t);
+   if(eye||!a)return true;
+   return a.gap>=.012&&a.gap<=toeSpace-.001
+ }
  if(s>39.415&&s<40.24&&t>-4.7+r+.05&&t< -1.96-r-.05)return true;
  if(s<3.985-r-.074&&s>1.92+r+.074&&t>=8.68&&t<=9.26)return true;
  if(down.blocked(p,r))return false;

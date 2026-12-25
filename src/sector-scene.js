@@ -18,7 +18,7 @@ export function portal(k,d,art){
    q(0,-depth/2-.031,ht/2+.24,w,ht+.48,depth+.031,style==='stone'?'#908e88':'#dad9d0',k.stone);
    q(0,.082,ht+.144,w+.19,.372,.254,stone,k.stone);
    for(const s of [-1,1]){
-     const x=s*(w-post)*.5;
+     const x=s*(w-post-.064)*.5;
      q(x,.13,ht/2,post,ht,.291,style==='stone'?stone:'#dad7cd',k.stone);
      for(let t=.75;t<ht-.17;t+=.956)q(x,.279,t,post-.014,.014,.012,'#95938d',k.fine);
      if(porch>0){

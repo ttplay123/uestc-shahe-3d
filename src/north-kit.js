@@ -60,7 +60,7 @@ export function northKit(source){
   const q=draw(f);
   for(const sign of [-1,1]){
    q(x+length*.368*sign,z,base+.211,.23,.414,.49,'#8e8980',kit.stone);
-   if(back)q(x+length*.368*sign,z-.24,base+.575,.068,.57,.069,'#2e3c41')
+   if(back)q(x+length*.368*sign,z-.24,base+.566,.068,.552,.069,'#2e3c41')
   }
   for(let i=-2;i<=2;i++)q(x,z+i*.112,base+.429,length,.057,.104,i%2?'#845134':'#996747');
   if(back)for(let i=0;i<3;i++)q(x,z-.212,base+.58+i*.114,length,.104,.067,'#8b5634')

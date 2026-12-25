@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {stand,st} from './north-grid.js';
 import {arcade} from './stand-arcade.js';
-import {front,rear,edge,rows,run,aisle,top,walkPads,flights,balustrades,steps,sections,rowHeight,towers,panelTank,roundTank} from './stand-plan.js';
+import {front,rear,edge,rows,run,aisle,top,walkPads,flights,balustrades,steps,sections,standSeats,rowHeight,toeSpace,towers,panelTank,roundTank} from './stand-plan.js';
 
 const slate='#8e8f8c',light='#c7c5ba',warm='#e1ddd2';
 function seating(kit){
@@ -16,28 +16,35 @@ function seating(kit){
  profile.lineTo(.127,.119);profile.lineTo(-.181,.119);profile.lineTo(-.239,.135);profile.lineTo(-.27,.106);profile.closePath();
  const seat=new T.ExtrudeGeometry(profile,{depth:.462,bevelEnabled:false});
  seat.translate(0,-.015,-.231);seat.rotateY(Math.PI/2);
- for(const [x,X,first,key] of sections){
-  const count=Math.floor((X-x-.28)/.556);
+ for(const [x,X,first] of sections){
   if(first){
    for(const u of [x+.012,X-.012]){
-     kit.rail(stand,u,-aisle-.48,u,-aisle-run*first,front+.22,rowHeight(first-1),.943);
+     kit.rail(stand,u,-aisle-.48,u,-aisle-run*first+.31,front+.22,rowHeight(first-1),.943);
    }
   }
-  for(let j=0;j<rows;j++){
-   const t=aisle+run*(j+.5),h=rowHeight(j),z=j<first?front:h;
-   q((x+X)/2,-t,(z+3.48)/2,X-x,z-3.48,run,slate,stone);
-   q((x+X)/2,-t+run/2-.03,z+.003,X-x,.01,.054,'#c8c7b9',bars);
-   if(j<first)continue;
-   for(let i=0;i<count;i++){
-    const u=x+.14+(X-x-.28)*(i+.5)/count;
-    const [a,b]=st(u,t+.08);
-    transform.position.set(a,h,-b);transform.rotation.set(0,stand.az,0);transform.updateMatrix();
-    const tint=new T.Color(colors[key]).multiplyScalar(.91+.137*(i*7%13)/12+.055*Math.sin(j+1));
-    seats.push([transform.matrix.clone(),tint]);
-    q(u,-t-.293,h+.181,.083,.034,.012,'#dadcd3',fine)
-   }
+  const lip=aisle+first*run;
+  const level=rowHeight(first-1);
+  if(first){
+   const edge=lip-.279;
+   q((x+X)/2,-(aisle+edge)/2,(front+3.48)/2,X-x,front-3.48,edge-aisle,slate,stone);
+   q((x+X)/2,-(edge+lip+toeSpace)/2,(level+3.48)/2,X-x,level-3.48,lip+toeSpace-edge,slate,stone);
+   kit.rail(stand,x+.041,-edge-.041,X-.041,-edge-.041,level,level,.902)
+  }else{
+   q((x+X)/2,-lip-toeSpace/2,(front+3.48)/2,X-x,front-3.48,toeSpace,slate,stone)
+  }
+  for(let j=first;j<rows;j++){
+   const a=aisle+run*j+toeSpace,b=Math.min(top,a+run),z=rowHeight(j);
+   q((x+X)/2,-(a+b)/2,(z+3.48)/2,X-x,z-3.48,b-a,slate,stone);
+   q((x+X)/2,-a-.03,z+.003,X-x,.01,.054,'#c8c7b9',bars)
   }
  }
+ standSeats((u,t,h,key,i,j)=>{
+   const [a,b]=st(u,t);
+   transform.position.set(a,h,-b);transform.rotation.set(0,stand.az,0);transform.updateMatrix();
+   const tint=new T.Color(colors[key]).multiplyScalar(.91+.137*(i*7%13)/12+.055*Math.sin(j+1));
+   seats.push([transform.matrix.clone(),tint]);
+   q(u,-t-.213,h+.181,.083,.034,.012,'#dadcd3',fine)
+ });
  localBatches(seats,seat,new T.MeshPhongMaterial({shininess:22,specular:'#383838'}),false,46);
  for(const [x,X] of steps){
   for(let j=0;j<rows*2;j++){
@@ -104,7 +111,7 @@ function circulation(k){
    for(const dx of [-.061,.061])for(let i=0;i<6;i++){
      q(x+dx,-8.34-i*.09,1.561,.034,3.024,.039,'#3b4441',bars)
    }
-   for(const y of [.146,.977,1.665,2.891])q(x,-8.558,y,.156,.061,.564,'#2f3732',bars);
+   for(const y of [.146,.977,1.665,2.891])q(x,-8.558,y,.174,.061,.564,'#2f3732',bars);
    for(const y of [.186,1.515])for(const j of [-1,1])
      rod(stand,[x,-8.56+j*.24,y],[x,-8.56-j*.24,y+1.26],.026,'#6e7973',k.stainless)
  }

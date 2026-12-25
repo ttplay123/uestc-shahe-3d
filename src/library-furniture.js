@@ -27,7 +27,7 @@ export const sides=[-1,1];
 // collision, shadow and map layers. X increases towards area B. A visitor
 // walking out of the central stair faces the plaza, so B is on their left.
 export const room={
- wall:3.844,divider:8.176,cornerD:.231,alcove:-1.68,end:26.36,
+ wall:3.844,wallTable:5.365,divider:8.176,cornerD:.231,alcove:-1.68,end:26.36,
  glass:29.34,aisle:4.49,sideDoor:2.32,short:2.655,long:5.31
 };
 export const recessX=L.corner+(room.cornerD-room.alcove)*(L.tip-L.corner)/(room.cornerD-L.front);
@@ -89,9 +89,12 @@ export function furniture(n){
    if(s>0){
      // Follow the tabletops past the 3 curtain bays and exhibition panels.
      // The last two near-wall desks have a clear edge towards the aisle.
-     const window=['bflr','bf','bf','bf','bf','bf'],wall=['bflr','bflr','bfl','bfr','br','bl'];
+     const window=['bflr','bf','bf','bf','bf','bf'],wall=['bflr','bflr','bfl','bfr','fl','fr'];
+     // Approach the wall seats from shared gaps between table pairs.
+     // In particular two chairs pulled out back-to-back need a wider bay.
+     const stations=[9.682,12.441,14.603,16.587,18.897,20.942];
      for(let j=0;j<6;j++){
-       desk(9.83+j*2.266,6.214,'square',false,sizes.square,1,0,{edges:wall[j],pale:j!==3});
+       desk(stations[j],room.wallTable,'square',false,sizes.square,1,0,{edges:wall[j],pale:j!==3});
        desk(j?14.112+(j-1)*1.896:11.802,9.956,'square',false,sizes.square,1,0,{edges:window[j],pale:j===0||j===5})
      }
      // V04 f495–604. Two black trestle pairs near the wall, only the
@@ -114,12 +117,13 @@ export function furniture(n){
    // book wall completely clear from the stanchion to the far end.
    tables.push({x:s*9.012,d:1.024,w:.901,b:1.716,kind:'display'});
    lounge(s,10.873,1.72,['petrol','marine']);
-   lounge(s,14.197,1.72,['marine','petrol'],false,.31);
+   // Keep a route behind the pair to both window stools.
+   lounge(s,14.32,1.871,['marine','petrol'],false,.207);
    lounge(s,17.276,1.586,['petrol','sand']);
    lounge(s,20.666,1.278,['sand','marine'],true);
    lounge(s,23.695,1.276,['marine','sand'],true);
    desk(s*11.24,-.002,'ledge',false,2.758,3,1);
-   desk(s*14.251,-.002,'ledge',false,1.863,2,1);
+   desk(s*14.251,-.063,'ledge',false,1.863,2,1);
    desk(s*20.68,-1.286,'ledge',false,3.458,4,1);
    desk(s*23.399,-1.286,'ledge',false,1.743,2,1);
    if(s<0)shelves.push({x:-26.026,d:1.487,w:.427,b:3.414,kind:'periodicals'});
@@ -139,7 +143,7 @@ export function furniture(n){
  }
  if(n===2){
    for(const s of sides){
-     for(const x of [1.93,5.33])desk(x*s,2.04,'reader',false,1.68,2);
+     for(const x of [1.93,5.33])desk(x*s,2.319,'reader',false,1.68,2);
      desk(4.94*s,9.11,'reader',false,1.71,2);
      shelves.push({x:5.51*s,d:10.971,w:2.99,b:.435,kind:'low'});
      // V08 f361–562 and V11 f221–428 / f761. These are crosswise
@@ -179,9 +183,27 @@ export const islands=[
 ];
 export const trees=[[-5.65,28.48,4.52],[-1.83,29.14,4.81],[4.45,29.95,5.88],...sides.flatMap(s=>
  [[14.46,17.16,3.4],[15.94,33.67,5.62],[12.89,38.03,7.1],[8.99,41.37,5.73],[15.49,42.27,5.05]].map(([x,d,h])=>[x*s,d+(s<0?.47:0),h+(s<0?.71:0)]))];
+// Side carts leave the two openings seen behind the tilted directory.
+export const cartX=2.937;
+export const serviceSeats=[
+ ...sides.map(s=>({x:s*1.82,d:5.914,az:-s*Math.PI/2,kind:'wood'})),
+ ...[-1.829,0,1.829].map(x=>({x,d:4.964,az:Math.PI,kind:'grey'}))
+];
+export const chairModel={grey:'cantilever',wood:'timber',slat:'slat',bow:'bow',stool:'stool'};
+export function chairAngle({az,id,x,d},desks){
+ // A slight irregularity in each row, identical in the scene and on sitting.
+ return az+Math.sin(x*43.5103+d*61.831)*(desks[id].kind==='square'?.089:.021)
+}
 export const benches=sides.flatMap(s=>[[11.72*s,32.06],[4.32*s,41.43]]);
-export const parasols=sides.map(s=>[14.28*s,22.6]);
-export const wet={x:26.55,door:28.35,front:38.866,row:28.88,pitch:1.016,face:39.053,sink:28.039};
+export const parasols=sides.map(s=>[14.28*s,23.127]);
+// At the end of either gallery the door is next to the end window.
+// u = |x| is outward. The cubicle doors run along d, behind the screen.
+// V04 f1723–1924, V10 f1097–1258 and P36–39 establish the two turns.
+export const wet={
+ x:26.55,door:30.985,opening:1.164,outer:31.822,front:28.297,step:28.45,
+ row:37.26,pitch:1.016,rise:.156,sink:41.066,mirror:26.816,
+ screen:40.519,corner:29.698,back:31.321,ends:[38.287,39.231,40.175]
+};
 export const shelfDoors=[23.78,26.52];
 export const stairsInGarden=(u,d)=>u>=L.low&&u<=L.inner&&d>=L.first&&d<=L.last;
 export function courtAt(x,d){

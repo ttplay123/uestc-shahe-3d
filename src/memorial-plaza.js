@@ -40,8 +40,8 @@ export function memorialPlaza(k){
    const q=k.draw(f);
    q(0,0,deck-.106,1.814,.176,1.814,'#5c503a',k.stone);
    for(const s of [-1,1]){
-     q(s*.879,0,deck-.03,.056,.105,1.816,'#8c8975');
-     q(0,s*.879,deck-.03,1.702,.105,.056,'#8c8975')
+     q(s*.885,0,deck-.03,.056,.105,1.826,'#8c8975');
+     q(0,s*.885,deck-.03,1.714,.105,.056,'#8c8975')
    }
    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
      if(!i&&!j)continue;

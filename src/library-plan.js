@@ -2,7 +2,7 @@ import {body} from './posture.js';
 import {spatialIndex} from './solids.js';
 import {roomPanels,panelBlocked,focusPanel,togglePanel,tickPanels,closePanels} from './xin3-panels.js';
 import {L,nearLibrary,libLayer,at,local,library,libFloor,base,interior,sides,wet,acUnits,
-  machines,room,cornerRoom,queue,shoulder,loungeFront,stairsInGarden,courtAt,islands,trees,benches,parasols} from './library-furniture.js';
+  machines,room,cornerRoom,queue,cartX,serviceSeats,shoulder,loungeFront,stairsInGarden,courtAt,islands,trees,benches,parasols} from './library-furniture.js';
 import {walls,gateReaders,returnShelf,isBalustrade} from './library-walls.js';
 
 const clip=t=>Math.min(1,Math.max(0,t));
@@ -30,22 +30,22 @@ export function insideLibrary(p){
 
 const stalls=[0,1,2].map(i=>wet.row+.021+i*wet.pitch);
 export const wcPanels=[null,...[1,2].map(n=>sides.map(s=>
- roomPanels(20+n,{left:s<0,D:d=>-d},stalls,[],-wet.front)))];
+ roomPanels(20+n,{left:s<0,D:u=>-u},stalls,[],-wet.front).map(p=>({...p,hinged:true}))))];
 export function libraryAction(p,yaw){
  if(!insideLibrary(p)||!Number.isFinite(yaw))return;
  const [x,d]=local(p),u=Math.abs(x),n=libFloor(p);
- if(n>2||d<L.bath||d>wet.front+1.61||u<wet.row-.15)return;
- return focusPanel(wcPanels[n][+(x>0)],-d,u,-Math.cos(yaw+library.az),Math.sign(x)*Math.sin(yaw+library.az))
+ if(n>2||u<wet.x||u>wet.front+1.59||d<wet.row||d>wet.row+wet.pitch*3)return;
+ return focusPanel(wcPanels[n][+(x>0)],-u,d,-Math.sign(x)*Math.sin(yaw+library.az),Math.cos(yaw+library.az))
 }
 export function useLibraryAction(p,yaw){
  const item=libraryAction(p,yaw);
  if(!item)return false;
  const [x,d]=local(p);
- return togglePanel(item,-d,Math.abs(x))
+ return togglePanel(item,-Math.abs(x),d)
 }
 export function animateLibrary(dt,p){
  const [x,d]=local(p);
- return tickPanels(dt,20+libFloor(p),d,Math.abs(x))
+ return tickPanels(dt,20+libFloor(p),Math.abs(x),d)
 }
 export function resetLibrary(){closePanels(wcPanels.slice(1).flat(2))}
 
@@ -65,8 +65,9 @@ function footprint(n){
    box(s*24.43,42.742,.473,.542);
    box(s*29.94,42.562,.66,.28);
    if(n<3){
-     box(s*27.82,37.516,2.175,.812);
-     for(let i=0;i<3;i++)box((29.87+.82*i)*s,42.136,.39,.565)
+     box(s*27.028,41.387,.837,1.851);
+     box(s*30.026,40.833,.349,.442);
+     for(const v of wet.ends)box((wet.back-.207)*s,v-.462,.425,.449)
    }
  }
  if(n>1){
@@ -87,8 +88,8 @@ function footprint(n){
    for(const {x,d,w,b,kind} of shelves)box(x,d,w,b,kind!=='low');
  }
  if(n===1){
-   // The staff side of the counter is unreachable even via a shared view.
-   box(0,5.833,5.531,3.282);
+   // Reach the staff chairs through the side gaps beside the directory.
+   for(const {x,d} of serviceSeats)box(x,d,.45,.452);
    low.disc([1.481,2.036],.443);
    box(-6.094,10.681,.4,1.413);
    box(-5.615,9.718,.418,.248);
@@ -106,7 +107,7 @@ function footprint(n){
      low.disc([3.653*s,2.247],.171);
      low.disc([2.732*s,3.248],.289);
      box(s*3.543,6.435,.445,.775);
-     box(s*2.345,7.825,.824,.506)
+     box(s*cartX,7.825,.828,.511)
    }
    box(0,7.649,3.326,.585,true);
    for(const obj of machines)box(...obj,true);
@@ -132,7 +133,9 @@ export function librarySpace(p,eye=false,r=eye?.135:body.radius){
    if(d<L.landing&&(u<L.split?n===4:n===1))return false
  }
  if(n===1&&d>=L.start-r&&d<L.start+.15&&u>L.split&&u<L.core)return false;
- if(n<3&&d>L.bath&&d<40.33&&u>28.4&&panelBlocked(wcPanels[n][+(x>0)],-d,u,r))return false;
+ if(n<3&&d>L.bath&&d<wet.screen&&u>wet.x){
+   if(u>wet.back||panelBlocked(wcPanels[n][+(x>0)],-u,d,r))return false
+ }
  const {high,low}=colliders[n]??=footprint(n);
  const q=[x,d];
  if(high.blocked(q,r))return false;
@@ -159,8 +162,8 @@ export function libraryHeight(p,feet=false){
    }
    return L.garden
  }
- if(n<=2&&u>=wet.row&&u<=wet.row+3*wet.pitch&&d>L.bath&&d<=wet.front+.204)
-   return base(n)+.137*(feet?1:clip((wet.front+.204-d)/.227));
+ if(n<=2&&d>=wet.row&&d<=wet.row+3*wet.pitch&&u>wet.x&&u<=wet.step)
+   return base(n)+wet.rise*(feet?1:clip((wet.step-u)/.227));
  return base(n)
 }
 export function librarySurface(q,prev){

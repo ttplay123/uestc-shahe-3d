@@ -358,7 +358,7 @@ function freeSpace(p,eye,padding,cycle=false){
  if(shop!==undefined)return shop;
  const gym=gymSpace(p,r);
  if(gym!==undefined)return gym;
- const upper=standSpace(p,r);
+ const upper=standSpace(p,r,eye);
  if(upper!==undefined)return upper;
  if(fieldBlocked(p,r)||garageBlocked(p,r)||landBlocked(p,r)||academicBlocked(p,r))return false;
  if(campusRailBlocked(p,r)||southBlocked(p,r)||treeBlocked(p,r)||windowBlocked(p,r)||libraryBlocked(p,r)||loopBlocked(p,r)||xinBlocked(p,r))return false;

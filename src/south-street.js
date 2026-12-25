@@ -39,7 +39,7 @@ function lightsAndGuides(kit){
  for(const f of wayfinders){
    const q=draw(f),[x,z]=axis.local(f.center),back=face(x,z,f.az-angle+Math.PI);
    q(0,0,1.337,.789,2.601,.145,'#0c3451');
-   q(0,0,2.442,.794,.391,.157,'#d88738');
+   q(0,0,2.448,.794,.399,.157,'#d88738');
    for(const front of [f,back]){
      const directory=x>0&&x<50&&front===f;
      if(directory)put('directory',front,0,.087,1.339,.783,2.572);

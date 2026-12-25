@@ -25,8 +25,10 @@ function bay(k,x,d,len,dep,az,style='open',faces=sides,id=0){
    const ff=face(s);
    split(0,len,Math.max(1,Math.round(len/3.3)),(u,bayWidth,i)=>{
      const color=wood?'#604534':'#39464a';
-     ff.q(u,w*.391,b+(h-b)/2,bayWidth-.04,.69*w,h-b-.043,color);
-     ff.sign(u,w*.753,b+(h-b)*.5,bayWidth-.055,h-b,String((id*17+i*3+1+s)%7),'#4b4643','#d9d7cf','',low?'periodicals':'books')
+     // Recess the shadow board behind the spines. A few millimetres
+     // used to collapse on grazing views from the end of a long aisle.
+     ff.q(u,w*.318,b+(h-b)/2,bayWidth-.072,.461*w,h-b-.047,color);
+     ff.sign(u,w*.791,b+(h-b)*.5,bayWidth-.055,h-b,String((id*17+i*3+1+s)%7),'#4b4643','#d9d7cf','',low?'periodicals':'books')
    })
  }
  shade(x,d,len+.322,dep+.324,.008,.36,az)
@@ -98,8 +100,8 @@ function displayShelves(k,r,index){
  const count=high?Math.round(f.w/1.208):Math.round(f.w/.88);
  const levels=high?8:kind==='periodicals'?4:3,pitch=high?.391:.34,foot=.147;
  const h=pitch*levels+foot;
- f.q(f.w/2,0,foot/2,f.w,dep,foot,c,'wood');
- f.q(f.w/2,-dep*.427,h/2,f.w,.036,h,'#33271f','wood');
+ f.q(f.w/2,0,(foot-.016)/2,f.w,dep-.028,foot-.016,c,'wood');
+ f.q(f.w/2,-dep*.427,h/2,f.w-.035,.036,h,'#33271f','wood');
  for(let j=0;j<=levels;j++)f.q(f.w/2,0,foot+pitch*j,f.w,dep,.032,rail,'wood');
  for(let j=0;j<=count;j++)f.q(f.w*j/count,0,(h+foot)*.5,.035,dep+.015,h-foot+.026,c,'wood');
  split(0,f.w,count,(u,width,i)=>{

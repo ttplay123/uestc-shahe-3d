@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {L,sides,wet,library,at,local,base,interior,libFloor,room,cornerRoom,queue} from '../src/library-furniture.js';
-import {walls,passage} from '../src/library-walls.js';
+import {walls,passage,wcDoor} from '../src/library-walls.js';
 import {insideLibrary,librarySpace,libraryAction,useLibraryAction,animateLibrary,resetLibrary,wcPanels,
   libraryLocation,libraryNotice} from '../src/library-plan.js';
 import {canWalk,cycleSpace} from '../src/routes.js';
@@ -56,7 +56,8 @@ test('A58 local axes and upper storeys survive world and shared-view round trips
  assert.equal(librarySpace(at(-22,25,3)),false);
  assert.equal(librarySpace(at(0,2,3)),false);
  assert.equal(librarySpace(at(0,5,4)),false);
- assert.equal(librarySpace(at(0,6.18,1)),false)
+ assert.equal(librarySpace(at(0,3.941,1)),false); // front counter
+ assert.equal(librarySpace(at(0,6.18,1)),true) // behind the desk, between the chairs
 });
 test('Front steps, two pairs of gates, guided approach and full return via the opposite side',()=>{
  for(const s of sides)for(const lane of [4.63,5.22,5.81]){
@@ -129,9 +130,17 @@ test('V04 square tables, P59 paired tables and the two rows outside the carrels 
  assert.equal(last.filter(t=>t.d<7.9).length,2);
  assert.equal(last.filter(t=>t.d>7.9).length,1);
  assert.ok(last.every(t=>t.d<7.9||t.x>26));
- // Continuous clearance along the exhibition wall and room to turn
- // beside the final pair into the stacks.
- walk([8.992,4.623],[[22.625,4.623],[22.625,7.953],[23.097,9.882],[23.097,13.347]]);
+ // V04: the wall chairs can be pulled out a little. There is no
+ // second circulation aisle between their backs and the exhibit.
+ const near=type('square').filter(t=>t.d<7);
+ assert.equal(near.length,6);
+ for(const t of near){
+   const c=chairs.find(q=>q.id===t.id&&q.az===0);
+   const gap=c.d-.255-room.wall-.184;
+   assert.ok(gap>.18&&gap<.38);
+   assert.equal(canWalk(at(c.x,room.wall+.422)),false)
+ }
+ walk([8.992,7.334],[[22.625,7.334],[22.625,7.953],[23.097,9.882],[23.097,13.347]]);
 });
 test('Three glazed carrels have desks against a side wall and both chairs face into the desktop',()=>{
  const {desks,chairs,booths}=interior[1];
@@ -331,34 +340,40 @@ test('Only the two mid-gallery staircases descend into the garden. Both rear iro
 });
 
 test('Men’s rooms have a privacy turn, an operable row of three and a safe way back. Women’s doors are closed',()=>{
- const go=yaw(0,-1),back=yaw(0,1);
  for(const n of [1,2])for(const s of sides){
+   const go=yaw(-s,0),back=yaw(s,0);
    const end=at(23.22*s,43.55,n);
-   assert.match(libraryNotice(end,go).message,/未开放/);
+   assert.match(libraryNotice(end,yaw(0,-1)).message,/未开放/);
    assert.ok(local(stride(end,0,-1))[1]>L.end);
-   assert.ok(!canWalk(at(28.42*s,41.36,n)));
-   walk([19.61*s,43.8,n],[[28.3*s,43.8],[28.3*s,41.937],[27.07*s,41.937],[27.07*s,39.89],[31*s,39.89]]);
+   const entry=wet.door*s,x=29.183*s;
+   assert.ok(!canWalk(at(entry,wet.screen,n)));
+   const path=[[entry,43.8],[entry,41.518],[x,41.518],[x,37.898]];
+   walk([19.61*s,43.8,n],[...path,...path.slice(0,-1).reverse(),[19.61*s,43.8]]);
    for(let i=0;i<3;i++){
      resetLibrary();
-     const item=wcPanels[n][+(s>0)][i],x=item.center*s;
-     const start=at(x,39.831,n),door=at(x,wet.front,n);
+     const item=wcPanels[n][+(s>0)][i],d=item.center;
+     const start=at(x,d,n),door=at(wet.front*s,d,n);
      assert.equal(libraryAction(start,go),item);
      assert.equal(libraryAction(start,back),undefined);
      assert.equal(canWalk(door),false);
-     assert.ok(local(stride(start,0,-1))[1]>wet.front);
+     assert.ok(s*local(stride(start,-s,0))[0]>wet.front);
      assert.ok(useLibraryAction(start,go));
      for(let j=0;j<18;j++)animateLibrary(.033,start);
      assert.equal(item.progress,1);
      assert.ok(canWalk(door));
      assert.equal(useLibraryAction(door,go),false);
-     const p=walk([x,39.831,n],[[x,38.121]]);
-     close(groundLevel(p),base(n)+.137);
+     // The one-piece door needs room to swing. Stop short, then
+     // continue to the standing area and operate it from inside.
+     const halfway=walk([x,d,n],[[s*27.532,d]]);
+     assert.equal(useLibraryAction(halfway,back),false);
+     const p=walk([s*27.532,d,n],[[s*27.136,d]]);
+     close(groundLevel(p),base(n)+wet.rise);
      assert.ok(useLibraryAction(p,back));
      for(let j=0;j<18;j++)animateLibrary(.033,p);
      assert.equal(canWalk(door),false);
      assert.ok(useLibraryAction(p,back));
      for(let j=0;j<18;j++)animateLibrary(.033,p);
-     walk([x,38.121,n],[[x,39.86]]);
+     walk([s*27.136,d,n],[[x,d]]);
    }
    resetLibrary()
  }

@@ -50,7 +50,7 @@ export function libraryFront(scene,kit,q,bottom,lit,foyer){
    const count=span<3?2:4;
    for(const s of [-1,1])q(x+s*(span/2-.03),.343,2.908,.057,3.859,.124,charcoal);
    q(x,.228,4.711,span,.332,.421,'#838e8e');
-   q(x,.396,4.583,span,.058,.088,aluminium);
+   q(x,.403,4.583,span-.019,.058,.088,aluminium);
    q(x,.378,y,span,.116,.101,aluminium);
    // Transoms sit in the glazing plane. Do not leave the old exterior
    // stand-ins floating in front of the mullions when seen from indoors.
@@ -91,7 +91,7 @@ export function libraryFront(scene,kit,q,bottom,lit,foyer){
  for(const [idx,[u,v,w,d]] of cases.entries()){
    const h=idx===0?2.21:1.63,col=['#4b99ae','#627d72','#486681','#953331','#8d9999'][idx];
    q(u,v,bottom+.09,w,.183,d,'#646965');
-   q(u,v,bottom+h/2+.067,w,h-.114,d-.074,col);
+   q(u,v,bottom+h/2+.067,w-.028,h-.114,d-.074,col);
    const z=v+d*.5;
    q(u,z-.042,bottom+h*.524,w-.122,h-.257,.058,idx?'#e7e5dd':'#8cbcb6',foyer);
    q(u,z,bottom+h*.877,w-.141,.183,.039,idx?col:'#6e9735');

@@ -28,14 +28,14 @@ export const outdoorSeats=[
 export const pots=[4.19,6.24,8.27,10.18,12.15,14.18,16.16,18.23,20.22,22.31];
 export const cycads=[left-.27,right+.27];
 
-const solids=spatialIndex();
-export const guiOutdoorBlocked=solids.blocked;
+const solids=spatialIndex(),dining=spatialIndex();
+export const guiOutdoorBlocked=(p,r,above=false)=>solids.blocked(p,r)||!above&&dining.blocked(p,r);
 const box=(f,x,v,w,d)=>solids.box(f.at(x,v),f.az,w,d);
 for(const {face,lo,hi,posts} of bays){
  box(face,(lo+hi)/2,depth-.11,hi-lo,.09);
  for(const x of posts)box(face,x,depth-.17,.165,.165)
 }
-for(const [f,x,z] of outdoorSeats)box(f,x,z,1.544,1.729);
+for(const [f,x,z] of outdoorSeats)dining.box(f.at(x,z),f.az,1.544,1.729);
 for(const x of pots)box(facade,x,depth+.376,1.35,.53);
 for(const x of cycads)solids.disc(facade.at(x,depth+.66),.428);
 for(const {face,lo,hi,reach} of shopfronts)box(face,(lo+hi)/2,reach/2,hi-lo,reach);

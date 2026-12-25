@@ -1,0 +1,152 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {canWalk} from '../src/routes.js';
+import {advance,walkingSpeed} from '../src/walking.js';
+import {at,local,libFloor,serviceSeats,interior,benches,parasols} from '../src/library-furniture.js';
+import {insideLibrary,libraryAction,libraryPace,librarySpace} from '../src/library-plan.js';
+import {outdoorSets,videoRoom} from '../src/video-rooms.js';
+import {stand,st,standLocal,site} from '../src/north-grid.js';
+import {sections,aisle,run,standLayer} from '../src/stand-plan.js';
+import {dormAction} from '../src/xin3-plan.js';
+import {seats,seatAt} from '../src/campus-seats.js';
+import {sitDown,updateSeat,seatLens,lookAround} from '../src/seat-view.js';
+
+const toward=(p,q)=>Math.atan2(q[0]-p[0],q[1]-p[1]);
+const norm=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const where=s=>s.area+' #'+s.id+' '+s.kind+' '+s.p;
+const librarySeats=seats.filter(s=>s.area==='library');
+
+// Flood from the lobby, not from the individual seats. No exterior
+// shortcuts, no jumping over a counter and no selecting through glass.
+// Each shared segment on a winning path is tested both ways in the
+// actual movement integrator, not just at the path's two extremities.
+for(const n of [1,2])test('Walk from the '+n+'F lobby to every library seat, sit, stand and get back',()=>{
+ const width=661,k=10,layer=n===1?undefined:22;
+ const cell=(x,d)=>Math.round((d+10)*k)*width+Math.round((x+33)*k);
+ const point=i=>at(i%width/k-33,Math.floor(i/width)/k-10,n);
+ const start=n===1?cell(5.8,5.4):cell(0,4.6);
+ const pending=[start],parent=new Int32Array(width*601).fill(-1);
+ const checked=new Set([start]);
+ function step(i,j){
+   const a=point(i),b=point(j);
+   const p=advance(a,toward(a,b),1,0,.1/(walkingSpeed*libraryPace(a)),false);
+   return p[2]===layer&&norm(p,b)<.0005
+ }
+ assert.ok(canWalk(point(start)));
+ parent[start]=0;
+ for(let i=0;i<pending.length;i++){
+   const u=pending[i];
+   for(const j of [u-1,u+1,u-width,u+width]){
+     if(parent[j]!==-1)continue;
+     const p=point(j);
+     if(!insideLibrary(p)||!canWalk(p)){parent[j]=-2;continue}
+     // The gate guides gently steer travellers toward the open lanes.
+     if(n===1&&Math.abs(j%width/k-33)<7&&j<150*width&&(!step(u,j)||!step(j,u)))continue;
+     parent[j]=u;pending.push(j)
+   }
+ }
+ const targets=librarySeats.filter(s=>libFloor(s.p)===n);
+ const {chairs,tables}=interior[n];
+ const expected=chairs.length+tables.filter(o=>o.kind==='wing').length+
+   (n===1?serviceSeats.length+3*benches.length+8*parasols.length:0);
+ assert.equal(targets.length,expected);
+ for(const seat of targets){
+   const [x,d]=local(seat.p);
+   const center=cell(x,d),cells=[];
+   for(let k=-9;k<=9;k++)for(let j=-9;j<=9;j++){
+     const index=center+j+k*width;
+     if(parent[index]>0)cells.push(index)
+   }
+   cells.sort((a,b)=>norm(point(a),seat.p)-norm(point(b),seat.p));
+   const hit=cells.find(i=>{
+     const p=point(i),yaw=toward(p,seat.p);
+     return norm(p,seat.p)<.92&&!libraryAction(p,yaw)&&seatAt(p,yaw)===seat
+   });
+   assert.ok(hit,'unreachable '+where(seat)+' '+[x,d]);
+   for(let i=hit;!checked.has(i);i=parent[i]){
+     assert.ok(step(parent[i],i)&&step(i,parent[i]),'blocked route '+local(point(i))+' to '+where(seat));
+     checked.add(i)
+   }
+   const origin=point(hit);
+   const state=sitDown(seat,origin,toward(origin,seat.p),-.16,true);
+   updateSeat(state,1,true);
+   const cam=seatLens(state,true,false,null,0);
+   assert.ok(cam.dist>1.34&&librarySpace(cam.point,true,.11),where(seat));
+   assert.ok(norm(state.point,seat.p)<.001);
+   assert.equal(seatAt([origin[0],origin[1],23],state.heading),undefined);
+   lookAround(state,.36,-.13,false);
+   updateSeat(state,.1,false);
+   const eyes=seatLens(state,false,true,cam,.1);
+   assert.ok(eyes.eye>seat.floor+seat.h+.75&&eyes.eye<seat.floor+seat.h+.85);
+   assert.ok(librarySpace(eyes.point,true,.07));
+   state.leaving=true;
+   assert.equal(updateSeat(state,1,false),false);
+   assert.ok(norm(state.point,origin)<.00001&&canWalk(state.point))
+ }
+});
+
+test('Walk both ways along every bleacher row. The lower arcade never picks seats above it',()=>{
+ const found=new Set();
+ for(const [left,right,first] of sections)for(let row=first;row<10;row++){
+   const t=aisle+row*run+.117;
+   const a=[...st(left-.81,t),standLayer],b=[...st(right+.81,t),standLayer];
+   for(const [start,end] of [[a,b],[b,a]]){
+     let p=start;
+     const yaw=toward(start,end);
+     for(let i=0;i<Math.ceil(norm(start,end)/.096);i++){
+       const q=advance(p,yaw,1,0,.096/2,false,2);
+       const [s,v]=standLocal(q);
+       assert.ok(q[2]===standLayer&&norm(p,q)>.02&&Math.abs(v-t)<.15&&canWalk(q),'blocked '+[s,t]);
+       const chair=seatAt(q,Math.PI-stand.az);
+       if(chair){
+         found.add(chair.id);
+         assert.equal(seatAt(q.slice(0,2),Math.PI-stand.az),undefined)
+       }
+       p=q;
+       if(start===a?s>right+.42:s<left-.42)break
+     }
+   }
+ }
+ assert.equal(found.size,seats.filter(c=>c.area==='stand').length)
+});
+
+test('Four seats per Fenghua patio table with one continuous clear aisle along the windows',()=>{
+ const apron=seats.filter(s=>s.area==='apron');
+ assert.equal(apron.length,4*outdoorSets.length);
+ for(const [u,v] of outdoorSets){
+   const group=apron.filter(s=>norm(s.p,site(u,v))<.76);
+   assert.equal(group.length,4);
+   for(const s of group){
+     const p=site(u,126.497);
+     const a=toward(p,s.p);
+     const nearest=seatAt(p,a);
+     assert.ok(canWalk(p)&&nearest?.area==='apron');
+     assert.equal(videoRoom(p),undefined);
+     const other=site(u,127.316);
+     assert.equal(videoRoom(other),'feng');
+     assert.notEqual(seatAt(other,toward(other,s.p))?.area,'apron')
+   }
+ }
+ for(const [l,r] of [[130,136.7],[147,152.8],[157.93,163.62],[174,186]]){
+   for(let u=l;u<r;u+=.08)assert.ok(canWalk(site(u,126.484)),u+' by the glass')
+ }
+});
+
+test('Every other seat has an unblocked standing approach and a third person camera',()=>{
+ for(const s of seats){
+   if(s.area==='library'||s.area==='stand')continue;
+   let point;
+   outer:for(const d of [.52,.62,.71,.83,.97,1.06,1.145]){
+     for(let j=0;j<48;j++){
+       const y=s.yaw+Math.PI*j/24;
+       const p=[s.p[0]+d*Math.sin(y),s.p[1]+d*Math.cos(y),...s.p.slice(2)];
+       const a=toward(p,s.p);
+       if(canWalk(p)&&!dormAction(p,a)&&seatAt(p,a)===s){point=p;break outer}
+     }
+   }
+   assert.ok(point,where(s));
+   const view=sitDown(s,point,toward(point,s.p),-.15,true);
+   updateSeat(view,1,true);
+   assert.ok(seatLens(view,true,false,null,0).dist>1.32,where(s))
+ }
+});

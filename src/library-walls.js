@@ -4,8 +4,7 @@ import {L,sides,interior,shelfDoors,wet,room,recessX,cornerRoom} from './library
 
 export const returnShelf=[3.33,11.84,2.19,.45];
 export const boothEdge=room.glass;
-export const fireScreen=[28.44,41.35,1.39,.123];
-export const wcDoor= [27.552,28.96];
+export const wcDoor=[wet.door-wet.opening/2,wet.door+wet.opening/2];
 export const innerGlass=7.38;
 export const secondBand=[room.aisle-room.sideDoor/2,room.aisle+room.sideDoor/2];
 export const gateReaders=[L.entry-L.channel,L.entry,L.entry+L.channel];
@@ -87,11 +86,16 @@ function make(n){
    line('wet',wet.x,L.bath,L.end,.138);
    line('frost',L.side,L.bath,L.end,.213);
    if(!closed){
-     const [x,d,w,b]=fireScreen;
-     edge('wet',x-w/2,x+w/2,d,b);
-     for(let i=0;i<=3;i++)line('partition',wet.row+i*wet.pitch,L.bath,wet.front+.087,.058);
-     edge('plinth',wet.row,wet.row+3*wet.pitch,wet.front,.032);
-     for(let i=0;i<=3;i++)line('screen',29.47+i*.82,41.745,L.end,.041);
+     // The blind wall and the urinal service chase meet the outside wall.
+     // There is only one way round the screen, on the basin side.
+     edge('wet',wet.corner,wet.outer,wet.screen,.184);
+     line('wet',wet.outer,wet.screen,L.end,.121);
+     line('chase',wet.back+.101,L.bath,wet.screen,.202);
+     for(let i=0;i<3;i++)edge('partition',wet.x,wet.front+.058,wet.row+i*wet.pitch,.058);
+     edge('wet',wet.x,wet.step,wet.row+3*wet.pitch+.087,.174);
+     line('plinth',wet.front,wet.row,wet.row+3*wet.pitch,.032);
+     for(const v of wet.ends)edge('screen',wet.back-.712,wet.back,v,.048);
+     line('leaf',wcDoor[1]-.087,L.end-1.117,L.end-.09,.048);
      line('outer',L.side,11.53,L.bath,.233);
      line('blank',L.side,8.136,11.53,.24);
      line(n===1?'outer':'blackdoor',L.side,6.07,8.136,.246);

@@ -1,6 +1,6 @@
-import {L,sides,interior,room} from './library-furniture.js';
+import {L,sides,interior,room,chairModel,chairAngle} from './library-furniture.js';
 import {walls} from './library-walls.js';
-import {H,PI,chrome,bronze,milk,split,lamp,fan,random,floorShade} from './library-kit.js';
+import {H,PI,chrome,milk,split,lamp,fan,random,floorShade} from './library-kit.js';
 import {bookWalls} from './library-books.js';
 
 const black='#3d4246';
@@ -21,16 +21,29 @@ function history(k,wall){
    return
  }
  box(m,d,1.834,w,.206,3.668,'#926949','wood');
- box(m,d+.112,.061,w,.057,.122,black,'stone');
+ box(m,d+.112,.061,w-.027,.057,.122,black,'stone');
  if(w<4)return;
- const n=Math.round(w/4.332);
- split(Math.min(x,X),Math.max(x,X),n,(u,b,i)=>{
-   box(u,d+.108,1.909,b-.35,.075,2.341,'#b48b69','wood');
-   box(u,d+.148,1.913,b-.467,.025,2.219,'#e9e7dc','paper');
-   label(u,d+.166,1.923,b-.515,2.13,PI,left?(i===n-1?'图书馆简介':'发展历程'):'馆藏展示',
+ // Lay out the artwork inside the actual clear spans. An even division of
+ // the wall used to run straight through the timber column casings.
+ const bays=[],end=Math.max(x,X),start=Math.min(x,X);
+ let cursor=start;
+ function bay(to){
+   const len=to-cursor;
+   if(len<1.3)return;
+   split(cursor,to,Math.ceil(len/4.84),(u,b)=>bays.push([u,b]))
+ }
+ for(const [px,,width] of interior[1].pillars.slice().sort((a,b)=>a[0]-b[0])){
+   if(px+width/2<=start||px-width/2>=end)continue;
+   bay(px-width/2);
+   cursor=px+width/2
+ }
+ bay(end);
+ bays.forEach(([u,b],i)=>{
+   box(u,d+.116,1.909,b-.133,.068,2.341,'#b48b69','wood');
+   box(u,d+.159,1.913,b-.224,.028,2.219,'#e9e7dc','paper');
+   label(u,d+.186,1.923,b-.291,2.13,PI,left?(i===bays.length-1?'图书馆简介':'发展历程'):'馆藏展示',
      '#e8e7df','#484947',String(i),left?'history':'exhibit');
-   box(u+b/2-.021,d+.135,1.812,.207,.13,3.624,bronze,'wood');
-   box(u,d+.29,3.207,b-.538,.088,.044,'#fff3d7','lamp')
+   box(u,d+.259,3.207,b-.318,.088,.044,'#fff3d7','lamp')
  })
 }
 function booths(k){
@@ -39,7 +52,7 @@ function booths(k){
    if(kind==='boothLeaf'){
      const {q,w,rod}=k.face(x,d,X,D);
      q(w/2,0,1.224,w,.017,2.347,'#91a3a9','glass');
-     q(w-.014,0,1.211,.028,.035,2.368,black,'metal');
+     q(w-.014,0,1.211,.046,.035,2.368,black,'metal');
      for(const s of sides){
        rod(w-.103,.041*s,.953,w-.103,.041*s,1.352,.013,black);
        for(const h of [.972,1.333])rod(w-.103,0,h,w-.103,.041*s,h,.009,black)
@@ -142,7 +155,6 @@ export function reading(k){
    for(const a of [12.83,21.345,29.195])fan(k,a*s,6.349,3.637)
  }
 }
-const chairModels={grey:'cantilever',wood:'timber',slat:'slat',bow:'bow',stool:'stool'};
 function seating(k,item,rng){
  const {x,d,az,len,kind,w,b,id,seats}=item;
  const {n,part,shade,box}=k;
@@ -209,10 +221,11 @@ export function desks(k){
  const rand=random(13+n*124+side*782);
  const want=x=>side===0?Math.abs(x)<7.38:Math.sign(x)===side&&Math.abs(x)>=7.38;
  for(const it of desks)if(want(it.x))seating(k,it,rand);
- for(const {x,d,az,kind,id} of chairs){
+ for(const seat of chairs){
+   const {x,d,kind,id}=seat;
    if(!want(desks[id].x))continue;
-   const angle=az+(rand()-.5)*(desks[id].kind==='square'?.245:.051);
-   part(chairModels[kind],x,d,0,angle);
+   const angle=chairAngle(seat,desks);
+   part(chairModel[kind],x,d,0,angle);
    shade(x,d,.731,.706,.007,.341,angle)
  }
 }

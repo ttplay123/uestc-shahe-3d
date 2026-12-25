@@ -201,9 +201,9 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
    const f=basis(xy,az);
    return (u,v,y,w,h,d,c,style=boxes)=>box(f(u,v),y,w,h,d,az,c,style);
  };
- function segment(p,q,y,width,h,c,store=boxes){
+ function segment(p,q,y,width,h,c,store=boxes,inset=0){
    const theta=Math.atan2(q[1]-p[1],q[0]-p[0]);
-   box([(p[0]+q[0])/2,(p[1]+q[1])/2],y,d2(p,q),h,width,theta,c,store)
+   box([(p[0]+q[0])/2,(p[1]+q[1])/2],y,d2(p,q)-2*inset,h,width,theta,c,store)
  }
  function label(text,xy,az,w,h,y,ink,bg,kind='sans',id){
    const px=kind==='vertical'?96:w<=2.7?256:w<=5.9?512:1024;
@@ -297,12 +297,14 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
      if(['B06','B07','B10','B08','B11'].includes(b.id)&&
         [xin.home,xin.two,xin.one,...xin.backs,...xin.ends].some(f=>Math.abs(f.local(p)[1])<.13&&Math.abs(f.local(q)[1])<.13))continue;
      segment(p,q,h+.23,.29,.47,'#e5dfd2',roofPieces);
-     if(l>3.5)segment(p,q,h-.11,.72,.23,'#bfb6a6',roofPieces);
+     if(l>3.5)segment(p,q,h-.11,.72,.23,'#bfb6a6',roofPieces,.036);
      if(inCourts)continue;
      if(l>5&&style!=='gym'&&!(isDining&&partitionHeight(p,q))){
        const plinth=b.id==='A26'?.536:.98;
-       segment(p,q,plinth/2,.39,plinth,style==='cafe'?'#8f6752':'#a19887');
-       if(n>=3)segment(p,q,3.7,.45,.19,'#dad3c3');
+       segment(p,q,plinth/2,.39,plinth,style==='cafe'?'#8f6752':'#a19887',boxes,.023);
+       // Don't stack a generic ground-floor belt over a storey band.
+       const band=l>14&&['dorm','hall','office','cafe'].includes(style);
+       if(n>=3&&(!band||Math.abs(h/n-3.755)>.213))segment(p,q,3.7,.45,.19,'#dad3c3',boxes,.023);
      }
      if(l>14&&['dorm','hall','office','cafe'].includes(style)){
        const count=Math.min(n,14);
@@ -310,7 +312,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
        // suspended ceiling on the west wing. Keep its profile outside.
        const shopSide=b.id==='B05'&&[p,q].every(pt=>Math.abs(xin.store.local(pt)[0]+12.36)<.20);
        for(let z=1;z<count;z++){
-          segment(p,q,h*z/n-.055,shopSide&&z===1?.5:style==='dorm'?1.22:.48,.18,style==='dorm'?'#d7d4c8':'#ebe6d8');
+          segment(p,q,h*z/n-.055,shopSide&&z===1?.5:style==='dorm'?1.22:.48,.18,style==='dorm'?'#d7d4c8':'#ebe6d8',boxes,.013);
           if(style==='dorm')segment(p,q,h*z/n+.83,1.22,.07,'#777d7a');
        }
 

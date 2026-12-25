@@ -1,4 +1,4 @@
-import {L,room,interior,machines,sides} from './library-furniture.js';
+import {L,room,interior,machines,sides,cartX,serviceSeats,chairModel} from './library-furniture.js';
 import {gateReaders,passage,secondBand,innerGlass} from './library-walls.js';
 import {lounges} from './library-lounge.js';
 import {strips} from './library-entrance.js';
@@ -51,19 +51,18 @@ function desk(k){
  for(const s of sides){
    box(s*2.89,5.833,.514,.656,2.856,1.018,'#aa7c50','wood');
    box(s*2.89,5.832,1.066,.755,2.912,.069,'#c69f6c','wood');
-   box(s*2.907,5.834,.078,.687,2.886,.146,'#50463b');
+   box(s*2.907,5.834,.076,.687,2.886,.152,'#50463b');
    part('desktop',s*2.905,5.873,1.101,-H*s);
-   part('bookCart',s*2.345,7.825,0,s*.063);
-   shade(s*2.345,7.825,1.261,.831,.007,.502,s*.063);
+   part('bookCart',s*cartX,7.825,0,s*.063);
+   shade(s*cartX,7.825,1.261,.831,.007,.502,s*.063);
    for(let j=0;j<2;j++)part('volumes',s*2.914,6.918-.328*j,1.112,j*1.4);
-   part('timber',s*1.82,5.914,0,-s*H);
    shade(s*2.898,5.703,1.282,3.426)
  }
  for(const u of [-1.829,0,1.829]){
    part('desktop',u,3.946,1.129,PI);
-   part('cantilever',u,4.964,0,PI);
    part('volumes',u+.493,3.937,1.126,.52)
  }
+ for(const {x,d,az,kind} of serviceSeats)part(chairModel[kind],x,d,0,az);
  box(0,7.537,.461,2.486,.389,.911,'#73573d','wood');
  box(0,7.536,.058,2.761,.489,.114,'#66513d','wood');
  box(0,7.649,1.157,3.386,.149,1.013,'#a08052','wood',0,.364);

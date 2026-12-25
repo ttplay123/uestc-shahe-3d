@@ -113,9 +113,13 @@ const daylight=[
  {sky:'#b3d3ff',earth:'#677fa9',skyPower:.58,sun:'#93afe6',power:.49,pos:[362,520,-310],haze:'#23385a',density:.00176,emissive:1}
 ];
 export async function world(canvas,low,images,camera,loading){
- const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+ // A depth-only mobile swapchain may provide only 16 bits. Prefer the
+ // packed depth/stencil format there, with a plain-context fallback for
+ // devices that cannot allocate it. Keep MSAA for thin rails and books.
+ const options={alpha:false,depth:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false};
+ const gl=(low&&canvas.getContext('webgl2',{...options,stencil:true}))||canvas.getContext('webgl2',options);
  if(!gl)throw Error('WebGL2 unavailable');
- const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false,powerPreference:'high-performance'});
+ const renderer=new T.WebGLRenderer({...options,canvas,context:gl,stencil:!!gl.getContextAttributes()?.stencil});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  const scene=new T.Scene();scene.fog=new T.FogExp2('#d7e1e5',.00115);scene.background=new T.Color('#d7e1e5');
  const hemi=new T.HemisphereLight(0xffffff,0xbbbbc1,1.68),sun=new T.DirectionalLight(0xfff0d5,2.45);

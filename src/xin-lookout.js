@@ -63,10 +63,10 @@ export function lookoutDeck(scene,kit,area){
  for(const {start,base} of flights){
    for(let i=0;i<steps;i++){
      const v=start-tread*(i+.5),z=base+h*(i+1)/(steps*2);
-     q(0,v,z/2,width,z,tread,stone,rough);
+     q(0,v,(z-.022)/2,width-.029,z-.022,tread,stone,rough);
      q(0,v,z-.011,width,.023,tread+.002,i%3?'#a7a6a1':'#a09d96');
-     q(0,v+tread*.476,z-.012,width,.025,.032,'#d1cdc2');
-     if(!low)for(let j=-3;j<=3;j++)q(j*.553,v,z+.001,.006,.004,tread-.027,slate);
+     q(0,v+tread*.476,z-.008,width+.023,.029,.032,'#d1cdc2');
+     if(!low)for(let j=-3;j<=3;j++)q(j*.553,v-.013,z+.001,.006,.004,tread-.041,slate);
      for(const s of sides)q(s*railX,v,z+.123,.197,.261,tread,'#9c9991')
    }
  }

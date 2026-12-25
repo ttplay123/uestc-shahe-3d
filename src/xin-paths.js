@@ -31,7 +31,7 @@ export function xinPaths(scene,kit){
    y(x,v,.91,3.86,.26,3.9,'#62553e');
    for(const a of [-1,1]){
      y(x+1.91*a,v,1.01,.18,.41,3.94,'#b5a991');
-     y(x,v+1.89*a,1.01,3.77,.41,.18,'#978f7d')
+     y(x,v+1.89*a,1.01,3.64,.41,.18,'#978f7d')
    }
  }
  lookoutDeck(scene,kit,area);

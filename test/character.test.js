@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {packedStudent} from '../scripts/student.mjs'
+import {seatedPose} from '../src/seated-pose.js'
 import {rider} from '../src/rider.js'
 import {locomotion} from '../src/locomotion.js'
 import {WALK,RUN,accelerate} from '../src/motor.js'
@@ -34,7 +35,7 @@ for(const packed of [false,true])test((packed?'Published':'Original')+' characte
  const {scene:root,animations}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(nb.buffer.slice(nb.byteOffset,nb.byteOffset+nb.length),'')
  const mixer=new T.AnimationMixer(root)
  const actions=Object.fromEntries(animations.map(clip=>[clip.name,mixer.clipAction(clip)]))
- const ride=rider(root)
+ const ride=rider(root),sit=seatedPose(root)
  const driver=locomotion({root,mixer,actions})
  const shoe=[[],[]]
  root.traverse(m=>{
@@ -114,6 +115,31 @@ for(const packed of [false,true])test((packed?'Published':'Original')+' characte
    assert.ok(floor>-.009&&floor<.013,'reverse step at '+i+' height '+floor)
  }
 
+ // From the same standing rig, reach the seat without changing scale.
+ // Check both feet against the floor / stool bar, and the actual joints
+ // after turning the head. The following bike test also detects pose leaks.
+ for(const [kind,h,desk] of [['wood',.462,.747],['wing',.45,0],['stool',.668,.978],
+                             ['bench',.458,0],['stand',.464,0],['dining',.428,.775],['booth',.4965,.811]]){
+   driver.reset()
+   for(const t of [0,.12,.34,.5,.77,1,.87,.47,.13,0]){
+     driver.update({dt,x:0,y:0,speed:0,stance:pose.update(dt)})
+     sit({seat:{kind,h,desk},age:3*t,t,look:.94})
+     root.updateMatrixWorld(true)
+     for(const joint of ['Head','Pelvis','HandL','HandR','CalfL','CalfR'])
+       assert.ok(bone(joint).matrixWorld.elements.every(Number.isFinite),kind+' '+joint)
+     if(t!==1)continue
+     const hips=bone('Pelvis').getWorldPosition(vec)
+     assert.ok(hips.y-h>.11&&hips.y-h<.16,kind+' pelvis relative to seat')
+     for(const sole of shoe)assert.ok(Math.abs(hit(sole)-(kind==='stool'?.281:0))<.006,kind+' shoe contact')
+     for(const side of ['L','R']){
+       const knee=bone('Calf'+side).getWorldPosition(vec)
+       assert.ok(knee.z>.28&&knee.z<.51&&knee.y<h+.118,kind+' knee')
+       const hand=bone('Hand'+side).getWorldPosition(P)
+       assert.ok(hand.y>knee.y+.046,kind+' wrist')
+       if(desk&&kind!=='booth')assert.ok(Math.abs(hand.y-desk-.042)<.01,kind+' hand at desk')
+     }
+   }
+ }
  // Check the actual skinned soles against both finite pedal decks, across
  // a complete crank turn, with alternating roll and steering lock.
  const b={pose:1,foot:0,elapsed:0,speed:6.4,effort:1,look:0,braking:0}

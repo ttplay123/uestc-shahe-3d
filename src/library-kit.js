@@ -87,7 +87,7 @@ export function glassDoor(k,[x,d,X,D],band='blue',open=true){
      const reach=doorReach(w),v=.022+.5*reach;
      const edge=u-inset*s;
      q(edge,v,1.238,reach,.032,2.402,'#86a7b3','glass',H);
-     for(const y of [.074,2.437,1.137])q(edge,v,y,reach,.042,y>1&&y<2?.074:.038,y>1&&y<2?c:border,'metal',H);
+     for(const y of [.074,2.437,1.137])q(edge,v,y,reach+.009,.042,y>1&&y<2?.074:.038,y>1&&y<2?c:border,'metal',H);
      for(const j of [-1,1]){
        rod(edge+j*.048,reach-.079,.793,edge+j*.048,reach-.079,1.427,.018,trim);
        for(const y of [.823,1.393])rod(edge,reach-.079,y,edge+j*.048,reach-.079,y,.013,trim)

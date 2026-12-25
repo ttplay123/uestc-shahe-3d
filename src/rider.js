@@ -3,12 +3,12 @@ import {clamp,smooth} from './motor.js';
 
 const V=()=>new T.Vector3(),Q=()=>new T.Quaternion();
 const X=V().set(1,0,0),Y=V().set(0,1,0),Z=V().set(0,0,1);
-const place=(out,offset,rotation,origin)=>out.copy(offset).applyQuaternion(rotation).add(origin);
+export const place=(out,offset,rotation,origin)=>out.copy(offset).applyQuaternion(rotation).add(origin);
 
 // Solve in character metres, before either the map yaw or the GLB's
 // authoring rotation. Limit the reach and keep a stable bend plane even
 // at the bottom of the pedal stroke. The rig's bind twist is preserved.
-function limb(a,b,end,bind,twist=false){
+export function limb(a,b,end,bind,twist=false){
  const l=b.position.length(),m=end.position.length();
  const start=V(),dir=V(),mid=V(),up=Q(),lo=Q(),inv=Q(),ray=V();
  const refA=bind(a),refB=bind(b),axisA=Y.clone().applyQuaternion(refA),axisB=Y.clone().applyQuaternion(refB);
@@ -34,13 +34,14 @@ function limb(a,b,end,bind,twist=false){
  }
 }
 
+export function bind(b){
+ const q=b.quaternion.clone();
+ for(let p=b.parent;p?.isBone;p=p.parent)q.premultiply(p.quaternion);
+ return q
+}
+
 export function rider(root){
  const get=n=>root.getObjectByName(n);
- function bind(b){
-   const q=b.quaternion.clone();
-   for(let p=b.parent;p?.isBone;p=p.parent)q.premultiply(p.quaternion);
-   return q
- }
  const bones=['Pelvis','Spine','Chest','Neck','Head'].map(get);
  const [hips,spine,chest,neck,head]=bones;
  const rot=Q(),spineRot=Q(),chestRot=Q(),spinePos=V(),chestPos=V();

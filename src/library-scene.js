@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
-import {libFloor,local,library,base,L} from './library-furniture.js';
+import {libFloor,local,library,base,L,wet} from './library-furniture.js';
 import {insideLibrary,wcPanels} from './library-plan.js';
 import {panelLines} from './xin3-panels.js';
 import {bladeProfile,shutter} from './library-entrance.js';
@@ -55,7 +55,7 @@ function createGeometry(low){
  const foot=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
  const wing=new T.ExtrudeGeometry(new T.Shape(bladeProfile.map(([x,y])=>new T.Vector2(x,y))),
    {depth:1,steps:1,bevelEnabled:false}).translate(0,0,-.5);
- return {b:cube,c:rod,o:ball,s:foot,r:rod,glass:cube,'k:flap':wing}
+ return {b:cube,c:rod,o:ball,s:foot,r:rod,glass:cube,'k:flap':wing,'k:knob':ball}
 }
 function instantiate(z,kit){
  const g=new T.Group(),labels=[],polys=[],batches=new Map(),moving=[];
@@ -65,7 +65,7 @@ function instantiate(z,kit){
    if(a[0]==='l'){labels.push(a);continue}
    if(a[0]==='p'){polys.push(a);continue}
    const kind=a[0]==='m'?'m:'+a[1]:a[0]==='r'&&a[10]?'b':a[8]==='glass'?'glass':
-     a[0]==='k'?a[1]==='flap'?'k:flap':a[10]==='glass'?'k:glass':'k':a[0];
+     a[0]==='k'?a[1]==='flap'||a[1]==='knob'?'k:'+a[1]:a[10]==='glass'?'k:glass':'k':a[0];
    if(!batches.has(kind))batches.set(kind,[]);
    batches.get(kind).push(a)
  }
@@ -131,14 +131,13 @@ function instantiate(z,kit){
      list.forEach((a,i)=>{
        const [,kind,id,x,d,h,w,b,t]=a;
        if(kind==='stall'||kind==='knob'){
-         const j=kind==='stall'?Math.floor(id/2):id;
-         const door=wcPanels[z.n][Math.floor(j/3)][j%3],s=j>=3?1:-1;
+         const door=wcPanels[z.n][Math.floor(id/3)][id%3],s=id>=3?1:-1;
          if(a.saved===door.progress)return;
          a.saved=door.progress;
-         const [q0,u0,q1,u1]=panelLines(door)[kind==='stall'?id%2:1];
-         const angle=Math.atan2(q0-q1,(u1-u0)*s);
-         if(kind==='stall')reset((u0+u1)*s/2,-(q0+q1)/2,h,w,b,t,angle);
-         else reset(u1*s-.063*Math.cos(angle)-s*.043*Math.sin(angle),-q1-.063*Math.sin(angle)+s*.043*Math.cos(angle),h,w,b,t,angle)
+         const [q0,u0,q1,u1]=panelLines(door)[0];
+         const angle=Math.atan2(u1-u0,(q0-q1)*s);
+         if(kind==='stall')reset(-(q0+q1)*s/2,(u0+u1)/2,h,w,b,t,angle);
+         else reset(-q1*s-.063*Math.cos(angle)+s*.043*Math.sin(angle),u1-.063*Math.sin(angle)-s*.043*Math.cos(angle),h,w,b,t,angle)
        }else{
          const [progress,X,D,Z,W,B,T,A,vx,vy,vz]=shutter(a,point,eye);
          if(a.saved===progress)return;
@@ -159,19 +158,20 @@ function mirror(root,low){
  const center=new T.Vector3(),front=new T.Vector3();
  return (camera,x,d,n,inside)=>{
    if(pane)pane.visible=false;
-   if(!inside||n>2||Math.abs(x)<26.55||d>41.91||d<37.382)return;
+   if(!inside||n>2||Math.abs(x)<wet.x||d>L.end||d<wet.row+wet.pitch*3)return;
    const s=Math.sign(x),y=base(n)+1.551;
-   center.set(s*28.018,y,-37.344).applyMatrix4(root.matrixWorld).sub(camera.position);
+   center.set(s*wet.mirror,y,-wet.sink).applyMatrix4(root.matrixWorld).sub(camera.position);
    camera.getWorldDirection(front);
    if(center.dot(front)<-.61||center.lengthSq()>22)return;
    if(!pane){
      const w=low?256:512;
-     pane=new Reflector(new T.PlaneGeometry(1.406,1.15),{color:0xaab3b6,textureWidth:w,textureHeight:Math.round(w*.82),multisample:0,clipBias:.00008});
+     pane=new Reflector(new T.PlaneGeometry(1.079,1.127),{color:0xaab3b6,textureWidth:w,textureHeight:Math.round(w*1.044),multisample:0,clipBias:.00008});
      pane.camera.layers.set(taskLayer);
      pane.getRenderTarget().texture.type=T.UnsignedByteType;
-     pane.rotation.y=Math.PI;pane.name='洗手台镜面';root.add(pane)
+     pane.name='洗手台镜面';root.add(pane)
    }
-   pane.position.set(s*28.018,y,-37.344);pane.visible=true
+   pane.rotation.y=s*Math.PI/2;
+   pane.position.set(s*wet.mirror,y,-wet.sink);pane.visible=true
  }
 }
 export function libraryInterior(scene,low){
@@ -186,7 +186,8 @@ export function libraryInterior(scene,low){
    const records=areas.map(a=>a.record??=a.make());
    atlas=plates(records,low?1536:2048);
    atlas.materials=atlas.pages.map(page=>{
-     const tex=new T.CanvasTexture(page);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=low?2:4;
+     const tex=new T.CanvasTexture(page);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=low?4:8;
+     tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
      return new T.MeshBasicMaterial({map:tex,alphaTest:.49})
    });
    return atlas

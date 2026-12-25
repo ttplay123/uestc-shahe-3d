@@ -45,7 +45,7 @@ export function stairwell(k){
  for(const s of sides){
    box(s*L.core,17.695,1.91,.205,8.61,4.14,'#edece7');
    const join=s>0?17.419:13.76;
-   box(s*(L.core+.128),(join+22)*.5,1.91,.057,22-join,4.14,'#dcdeda','skin');
+   box(s*(L.core+.128),(join+22)*.5,1.91,.057,21.984-join,4.112,'#dcdeda','skin');
    if(n===1){
      // The boxed rainwater line steps down the core walls, clear of the parasols.
      const X=s*(L.core+.189),pipe='#5a6862';
@@ -65,7 +65,9 @@ export function stairwell(k){
      box(s*4.094,21.038,.861,2.837,1.813,1.767,milk);
      for(let i=0;i<L.steps;i++){
        const l=(L.landing-L.start)/L.steps,hi=L.rise/2*(i+1)/L.steps;
-       box(s*2.623,L.start+(i+.5)*l,hi*.5,.089,l,hi,'#775339','wood')
+       // Riser cladding meets the outer edge of the marble, without
+       // sharing the top or the front face of any tread.
+       box(s*(L.split+.043),L.start+(i+.5)*l,hi*.5,.086,l-.006,hi,'#775339','wood')
      }
    }
  }
@@ -118,13 +120,21 @@ export function stairwell(k){
  }
  if(n>1){
    const x=3.33;
-   box(x,11.842,.927,2.194,.454,1.857,'#777d78');
-   for(let i=0;i<=5;i++)box(x,11.967,.056+i*.364,2.222,.422,.027,'#d6d6cf','metal');
-   for(let i=-1;i<=1;i++)box(x+i*1.097,11.965,.961,.037,.424,1.854,'#d1d3ce','metal');
+   // Stair landing return shelf. The back is a sheet, not a solid block
+   // filling the bins. Each pile occupies a distinct slot on its own board.
+   box(x,11.654,.967,2.174,.033,1.825,'#777d78');
+   for(let i=0;i<=5;i++)box(x,11.856,.056+i*.364,2.222,.422,.027,'#d6d6cf','metal');
+   for(let i=-1;i<=1;i++)box(x+i*1.097,11.863,.967,.037,.452,1.852,'#d1d3ce','metal');
    const rnd=random(528+n);
-   for(let i=0;i<17;i++){
-     const col=['#353b41','#6f7360','#796555','#c6b8a4','#868483'][i%5];
-     box(x+rnd()*1.658-.823,12.013,.122+Math.floor(rnd()*5)*.364,.328,.254,.092,col,'mat');
+   for(let row=0;row<5;row++)for(let j=0;j<6;j++){
+     if((j+row*4+n)%7<3)continue;
+     const u=x+(j-2.5)*.351+.01*(rnd()-.5),v=11.881+.036*rnd();
+     const ht=.051+Math.floor(rnd()*4)*.019,z=.071+row*.364;
+     const w=.259+rnd()*.026,b=.194+.033*rnd();
+     const col=['#353b41','#6f7360','#796555','#c6b8a4','#868483'][(j+row+n)%5];
+     box(u,v,z+ht/2,w,b,ht,col,'mat');
+     box(u,v,z+ht+.008,w+.008,b+.007,.016,'#e2d9c6','paper');
+     box(u,v,z+ht+.02,w+.012,b+.012,.008,col,'paper')
    }
    box(4.979,11.753,.366,.486,.328,.714,'#ac3833','metal');
    label(4.98,11.925,.495,.381,.158,PI,'灭火器箱','#a93433','#ffebdd');

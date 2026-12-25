@@ -166,7 +166,7 @@ function fittings(k){
    }
    if(i%7===0&&num!==16){
      q(0,.642,y+.12,w,.041,.048,silver,k.fine);
-     for(const dx of [-.5,.196,.699])hang(k,f,dx,.643,y+.092,i+Math.round(12*dx)+23)
+     for(const dx of [-.629,.082,.704])hang(k,f,dx,dx>0&&dx<.3?.698:.611,y+.092,i+Math.round(12*dx)+23)
    }
    i++
  }
@@ -229,7 +229,7 @@ function outsideArcade(k,art){
  // The white grating belongs to the site boundary. It remains in
  // front of the open ground floor and is not an exit through it.
  q(0,-7.47,9.37,w,11.182,14.549,'#b48e71',k.stone);
- q(0,-5.211,2.092,w,4.17,.226,'#6b6660');
+ q(0,-5.211,2.092,w-.046,4.17,.226,'#6b6660');
  q(0,-4.63,.266,w,.527,9.62,'#b5b2ab',k.stone);
  for(const x of [-8.89,-4.5,-.069,4.42,8.881]){
    q(x,-.413,2.161,.533,4.316,.612,'#a77b59',k.stone);

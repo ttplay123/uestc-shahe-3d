@@ -75,7 +75,9 @@ for(const s of [-1,1]){
 export const utilityDoor=frame(club.at(3.08,0),club.az);
 box(utilityDoor,0,.24,1.94,.48);
 box(club,10.756,1.071,5.204,2.194);
-box(club,6.627,.794,2.042,1.172);
+// Seats stand clear of the wall. Do not block the pavement in front.
+box(club,6.627,.392,2.042,.648);
+for(const x of [6.12,6.772])box(club,x,.941,.526,.504);
 export const corridor=frame(club.at(1.97,-17.04),club.az-Math.PI/2);
 box(corridor,0,.732,16.26,1.506);
 // Only the small service spur ends here. The asphalt road behind the palm

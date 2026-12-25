@@ -112,8 +112,15 @@ const fs=`
      scale+=.34*(n-.5)+grainy*.076+.026*sin(126.*a.x+20.*n)/(1.+fwidth(a.x)*97.);
      shine=.135;gloss=26.;
    }else if(h<3.5){
-     scale+=soft*.47+grainy*.026+.109*f.a-.315*grid(q/vec2(.62,.6),.005);
-     reflectance=.095;shine=.157;gloss=27.;
+     // Pale, angled veins in the polished grey washroom tile. Filter
+     // the narrow streaks before they become subpixel during a turn.
+     vec2 veinAxis=vec2(q.x*.219+q.y*.142,q.x*.56-q.y*.692);
+     vec4 marble=texture2D(grain,veinAxis+soft*.126);
+     float slope=fwidth(marble.g);
+     float vein=glow((marble.g-.584)/(.012+.39*slope))*(1.-smoothstep(.015,.127,slope));
+     scale+=soft*.326+.223*(marble.g-.5)+.133*vein+.142*marble.a+grainy*.026;
+     scale-=.35*grid(q/vec2(.62,.6),.005);
+     reflectance=.145;shine=.181;gloss=36.;
    }else if(h<4.5){
      emit=1.;e=1.69;ambient=1.;
    }else if(h<5.5){

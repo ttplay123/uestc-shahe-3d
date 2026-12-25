@@ -23,9 +23,9 @@ function recess(k,s){
  const win=line(recessX,24.536);
  win.q(win.w/2,0,1.857,win.w,.114,3.714,'#a4b8bd','pane');
  win.q(win.w/2,.062,1.798,win.w,.051,1.965,'#d9dad5','mat');
- win.q(win.w/2,.099,.819,win.w,.064,.048,chrome,'metal');
+ win.q(win.w/2,.099,.819,win.w-.032,.064,.048,chrome,'metal');
  for(const h of [.13,2.84,3.415])win.q(win.w/2,.089,h,win.w,.089,.064,'#6d7879','metal');
- split(0,win.w,5,(u,b)=>win.q(u-b/2,.095,1.76,.037,.063,3.52,chrome,'metal'));
+ split(0,win.w,5,(u,b)=>win.q(u-b/2,.095,1.76,.037,.063,3.497,chrome,'metal'));
  for(const a of [recessX,22.501,24.452]){
    box(s*a,alcove+.098,1.848,.132,.205,3.696,'#805d42','wood')
  }

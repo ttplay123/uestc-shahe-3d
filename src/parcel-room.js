@@ -110,7 +110,7 @@ export function parcelRoom(k,doors){
    art.sign(lintel,0,w/2+.021,2.66,1.569,.349,sign===1?'收银区':'取件区',milk,indigo,108)
  }
  for(const z of [1.045,3.002,5.46,7.14])put(12.6,z,3.012,25.16,.022,.026,'#979897',trims);
- for(let j=1;j<28;j++)put(j*.9,3.85,3.012,.023,.022,7.68,'#9c9f9c',trims);
+ for(let j=1;j<28;j++)put(j*.9,3.85,3.006,.023,.022,7.68,'#9c9f9c',trims);
  for(let j=1;j<=6;j++)put(12.6,7.634,.235+j*.39,25.13,.022,.017,'#b7bdbe',trims);
  put(12.6,3.85,3.089,25.2,.14,7.7,'#e1e0d7');
  put(12.6,7.7,1.556,25.2,3.03,.112,'#e8e5dc');
@@ -132,7 +132,7 @@ export function parcelRoom(k,doors){
      for(const h of [1.108,2.232])put(u,-.046,h,w,.064,.15,'#cccbc6')
    }else{
      put(u,0,1.566,w,3.127,.129,'#e1e3e2');
-     put(u,-.078,1.566,w,3.127,.038,blue);
+     put(u,-.078,1.566,w-.014,3.102,.038,blue);
      for(let v=x+.069;v<X;v+=.123)put(v,-.107,1.612,.026,3.022,.029,'#4980ac',k.fine)
    }
  }

@@ -56,22 +56,24 @@ export const returnDesk={x:-19.18,t:4.64,span:2.78,depth:1.86};
 const cartEnd=returnDesk.t-returnDesk.span/2;
 export const trayCart={x:-19.05,t:(bakery.wall+cartEnd)/2,span:cartEnd-bakery.wall,depth:1.98};
 export const endStalls=[['sichuan',3.86],['noodle',2.76],['roast',3.35],['rice',2.16],['set',2.61]];
-const solids=spatialIndex(4);
+const solids=spatialIndex(4),dining=spatialIndex(4);
 function solid(x,t,w,d){solids.box(alongGui(t,x),hall.az,d,w)}
 function fitting(kind,x,t,w,d){fixtures.push({kind,x,t,w,d});solid(x,t,w,d)}
 function row(x,t,blue=false){
- guiSeats.push([t,x,blue]);solid(x,t,1.78,1.53)
+ const low=(a,b,w,d)=>dining.box(alongGui(b,a),hall.az,d,w);
+ guiSeats.push([t,x,blue]);low(x,t,.773,1.549);
+ for(const i of [-1,1])for(const s of [-1,1])low(x+.625*s,t+.472*i,.415,.426)
 }
 // Leave a straight cross-aisle to the side door and a full circuit around the
 // blue chair island. Keep the same footprints at both rendering quality levels.
-for(const x of [-15.32,-13.11,-10.9,-8.69,-6.48,-4.27]){
+for(const x of [-15.14,-12.82,-10.50,-8.18,-5.86,-3.54]){
  for(const t of [9.97,11.96,13.95,16.84,18.83,20.82]){
    if(t<rearExtent(x-1)-1.02)row(x,t)
  }
 }
 // The photographer sat between the pastry display and the return desk,
 // facing the side door. Maintain passages at both ends and between groups.
-for(const x of [-15.64,-13.43,-11.22,-8.08,-5.87,-3.66]){
+for(const x of [-15.78,-13.43,-11.08,-8.08,-5.87,-3.66]){
  row(x,5.54);
  if(x< -10)row(x,3.55)
 }
@@ -120,7 +122,7 @@ solid(cabinet.x,cabinet.t,cabinet.d+.058,cabinet.w);
 solid(gui.alleyWall+.561,7.182,.492,.422);
 for(const u of [-3.81,3.81])solids.box(road.at(u,2.32),road.az,.42,.42);
 solids.box(road.at(-7.13,1.1),road.az,1.96,.64);
-export const guiBlocked=solids.blocked;
+export const guiBlocked=(p,r,above=false)=>solids.blocked(p,r)||!above&&dining.blocked(p,r);
 const near=([x,y])=>x>=-326&&x<=-215&&y>=-211&&y<=-105;
 export function inGui(p){
  if(!near(p))return false;
@@ -175,10 +177,10 @@ export function guiZone(p){
  if(x>2.25)return '桂苑餐厅 · 右侧就餐区';
  return '桂苑餐厅 · 一楼'
 }
-export function guiSpace(p,eye,padding=0){
+export function guiSpace(p,eye,padding=0,above=false){
  if(!near(p))return;
  const r=eye?.16+padding:inGui(p)?body.radius:body.street;
- if(guiOutdoorBlocked(p,r)||guiBlocked(p,r))return false;
+ if(guiOutdoorBlocked(p,r,above)||guiBlocked(p,r,above))return false;
  const [t,x]=guiLocal(p),[u,v]=roadside.local(p);
  // Only the gap in each facade is passable, including from outside.
  for(const door of guiDoors){

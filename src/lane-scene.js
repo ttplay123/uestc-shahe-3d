@@ -73,11 +73,11 @@ function lowHouses(k,art){
    for(const side of sides){
      q(0,side*(d/2+.017),.129,w,.258,.064,iron);
      q(side*(w/2+.017),0,.129,.064,.258,d+.093,iron);
-     for(const t of sides)q(side*(w/2-.031),t*(d/2-.035),h/2,.148,h,.144,sheet?tin:'#c4c3b9')
+     for(const t of sides)q(side*(w/2-.031),t*(d/2-.035),h/2,.148,h-.044,.144,sheet?tin:'#c4c3b9')
    }
    if(sheet){
      const ff=offset(f,0,0,Math.PI*.5);
-     tinRoof(k,ff,d+.522,w+.54,h+.228,'#727e83',.192);
+     tinRoof(k,ff,d+.522,w+.54,h+.249,'#727e83',.192);
      for(const side of sides)for(let z=-d*.5+.2;z<d*.5;z+=.289){
        q(side*(w/2+.019),z,h/2,.042,h-.088,.025,'#9ea7a7',k.fine)
      }

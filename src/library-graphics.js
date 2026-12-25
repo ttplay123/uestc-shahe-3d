@@ -201,23 +201,26 @@ export function plates(records,size=2048){
    if(size<1600)max=Math.ceil(max*.702);
    entries.set(key,{w:Math.ceil(max*Math.min(1,ratio)),h:Math.ceil(max*Math.min(1,1/ratio)),data:q.slice(7)})
  }
+ // Extrude edge texels into a gutter on all four sides. Small mip
+ // levels viewed obliquely must not mix bright signs with dark books.
+ const pad=6;
  let cx=size,cy=size,row=0,c;
  for(const t of [...entries.values()].sort((a,b)=>b.h-a.h)){
-   if(cx+t.w+3>size){cx=3;cy+=row+6;row=0}
-   if(cy+t.h+3>size){
+   if(cx+t.w+pad>size){cx=pad;cy+=row+2*pad;row=0}
+   if(cy+t.h+pad>size){
      const canvas=document.createElement('canvas');
      canvas.width=canvas.height=size;
-     c=canvas.getContext('2d');pages.push(canvas);cy=3
+     c=canvas.getContext('2d');pages.push(canvas);cy=pad
    }
    const {w,h}=t;
    t.page=pages.length-1;t.u=cx/size;t.v=1-(cy+h)/size;t.du=w/size;t.dv=h/size;
    c.save();c.translate(cx,cy);c.beginPath();c.rect(0,0,w,h);c.clip();
    printPlate(c,w,h,t.data);c.restore();
-   c.drawImage(c.canvas,cx,cy,w,1,cx,cy-2,w,2);
-   c.drawImage(c.canvas,cx,cy+h-1,w,1,cx,cy+h,w,2);
-   c.drawImage(c.canvas,cx,cy,1,h,cx-2,cy,2,h);
-   c.drawImage(c.canvas,cx+w-1,cy,1,h,cx+w,cy,2,h);
-   row=Math.max(row,h);cx+=w+6
+   c.drawImage(c.canvas,cx,cy,w,1,cx,cy-pad,w,pad);
+   c.drawImage(c.canvas,cx,cy+h-1,w,1,cx,cy+h,w,pad);
+   c.drawImage(c.canvas,cx,cy-pad,1,h+2*pad,cx-pad,cy-pad,pad,h+2*pad);
+   c.drawImage(c.canvas,cx+w-1,cy-pad,1,h+2*pad,cx+w,cy-pad,pad,h+2*pad);
+   row=Math.max(row,h);cx+=w+2*pad
  }
  return {pages,entries}
 }

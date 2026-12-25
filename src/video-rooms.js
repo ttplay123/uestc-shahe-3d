@@ -14,10 +14,10 @@ export const stripeDoor={u:142.4,w:2.55};
 export const entryY=.396,parcelY=.119;
 export const diningTables=[],diningPillars=[],diningWalls=[],stalls=[],drinkCases=[];
 export const racks=[],piles=[],stationWalls=[],shopFronts=[1.3,11];
-const inside=spatialIndex(3.6),street=spatialIndex(6);
+const inside=spatialIndex(3.6),street=spatialIndex(6),tables=spatialIndex(3.6);
 export const roomBoxes={feng:[],parcel:[]};
 function fitF(u,v,w,d,kind){
- inside.box(site(u,v),axis,w,d);
+ (kind==='table'?tables:inside).box(site(u,v),axis,w,d);
  roomBoxes.feng.push([u,v,w,d,kind])
 }
 function fitP(x,d,w,l,kind){
@@ -127,8 +127,10 @@ for(const u of galleryPosts)street.box(site(u,175.377),axis,.16,.185);
 export const porches=[[128.45,153.198,-1],[157.502,187.77,1]],porch={tread:.361,depth:3.363};
 export const frontNotice=grid(161.515,113.426,-.24);
 street.box(frontNotice.center,frontNotice.az,.754,.341);
-export const outdoorSets=[130.66,132.78,134.91,136.51,147.46,150.01,152.26,158.44,160.61,163.26,174.44,176.68,178.92,181.16,183.4,185.64].map(u=>[u,125.69]);
-for(const [u,v] of outdoorSets)street.box(site(u,v),axis,1.346,1.534);
+// Leave an 85 cm aisle to the curtain wall behind the bench backs.
+// The outside feet remain on the level part of the third tread.
+export const outdoorSets=[130.66,132.78,134.91,136.51,147.46,150.01,152.26,158.44,160.61,163.26,174.44,176.68,178.92,181.16,183.4,185.64].map(u=>[u,125.29]);
+for(const [u,v] of outdoorSets)tables.box(site(u,v),axis,1.346,1.534);
 street.box(site(150.21,188.56),axis,.121,6.7);
 street.box(site(203.75,93.4),axis,10.5,24.8);
 street.box(deliveryWing.center,axis,27.88,8.7);
@@ -140,7 +142,10 @@ for(const x of [-6.64,6.64])street.box(cardWindow.at(x,1.235),axis,.107,1.866);
 street.box(cardWindow.at(6.25,2.097),axis,.782,.107);
 for(const x of [1.5,5.85])street.box(cardWindow.at(x,2.811),axis,.066,1.309);
 for(const v of [185.33,191.85])for(const u of [140.53,150.03])street.disc(site(u,v),.095);
-export const serviceBlock=street.blocked;
+export const serviceBlock=(p,r)=>street.blocked(p,r)||tables.blocked(p,r);
+// Seated cameras can pass over the pressed-steel tables, but stay
+// clear of the windows, marble columns, beverage cases and kiosks.
+export const diningLens=(p,r)=>!inside.blocked(p,r)&&!street.blocked(p,r);
 const nearF=(u,v,r=0)=>u>128.45-r&&v>127-r&&u<187.77+r&&v<170.1+r;
 const nearP=(x,z,r=0)=>x>-r&&x<25.2+r&&z<r&&z>-7.7-r;
 export function videoRoom(p){
@@ -151,7 +156,7 @@ export function videoRoom(p){
 export function roomSpace(p,r){
  const [u,v]=uv(p);
  if(nearF(u,v,r+.302)||u<32&&v>287&&nearP(...parcel.local(p),r+.09))
-   return !inside.blocked(p,r)&&!street.blocked(p,r)
+   return diningLens(p,r)&&!tables.blocked(p,r)
 }
 export function roomFloor(p,step=false){
  const [u,v]=uv(p);

@@ -1,4 +1,4 @@
-import {at as libraryAt,library as libraryFrame,libLayer} from './library-furniture.js';
+import {at as libraryAt,local as libraryLocal,library as libraryFrame,libLayer} from './library-furniture.js';
 import {insideLibrary,libraryLocation,libraryNotice,libraryAction,useLibraryAction,animateLibrary,resetLibrary} from './library-plan.js';
 import {miniLibrary} from './library-map.js';
 import {surveyLocation} from './survey-location.js';
@@ -47,6 +47,9 @@ import {parking,fleetColors} from './bike-parking.js';
 import {walkKeys} from './walk-keys.js';
 import {rotated,screenAxes} from './walk-display.js';
 import {walkLens} from './walk-lens.js';
+import {seatAt} from './campus-seats.js';
+import {sitDown,updateSeat,lookAround,seatLens} from './seat-view.js';
+import {seatMarker} from './seat-marker.js';
 import {steering,stickAxes,footLevel,groundLevel,structuralLevel,touchesTerrain,cameraCeiling} from './walking.js';
 import {approachingDoor} from './closed-doors.js';
 import {hallZone,indoorPortals} from './hall.js';
@@ -798,10 +801,23 @@ export async function makeCamera(ui){
  }
  let third=!!avatar,running=false,actorYaw=0,nearby='';
  const pose=posture(),outer=outerSprint();
- let stickRun=false,lastLens=null;
+ let stickRun=false,lastLens=null,seated=null;
+ const markSeat=engine&&seatMarker(engine.scene);
+ function clearSeat(){
+   seated=null;
+   markSeat?.(null);
+   document.body.removeAttribute('data-seated')
+ }
+ function takeSeat(seat){
+   releaseInputs();pose.reset();
+   keys.view(false,performance.now());
+   seated=sitDown(seat,position,theta,pitch,third);
+   document.body.setAttribute('data-seated','');
+   ui.doorNotice(null,false)
+ }
  const headroom=()=>cameraCeiling(position)-groundLevel(position);
  function resetWalk(){
-   prints?.clear();
+   clearSeat();prints?.clear();
    if(bike)running=walkingPace;
    bike=null;parking.reset();bikeNotice=null;
    releaseInputs();pose.reset();resetDorm();resetLibrary();avatar?.hide();lastLens=null;
@@ -825,6 +841,10 @@ export async function makeCamera(ui){
  function action(kind,allowLoan=false){
    if(active!=='walk'||document.querySelector('dialog[open]'))return;
    wake();
+   if(seated){
+     if(kind!=='release'&&kind!=='brake')seated.leaving=true;
+     dirty();return
+   }
    if(kind==='cycle'||bike&&kind==='use'){
      toggleBike(bike?null:cycleAt(position,theta));dirty();return
    }
@@ -843,10 +863,17 @@ export async function makeCamera(ui){
      // use an unsuccessful door operation as permission to mount.
      if(item){
        if(inMotion(item))return;
-       if(!(item.floor>20?useLibraryAction:useDormAction)(position,theta))ui.hint('请让开门口，再试一次')
+       if(!(item.floor>20?useLibraryAction:useDormAction)(position,theta)){
+         const inside=item.hinged&&Math.abs(libraryLocal(position)[0])<-item.d;
+         ui.hint(inside?'请往里站一点，留出开门空间':'请让开门口，再试一次')
+       }
      }else{
-       const source=cycleAt(position,theta);
-       if(source||allowLoan)toggleBike(source)
+       const seat=!pose.airborne&&seatAt(position,theta);
+       if(seat)takeSeat(seat);
+       else {
+         const source=cycleAt(position,theta);
+         if(source||allowLoan)toggleBike(source)
+       }
      }
    }
    dirty()
@@ -952,7 +979,7 @@ export async function makeCamera(ui){
    const stance=pose.update(dt,headroom()),dist=d2(position,previous);
    const journey=active==='journey';
    if(bike)stance.bike=bike;
-   const lens=walkLens(position,theta,pitch+(journey?groundPitch:0),third,stance,lastLens,dt,narrow(),journey);
+   const lens=seated?seatLens(seated,third,narrow(),lastLens,dt):walkLens(position,theta,pitch+(journey?groundPitch:0),third,stance,lastLens,dt,narrow(),journey);
    if(stance.changing||lens.changing)dirty();
    lastLens=lens;
    let extra=lens.field-(narrow()?63:51);
@@ -965,25 +992,33 @@ export async function makeCamera(ui){
    engine.doorway(position,third?lens.point:undefined);
    camera.position.copy(v3(lens.point,lens.eye));
    camera.rotation.set(lens.tilt,-theta,0,'YXZ');camera.updateMatrixWorld();
-   if(third||bike&&avatar){
+   if(third||(bike||seated)&&avatar){
      if(dist>.0001)actorYaw=Math.atan2(position[0]-previous[0],position[1]-previous[1]);
      else if(!dt)actorYaw=theta;
-     if(avatar.pose({point:position,height:footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,coverage:third?lens.coverage:1,pov:!third,
-       bike,motor:active==='walk'&&!bike?steeringInput.receipt:null,redraw:dirty,continuous:active==='walk'&&!reduced(),stance}))dirty()
+     if(avatar.pose({point:seated?.point??position,height:seated?.height??footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,coverage:third?lens.coverage:1,pov:!third,
+       bike,seated,motor:active==='walk'&&!bike&&!seated?steeringInput.receipt:null,redraw:dirty,continuous:active==='walk'&&!reduced(),stance}))dirty()
    }else avatar?.hide();
    // Foot and tyre pressure also works with a hidden first-person model.
-   const grounded=!stance.jumping&&touchesTerrain(position);
+   const grounded=!seated&&!stance.jumping&&touchesTerrain(position);
    if(prints?.update(position,theta,dt,bike,grounded,sprint()))dirty();
    if(active==='walk')nearby=placeAt(position)||nearby;
-   const panel=!bike&&active==='walk'&&(libraryAction(position,theta)??dormAction(position,theta));
-   const cycle=!panel&&!bike&&active==='walk'&&!pose.airborne&&cycleAt(position,theta);
+   const panel=!seated&&!bike&&active==='walk'&&(libraryAction(position,theta)??dormAction(position,theta));
+   const available=!panel&&!seated&&!bike&&active==='walk'&&!pose.airborne;
+   const chair=available&&seatAt(position,theta);
+   markSeat?.(chair,camera,H,third&&lens.coverage>.52&&position,chair&&third?footLevel(position):0);
+   const cycle=available&&!chair&&cycleAt(position,theta);
    ui.walkState({third,inLibrary:insideLibrary(position),running:!!sprint(),fast:!!sprint()&&steeringInput.receipt?.real>4.79,nearby,crouched:stance.crouched,jumping:stance.jumping,
      auto:stickRun&&!running&&!pose.slow,bike,braking:!!bike&&(brakes.size>0||keys.braking||joy[1]>.14||bike.stopping),
-     interact:panel?panelLabel(panel):cycle?'骑单车':'',busy:!!panel&&inMotion(panel)});
+     seated:!!seated,interact:seated?'起身':panel?panelLabel(panel):chair?'坐下':cycle?'骑单车':'',
+     busy:!!seated?.leaving||!!panel&&inMotion(panel)});
  }
  function changeView(){
    if(!avatar){ui.hint('人物载入失败，请刷新后再试');return}
-   third=!third;keys.view(third&&!bike,performance.now());
+   third=!third;keys.view(third&&!bike&&!seated,performance.now());
+   if(seated){
+     seated.manual=seated.tilt=0;
+     lastLens=null;dirty();return
+   }
    if(active==='walk'){
      // A high chase angle is not a natural eye direction. Keep the
      // held stroke intact across V, including when turning on a stair.
@@ -994,6 +1029,7 @@ export async function makeCamera(ui){
    lastLens=null;dirty()
  }
  function changePace(){
+   if(seated)return;
    if(pose.crouched){pose.crouch();running=true}
    else running=!running;
    dirty()
@@ -1022,6 +1058,20 @@ export async function makeCamera(ui){
  function move(dt,time=performance.now()){
    if(settleGate(position))dirty();
    const previous=position;
+   if(seated){
+     const input=keys.sample(time);
+     if(input.forward||Math.hypot(...joy)>.22||wheelMotion)seated.leaving=true;
+     wheelMotion=0;
+     if(!seated.leaving)lookAround(seated,input.turn,0,third);
+     const stay=updateSeat(seated,dt,third);
+     theta=seated.heading;pitch=seated.pitch;
+     if(!stay){
+       clearSeat();keys.view(third,time);
+       actorYaw=theta;steeringInput.reset()
+     }
+     if((insideLibrary(position)?animateLibrary:animateDorm)(dt,position))dirty();
+     aimWalk(position,dt);return
+   }
    if(bike){
      ride(dt,time);
      aimWalk(bike?previous:position,dt);return
@@ -1224,8 +1274,12 @@ export async function makeCamera(ui){
    if(press&&Math.hypot(pt[0]-press.x,pt[1]-press.y)>5)press.valid=false;
    if(active==='walk'||active==='journey'){
      const sensitivity=e.pointerType==='touch'?clamp(3.95/Math.max(1,W),.0052,.009):.0046;
-     if(active==='walk')manualTurn(dx*sensitivity);else yawOffset+=dx*.004;
-     pitch=clamp(pitch-dy*sensitivity*.82,bike&&!third?-.796:-1.19,1.09);dirty()
+     if(seated)lookAround(seated,dx*sensitivity,-dy*sensitivity*.82,third);
+     else {
+       if(active==='walk')manualTurn(dx*sensitivity);else yawOffset+=dx*.004;
+       pitch=clamp(pitch-dy*sensitivity*.82,bike&&!third?-.796:-1.19,1.09)
+     }
+     dirty()
    }else if(plan){
      if(fingers.size===1){
        mapCenter[0]-=dx/scale;mapCenter[1]+=dy/scale;
@@ -1295,7 +1349,8 @@ export async function makeCamera(ui){
   if(!moveKeys.includes(e.code)&&e.code!=='ShiftLeft'&&e.code!=='ShiftRight')return;
   e.preventDefault();
   if(e.repeat)return;
-  keys.view(third&&!bike,e.timeStamp);
+  keys.view(third&&!bike&&!seated,e.timeStamp);
+  if(seated&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code))seated.leaving=true;
   keys.change(e.code,true,e.timeStamp);
   if(moveKeys.includes(e.code)){wheelMotion=0;steeringInput.turn()}
   wake()
@@ -1321,6 +1376,7 @@ export async function makeCamera(ui){
  }dirty()});
  function state(){
    if(plan)return ['m',...mapCenter,scale];
+   if(seated)return ['w',position[0],position[1],seated.startYaw,seated.startPitch,Number(third),Number(running),...position.slice(2)];
    if(bike)return ['r',...bike.bikePoint,bike.yaw,pitch,Number(third),Number(running),0,bike.look,bike.type];
    if(active==='walk'||active==='journey')return ['w',position[0],position[1],theta,pitch,Number(third),Number(running),...(position[2]?[position[2]]:[])];
    return ['b',...camera.position.toArray(),...controls.target.toArray()]
@@ -1335,7 +1391,7 @@ export async function makeCamera(ui){
      const [x,y,yaw,tilt,chase,fast,layer=0,look=0,color=0]=number;
      const p=[x,y];
      if(layer||!Number.isInteger(color)||fleetColors[color]===undefined||!canRide(p,yaw))return false;
-     ui.resumeWalk();releaseInputs();pose.reset();
+     ui.resumeWalk();clearSeat();releaseInputs();pose.reset();
      const restored=mountBike(p,wrap(yaw),null,true);
      if(!restored.bike)return false;
      bike=restored.bike;bike.type=color;bike.look=wrap(look);
@@ -1348,7 +1404,7 @@ export async function makeCamera(ui){
    if(type==='w'&&[4,6,7].includes(number.length)&&number.slice(4,6).every(n=>n===1||n===0)&&
       (number.length<7||[0,1,pavementLayer,standLayer].includes(layer)||dormLayer(layer)||libLayer(layer))&&canWalk(saved)&&engine){
      third=!!avatar&&number[4]!==0;running=!!number[5];
-     ui.resumeWalk();position=saved;steeringInput.reset();avatar?.hide();theta=number[2];pitch=clamp(number[3],-1.19,1.09);aimWalk();dirty();return true
+     ui.resumeWalk();clearSeat();position=saved;steeringInput.reset();avatar?.hide();theta=number[2];pitch=clamp(number[3],-1.19,1.09);aimWalk();dirty();return true
    }
    return false
  }

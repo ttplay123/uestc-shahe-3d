@@ -99,7 +99,7 @@ function canopy(k,x,d,h,j,rnd,rear=false){
    }
  }
 }
-function trellis(k,s){
+function hedgeBeds(k,s){
  const {face,part}=k;
  const spans=[[s*17.79,14.86,s*17.79,21.71],[s*17.79,28.53,s*17.79,40.813],[s*(s>0?9.557:6.01),14.493,s*17.933,14.493]];
  for(const v of spans){
@@ -110,10 +110,6 @@ function trellis(k,s){
    split(0,w,Math.round(w/.401),(u,b,i)=>{
      part('hedge',...pt(u,0),.947,i*2.492,b*1.911,.768,.491)
    });
-   for(let u=.47;u<w-.72;u+=2.228){
-     for(const j of [0,.858])q(u+j,.02,1.777,.059,.063,2.184,'#ecede1','metal');
-     for(let j=0;j<5;j++)q(u+.429,.02,1.214+j*.392,.895,.072,.039,'#ebeadf','metal')
-   }
  }
 }
 export function garden(k){
@@ -131,7 +127,7 @@ export function garden(k){
      box(x,b,L.garden+h/2,p,w,h,'#aaa99d','stone');
      box(x-s*(p/2-.027),b,L.garden+h-.015,.077,w+.014,.032,coping,'stone');
      for(const f of [L.first,L.last]){
-       box(x,f,L.garden+h/2+.085,p,.164,h+.169,'#cdd0c4','skin');
+       box(x,f,L.garden+h/2+.085,p+.008,.164,h+.169,'#cdd0c4','skin');
        box(x,f,L.garden+h+.193,p+.014,.219,.049,coping,'stone')
      }
    }
@@ -140,7 +136,7 @@ export function garden(k){
      cylinder(s*x,46.912,L.garden+.018,.302,.302,.01,'#999e94','walkway')
    }
    for(const d of [21.199,28.864,40.667])box(s*18.644,d,.454,.138,.704,.613,stone,'skin');
-   trellis(k,s);grille(k,s)
+   hedgeBeds(k,s);grille(k,s)
  }
  split(-L.sideGate,L.sideGate,22,(x,b,i)=>{
    box(x,L.backRail,.266,b,.234,.335,'#aaa99d','stone');

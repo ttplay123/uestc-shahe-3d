@@ -36,7 +36,7 @@ export function xinFronts(kit,scene){
    const q=draw(f);
    for(const [a,b] of f===home?[[x-w/2,-1.15],[1.15,x+w/2]]:[[x-w/2,x+w/2]]){
      q((a+b)/2,.068,1.643,b-a,3.31,.183,'#bbb9af',rough);
-     q((a+b)/2,.167,.322,b-a,.644,.09,'#686762',rough)
+     q((a+b)/2,.167,.322,b-a-.064,.644,.09,'#686762',rough)
    }
    if(residenceEntries.includes(f)){
      windows(f,x-w/2+.24,-1.79,18);windows(f,1.8,x+w/2-.2,18)

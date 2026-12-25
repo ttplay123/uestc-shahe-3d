@@ -30,7 +30,7 @@ function returnFlights(k){
      for(let j=0;j<n;j++){
        const X=x+dir*flight*(2*(j+.5)/n-1);
        q(X,z,y+(j+.5)*pitch/(n*2),2*flight/n,.315,deep-.039,'#c7c7bc',k.stone);
-       q(X,z,y+(j+1)*pitch/(n*2)+.092,2*flight/n,.035,deep-.012,'#dfdbd1',k.bars)
+       q(X,z,y+(j+1)*pitch/(n*2)+.092,2*flight/n-.019,.035,deep-.012,'#dfdbd1',k.bars)
      }
      rail(0,1,-.19,.88,ivory);rail(0,1,.88,.955,liner);
      const outer=z+deep*.5;

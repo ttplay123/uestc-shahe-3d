@@ -16,10 +16,10 @@ function windowBay(k,f,x,z,y,w,h,n,arched=false,central=false){
  q(x,z+.178,y,w,h,.044,glass,n%11===1?litPanes:panes);
  const tall=h>2.28,cols=tall?2:4;
  q(x,z+.229,y+h*.215,w,.069,.063,white);
- for(let j=1;j<cols;j++)q(x+w*(j/cols-.5),z+.222,y,.053,h,.055,white);
+ for(let j=1;j<cols;j++)q(x+w*(j/cols-.5),z+.222,y,.053,h+.034,.055,white);
  if(tall){
    for(const x0 of [-.25,.25]){
-     q(x+x0*w,z+.225,y,.022,h,.035,'#ccc9bf',tiny);
+     q(x+x0*w,z+.231,y,.022,h-.009,.038,'#ccc9bf',tiny);
      for(const s of [-1,1])q(x+x0*w,z+.222,y+s*h*.168,w*.49,.027,.041,'#dadbd4',tiny)
    }
    if(n%13===5){
@@ -173,7 +173,7 @@ function gallery(k,f,width,count,kind,phase){
  q(0,-.153,8.511,width,17.06,.498,cream,k.block);
  q(0,.147,2.195,width-.064,4.39,.104,'#c8bcad',k.block);
  q(0,.19,.236,width,.413,.163,'#9b968b');
- q(0,.228,4.349,width,.26,.425,'#bdb4a4');
+ q(0,.228,4.349,width-.054,.26,.425,'#bdb4a4');
  q(0,.244,4.586,width+.126,.127,.571,'#faf6e9');
  q(0,.166,16.674,width+.157,.278,.58,'#b9b4a5');
  q(0,.174,16.895,width+.271,.178,.795,cream);
@@ -216,7 +216,7 @@ function sidePorch(k,f,i){
    k.put('plaque0',f,0,.4,5.066,.956,.382)
  }
  q(0,.18,1.84,4.613,3.58,.219,'#b5a891',k.stone);
- q(0,.318,1.573,2.783,3.1,.127,'#1a2424');
+ q(0,.33,1.573,2.783,3.1,.127,'#1a2424');
  for(const s of pair){
    q(s*.654,.4,1.458,1.215,2.69,.073,'#344345',k.panes);
    q(s*.071,.461,1.324,.033,.482,.054,'#c2afa2');
@@ -245,7 +245,7 @@ function northElevation(k){
  ]){
    const f=grid(u,v,Math.PI+turn),q=k.draw(f);
    q(0,-.138,8.503,width,17.047,.614,'#e5e3da',k.block);
-   q(0,.134,2.083,width,4.114,.215,'#b6afa3',k.block);
+   q(0,.134,2.083,width-.061,4.114,.215,'#b6afa3',k.block);
    for(const [y,h,d,c] of [[.304,.493,.214,'#9b998e'],[4.184,.219,.388,'#c4bdad'],
     [4.358,.114,.484,'#eeece2'],[16.4,.23,.446,'#cecabe'],[16.694,.194,.551,'#ebe9df'],[17.013,.266,.638,'#f7f5e7']])
      q(0,.205,y,width+.123,h,d,c);

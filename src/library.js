@@ -17,8 +17,8 @@ export function buildLibrary(scene,kit){
    const depth=front+(i+.5)*run,top=bottom-i*rise/steps;
    q(0,depth,(top-.027)/2,half*2-.016,top-.027,run,'#5d5e5a');
    q(0,depth,top-.014,half*2,.028,run+.026,'#99958b');
-   q(0,depth+.138,top+.001,half*2,.004,.034,'#cbc6b6');
-   for(let j=-13;j<=13;j++)q(j*1.14,depth,top+.001,.01,.004,run-.012,'#545552')
+   q(0,depth+.138,top+.003,half*2,.006,.034,'#cbc6b6');
+   for(let j=-13;j<=13;j++)q(j*1.14,depth-.032,top+.001,.01,.004,run-.076,'#545552')
  }
  const canopyH=5.62;
  q(0,1.91,canopyH,33.15,1.38,3.88,gap);

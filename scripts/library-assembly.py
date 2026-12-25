@@ -123,7 +123,7 @@ def make(zone):
                 g=prism(data['bladeProfile'],.5,1.,col,style)
                 g.transform(Matrix.Rotation(pi/2,4,'X'))
                 if (1 if x>0 else -1)*(1 if i%2 else -1)<0:az+=pi
-            else:g=geom('b',col,style)
+            else:g=geom('o' if kind=='knob' else 'b',col,style)
             o=place(c,g,kind+' · '+str(i+1),x,d,z,w,b,h,az)
             o['control']=kind;o['channel']=i
             continue
@@ -159,6 +159,16 @@ for (hexcol,style),m in materials.items():
         nt.links.new(rot.outputs['Vector'],mul.inputs[0])
         mul.inputs[1].default_value=(.592,2.238,1.02)
         surface.inputs['Roughness'].default_value=.189
+    elif style=='tile':
+        # P36–39. Pale seams and slanting veins in grey porcelain,
+        # much softer than the strongly figured stone of the lobby.
+        rot=new('ShaderNodeVectorRotate');rot.rotation_type='AXIS_ANGLE';rot.location=(-1336,120)
+        rot.inputs['Axis'].default_value=(.7071,-.7071,0.)
+        rot.inputs['Angle'].default_value=.784
+        nt.links.new(pos.outputs['Position'],rot.inputs['Vector'])
+        nt.links.new(rot.outputs['Vector'],mul.inputs[0])
+        mul.inputs[1].default_value=(.892,.843,3.425)
+        surface.inputs['Roughness'].default_value=.247
     if style in ['drape','slat']:
         gen=new('ShaderNodeTexWave')
         gen.bands_direction='DIAGONAL' if style=='drape' else 'Y'
@@ -175,20 +185,55 @@ for (hexcol,style),m in materials.items():
     ramp=new('ShaderNodeValToRGB');ramp.location=(-413,155)
     nt.links.new(gen.outputs['Fac'],ramp.inputs['Fac'])
     lo,hi={'skin':(.96,1.035),'walkway':(.72,1.2),'drape':(.527,1.076),'wood':(.474,1.371),
-           'leaf':(.5,1.51),'floor':(.495,1.171),'stone':(.397,1.42)}.get(style,(.61,1.29))
+           'leaf':(.5,1.51),'floor':(.495,1.171),'stone':(.397,1.42),'tile':(.754,1.23)}.get(style,(.61,1.29))
     ramp.color_ramp.elements[0].color=(*[min(1.,v*lo) for v in base],1.)
     ramp.color_ramp.elements[1].color=(*[min(1.,v*hi) for v in base],1.)
-    if style in ['tile','stone']:
+    if style=='stone':
         v=ramp.color_ramp.elements.new(.489)
         v.color=(*[f*.746 for f in base],1.)
         v=ramp.color_ramp.elements.new(.517)
         v.color=(*[min(1,f*1.96) for f in base],1.)
         v=ramp.color_ramp.elements.new(.534)
         v.color=(*[f*.838 for f in base],1.)
-    nt.links.new(ramp.outputs[0],surface.inputs['Base Color'])
+    color=ramp.outputs[0]
+    if style=='tile' and max(base)<.67:
+        for p,gain in [(.468,.942),(.504,1.154),(.523,.994)]:
+            edge=ramp.color_ramp.elements.new(p)
+            edge.color=(*[min(1.,f*gain) for f in base],1.)
+        # Use the same world-space tile sizes as the WebGL material.
+        # Mask the axis normal to the surface so the wall never darkens
+        # when it happens to be placed at an exact multiple of a tile.
+        def math_node(op,source,other,x,y):
+            node=new('ShaderNodeMath');node.location=(x,y);node.operation=op
+            nt.links.new(source,node.inputs[0])
+            if isinstance(other,float):node.inputs[1].default_value=other
+            else:nt.links.new(other,node.inputs[1])
+            return node.outputs[0]
+        xyz=new('ShaderNodeSeparateXYZ');xyz.location=(-1750,-460)
+        nt.links.new(pos.outputs['Position'],xyz.inputs[0])
+        normal=new('ShaderNodeSeparateXYZ');normal.location=(-1750,-780)
+        nt.links.new(pos.outputs['Normal'],normal.inputs[0])
+        gaps=[]
+        for i,dim in enumerate((.62,.62,.60)):
+            at=-470-i*340
+            units=math_node('DIVIDE',xyz.outputs[i],dim,-1540,at)
+            seam=math_node('PINGPONG',units,.5,-1330,at)
+            facing=math_node('ABSOLUTE',normal.outputs[i],0.,-1330,at-155)
+            gaps.append(math_node('ADD',seam,facing,-1130,at))
+        shortest=math_node('MINIMUM',gaps[0],gaps[1],-935,-492)
+        gap=math_node('MINIMUM',shortest,gaps[2],-727,-687)
+        mask=new('ShaderNodeMapRange');mask.location=(-530,-543)
+        mask.inputs['From Min'].default_value=.0013;mask.inputs['From Max'].default_value=.0041
+        mask.clamp=True
+        nt.links.new(gap,mask.inputs['Value'])
+        shade=new('ShaderNodeMixRGB');shade.location=(-167,116)
+        shade.inputs[1].default_value=(*[f*.53 for f in base],1.)
+        nt.links.new(mask.outputs[0],shade.inputs[0]);nt.links.new(color,shade.inputs[2])
+        color=shade.outputs[0]
+    nt.links.new(color,surface.inputs['Base Color'])
     bump=new('ShaderNodeBump');bump.location=(-326,-164)
     bump.inputs['Strength'].default_value=.113 if style!='drape' else .427
-    bump.inputs['Distance'].default_value={'stone':.0025,'drape':.067}.get(style,.012)
+    bump.inputs['Distance'].default_value={'stone':.0025,'drape':.067,'tile':.0011}.get(style,.012)
     nt.links.new(gen.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs[0],surface.inputs['Normal'])
 def camera(name,eye,target,focal):
     cam=bpy.data.cameras.new(name);cam.lens=focal;cam.clip_start=.049;cam.clip_end=510.
@@ -209,10 +254,10 @@ for i,(title,eye,target,focal) in enumerate([
  ('11 · 临院廊转角',(-19.511,32.125,6.688),(-19.447,40.189,6.467),18),
  ('12 · 俯瞰花园',(19.583,31.945,11.031),(-5,26.426,3.6),19),
  ('13 · 楼梯平台',(-4.411,21.277,4.622),(-3.426,11.847,6.56),19),
- ('14 · 卫生间与台盆',(27.31,41.142,2.532),(28.358,37.39,2.083),19),
+ ('14 · 卫生间与台盆',(29.526,41.537,2.532),(26.755,40.743,2.083),19),
  ('15 · 中庭鸟瞰',(-46,73,47),(2,19,6),38),
  ('16 · 一层入口右转 · B区方桌',(7.127,7.917,2.573),(21.546,7.075,1.319),20),
- ('17 · 一层近展墙过道',(8.235,4.646,2.548),(12.839,6.046,1.879),19),
+ ('17 · 一层展墙与方桌',(8.235,7.047,2.548),(12.839,5.388,1.879),19),
  ('18 · 隔间内侧的贴墙桌',(29.401,7.647,2.555),(30.775,8.464,1.658),16.85),
  ('19 · 左侧报刊休息区',(-7.788,2.591,2.569),(-22.547,1.166,1.189),20),
  ('20 · 右侧展书桌和窗边座位',(7.713,2.568,2.561),(23.385,1.283,1.348),20),

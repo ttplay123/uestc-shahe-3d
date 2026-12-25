@@ -49,7 +49,7 @@ export function buildGate(kit){
    const bx=left?-9.23:17.55,bX=left?-2.59:23.55;
    const center=(bx+bX)/2,width=bX-bx;
    f((x+X)/2,-2.356,3.628,X-x,.36,6.74,'#c9c6b9',stone);
-   f((x+X)/2,-2.356,4.105,X-x,.633,6.43,'#b3aea0',stone);
+   f((x+X)/2,-2.356,4.105,X-x-.042,.633,6.43,'#b3aea0',stone);
    courses(f,x,X,1.018,3.46,4.373,left?9:8,2);
    f((x+X)/2,-2.327,4.405,X-x+.09,.084,6.823,'#a6a79e');
    f(center,-2.444,1.711,width,3.452,6.265,'#b1ad9f',stone);

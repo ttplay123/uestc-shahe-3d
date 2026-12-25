@@ -6,24 +6,25 @@ import {body} from './posture.js';
 // customer door. The kitchen doors terminate behind the serving line.
 export const food=grid(103.30,168);
 export const room={w:12.5,d:15.6,h:3.47,floor:.67,entry:1,half:1.36,threshold:11.87,toe:13.29};
-const furniture=spatialIndex(3);
+const furniture=spatialIndex(3),tall=spatialIndex(3);
 export const fittings=[],longTables=[],booths=[];
 const place=(x,z,w,d,kind)=>{
  furniture.box(food.at(x,z),food.az,w,d);
+ if(!['table','booth','cornerBooth','stool','bin'].includes(kind))tall.box(food.at(x,z),food.az,w,d);
  fittings.push({x,z,w,d,kind})
 };
-place(5.05,-6.91,10.1,1.82,'kitchen');
+place(4.816,-6.91,9.632,1.82,'kitchen');
 place(2.477,-5.585,1.208,.946,'fridge');
 place(5.87,-5.91,5.62,.321,'counter');
-place(.394,-.51,.714,8.49,'wall');
-for(const z of [-3.82,-1,1.81])for(const sign of [-1,1])place(.982,z+.62*sign,.354,.34,'stool');
+place(.387,-.51,.657,8.49,'wall');
+for(const z of [-3.82,-1,1.81])for(const sign of [-1,1])place(.856,z+.62*sign,.354,.34,'stool');
 place(9.23,-4.14,.63,.65,'column');
 place(10.19,-4.14,.58,.65,'column');
 place(8.655,-4.14,.502,.592,'water');
 place(9.29,-3.58,.507,.496,'bin');
 place(10.37,6.28,.65,.65,'corner');
 // Leave the bay between the recessed door and the window seat clear.
-for(const x of [2.22,4.713,7.206]){
+for(const x of [2.397,4.713,7.206]){
  for(const z of [-1.643,3.42]){
   const f=offset(food,x,z);
   longTables.push(f);
@@ -34,7 +35,7 @@ for(const x of [2.22,4.713,7.206]){
 for(const [x,z,turn,w] of [[11.47,-6.21,0,1.96],[11.47,-3.36,0,1.96],[11.58,3.51,0,1.67],
  [1.39,6.681,1,2.01],[4.03,6.681,1,2.01],[6.67,6.681,1,2.01]]){
  const f=offset(food,x,z,Math.PI*.5*turn);
- booths.push({f,w});place(x,z,turn?2.43:w,turn?w:2.43,'booth')
+ booths.push({f,w,turn});place(x,z,turn?2.43:w,turn?w:2.43,'booth')
 }
 place(10.865,6.485,2.83,2.033,'cornerBooth');
 const width=room.w,D=room.d/2;
@@ -42,7 +43,7 @@ export function inFood(p){
  const [x,z]=food.local(p);
  return x>=0&&x<=width&&Math.abs(z)<=D
 }
-export function foodSpace(p,eye=false,margin=0){
+export function foodSpace(p,eye=false,margin=0,above=false){
  const [x,z]=food.local(p),r=eye?.13+margin:body.radius;
  if(x<-.108-r||x>room.toe+r||Math.abs(z)>D+.105+r)return;
  if(x>width+.132+r&&Math.abs(z-room.entry)>room.half+.09+r)return;
@@ -51,7 +52,7 @@ export function foodSpace(p,eye=false,margin=0){
  if(x>room.threshold-r-.085&&Math.abs(z-room.entry)>=room.half-r-.035&&
    (x>=width-.082-r||Math.abs(z-room.entry)<room.half+r+.066))return false;
  if(x>=room.threshold-r&&Math.abs(z-room.entry)<room.half-r)return true;
- return !furniture.blocked(p,r)
+ return !(above?tall:furniture).blocked(p,r)
 }
 export function foodLevel(p,steps=false){
  const [x,z]=food.local(p);

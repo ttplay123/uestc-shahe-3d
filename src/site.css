@@ -316,6 +316,7 @@ body[data-plan=true] #credit{color:#26493e;text-shadow:0 0 4px #fff,0 1px 1px #f
 .touchGuide{border-top:1px solid var(--line);padding-top:15px}
 #walkFull{display:none}
 #playerActions{position:absolute;inset:0;z-index:5;pointer-events:none;user-select:none}
+body[data-seated] #playerActions .thumbKey,body[data-seated] #walkBar #gait{display:none}
 #playerActions button{pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
 body:not([data-active=walk]) #playerActions,body[data-recovering] #playerActions,#pad[hidden]~#playerActions .thumbKey{display:none}
 #interact{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 78px);background:#0b463df2;color:white;padding:10px 13px;border:1px solid #ffffff6b;border-radius:12px;gap:5px;font-weight:600;box-shadow:0 3px 14px #12211c38}

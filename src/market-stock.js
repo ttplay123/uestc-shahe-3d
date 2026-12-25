@@ -62,7 +62,7 @@ export function stock(kit){
    }
    for(let j=0;j<count;j++){
      const y=base+step*j;
-     box(0,front*.52,y,w-.008,thickness,front+.012,isWood?wood:steel);
+     box(0,front*.52,y,w-.027,thickness,front+.012,isWood?wood:steel);
      box(0,front+.006,y-.016,w-.071,.025,.029,isWood?'#794420':edge);
      if(bags){
        for(const h of [.032,.097])box(0,front+.012,y+h,w,.007,.012,'#867863');

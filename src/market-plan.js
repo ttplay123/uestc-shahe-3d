@@ -35,15 +35,18 @@ add('bread',3.15,-8.04,3.73,-6.47,1.93,{az:-1,sides:['bread']});
 add('bread',1.9,-7.05,3.15,-6.47,1.93,{front:'-',sides:['bread']});
 add('divider',1.29,-6.46,3.8,-6.35,2.08);
 add('spring',1.13,-7.04,1.86,-6.41,1.92);
-add('checkout',1.3,-6.09,2.26,-3.87,.91);
-add('checkout',1.3,-3.63,2.26,-1.39,.91);
-add('sundries',3.16,-6.18,3.73,-1.14,2.22,{az:-1,sides:['behind']});
-add('baskets',1.31,-.99,1.86,-.35,.58);
+// Leave the basket end open and give each stool a real footprint.
+add('checkout',1.147,-6.09,2.061,-3.87,.91);
+add('checkout',1.147,-3.63,2.061,-1.588,.91);
+add('sundries',3.291,-6.18,3.747,-1.14,2.22,{az:-1,sides:['behind']});
+add('baskets',1.31,-.839,1.86,-.259,.58);
 add('desk',-2.36,-1.61,-1.42,-.15,.9);
 
 // Local rectangles are shared by drawing, map, and both the lens and walker.
 // Keep a true disk at the ends so that a diagonal can round the corners.
 const blocks=marketFixtures.map(({x,v,w,d})=>[x,v,w*.5,d*.5]);
+export const staffStools=marketFixtures.filter(f=>f.kind==='checkout').map(f=>[f.x+.865,f.v+.04]);
+for(const [x,z] of staffStools)blocks.push([x,z,.172,.199]);
 export const marketRing=f=>floorPlan.map(p=>f.at(...p));
 export function insideMarket(x,v){
  return x>=L&&x<=R&&v<=0&&v>=(x<C?N:B)

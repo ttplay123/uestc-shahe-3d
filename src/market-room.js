@@ -231,7 +231,7 @@ export function marketRoom(scene,{marketMap:map,low}){
  const group=new T.Group();
  group.position.set(store.center[0],level,-store.center[1]);
  group.rotation.y=store.az;scene.add(group);
- map.anisotropy=low?2:4;
+ map.anisotropy=low?4:8;
  const facade=buildKit(group,map,low);
  const doors=shopfront(group,facade);
  facade.finish();doors(null);

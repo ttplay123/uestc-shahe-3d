@@ -154,7 +154,7 @@ function alley(k,art){
  // Campus card service opening, on the right when leaving the blue canopy.
  const card=cardWindow,a=k.draw(card),{rise,steps,depth,landing}=cardSteps;
  a(0,landing/2,rise/2,13.4,rise,landing,'#9b9080',k.stone);
- a(0,.038,2.494,13.4,4.129,.574,'#d2c6ab');
+ a(0,.038,2.494,13.356,4.129,.574,'#d2c6ab');
  for(let j=0;j<14;j++)a(0,.344,1.052+j*.213,13.25,.019,.035,'#a59f8e',k.fine);
  a(-2.361,.393,2.667,5.84,1.758,.127,'#282e2b');
  k.reveal(card,-2.361,.489,5.564,1.856,1.466,k.glass,'#283839',5,'#7c8680');

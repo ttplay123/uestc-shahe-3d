@@ -33,7 +33,7 @@ export function bridgeStructure(kit){
  }
  function post(leg,x,v,z){
    const f=draw(leg);
-   f(x,v,z+.136,.211,.159,.196,'#74716b');
+   f(x,v,z+.136,.211,.159,.218,'#74716b');
    f(x,v,z+.16,.131,.115,.163,'#555450');
    for(const s of [-1,1]){
      const t=x+s*.046;
@@ -44,7 +44,8 @@ export function bridgeStructure(kit){
  }
  function rail(leg,a,b,side,first=true){
    const z0=stepZ(leg,a),z1=stepZ(leg,b),v=side*k;
-   incline(leg,a,b,v,z0-.164,z1-.164,.346,.184,'#838480');
+   const sl=(z1-z0)/(b-a);
+   incline(leg,a+.011,b-.011,v,z0-.164+.011*sl,z1-.164-.011*sl,.346,.184,'#838480');
    incline(leg,a,b,v,z0+.067,z1+.067,.132,.182,kerb,stone);
    incline(leg,a,b,v,z0+.134,z1+.134,.023,.201,'#414442');
    if(leg===guiSteps&&z1<4.03){
@@ -93,7 +94,7 @@ export function bridgeStructure(kit){
    // T junction. Use the half-landing opposite the deck for the return
    // and a dark stone strip at the transition to the first flight.
    f(top/2,-inward*w/4,rise-.249,top,.426,w/2,'#b9b9ad');
-   f(top/2,-inward*w/4,rise-.031,top,.033,w/2,'#66665f');
+   f(top/2,-inward*w/4,rise-.031,top-.016,.033,w/2-.016,'#66665f');
    const joints=4;
    for(let j=0;j<joints;j++)for(let i=0;i<3;i++){
      f((j+.5)*top/joints,-inward*(i+.5)*usable/6,rise-.013,top/joints-.009,.026,usable/6-.008,paving[(i+j)%6],stone)
@@ -124,8 +125,8 @@ export function bridgeStructure(kit){
      }
      for(const s of [-1,1])rail(leg,a,b,s,i===0&&s===inward);
      if(i<n-1){
-       f(b+gap/2,0,h1-.188,gap,.307,w-.12,'#9d9f9a');
-       f(b+gap/2,0,h1-.029,gap,.019,usable,'#505755');
+       f(b+gap/2,0,h1-.188,gap-.021,.307,w-.12,'#9d9f9a');
+       f(b+gap/2,0,h1-.029,gap-.012,.019,usable,'#505755');
        pavingRun(leg,b,b+gap,h1);
        for(const s of [-1,1])rail(leg,b,b+gap,s,false);
        if(n===3){

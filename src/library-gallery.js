@@ -6,12 +6,12 @@ function readingWindows(k,f,along){
  const {n}=k,{w,q}=f,closed=n>2;
  const head=3.194,foot=.718;
  q(w/2,0,foot*.5,w,.181,foot,'#e0dfdb','skin');
- q(w/2,0,(head+4.14)/2,w,.185,4.14-head,'#e2e3df','skin');
- q(w/2,0,(head+foot)*.5,w,.023,head-foot,closed?'#567586':'#9bb3bb',closed?'pane':'glass');
- q(w/2,.048,.072,w,.139,.145,'#424545','metal');
- q(w/2,-.091,.073,w,.069,.146,'#666866');
- for(const y of [foot,2.531,head])q(w*.5,0,y,w,.131,.056,'#e1e4e1','metal');
- q(w*.5,0,foot-.056,w,.273,.091,'#b2b3b0','stone');
+ q(w/2,0,(head+4.14)/2,w-.039,.185,4.14-head,'#e2e3df','skin');
+ q(w/2,0,(head+foot)*.5,w,.023,head-foot-.022,closed?'#567586':'#9bb3bb',closed?'pane':'glass');
+ q(w/2,.048,.072,w-.055,.139,.145,'#424545','metal');
+ q(w/2,-.091,.073,w-.061,.069,.146,'#666866');
+ for(const y of [foot,2.531,head])q(w*.5,0,y,w-.038,.131,.056,'#e1e4e1','metal');
+ q(w*.5,0,foot-.056,w-.022,.273,.091,'#b2b3b0','stone');
  split(0,w,Math.round(w/1.264),(u,b,i)=>{
    q(u+b*.5,0,(head+foot)/2,.064,.139,head-foot,'#d7dcda','metal');
    if(i===0)q(0,0,(head+foot)/2,.064,.136,head-foot,'#d7dcda','metal');
@@ -40,8 +40,8 @@ function rail(k,f){
  const {q,w}=f;
  if(k.n===1){
    q(w/2,0,-.247,w,.244,1.386,'#c3c6c2','skin');
-   q(w/2,0,.458,w,.319,.102,'#d0d1cb','stone');
-   q(w/2,0,.049,w,.304,.058,'#8c9088','metal')
+   q(w/2,0,.458,w+.026,.319,.102,'#d0d1cb','stone');
+   q(w/2,0,.049,w-.037,.304,.058,'#8c9088','metal')
  }else{
    q(w/2,0,.361,w,.208,1.49,'#c7cac9','skin');
    q(w/2,0,.714,w,.219,.018,'#787b79','metal');
@@ -49,7 +49,7 @@ function rail(k,f){
    q(w/2,0,1.106,w+.021,.283,.056,'#555957','metal');
    q(w/2,0,1.136,w,.252,.018,'#bcbebb','stone');
    q(w/2,0,.069,w,.241,.135,'#979b9b','stone');
-   q(w/2,0,-.35,w,.255,.091,'#777b78','shell');
+   q(w/2,0,-.35,w-.032,.255,.091,'#777b78','shell');
    if(w>6)split(.9,w-.9,Math.round(w/4.53),(u,b,i)=>{
      q(u,.132,.17,.152,.116,.233,'#484d4a','metal');
      q(u,.173,.224,.131,.063,.116,'#9d9d88','metal')
@@ -104,10 +104,10 @@ export function gallery(k){
      const f=s>0?k.face(X,D,x,d):k.face(x,d,X,D);
      if(kind!=='parapetEnd'){rail(k,f);continue}
      const {q,w}=f;
-     q(w/2,0,.265,w,.192,1.332,'#dfded8','skin');
-     q(w/2,0,2.103,w,.02,2.486,'#a7c1c5','glass');
-     q(w/2,0,3.662,w,.201,.703,'#dde1df','skin');
-     for(const y of [.939,2.632,3.308])q(w/2,0,y,w,.155,.061,'#e1e2e0','metal');
+     q(w/2,0,.265,w-.016,.192,1.332,'#dfded8','skin');
+     q(w/2,0,2.103,w-.054,.02,2.486,'#a7c1c5','glass');
+     q(w/2,0,3.662,w-.031,.201,.703,'#dde1df','skin');
+     for(const y of [.939,2.632,3.308])q(w/2,0,y,w-.06,.155,.061,'#e1e2e0','metal');
      split(0,w,4,(u,b,i)=>q(u+b/2,0,2.122,.063,.156,2.434,'#d8deda','metal'))
    }
  }
@@ -151,6 +151,6 @@ export function gallery(k){
  }
  if(n>1){
    box(s*18.775,L.rail,1.903,.335,.33,4.14,'#d7dbd8','skin');
-   box(s*18.775,40.951,1.903,.333,.332,4.14,'#d7dbd8','skin')
+   box(s*18.775,40.951,1.903,.354,.332,4.14,'#d7dbd8','skin')
  }
 }

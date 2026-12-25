@@ -121,7 +121,7 @@ export function guiFront({draw,bricks,label,lobby,glowing,hitBox,rod,posts,low,s
  for(const [index,{face:f,lo,hi,name:text}] of shopfronts.entries()){
    const x=(lo+hi)*.5,w=hi-lo,q=draw(f),green=index===1;
    q(x,.353,2.231,w,3.158,.282,ink);
-   q(x,.541,3.857,w,.913,.239,green?'#67aa31':red);
+   q(x,.541,3.857,w-.032,.913,.239,green?'#67aa31':red);
    if(green){
      q(x,.673,3.851,w-.076,.828,.037,'#cef58c',glowing);
      q(x,.636,3.028,w*.77,.576,.092,'#e0f0a9',glowing);

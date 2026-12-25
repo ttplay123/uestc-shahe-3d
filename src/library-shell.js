@@ -41,7 +41,7 @@ export function floors(k){
    floor(...wing(s,L.inner,L.glass,L.walk,L.back),tile,'walkway');
    floor(...wing(s,L.glass,L.side,L.walk,11.701),black,'stone');
    floor(...wing(s,L.glass,L.side,11.701,L.bath),tile,'floor');
-   floor(...wing(s,L.glass,L.side,L.bath,L.end),'#a49b91','tile');
+   floor(...wing(s,L.glass,L.side,L.bath,L.end),'#c6c1ba','tile');
    floor(...wing(s,L.glass,L.side,L.end,L.back),tile,'walkway')
  }
  const cap=(l,r,f,b,col=milk,m='')=>slab(l,r,f,b,L.lid+.087,.087,col,m);
@@ -72,9 +72,9 @@ export function roof(k){
    q(w/2,0,t+.368,w+.16,.396,.073,'#dddfdb','shell');
    q(w/2,0,t-.176,w+.119,.372,.081,'#868e91','shell')
  };
- slab(-L.corner,L.corner,.231,L.rail,t,.339,material,'walkway');
- slab(-L.core,L.core,L.rail,L.stairEnd,t,.339,material,'walkway');
- slab(L.core,9.17,L.rail,17.42,t,.339,material,'walkway');
+ slab(-L.corner,L.corner,.231,L.rail+.018,t,.339,material,'walkway');
+ slab(-L.core,L.core,L.rail+.018,L.stairEnd+.022,t,.339,material,'walkway');
+ slab(L.core,9.17,L.rail+.018,17.42,t,.339,material,'walkway');
  trimRoof(-L.corner,.231,L.corner,.231);
  trimRoof(-L.core,L.stairEnd,L.core,L.stairEnd);
  trimRoof(9.17,17.42,L.core,17.42);
@@ -108,12 +108,12 @@ function exterior(k,x,d,X,D,kind,closed=false){
  if(blind){
    q(w/2,0,1.976,w,.216,4.14,skin,'skin');return
  }
- if(s>0)q(w/2,0,(s-.006)/2,w,.249,s+.012,skin,'skin');
+ if(s>0)q(w/2,0,(s-.006)/2,w+.017,.249,s+.012,skin,'skin');
  const hi=darkDoor?2.473:glassHeight;
- q(w/2,0,(L.rise+hi)/2,w,.249,L.rise-hi,skin,'skin');
+ q(w/2,0,(L.rise+hi)/2,w+.017,.249,L.rise-hi,skin,'skin');
  if(!darkDoor){
-   q(w/2,.009,s-.01,w,.314,.083,sill,'metal');
-   q(w/2,-.114,.072,w,.057,.139,trim);
+   q(w/2,.009,s-.01,w-.036,.314,.083,sill,'metal');
+   q(w/2,-.114,.072,w-.023,.057,.139,trim);
    split(0,w,count,(u,b,i)=>{
      if(closed){
        const c=tall?['#315876','#3e6488','#537798','#415f7f']:['#597884','#65818f','#456376','#527482'];
@@ -128,7 +128,7 @@ function exterior(k,x,d,X,D,kind,closed=false){
      q(u+b/2,.016,(hi+s)/2,.054,.141,hi-s,outer,'metal')
    });
    q(0,.016,(hi+s)/2,.057,.14,hi-s,outer,'metal');
-   for(const y of [s,hi-.673,hi])q(w/2,.014,y,w,.117,.056,outer,'metal');
+   for(const y of [s,hi-.673,hi])q(w/2,.014,y,w-.051,.117,.056,outer,'metal');
    if(!closed)q(w/2,.002,(s+hi)/2,w,.019,hi-s-.027,frost?'#7193a6':tall?'#5c87ae':'#88a7b9',frost?'frost':'glass');
    if(!end&&!rear&&!frost&&!closed&&kind!=='uncovered'){
      const pieces=Math.max(1,Math.round(w/3.62));
@@ -141,7 +141,7 @@ function exterior(k,x,d,X,D,kind,closed=false){
  }else{
    q(w/2,0,1.237,w,.184,2.474,'#1a282e','pane');
    for(const u of [.083,w/2,w-.083])q(u,-.118,1.238,.067,.091,2.474,'#d5d8d6','metal');
-   q(w/2,-.118,2.44,w,.087,.087,milk);
+   q(w/2,-.118,2.44,w-.036,.087,.087,milk);
    q(w/2,-.161,1.084,w,.031,.066,'#325292');
    for(const i of pair)f.rod(w/2+.11*i,-.199,.781,w/2+.11*i,-.199,1.39,.019,'#495156');
  }
@@ -174,7 +174,7 @@ export function envelope(k){
    if(n===1){
      const wall=(x,d,X,D)=>{
        const {w,q}=k.face(x,d,X,D);
-       q(w*.5,0,-.47,w,.238,.964,'#a3a6a6','skin')
+       q(w*.5,0,-.47,w+.054,.238,.964,'#a3a6a6','skin')
      };
      wall(s*L.corner,.231,s*L.tip,L.front);
      wall(s*L.tip,L.front,s*32,L.front);
@@ -183,6 +183,6 @@ export function envelope(k){
  }
  if(n>1)for(const x of [-15.5,-5.19,5.19,15.5]){
    box(x,.197,1.96,.524,.584,4.14,'#b0b8ba','skin');
-   box(x,-.107,1.96,.436,.067,4.14,'#e3e5e4','shell')
+   box(x,-.107,1.96,.436,.067,4.114,'#e3e5e4','shell')
  }
 }

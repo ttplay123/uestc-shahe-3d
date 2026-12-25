@@ -1,9 +1,9 @@
 import {L,sides,wet} from './library-furniture.js';
-import {walls,wcDoor,fireScreen} from './library-walls.js';
+import {walls,wcDoor} from './library-walls.js';
 import {wcPanels} from './library-plan.js';
-import {H,PI,trim,chrome,milk,curtain,lamp,split} from './library-kit.js';
+import {H,PI,chrome,milk,lamp,split} from './library-kit.js';
 
-const tile='#9a938d',jamb='#cac4b8',shade='#6c665e',black='#3f4343';
+const tile='#a3a2a0',jamb='#cac4b8',black='#3f4343';
 function rear(k,x,start,end,type){
  const {box,label,side:s,n}=k;
  const w=end-start,d=L.end;
@@ -45,13 +45,13 @@ export function amenities(k){
    if(w.kind!=='stone'||Math.sign(w.x)!==s)continue;
    const f=k.face(w.x,w.d,w.X,w.D);
    f.q(f.w/2,0,1.927,f.w,w.t,4.14,'#dadbd9','skin');
-   f.q(f.w/2,0,.065,f.w,w.t+.056,.126,'#777b7a','stone')
+   f.q(f.w/2,0,.065,f.w-.024,w.t+.056,.126,'#777b7a','stone')
  }
  rear(k,23.22,22.57,23.87,'女');
  rear(k,(wcDoor[0]+wcDoor[1])/2,wcDoor[0],wcDoor[1],'男');
  part('water',25.537*s,42.762,0,PI);
  part('pail',24.497*s,42.789,0,0,1.12);
- part('extinguisher',30.308*s,42.655);
+ part('extinguisher',(n===1?24.107:30.193)*s,42.659);
  box(29.747*s,42.607,.265,.41,.294,.511,'#323838','metal');
  box(29.747*s,42.613,.526,.377,.252,.021,'#171918');
  box(29.747*s,42.61,.514,.429,.312,.035,'#484e50','metal');
@@ -63,87 +63,141 @@ export function amenities(k){
  }
  for(const x of [24.497,25.537,29.81])ao(x*s,42.799,x>25&&x<26?1.43:.572,.858);
 }
-export function washroom(k){
- const {n,side:s,box,beam,part,label,shade:ao,cylinder,kinetic}=k;
- const x0=wet.x,dx=wet.row;
- // Marble return and short screen immediately inside the doorway.
- box(s*(x0+.106),39.789,1.44,.071,5.216,2.88,tile,'tile');
- box(29.27*s,37.21,1.44,5.28,.092,2.88,tile,'tile');
- box(31.843*s,39.743,.535,.068,5.239,1.066,tile,'tile');
- box(31.82*s,39.743,2.978,.117,5.265,.385,tile,'tile');
- for(const [a,b] of [[26.63,wcDoor[0]],[wcDoor[1],31.875]])box(s*(a+b)/2,42.308,1.433,b-a,.068,2.866,tile,'tile');
- box(s*29.294,39.755,2.759,5.396,5.288,.077,'#e9e8e1','strip');
- const [xx,f,w,b]=fireScreen;
- box(s*xx,f,1.36,w,b,2.72,tile,'tile');
- box(s*xx,f,.1,w+.024,b+.022,.188,'#7e7771','tile');
- for(const [a,d] of [[27.618,38.762],[28.161,40.554],[30.733,40.124],[30.188,38.219]]){
-   lamp(k,a*s,d,2.715,.63,.238)
- }
- for(const t of [27.576,30.788]){
-   cylinder(s*t,39.434,2.7,.169,.169,.036,'#d2d0cb');
-   cylinder(s*t,39.434,2.676,.119,.119,.022,'#fffbe5','lamp')
- }
- // Open bowl, a real drain and a continuous porcelain rim in the long white vanity.
- const sx=28.018*s;
+function sink(k){
+ const {side:s,n,part,shade,beam,cylinder}=k;
+ const {x,sink:d,mirror:m}=wet;
+ const turn=-s*H;
+ const box=(u,...rest)=>k.box(u*s,...rest);
+ // P36–37. Tap and mirror on the inner wall, with the cleaning basin
+ // at the corridor end. The paper holders sit on the tiled return.
+ const a=x+.211;
+ box(m-.061,d,1.554,.058,1.146,1.183,'#424949','metal');
+ box(m-.021,d,1.551,.021,1.083,1.131,'#b4c1c2','mirror');
  for(const j of sides){
-   box((28.018+.548*j)*s,37.659,.717,.266,.714,.211,'#eeefe9','tile');
-   box(sx,37.663+j*.297,.718,.849,.137,.211,'#f0f1ea','tile');
+   box(a+.292,d+j*.481,.71,.611,.189,.218,'#f0f0ec');
+   box(a+.292+j*.261,d,.71,.101,.767,.218,'#f0f0ec')
  }
- part('vanity',sx,37.667,0,0,1.043,1,.99);
- part('faucet',sx,37.411,.829);
- box(sx,37.31,.86,1.36,.061,.107,milk,'tile');
- box(sx,37.283,1.549,1.468,.061,1.21,'#545b5a','metal');
- box(sx,37.325,1.551,1.407,.025,1.152,'#b4c1c2','mirror');
- box(sx,37.469,.259,.528,.169,.213,'#d0d4d3','metal');
- box(sx,37.571,.259,.342,.04,.111,black,'metal');
- for(const i of sides)beam(sx+.243*i,37.411,.268,sx+.243*i,37.405,.616,.014,chrome);
- cylinder(sx+.469*s,37.573,.926,.055,.055,.201,'#91ab5b');
- box(sx+.458*s,37.574,1.033,.101,.039,.031,milk);
- // Left of the basin when looking towards the rear of the room.
- for(let i=0;i<2;i++){
-   box((28.772+.03*i)*s,37.447+.346*i,1.381,.226,.225,.344,i?'#f2f2ec':'#dddedd','tile');
-   box((28.772+.03*i)*s,37.572+.346*i,1.4,.123,.031,.055,black);
-   box((28.772+.03*i)*s,37.56+.346*i,1.176,.107,.023,.083,'#eeeee9')
+ part('vanity',s*(a+.301),d,.012,turn,.934,.826,1);
+ part('faucet',s*(a+.098),d,.826,turn);
+ box(a,d,.854,.047,1.152,.094,milk);
+ box(a+.119,d,.263,.193,.41,.237,'#e1e2da','metal');
+ box(a+.219,d,.258,.021,.291,.114,black,'metal');
+ for(const j of sides)beam(s*(a+.121),d+.196*j,.113,s*(a+.121),d+.196*j,.561,.012,chrome);
+ cylinder(s*(a+.266),d+.396,.908,.046,.049,.178,'#a2c663');
+ box(a+.259,d+.396,1.005,.034,.078,.027,milk);
+ box(27.082,40.571,1.348,.145,.175,.186,'#edede9');
+ // Round dispenser on the return wall. V04 shows an ivory case, P36
+ // and V10 a dark lid. A single sheet hangs below the slot.
+ const paper=s*27.446;
+ beam(paper,40.475,1.318,paper,40.578,1.318,.139,n===1?'#d4d1bd':'#babbbc');
+ beam(paper,40.578,1.318,paper,40.665,1.318,.143,n===1?'#efe8ce':'#353538');
+ beam(paper,40.665,1.318,paper,40.674,1.318,.037,n===1?'#958e79':'#ecece2');
+ box(27.446,40.556,1.134,.119,.014,.138,'#f4f4e8','paper',0,.145);
+ box(27.446,40.617,1.194,.143,.068,.024,n===1?'#b9b39e':'#48494b');
+ // Supply and drain lines visible below the wall-mounted basin.
+ beam((a+.264)*s,d,.637,(a+.264)*s,d,.493,.025,milk);
+ beam((a+.264)*s,d,.493,(a+.026)*s,d,.493,.025,milk);
+ beam((a+.153)*s,d+.157*s,.345,(a+.087)*s,d+.261*s,.585,.009,black);
+ box(27.713,40.504,1.33,.087,.035,.089,milk);
+ cylinder(27.284*s,40.698,.137,.139,.166,.27,'#414b94');
+ cylinder(27.284*s,40.698,.28,.172,.174,.056,'#242827');
+ cylinder(27.284*s,40.698,.312,.15,.15,.014,'#161918');
+ // Pedestal mop sink, ceramic rim, two handles, tap and blue pail.
+ const y=41.973;
+ box(26.951,y,.154,.311,.289,.31,'#dddfd9');
+ box(26.987,y,.365,.493,.449,.161,'#f0f0ec');
+ box(26.987,y,.449,.378,.388,.016,'#777c78');
+ beam(26.698*s,y,.609,26.958*s,y,.609,.017,chrome);
+ beam(26.958*s,y,.612,26.958*s,y,.557,.017,chrome);
+ for(const i of sides){
+   beam(27.054*s,y+.071*i,.505,26.787*s,y-.159*i,1.679,.015,i>0?'#e4b425':'#d9cc8f');
+   box(27.061,y+.079*i,.489,.221,.12,.065,i>0?'#59564f':'#393b3a')
  }
- part('pail',s*28.555,37.833,0,0,.921);
- cylinder(28.555*s,37.833,.123,.169,.169,.237,'#454996');
- cylinder(28.555*s,37.833,.263,.177,.177,.067,'#262a2c');
- // Small mop sink, yellow handles and wall tap.
- box(s*27.002,37.612,.182,.487,.539,.344,'#e6e5dc','tile');
- box(s*27.002,37.612,.359,.37,.421,.02,'#727d79');
- beam(26.957*s,37.31,.665,26.957*s,37.466,.665,.024,chrome);
- for(const i of [-1,1]){
-   beam(s*(27+.067*i),37.597,.311,s*(26.917+.101*i),37.389,1.558,.014,'#dfb22e');
-   box(27*s,37.593,.371,.278,.09,.06,black)
+ shade(27.013*s,41.362,1.387,1.937)
+}
+function endLight(k){
+ const {side:s,box,n}=k;
+ // The frosted transom seen along the stall aisle ends at a tiled jamb.
+ // Keep an opaque backing so that neither stacks nor daylight leak through.
+ const a=28.739,b=wet.back+.065,m=(a+b)*s/2;
+ box(m,37.26,1.766,b-a,.088,1.602,n===1?'#606f78':'#748b9a','frost');
+ for(const z of [.987,2.549])box(m,37.342,z,b-a+.066,.113,.056,milk,'metal');
+ for(const j of [0,1,2,3])box((a+(b-a)*j/3)*s,37.327,1.768,.047,.109,1.517,milk,'metal');
+ box((a-.153)*s,37.363,1.373,.294,.354,2.746,tile,'tile');
+ box(m,37.36,.949,b-a+.073,.197,.043,milk,'stone');
+ if(n===1)split(a,b,14,u=>box(s*u,37.309,1.77,.022,.024,1.48,'#969d9d','metal'))
+}
+function urinals(k){
+ const {box,part,side:s,beam}=k;
+ const {back,ends,screen}=wet;
+ const mid=(screen+L.bath)/2;
+ // A continuous service wall behind the three bowls. Standing in the
+ // entrance, one sees only the tiled reverse of this wall and the return.
+ box(s*(back+.316),mid,1.38,.609,screen-L.bath,2.76,tile,'tile');
+ box(s*(back-.031),mid,.729,.091,screen-L.bath,1.459,'#918d89','tile');
+ box(s*(back-.046),mid,1.46,.132,screen-L.bath,.031,chrome,'metal');
+ for(const v of ends){
+   part('urinal',s*(back-.071),v-.462,0,-s*H);
+   const a=s*(back-.587);
+   box(s*(back-.345),v,.884,.558,.048,1.344,'#bcad96','wood');
+   box(s*(back-.633),v,.817,.166,.049,1.205,'#bcad96','wood');
+   beam(a,v-.024,1.412,a,v+.024,1.412,.144,'#bcad96','wood');
+   for(const z of [.471,1.385])box(s*(back-.118),v,z,.096,.095,.074,chrome,'metal')
  }
- ao(27.784*s,37.662,2.296,1.134);
- part('signCone',27.22*s,40.964,0,.754,.693);
- // Squat stalls stand one step above the tiled floor. A pair of
- // folding leaves is animated by the same hinges as the collision model.
- box(s*(dx+wet.pitch*1.5),38.048,.068,3*wet.pitch+.075,2.044,.137,'#b7b4a8','tile');
- box(s*(dx+wet.pitch*1.5),39.045,.069,3*wet.pitch+.083,.041,.134,'#7d7d77','stone');
- for(let i=0;i<=3;i++){
-   const x=(dx+i*wet.pitch)*s;
-   box(x,38.081,1.157,.061,1.701,2.047,jamb,'wood');
-   box(x,wet.front,1.136,.128,.114,2.001,'#d0c8bc','wood');
-   box(x,wet.front,2.177,.126,.142,.061,trim,'metal');
-   if(i===3)continue;
-   part('squat',x+.529*s,38.029,.137,.0);
-   const id=(s<0?0:3)+i;
-   // kinematic id maps to wcPanels[n][side][i] in both render paths.
-   const door=wcPanels[n][s>0?1:0][i];
-   for(let j=0;j<2;j++)kinetic('stall',2*id+j,s*(door.z+door.length*(j+.5)/2),wet.front,1.187,door.length/2-.007,.046,1.928,'#d4cdc0','wood');
-   for(const y of [.478,1.878])box(x+.071*s,wet.front+.048,y,.072,.044,.118,'#636669','metal');
-   kinetic('knob',id,x+s*.869,wet.front+.043,1.19,.062,.078,.072,'#515758','metal')
+ for(const v of [37.484,39.419]){
+   box(30.74*s,v,.006,.137,.139,.013,'#525753','metal');
+   for(let i=-2;i<=2;i++)box(30.74*s,v+i*.022,.014,.129,.012,.006,chrome,'metal')
  }
- box(s*(dx+wet.pitch*1.5),wet.front,2.165,3*wet.pitch+.099,.071,.066,'#707675','metal');
+}
+function cubicles(k){
+ const {box,part,kinetic,n,side:s}=k;
+ const {row,pitch,front,rise,step,x}=wet;
+ const mid=row+1.5*pitch;
+ box(s*(x+step)*.5,mid,rise/2,step-x-.018,3*pitch+.043,rise,'#b4afa6','tile');
+ box(s*step,mid,rise*.47,.041,3*pitch+.027,rise*.94,'#8d8782','stone');
  for(let i=0;i<3;i++){
-   const u=(29.85+i*.811)*s,v=(29.441+i*.811)*s;
-   part('urinal',u,42.267);
-   box(v,41.972,.875,.047,.581,1.381,'#c4b69d','wood');
-   // Rounded upper front on the woodgrain privacy screens.
-   box(v,41.67,.787,.048,.175,1.202,'#c4b69d','wood');
-   beam(v-.023,41.733,1.401,v+.023,41.733,1.401,.155,'#c4b69d','wood');
-   for(const h of [.464,1.384])box(v,42.219,h,.092,.076,.088,chrome,'metal')
+   const d=row+i*pitch;
+   box(s*(front+x)*.5,d,1.226,front-x-.033,.055,2.158,jamb,'wood');
+   box(front*s,d,1.219,.071,.13,2.129,'#c8c0b4','wood');
+   part('squat',s*(x+.931),d+.508,rise,-s*H);
+   const id=(s<0?0:3)+i,door=wcPanels[n][+(s>0)][i];
+   kinetic('stall',id,s*front,door.center,1.224,door.length,.047,2.082,'#d1c7b9','wood',H);
+   // Dark, recessed stops close the latch and hinge gaps without
+   // protruding into the public aisle or splitting a leaf in half.
+   for(const v of [door.z-.007,door.z+door.length+.014])
+     box(s*(front-.029),v,1.221,.02,.039,2.093,'#736f67','metal');
+   for(const y of [.38,1.214,2.113])box(s*(front+.036),door.z,y,.041,.079,.098,'#6b6a67','metal');
+   kinetic('knob',id,s*(front+.043),door.z+door.length-.063,1.19,.079,.082,.079,'#737573','metal',H)
  }
+ // Close the latch-side reveal at the end of the raised row as well.
+ box(s*front,mid+pitch*1.5-.037,1.219,.071,.111,2.129,'#c8c0b4','wood');
+ box(s*front,mid,2.304,.079,3*pitch+.052,.068,'#707675','metal')
+}
+export function washroom(k){
+ const {side:s,box,part,label}=k;
+ // V04 57–64s enters from B, looking right to the basin. V10 35–42s
+ // enters A and pans left. The screen, jambs and end wall meet throughout.
+ const {x,outer,screen,corner}=wet;
+ const wall=(a,b,d,t)=>box((a+b)*s/2,d,1.378,b-a,t,2.756,tile,'tile');
+ box(s*(x+.103),39.739,1.378,.085,5.275,2.756,tile,'tile');
+ wall(x,outer,37.197,.089);
+ for(const [a,b] of [[x,wcDoor[0]],[wcDoor[1],outer+.042]])wall(a,b,42.315,.074);
+ box(s*(x+outer)/2,39.755,2.77,outer-x+.14,5.312,.084,'#eeeee9','strip');
+ // Full-height return against the outer wall, with a door held open
+ // against the outer reveal and a cleaning sign just inside the corner.
+ wall(corner,outer+.053,screen,.184);
+ box(s*outer,(screen+L.end)/2,1.378,.121,L.end-screen,2.756,tile,'tile');
+ box((wcDoor[1]-.087)*s,41.77,1.127,.048,1.091,2.22,'#d4cdc1','wood');
+ box((wcDoor[1]-.144)*s,41.381,1.071,.106,.049,.049,chrome,'metal');
+ box((wcDoor[1]-.201)*s,41.421,1.071,.029,.146,.032,chrome,'metal');
+ part('signCone',30.026*s,40.849,0,PI-.13*s,.937);
+ label(30.026*s,41.019,.314,.217,.193,PI,'清扫保洁','#fed330','#3d3221','CLEANING','sign',.321);
+ wall(x,wet.step,wet.row+3*wet.pitch+.087,.174);
+ for(const [a,d] of [[27.713,41.351],[30.761,41.398],[29.591,39.464],[29.607,37.966]]){
+   lamp(k,a*s,d,2.73,.543,.483)
+ }
+ sink(k);
+ cubicles(k);
+ endLight(k);
+ urinals(k)
 }

@@ -42,11 +42,11 @@ function woodTables(k){
  for(const {f,w} of booths)booth(f,w);
  const q=draw(food);
  for(const z of [-3.82,-1,1.81]){
-  q(.468,z,y+.764,.625,.079,2.44,'#fef6eb',wood);
+  q(.401,z,y+.764,.625,.079,2.44,'#fef6eb',wood);
   for(const sign of [-1,1]){
-   q(.41,z+.91*sign,y+.377,.083,.715,.092,trim,matte);
-   q(.982,z+.62*sign,y+.443,.354,.061,.34,'#e9dbb7',wood);
-   q(.982,z+.62*sign,y+.231,.095,.413,.106,dark,posts)
+   q(.36,z+.91*sign,y+.377,.083,.715,.092,trim,matte);
+   q(.856,z+.62*sign,y+.443,.354,.061,.34,'#e9dbb7',wood);
+   q(.856,z+.62*sign,y+.231,.095,.413,.106,dark,posts)
   }
  }
  // Fixed bench wrapping the column at the glazed corner.
@@ -78,7 +78,7 @@ function woodTables(k){
 function service(k){
  const {draw,label,matte,indoor,neon,fine,marble,posts}=k,q=draw(food);
  const chrome='#b2b6ab';
- q(5,-6.917,y+1.54,10.01,3.08,1.744,snow,marble);
+ q(4.816,-6.917,y+1.54,9.632,3.08,1.744,snow,marble);
  q(5.89,-6.028,y+1.457,5.5,1.106,.075,'#3a4544',indoor);
  q(5.89,-5.992,y+2.46,5.64,1.129,.079,'#932734',indoor);
  q(5.87,-6.033,y+.451,5.52,.899,.258,'#b69453',indoor);
@@ -94,9 +94,9 @@ function service(k){
   q(x,-5.808,y+1.52,.32,.149,.038,'#4b899b',neon);
   q(x-.083,-5.786,y+1.557,.108,.024,.011,snow,neon)
  }
- for(const x of [1.056,9.42]){
-  q(x,-6.017,y+1.169,1.084,2.338,.118,'#382c23',indoor);
-  q(x,-5.929,y+1.133,.922,2.21,.093,'#5b4433',indoor);
+ for(const x of [1.056,9.155]){
+  q(x,-6.017,y+1.169,x>9?.882:1.084,2.338,.118,'#382c23',indoor);
+  q(x,-5.929,y+1.133,x>9?.788:.922,2.21,.093,'#5b4433',indoor);
   q(x+.32,-5.871,y+.974,.135,.057,.07,chrome,matte)
  }
  // Drinks fridge with two independently framed glass leaves.

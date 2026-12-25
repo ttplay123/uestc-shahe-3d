@@ -18,6 +18,12 @@ export function roomPanels(floor,e,stalls,showers,stallX){
 export function panelLines(item,t=item.progress){
  const {d,z,length,kind}=item,f=ease(t);
  if(kind==='curtain')return [[d,z,d,z+length-(length-folded)*f]];
+ // Library stalls use one inward-swinging leaf. Use the same hinge and
+ // reach in rendering, lens clearance and the full sweep check.
+ if(item.hinged){
+   const a=f*1.548;
+   return [[d,z,d+length*Math.sin(a),z+length*Math.cos(a)]]
+ }
  // Two connected wooden sections fold inwards, keeping the tight public
  // aisle clear. Both have constant length and remain on the cubicle side.
  const a=f*1.495,b=length*.5*Math.cos(a),reach=length*.5*Math.sin(a);
@@ -30,7 +36,7 @@ function distance(d,v,[a,b,c,h]){
 }
 function touches(item,d,v,r,t){
  const pad=r+(item.kind==='curtain'?.047:.032);
- if(d<item.d-pad||d>item.d+.43+pad||v<item.z-pad||v>item.z+item.length+pad)return false;
+ if(d<item.d-pad||d>item.d+(item.hinged?item.length:.43)+pad||v<item.z-pad||v>item.z+item.length+pad)return false;
  return panelLines(item,t).some(l=>distance(d,v,l)<pad)
 }
 export function panelBlocked(items,d,v,r){

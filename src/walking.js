@@ -7,7 +7,7 @@ import {videoRoom,parcel,feng,roomFloor,roomCeiling} from './video-rooms.js';
 import {academicLevel} from './academic-plan.js';
 import {gymHeight,gymCeiling} from './gym-plan.js';
 import {food,foodLevel,inFood,foodStairLevel,foodCeiling,escalator} from './food-plan.js';
-import {standLayer,standSurface,standHeight,standCeiling,inArcade} from './stand-plan.js';
+import {standLayer,standSurface,standHeight,standCeiling,inArcade,standGuide} from './stand-plan.js';
 import {printLevel} from './east-plan.js';
 import {grade,fieldHeight} from './field-plan.js';
 import {gates as sportsGates} from './north-grid.js';
@@ -190,7 +190,7 @@ export function advance(start,theta,forward,side,dt,running,pace=running?RUN:WAL
    const height=structuralLevel(p);
    const next=q=>nextSurface(q,height);
    const legal=q=>canWalk(q)&&Math.abs(height-structuralLevel(q))<.24;
-   const q=next(libraryGuide(p,dormGuide(p,[p[0]+x,p[1]+y])));
+   const q=next(standGuide(p,libraryGuide(p,dormGuide(p,[p[0]+x,p[1]+y]))));
    if(legal(q))p=q;
    else {
      const axis=indoorAxis(p);
