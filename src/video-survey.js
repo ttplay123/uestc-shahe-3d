@@ -56,15 +56,19 @@ export function videoSurvey(data,north){
  // side walkway and the plate-glass entrance of the upper classroom wing.
  set(212,248.60,3.243);set(271,201.821,11.26);
  set(215,320.98,-86.41);set(216,269.24,-85.18);set(302,294.46,3.73);
- block('A30',199.83,-78.99,205.65,-67.7);
+ // The small footprint belongs behind the recessed corner of the lobby.
+ block('A30',201.02,-78.99,205.72,-67.48);
+ set(146,186.32,-75.27);set(332,189.49,-75.27);set(331,199.48,-75.27);
  for(const [id,node,u,v,U,V] of [['A22',375,224.58,-19.4,224.58,-2.13],
-  ['A26',377,299.99,-96.45,299.99,-86.83],['A28',379,208.69,-96.43,208.69,-85.81]]){
+  ['A26',377,299.99,-96.45,299.99,-86.83],['A28',379,206.23,-96.43,206.23,-82.11]]){
    set(node,u,v);north.recorded[id]=node;
    anchors[id]=at(U,V);link([node,anchors[id]]);
  }
  anchors.A41=at(265.16,-141.29);north.recorded.A41=389;link([45,anchors.A41]);
  say(45,anchors.A41,'在弧形长廊的石柱之间找到逸夫楼正门','下台阶回到广场');
- say(379,anchors.A28,'经过题字石，到医学院玻璃门前','沿题字石旁的小路回到路口');
+ say(379,anchors.A28,'从逸夫楼广场一侧过街，沿台阶走到医学院门前','从医学院走向逸夫楼广场路口');
+ say(332,331,'从林荫路一侧登上医学院门前的台阶','从医学院门前回到林荫路');
+ say(143,50,'从题字石右侧沿广场边的路向逸夫楼走','沿广场边的路经过题字石，回到林荫路');
  say(375,anchors.A22,'从校车停放区过街，走到信软大厦台阶前','从信软大厦走向校车停放区');
  // The path passes in front of the artwork, then behind the bus bays.
  for(const [i,p] of [[207.78,-23.44],[217.05,-24.21],[226.47,-24.57],[227,-34.1],
@@ -181,6 +185,9 @@ export function videoSurvey(data,north){
  link([branch,at(-39.28,251.4),at(-47.78,250.9),at(-66.5,244.14),
    at(-77.54,249.181),at(-128.91,228.49),112],'footway');
  north.poolGate=[361,54];
+ // Connect the two existing approach vertices through the open colonnade
+ // without sending a visitor through the closed glass or a square pier.
+ link([331,at(198.96,-82.11),anchors.A28],'footway');
  say(54,361,'穿过白门，沿网球场围网走','沿网球场往宿舍路走，穿过白门');
  // A recess on the old cadastral outline cut straight across the gate and
  // the turning space. Tie the checked edge back into the two old vertices.

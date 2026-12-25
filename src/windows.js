@@ -1,3 +1,4 @@
+import {corner as medCorner,landing,glazedBays} from './medical-plan.js';
 import {schoolFront,ribbonWindows} from './software-plan.js';
 import {frontageBays,firstFace,firstCurtains,paneSetback} from './east-campus-plan.js';
 import {sportsWindows,utilityWindows} from './lane-plan.js';
@@ -26,7 +27,7 @@ export function styleFor(b){
  return b.kind==='school'?'hall':'sand'
 }
 export const windowPitch=style=>style==='limestone'?3.16:style==='dorm'?3.28:style==='cafe'?4.12:3.85;
-export const omitted=['A48','A53','A56','A60','A63','A65','A61','A55','A23','A49','A50','A57','A40','A42','A45','A46','A12','A14','A16','A21','A29','A31','A38','A32','A34','A36','A37','A43'];
+export const omitted=['A48','A53','A56','A60','A63','A65','A61','A55','A23','A49','A50','A57','A40','A42','A45','A46','A12','A14','A16','A21','A29','A30','A31','A38','A32','A34','A36','A37','A43'];
 export const windows=[];
 const solids=spatialIndex();
 export const windowBlocked=solids.blocked;
@@ -74,6 +75,10 @@ function facade(b,poly,part){
            }))continue
          }
          if(b.id==='A33'&&i===0&&fourthPanes.some(({f,w})=>{const [x,z]=f.local(center);return Math.abs(x)<w*.5+1.043&&Math.abs(z)<.551}))continue;
+         if(b.id==='A28'&&i===0){
+           const [x,z]=medCorner.local(center);
+           if(x>=0&&x<=landing.end&&z>=-landing.back&&z<=0)continue
+         }
          if(portalBay(b.id,center,i)||cornerWall(b.id,center)||customBay(b.id,center)&&(b.id!=='A44'||i===0))continue;
          const tall=b.id==='A26';
          windows.push({id:b.id,center,az,w,h:tall?(i?2.304:2.658):h,y:tall&&!i?2.076:y,style,
@@ -109,6 +114,12 @@ for(const {f,w} of fourthPanes){
 for(const {id,face,x,y,w,h} of courtWindows){
  windows.push({id,center:face.at(x,0),az:face.az,w,h,y,style:'court',ground:true});
  solids.box(face.at(x,.144),face.az,w+.221,.29)
+}
+// Dedicated glass fronts have their own reflections and handles.
+// Their centre and edge frames still need to stop both feet and camera.
+for(const {portal,x,center,az,w,h,y} of glazedBays){
+ windows.push({id:'A28',center,az,w,h,y,style:'curtain',ground:true});
+ solids.box(portal.at(x,.154),az,w+.105,.308)
 }
 for(const [x,w] of firstCurtains.flat()){
  const center=firstFace.at(x,-paneSetback);

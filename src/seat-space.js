@@ -38,6 +38,7 @@ const shapes={
  alley:[.207,.212,.209,.847,-.193],club:[.266,.252,.252,.879,-.212]
 };
 export function shape(s){
+ if(s.area==='plaza')return [.35,s.owner.d/2,s.owner.d/2];
  return s.kind==='booth'?shapes.booth:shapes[s.area]??shapes[s.kind]
 }
 export const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -48,7 +49,7 @@ export function seatSpace(seat){
  const {area,kind,owner,span}=seat,{local,world}=chairFrame(seat);
  const [w,b,f]=shape(seat);
  const room=area==='library';
- const neighbours=kind==='stand'||room&&kind!=='patio'?[]:seatsNear(seat,2.34).map(o=>{
+ const neighbours=kind==='stand'||kind==='bench'||room&&kind!=='patio'?[]:seatsNear(seat,2.34).map(o=>{
    const [x,z]=local(o.p),a=o.yaw-seat.yaw,[u,v,t]=shape(o);
    return {x,z,c:Math.cos(a),s:Math.sin(a),u,v,t}
  });

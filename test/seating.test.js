@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {plazaBenches,libraryPoint,localLibrary} from '../src/library-layout.js';
 import {canWalk} from '../src/routes.js';
 import {advance,walkingSpeed} from '../src/walking.js';
 import {at,local,libFloor,serviceSeats,interior,benches,parasols} from '../src/library-furniture.js';
@@ -184,6 +185,38 @@ test('Four seats per Fenghua patio table with one continuous clear aisle along t
  }
  for(const [l,r] of [[130,136.7],[147,152.8],[157.93,163.62],[174,186]]){
    for(let u=l;u<r;u+=.08)assert.ok(canWalk(site(u,126.484)),u+' by the glass')
+ }
+});
+
+test('Stone benches at the library entrance always seat on the approached long edge',()=>{
+ const slabSeats=seats.filter(s=>s.area==='plaza');
+ assert.equal(plazaBenches.length,2);
+ for(const b of plazaBenches){
+   const {x,z,w,h}=b;
+   assert.equal(slabSeats.filter(s=>s.owner===b).length,10);
+   for(const side of [-1,1])for(const t of [-w/2,-1.23,-.66,0,.61,1.23,w/2]){
+     const p=libraryPoint(x+t,z+side*.785);
+     assert.ok(canWalk(p));
+     const yaw=toward(p,libraryPoint(x+t,z));
+     for(const look of [yaw,yaw+1.36,yaw+Math.PI]){
+       const s=seatAt(p,look);
+       assert.equal(s?.owner,b);
+       assert.equal(s.h,h);
+       assert.ok(Math.cos(s.yaw-yaw)<-.999);
+       const space=seatSpace(s);
+       assert.ok(Math.abs(space.local(p)[0])<=.336);
+       if(look!==yaw)continue;
+       const state=sitDown(s,p,yaw,-.19,true);
+       for(const frame of state.plan.frames){
+         const v=localLibrary(state.plan.world(frame.p))[1];
+         assert.ok((v-z)*side>-.001,'crossed the slab');
+       }
+       sit(state,s);
+       assert.ok(Math.cos(state.yaw-yaw)<-.999);
+       assert.ok(seatLens(state,true,false,null,0).dist>1.32);
+       leave(state)
+     }
+   }
  }
 });
 

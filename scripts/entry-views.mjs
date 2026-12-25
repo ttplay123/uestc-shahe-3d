@@ -5,6 +5,7 @@ import {build} from 'esbuild';
 import sharp from 'sharp';
 import {createRequire} from 'node:module';
 import {writeFile} from 'node:fs/promises';
+import {libraryMesh} from './library-pack.mjs';
 import {packedLawn} from './lawn.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const width=224,height=96,cols=5;
@@ -62,7 +63,7 @@ const source=`
 `;
 const result=await build({stdin:{contents:source,resolveDir:process.cwd()},bundle:true,write:false,
  loader:{'.jpg':'dataurl','.webp':'dataurl'},
- define:{__LAWN_ATLAS__:JSON.stringify(await packedLawn()),__CAMPUS_FILES__:'{}'},
+ define:{__LIBRARY_MESH__:JSON.stringify(await libraryMesh()),__LAWN_ATLAS__:JSON.stringify(await packedLawn()),__CAMPUS_FILES__:'{}'},
  plugins:[{name:'omit-previous-atlas',setup(b){
    b.onLoad({filter:/entry-views\.json$/},()=>({contents:'{"keys":[],"cols":1,"rows":1,"data":""}',loader:'json'}))
  }}],target:'chrome110',format:'iife'});

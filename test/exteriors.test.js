@@ -9,6 +9,7 @@ import {firstFace,firstSide,firstCurtains,paneSetback,screenBays,teaching3,softL
 import {streetGeometry} from '../src/street-mesh.js';
 import {glazing} from '../src/glazing.js';
 import {paneCount} from '../src/frontage-details.js';
+import {faceWest,faceSouth,landing} from '../src/medical-plan.js';
 import {glassKey} from '../src/entry-glass.js';
 import atlas from '../src/art/entry-views.json' with {type:'json'};
 import {windows,windowBlocked} from '../src/windows.js';
@@ -155,6 +156,10 @@ test('The WebP reflection atlas has a distinct cell per portal and covers the su
  const {format,width,height}=await src.metadata();
  assert.equal(format,'webp');assert.ok(buffer.length<120000);
  assert.equal(width,224*atlas.cols);assert.equal(height,96*atlas.rows);
+ for(const f of [faceSouth,faceWest])for(const x of [-2.132,2.132]){
+   const [u,v]=f.at(x,.105),y=landing.height+.041+3.217/2;
+   assert.ok(atlas.keys.includes(glassKey(new T.Matrix4().makeTranslation(u,y,-v))),'missing corner glass reflection')
+ }
  for(const entry of [firstSide,teaching3,softLobby,annexLobby]){
    const [x,y]=entry.f.at(0,.203),h=entry.h+(entry.style==='side'?3.44:3.89)*.5;
    const key=glassKey(new T.Matrix4().makeTranslation(x,h,-y));
@@ -170,6 +175,24 @@ for(const group of Object.values(paving))for(const [name,polys] of Object.entrie
 }
 const ring=(p,r,n=32)=>[p,...Array.from({length:n},(_,j)=>[p[0]+Math.cos(j*2*Math.PI/n)*r,p[1]+Math.sin(j*2*Math.PI/n)*r])];
 const location=p=>uv(p).map(q=>q.toFixed(2)).join(', ');
+
+test('The east end of the avenue and the two Yifu approaches have real pavement, not grass or a kerb',()=>{
+ for(const [l,r,v,V,half] of [[104,187,-30.11,-29.83,4.71],[186.5,267,-112.824,-112.23,2.916],
+   [186.5,267,-96.42,-96.42,3.41]]){
+   for(let i=0;i<=350;i++){
+     const t=i/350;
+     for(const z of [-half,-1.83,0,1.83,half]){
+       const p=site(l+t*(r-l),v+t*(V-v)+z);
+       assert.equal(finish.sample(...p),4,'asphalt '+location(p));
+       assert.ok(!mask[cell(...p)],'grass '+location(p))
+     }
+   }
+ }
+ for(const v of [-37.83,-21.65])for(let u=110;u<179;u+=.22){
+   const p=site(u,v);
+   assert.equal(finish.sample(...p),1,'footway '+location(p))
+ }
+});
 
 test('Bollard bases, parked bike envelopes and tree trunks fall on their intended finishes',()=>{
  const posts=[...balls,...districts.flatMap(d=>d.posts).map(t=>({...t,p:t.f.center})),

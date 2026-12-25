@@ -9,6 +9,11 @@ export const localLibrary=p=>porticoLocal(library,p);
 export const entrance={rise:.9,front:3.96,steps:6,run:.363,half:15.72};
 export const ramp={x:-16.66,width:1.78,top:4.15,foot:15.10};
 export const sideDoor={x:48.03,z:39.52,width:5.68,steps:6,run:.36,rise:.89,top:49.07};
+// Both long edges of these backless stone slabs are usable. Rendering,
+// blocking and sitting must agree even on the side with a lamp post.
+export const plazaBenches=[-1,1].map(side=>({
+ x:25.67*side,z:31.1,w:3.35,d:.65,floor:.056,h:.48
+}));
 export const news=[],bikes=[],trees=[],lamps=[],decor=[],rails=[],cases=[];
 const solids=spatialIndex();
 export const libraryBlocked=solids.blocked;
@@ -24,14 +29,14 @@ for(const u of [-12.928,-7.8,-2.64,2.64,7.8,12.928]){
 for(const [u,v,w,d] of [[-11.72,1.84,1.48,.86],[-9.7,1.92,1.51,.44],[8.7,1.88,.89,.61],[10.3,1.96,.95,.5],[13.8,1.4,1.2,.46]]){
  cases.push([u,v,w,d]);rectangle(u,v,w,d)
 }
+for(const {x,z,w,d} of plazaBenches)rectangle(x,z,w,d);
 for(const sign of [-1,1]){
  for(const v of [17.8,26.36]){
    news.push([sign*21.9,v]);rectangle(sign*21.9,v,.55,5.04)
  }
  const x=sign*9.76;
  decor.push([x,34.7]);rectangle(x,34.7,8.18,1.29);
- rectangle(25.67*sign,31.1,3.35,.65);
- for(const [u,v] of [[14.9,38.42],[25.06,32.26],[30.2,17.7],[9.4,48.95],[25.78,50.16]]){
+ for(const [u,v] of [[14.9,38.42],[25.06,32.54],[30.2,17.7],[9.4,48.95],[25.78,50.16]]){
    const t=[u*sign,v];lamps.push(t);solids.disc(libraryPoint(...t),.128)
  }
  // The avenue owns the ginkgos across the road as far as the corner.

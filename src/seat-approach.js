@@ -18,7 +18,7 @@ function fixed(seat,space,start,r){
  const targets=[];
  if(kind==='stand')targets.push([0,.451,0]);
  else if(kind==='bench'){
-   for(const z of [.491,.458,.434])targets.push([0,z,0])
+   for(const z of seat.area==='plaza'?[space.f+.194]:[.491,.458,.434])targets.push([0,z,0])
  }else if(kind==='wing'){
    // Walk around the upholstered arm. Low round tables leave the foot
    // opening to one side of the nose of the cushion.

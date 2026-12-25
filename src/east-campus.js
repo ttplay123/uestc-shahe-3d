@@ -1,3 +1,5 @@
+import {medicalSquare} from './medical-sculpture.js';
+import {medicalEntrance} from './medical-entrance.js';
 import {firstElevation,thirdElevation,teachingGardens} from './teaching-facades.js';
 import {softwareElevation} from './software-elevation.js';
 import {memorialPlaza} from './memorial-plaza.js';
@@ -5,7 +7,7 @@ import {checkpoint,laneEdge} from './east-approach.js';
 import {grid,site,span,offset} from './north-grid.js';
 import {plaques} from './video-kit.js';
 import {hotelWindows,firstLong,firstSide,sideRamp,arcColumns,yifuCurve,yifu,teaching3,thirdSide,softLobby,annexLobby,
- medicine,medStone,buses,whiteFront} from './east-campus-plan.js';
+ buses,whiteFront,avenueBin} from './east-campus-plan.js';
 import {crest,cyclePanel,sortBins} from './survey-props.js';
 
 const dark='#354047',bright='#e4e7e3',warm='#e6e1d6',iron='#222e35',aluminium='#bac3c4';
@@ -88,8 +90,8 @@ function yifuArc(k,art){
  const panel=offset(f,-4.15,1.345,-.128);
  cyclePanel(k,art,panel,'逸夫楼','教学楼导览',.392);
  for(const x of [-4.927,4.927])q(x,.391,.56,.684,.31,.488,'#898c86',stone);
- sortBins(k,art,grid(257.36,-109.67,-Math.PI/2),4,1.03);
- for(const [u,v] of [[191.79,-112.07],[191.79,-127.42],[191.79,-152.62]]){
+ sortBins(k,art,grid(260.81,-107.38,-Math.PI/2),4,.868);
+ for(const [u,v] of [[191.79,-118.27],[191.79,-127.42],[191.79,-152.62]]){
    const slit=draw(grid(u,v));
    slit(0,0,.069,.439,.017,.893,'#323a38');
    for(let j=0;j<12;j++)slit(0,.064*j-.35,.086,.369,.013,.022,'#767e7b',k.fine)
@@ -119,8 +121,7 @@ function frontages(k,art){
  const a=draw(annexLobby.f);
  a(0,.742,4.172,7.37,.45,.936,'#e0dfd7',stone);
  art.sign(annexLobby.f,0,1.22,4.157,3.787,.429,'信软大厦附楼','#4d5f63');
- const m=draw(medicine.f);
- for(let i=0;i<=2;i++)m(0,1.59-i*.31,5.351+i*.161,7.829-i*.21,.116,.911,'#b3aea6',stone);
+ medicalEntrance(k,art);
  softwareElevation(k);
  const medical=grid(244.942,-81.502,.004),belt=draw(medical),units=[];
  for(let level=1;level<3;level++){
@@ -133,27 +134,6 @@ function frontages(k,art){
  k.fittings.condenser.push(...units)
 }
 
-// The granite stele has a broken top line and chamfered, uneven shoulders.
-function squares(k,art){
- const f=medStone,q=k.draw(f),p=(x,z,y)=>k.pt(f.at(x,z),y);
- const edge=[[-3.53,.13],[-3.49,1.076],[-3.217,1.941],[-2.99,2.118],[-2.439,2.296],
-   [-1.835,2.554],[-1.31,2.427],[-.75,2.554],[-.271,2.496],[.422,2.377],[1.081,2.46],
-   [1.786,2.313],[2.057,2.382],[2.39,2.33],[3.11,1.99],[3.399,1.491],[3.563,.36],[3.18,.119]];
- for(let i=0;i<edge.length;i++){
-   const [x,y]=edge[i],[X,Y]=edge[(i+1)%edge.length];
-   const a=p(x*.913,.829,y*.91),b=p(X*.913,.829,Y*.91),c=p(x,.288,y),d=p(X,.288,Y);
-   const e=p(x*.889,-.755,y*.914),g=p(X*.889,-.755,Y*.914);
-   k.tri(p(0,.829,1.21),a,b,['#d5c4a7','#dac9af','#d7c7ac','#ddc9ac'][i%4]);
-   k.quad(a,b,d,c,i%2?'#c5b599':'#c5b093');
-   k.quad(c,d,g,e,i%2?'#cab99d':'#c6b497');k.tri(e,g,p(0,-.766,1.107),'#bbab90')
- }
- art.face(f,0,.845,1.296,5.708,1.143,(c,w,h,t)=>{
-   t('精医博工  明德济世',w*.5,h*.353,h*.547,'#763622',w*.953,brush);
-   t('医学广场',w*.797,h*.821,h*.328,'#6b3625',w*.374,brush)
- },139);
- k.hitBox('A28',f.center,f.az,6.9,2.258,1.73,1.13);
- memorialPlaza(k)
-}
 export function coach(k,art,f,idx){
  const q=k.draw(f),{rod,oval}=k;
  const w=2.552,body='#edece3',blue='#273741',rubber='#202527';
@@ -303,10 +283,32 @@ function whiteWing(k,art){
  k.reveal(rear,12.21,.665,5.926,.084,3.335,k.glass,dark,6);
  for(const s of [-1,1])r(12.21+s*3.369,1.593,1.727,.329,3.487,.337,'#dbd9c8',k.stone)
 }
+function memorialJunction(k){
+ // Each arrow is one silhouette. The right lane on the avenue turns
+ // either way, while the road from the medical school continues ahead.
+ for(const [f,ahead] of [[grid(175.88,-32.23),false],[grid(188.91,-40.86,Math.PI/2),true],
+   [grid(188.8,-105.48,Math.PI/2),true]]){
+   const half=[[-1.93,-.122],[-.192,-.122],[.273,-.848],[-.093,-.848],[.568,-1.547],
+     [1.214,-.848],[.799,-.848],[.234,-.122]];
+   if(ahead)half.push([1.179,-.122],[1.179,-.41],[2.325,0]);
+   const outline=half.concat(half.slice(0,ahead?-1:half.length).reverse().map(([x,z])=>[x,-z]));
+   k.patch(outline.map(p=>f.at(...p)),.064,'#ebeae1')
+ }
+ const q=k.draw(avenueBin);
+ q(0,0,.571,1.29,1.036,.492,'#2a3232');
+ q(0,0,1.102,1.333,.064,.536,'#424b47');
+ for(const s of [-1,1])for(let i=-1;i<=1;i++){
+   const x=i*.403;
+   q(x,s*.251,.448,.365,.681,.02,['#357e62','#a24a39','#266897'][i+1],k.bars);
+   q(x,s*.252,.935,.328,.144,.024,'#0c1416',k.bars);
+   q(x,s*.266,.57,.125,.12,.013,'#e5e9e4',k.fine);
+   q(x,s*.266,.43,.177,.029,.013,'#e5e9e4',k.fine)
+ }
+}
 export function eastCampus(k){
  const art=plaques(k);
- betweenHalls(k,art);checkpoint(k,art);laneEdge(k);yifuArc(k,art);frontages(k,art);squares(k,art);
+ betweenHalls(k,art);checkpoint(k,art);laneEdge(k);yifuArc(k,art);frontages(k,art);medicalSquare(k,art);memorialPlaza(k);
  for(const [i,f] of buses.entries())coach(k,art,f,i);
- serviceEnd(k,art);whiteWing(k,art);
+ serviceEnd(k,art);whiteWing(k,art);memorialJunction(k);
  art.flush()
 }

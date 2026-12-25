@@ -1,3 +1,4 @@
+import {corner,landing,incline,medStone} from './medical-plan.js';
 import {site} from './north-grid.js';
 import {districts} from './video-districts.js';
 import {shelters} from './garden-plan.js';
@@ -48,7 +49,16 @@ export function mappedSurvey(polygon,s,id,stairs,opening){
    if(s>1.68&&toe-run>.021)polygon([rect(f.at,0,(toe-run)/2,w,toe-run)],'#e2d3bb');
    if(s>1)stairs(f.at,-w/2,toe-run,w/2,toe,false,n);
  }
+ const {top,step,n,back,end}=landing,a=top+step*n;
+ polygon([[[-a,-back],[0,-back],[0,0],[end,0],[end,top],[incline.returnX,top],
+   [incline.returnX,a],[-a,a]].map(p=>corner.at(...p))],'#e2d3bb',sill,.44/s);
+ polygon([rect(medStone.at,0,0,6.451,1.589)],'#f2e4c5','#935837',.879/s);
  if(s<1)return;
+ for(let i=0;i<n;i++){
+   const d=top+i*step;
+   line([corner.at(-d,-back),corner.at(-d,d),corner.at(incline.returnX,d)],sill,.46)
+ }
+ polygon([rect(corner.at,(end+incline.returnX)/2,top+incline.width/2,end-incline.returnX,incline.width)],'#c1c0ba',sill,.49/s);
  for(const [pair,type] of all)line(pair,type==='sliding'?'#9e5c3a':type==='brick'?'#926857':steel,type==='dark'?1.275:.954);
  const {at,half}=whiteGate;
  if(gateClosed())line(centerline(whiteGate,half*2),'#bd5036',2.678);

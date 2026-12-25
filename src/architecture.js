@@ -181,7 +181,7 @@ function blockGeo(rings,h,base,n,width,door=false,market=false,dorm='',court='')
  geo.rotateX(-Math.PI/2);geo.translate(0,base,0);
  return geo;
 }
-export async function architecture(scene,low,reflection,signs,leaf,batch){
+export async function architecture(scene,low,reflection,signs,leaf,batch,limestone){
  const glazingLOD=glazing(scene,low);
  const palette={},lit=[],pick=[],factory={},caps=roofTexture();
  const roofColors=['#ded8cc','#e8e6dc','#ccc3ad','#d9d9d4','#e1ddd3','#cac8c2'];
@@ -542,7 +542,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch){
  loopStreet(scene,diningKit);
  sunshineStreet(scene,diningKit);
  await batch('正在布置西操场与看台');
- const northCampus=buildNorth({...diningKit,scene,localBatches,leaf,litPanes,indoor,pick});
+ const northCampus=buildNorth({...diningKit,scene,localBatches,limestone,leaf,litPanes,indoor,pick});
  await batch('正在布置主楼广场和教学区');
  await entryGlass(scene,portalsGlass);
  const southCampus=buildSouth({...diningKit,scene,localBatches,leaf,litPanes});

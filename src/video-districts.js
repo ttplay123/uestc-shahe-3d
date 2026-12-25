@@ -1,3 +1,4 @@
+import {roofCenter,landing as med} from './medical-plan.js';
 import {lanes} from './lane-plan.js';
 import {courts} from './racket-plan.js';
 import {quad} from './college-plan.js';
@@ -37,6 +38,7 @@ for(const {f,w,h,porch,style,custom} of surveyedDoors){
  if(!porch||custom)continue;
  roof(offset(f,0,porch/2),w+.41,porch,h+(style==='school'||style==='stone'?3.58:3.121))
 }
+roof(roofCenter,med.end+med.roof,med.back+med.roof,med.soffit);
 roof(gateParts.canopy,2.9,2.9,2.218);
 roof(gateParts.shelter,2.29,2.2,2.218);
 for(const {f,w,bikes} of shelters)roof(f,w+.148,2.367,bikes?2.463:2.297);

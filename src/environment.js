@@ -25,6 +25,7 @@ import {dormRenderLayer} from './xin3-kit.js';
 import {dormVisibility} from './xin3-view.js';
 import dormURL from './art/dorm-signs.webp';
 import marketURL from './art/market.webp';
+import medicineURL from './art/medicine.webp';
 import leafURL from './art/xin-leaves.webp';
 import {cutawayShader} from './passage.js';
 import {pitShader} from './construction.js';
@@ -132,9 +133,9 @@ export async function world(canvas,low,images,camera,loading){
    const t=new T.Texture(image);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;
    return t
  };
- const [[ground,detail],day,dusk,signs,leaf]=await Promise.all([
+ const [[ground,detail],day,dusk,signs,leaf,limestone]=await Promise.all([
    Promise.all(images.map(mapTexture)),load(dayURL),load(duskURL),
-   Promise.all([streetURL,diningURL,marketURL,dormURL].map(load)),load(leafURL)
+   Promise.all([streetURL,diningURL,marketURL,dormURL].map(load)),load(leafURL),load(medicineURL)
  ]);
  leaf.colorSpace=T.NoColorSpace;leaf.wrapS=leaf.wrapT=T.RepeatWrapping;leaf.anisotropy=2;
  ground.anisotropy=low?2:4;detail.anisotropy=low?4:8;
@@ -192,7 +193,7 @@ export async function world(canvas,low,images,camera,loading){
    if(group.children.length)work.push(renderer.compileAsync(group,camera,scene));
    if(label)await loading?.(label)
  }
- const built=await architecture(scene,low,reflection.texture,signs,leaf,batch);
+ const built=await architecture(scene,low,reflection.texture,signs,leaf,batch,limestone);
  plantOsmanthus(scene,low);
  // Objects using this probe may not sample its target during capture.
  const reflective=[];

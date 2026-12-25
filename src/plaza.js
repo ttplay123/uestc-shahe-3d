@@ -6,7 +6,7 @@ import {squareDisplays} from './square-type.js';
 import * as T from 'three';
 import {pavement} from './paving.js';
 import {prng} from './architecture.js';
-import {library,libraryPoint as f,news,lamps,trees,decor,cedar,cedarRadius} from './library-layout.js';
+import {library,libraryPoint as f,news,lamps,trees,decor,cedar,cedarRadius,plazaBenches} from './library-layout.js';
 import {L,room} from './library-furniture.js';
 import {sitePoint,site} from './worksite.js';
 
@@ -71,8 +71,11 @@ export function buildPlaza(scene,kit){
      const tone=new T.Color(['#636c30','#627330','#556125','#556532'][(i*3+j+3)%4]);
      shrubs.push([bush.matrix.clone(),tone])
    }
-   q(25.67*side,31.1,.562,3.35,.146,.65,'#a6a193');
-   for(const i of [-1,1])q(25.67*side+i*1.23,31.1,.297,.25,.5,.57,'#928f86')
+ }
+ for(const {x,z,w,d,floor,h} of plazaBenches){
+   const slab=.133;
+   q(x,z,floor+h-slab/2,w,slab,d,'#a6a193');
+   for(const s of [-1,1])q(x+s*1.23,z,floor+(h-slab)/2,.25,h-slab,d-.08,'#928f86')
  }
  finishBatch(shrubs,new T.IcosahedronGeometry(1,low?0:1),kit.leaf?foliage(kit.leaf):new T.MeshLambertMaterial());
  const stone=new T.Mesh(new T.DodecahedronGeometry(1,0),new T.MeshLambertMaterial({color:'#9d9980'}));
@@ -151,6 +154,10 @@ function contact(scene){
  for(const [u,v] of news)add(f(u,v),2.5,6.4);
  for(const [u,v] of lamps)add(f(u,v),1.15,1.2);
  for(const [u,v] of decor)add(f(u,v),10,2.9);
+ for(const {x,z,w} of plazaBenches){
+   add(f(x,z),w*1.4,1.43);
+   for(const s of [-1,1])add(f(x+s*1.23,z),.81,.97)
+ }
  for(const [u,v] of trees)add(f(u,v),2.95,2.98);
  add(f(...cedar),6.4,5.13);add(f(0,6.17),49,2.75);
  add(f(0,4.12),49,5.82,library.az,.96);

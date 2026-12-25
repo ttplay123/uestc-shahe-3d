@@ -2,6 +2,7 @@
 // rendered furniture. Heights are measured at the top of the cushion.
 import {frame,grid,offset,st} from './north-grid.js';
 import {library,at,base,L,interior,serviceSeats,chairAngle,benches,parasols,sides} from './library-furniture.js';
+import {libraryPoint,plazaBenches} from './library-layout.js';
 import {librarySpace} from './library-plan.js';
 import {tables,inHall,atRear,rear as hallRear} from './hall.js';
 import {guiSeats,alongGui,gui,inGui,inAlley} from './gui.js';
@@ -123,6 +124,17 @@ for(const [u,v] of outdoorSets){
    add('apron',f.at(x,z),f.at(x,0),entryY,.428,'dining',.775)
 }
 
+// A stone slab has two possible poses for each spot, but no back.
+// Keep the existing seat IDs stable and select the edge before scoring.
+for(const slab of plazaBenches){
+ const {x,z,w,h,floor}=slab,n=Math.floor(w/.65);
+ for(const side of sides)for(let i=0;i<n;i++){
+   const t=w*((i+.5)/n-.5),u=x+t*side;
+   add('plaza',libraryPoint(u,z),libraryPoint(u,z+side),floor,h,'bench',0,
+     {owner:slab,span:[w/2-t,w/2+t]})
+ }
+}
+
 // Only inspect the neighbouring bins when the interaction is locked.
 // Adjacent seats in the same row are obstacles even if they share a mesh.
 export function seatsNear(seat,r){
@@ -175,7 +187,9 @@ export function seatAt(p,yaw){
      const reach=kind==='stand'?.75:kind==='wing'?1.32:1.15;
      if(d2>reach*reach)continue;
      const d=Math.sqrt(d2),dot=(dx*sx+dy*sy)/Math.max(.001,d);
-     const score=d+.53*(1-dot);
+     const slab=chair.area==='plaza';
+     if(slab&&dx*Math.sin(chair.yaw)+dy*Math.cos(chair.yaw)>1e-6)continue;
+     const score=d+(slab?.045:.53)*(1-dot);
      if(score>=best)continue;
      ground??=groundLevel(p);
      if(kind==='stand'){

@@ -9,6 +9,7 @@ import {northDiagram} from '../src/north-locator.js';
 import {frontDoors,stripeDoor,diningTables,stalls,parcel,pf,racks,videoRoom,cardWindow,partition} from '../src/video-rooms.js';
 import {surveyLocation} from '../src/survey-location.js';
 import {standing} from '../src/entrances.js';
+import {corner,faceWest,faceSouth,landing,incline,medStone,portalColumns,medicalLevel} from '../src/medical-plan.js';
 import {hospital,gateParts,hospitalNotice} from '../src/east-campus-plan.js';
 import {surveyedDoors} from '../src/video-districts.js';
 import {institute,fieldDoor,linkAxis} from '../src/college-plan.js';
@@ -252,7 +253,7 @@ test('Three reader pedestals and a vehicle stop guard the approach to the closed
 });
 
 test('Entry schedule is aligned to the observed fronts, gardens and garage thresholds',()=>{
- for(const [id,count] of Object.entries({A54:2,A26:2,A41:1,A22:1,A19:1,A28:1,A35:1,A51:3,A27:3,A33:3})){
+ for(const [id,count] of Object.entries({A54:2,A26:2,A41:1,A22:1,A19:1,A28:2,A35:1,A51:3,A27:3,A33:3})){
    assert.equal(surveyedDoors.filter(d=>d.id===id).length,count,id)
  }
  for(const {f,toe,title} of surveyedDoors){
@@ -272,6 +273,65 @@ test('Entry schedule is aligned to the observed fronts, gardens and garage thres
  for(const {f,len} of carParks){
    assert.equal(canWalk(f.at(0,-len*.5)),false);
    assert.equal(canRide(f.at(0,-len*.5),-f.az),false)
+ }
+});
+
+test('The ginkgo avenue reaches the memorial T and the two distinct approaches to Yifu stay open',()=>{
+ // Use the right-hand side independently for each direction of travel.
+ const ways=[
+   [[106,-32.43],[116,-32.42],[170,-32.25],[177,-32.23],[181.9,-32.57],[183.8,-35.3],[183.8,-47]],
+   [[188.76,-52],[188.76,-35.41],[187.55,-29],[184,-27.53],[148,-27.42],[108,-27.6]],
+   [[188.47,-143],[188.47,-119],[189.8,-115.76],[194,-114.3],[228,-114.02],[257,-113.77],
+     [261,-114.42],[264,-117.6],[264.53,-124]],
+   [[264.6,-124],[264.84,-115.6],[262.71,-111.07],[258.1,-110.81],[229,-111.04],
+     [194,-111.31],[189.41,-112],[184.21,-115.3],[184.21,-130]],
+   [[188.63,-114],[188.63,-104.89],[191.65,-100.21],[195.58,-98.19],[249,-98.21]]
+ ];
+ for(const path of ways)trace(path,true,'avenue / plaza drive');
+ const [u,v]=uv(medStone.center);
+ assert.ok(u>196&&u<205&&v< -102&&v> -108);
+ assert.ok(uv(medStone.at(0,1))[0]<u-.99);
+ assert.equal(canWalk(medStone.center),false);
+ assert.equal(surveyLocation(medStone.at(0,4.6)),'医学广场题字石');
+ assert.doesNotMatch(surveyLocation(site(206,-30)),/题字石/);
+ assert.ok(!canWalk(medStone.at(0,-5)));
+ assert.ok(canWalk(medStone.at(0,2.94)))
+});
+
+test('Both Medical School doors open onto one wraparound porch with a separate sloping return',()=>{
+ const entries=surveyedDoors.filter(d=>d.id==='A28');
+ assert.deepEqual(entries.map(d=>d.f),[faceWest,faceSouth]);
+ assert.ok(Math.abs(Math.cos(faceWest.az-faceSouth.az))<1e-6);
+ for(const {f,toe,n} of entries){
+   assert.equal(n,3);
+   assert.ok(!canWalk(f.center));
+   const heights=new Set();
+   for(let i=0;i<82;i++){
+     const p=f.at(0,toe-.01-.013*i);
+     assert.ok(canWalk(p));
+     heights.add(medicalLevel(p,true).toFixed(3))
+   }
+   assert.deepEqual([...heights],['0.188','0.328','0.468']);
+   for(const z of [.95,2,3.49]){
+     const p=f.at(0,z);
+     assert.ok(Math.abs(groundLevel(p)-landing.height)<.002);
+     assert.ok(cameraCeiling(p)<=landing.soffit+.024);
+     checkCamera(p,Math.PI-f.az,'porch')
+   }
+ }
+ for(const [x,z] of portalColumns)assert.ok(!canWalk(corner.at(x,z)));
+ const arc=[[5.51,7.29],[5.51,1.32],[-1.76,1.32],[-1.76,-5.55],[-6.38,-5.55]].map(p=>uv(corner.at(...p)));
+ trace(arc,false,'south to west through the colonnade');
+ trace(arc.reverse(),false,'west to south through the colonnade');
+ const ramp=x=>corner.at(x,incline.z+incline.width/2);
+ const landingRoute=[ramp(incline.end+1.48),ramp(incline.end),ramp(incline.x),ramp(8.42),
+   corner.at(8.42,2.59),corner.at(5.51,2.59),corner.at(5.51,1.6)].map(uv);
+ trace(landingRoute,false,'ramp to glass door');
+ trace(landingRoute.reverse(),false,'glass door to ramp');
+ for(let i=0;i<=50;i++){
+   const t=i/50,p=ramp(incline.x+t*(incline.end-incline.x));
+   assert.ok(canWalk(p));
+   assert.ok(Math.abs(groundLevel(p)-(landing.height*(1-t)+landing.base*t))<.012)
  }
 });
 
