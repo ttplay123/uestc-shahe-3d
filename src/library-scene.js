@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
-import {libFloor,local,library,base,L,wet} from './library-furniture.js';
+import {chairInstance} from './chair-rig.js';
+import {at,libFloor,local,library,base,L,wet} from './library-furniture.js';
 import {insideLibrary,wcPanels} from './library-plan.js';
 import {panelLines} from './xin3-panels.js';
 import {bladeProfile,shutter} from './library-entrance.js';
@@ -101,12 +102,16 @@ function instantiate(z,kit){
        reset(p[1],p[2],p[3],p[4],p[5],p[6],p[9],p[10]);color=p[7];mode=p[8]
      }
      obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);
+     if(p.chair)chairInstance(kit.root,at(p.chair.x,p.chair.d,z.n),mesh,i);
      if(color){styles[i]=finishId(mode);mesh.setColorAt(i,c.set(color))}
    });
    if(dynamic){
      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
      moving.push([mesh,arr]);
      mesh.computeBoundingSphere();mesh.boundingSphere.radius+=2
+   }
+   if(mesh.instanceMatrix.usage===T.DynamicDrawUsage&&!dynamic){
+     mesh.computeBoundingSphere();mesh.boundingSphere.radius+=.8
    }
    if(shade)mesh.renderOrder=1;
    if(kind.includes('glass'))mesh.renderOrder=3;

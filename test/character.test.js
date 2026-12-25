@@ -2,6 +2,9 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {packedStudent} from '../scripts/student.mjs'
+import {seats} from '../src/campus-seats.js'
+import {chairFrame,dist} from '../src/seat-space.js'
+import {seatingMotion,sampleMotion} from '../src/seat-motion.js'
 import {seatedPose} from '../src/seated-pose.js'
 import {rider} from '../src/rider.js'
 import {locomotion} from '../src/locomotion.js'
@@ -139,6 +142,40 @@ for(const packed of [false,true])test((packed?'Published':'Original')+' characte
        if(desk&&kind!=='booth')assert.ok(Math.abs(hand.y-desk-.042)<.01,kind+' hand at desk')
      }
    }
+ }
+ // Sample the animated GLB (also the compressed site copy). Check actual
+ // bones in the grip, not just the requested target in the motion plan.
+ for(const [id,start] of [[146,[.528,-.189]],[276,[.031,-.559]],[115,[-.028,-.574]],
+                         [1507,[.317,-.413]],[1568,[.502,.135]],[2021,[0,.383]]]){
+   const seat=seats[id],origin=chairFrame(seat).world(start)
+   const yaw=Math.atan2(seat.p[0]-origin[0],seat.p[1]-origin[1])
+   const plan=seatingMotion(seat,origin,yaw)
+   const s={seat,plan,look:0}
+   let prev=origin,frames=0
+   driver.reset(yaw)
+   for(let k=0;k<=Math.ceil(plan.duration*30);k++){
+     s.time=s.age=Math.min(k/30,plan.duration)
+     sampleMotion(s)
+     const speed=s.walking?Math.min(1.58,dist(prev,s.point)*30):0
+     driver.update({dt:1/30,x:s.point[0],y:s.point[1],speed,yaw:s.yaw,stance:pose.update(1/30)})
+     sit(s);root.updateMatrixWorld(true)
+     prev=s.point
+     const support=Math.min(bone('FootL').getWorldPosition(P).y,bone('FootR').getWorldPosition(vec).y)
+     if(!s.t)assert.ok(support>.082&&support<.124,'shoe lifted at '+id+' '+s.phase+' '+support)
+     if(s.phase!=='pull')continue
+     frames++
+     const {hand}=s,side=hand.side===1?'L':'R'
+     const wrist=bone('Hand'+side).getWorldPosition(P)
+     assert.ok(wrist.distanceTo(vec.set(hand.wx,hand.wy,hand.wz))<.007,'wrist slipped at '+id)
+     const knuckle=bone('Knuckles'+side).getWorldPosition(P)
+     assert.ok(Math.abs(knuckle.y-hand.y)<.054&&Math.hypot(knuckle.x-hand.x,knuckle.z-hand.z)<.058,
+       'missed moving rail at '+id)
+   }
+   assert.equal(frames>0,!!seat.loose)
+   for(const sole of shoe)assert.ok(Math.abs(hit(sole)-(seat.kind==='stool'?.281:0))<.007,'foot rest '+id)
+   driver.reset(yaw);driver.update({dt,speed:0,stance:pose.update(dt)})
+   root.updateMatrixWorld(true)
+   assert.ok(bone('Pelvis').position.y>.78,'seated pose leaked into walking')
  }
  // Check the actual skinned soles against both finite pedal decks, across
  // a complete crank turn, with alternating roll and steering lock.

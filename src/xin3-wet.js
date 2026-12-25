@@ -293,20 +293,28 @@ function toilets(q,items){
 }
 export function wetArea(draw,f,e){
  const q=tools(draw,e),items=fixtures[f-1][e.left?0:1];
+ let chair;
  rooms(q,e);
  for(const item of items){
    const x=e.D(item.x);
-   if(['long','short','washer','chair','mop','partition','trough','tray','showerWall'].includes(item.name)){
+   if(['long','short','washer','mop','partition','trough','tray','showerWall'].includes(item.name)){
      draw.shade(item.x,item.v,item.w+.39,item.t+.51)
    }
    switch(item.name){
      case 'washer':washer(q,x,item.v);break;
      case 'long':case 'short':stoneSink(q,item,item.name==='short');break;
-     case 'chair':woodenChair(q,x,item.v);break
+     case 'chair':{
+       const move=draw.movable(()=>{
+         draw.shade(item.x,item.v,item.w+.39,item.t+.51);
+         woodenChair(q,x,item.v)
+       });
+       chair={item,move};break
+     }
    }
  }
  draw.shade(e.X(P.stall),-2.461,.447,5.26);
- heater(q);showerArea(q);toilets(q,items)
+ heater(q);showerArea(q);toilets(q,items);
+ return chair
 }
 
 // The curtain hangs in cream-coloured pleats on a steel rail. Its

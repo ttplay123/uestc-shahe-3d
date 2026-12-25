@@ -26,6 +26,11 @@ export function section(name,n,role,side,draw){
  const label=(x,d,h,w,b,az,title,bg='#f7f7ee',col='#1d4244',sub='',mode='sign',pitch=0)=>
    items.push(['l',x,d,bed+h,w,b,az,title,bg,col,sub,mode,pitch]);
  const shade=(x,d,w,b,z=.008,a=.29,az=0)=>items.push(['s',x,d,bed+z,w,b,a,az]);
+ const chair=(key,seat,angle)=>{
+   const {x,d}=seat;
+   part(key,x,d,0,angle);items.at(-1).chair=seat;
+   shade(x,d,.731,.706,.007,.341,angle);items.at(-1).chair=seat
+ };
  const kinetic=(kind,id,x,d,h,w,b,t,col,finish='',az=0)=>items.push(['k',kind,id,x,d,bed+h,w,b,t,col,finish,az]);
  const slab=(l,r,f,v,z,t,c,m)=>box((l+r)/2,(f+v)/2,z-t/2,r-l,v-f,t,c,m);
  // Transform a local elevation onto any wall. u runs along the wall,
@@ -39,7 +44,7 @@ export function section(name,n,role,side,draw){
    const model=(key,u,v,y,r=0,s=1,b=s,t=s)=>part(key,...pt(u,v),y,a+r,s,b,t);
    return {a,w,pt,q,sign,rod,model}
  }
- const k={box,slab,part,shade,beam,polygon,label,cylinder,orb,face,kinetic,n,side};
+ const k={box,slab,part,shade,chair,beam,polygon,label,cylinder,orb,face,kinetic,n,side};
  draw(k);
  return {name,n,role,side,items}
 }

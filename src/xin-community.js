@@ -1,3 +1,4 @@
+import {chairBoxes} from './chair-rig.js';
 import * as T from 'three';
 import {xin,d2,lerpXY} from './places.js';
 import {backFence,corridor} from './xin-layout.js';
@@ -156,11 +157,14 @@ export function communityRoom(scene,{draw,sign,rod,posts,lobby,hitBox,finishBatc
    q(x,.434,2.148,1.136,.832,.055,'#394b4e',lobby);
    q(x,.49,2.148,.048,.832,.044,light)
  }
+ const chairs=chairBoxes(scene);
  for(const x of [6.12,6.772]){
-   q(x,.941,.738,.526,.059,.504,'#c6b388');
-   q(x,.729,.984,.531,.405,.067,'#d4bd8d');
-   for(const s of both)for(const b of both)q(x+.209*s,.947+.208*b,.52,.035,.432,.037,ink)
+   const part=chairs.draw(club.at(x,.941),q);
+   part(x,.941,.738,.526,.059,.504,'#c6b388');
+   part(x,.729,.984,.531,.405,.067,'#d4bd8d');
+   for(const s of both)for(const b of both)part(x+.209*s,.947+.208*b,.52,.035,.432,.037,ink)
  }
+ chairs.finish();
  // Extend the platform sideways at the same elevation; leave two open treads.
  q(5.039,1.034,.154,6.143,.307,2.068,'#c3bfae');
  q(5.039,2.236,.078,6.143,.156,.335,'#c9c4b3');

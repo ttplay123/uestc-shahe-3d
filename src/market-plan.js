@@ -45,20 +45,22 @@ add('desk',-2.36,-1.61,-1.42,-.15,.9);
 // Local rectangles are shared by drawing, map, and both the lens and walker.
 // Keep a true disk at the ends so that a diagonal can round the corners.
 const blocks=marketFixtures.map(({x,v,w,d})=>[x,v,w*.5,d*.5]);
+const tall=blocks.filter((_,i)=>marketFixtures[i].h>1.1);
 export const staffStools=marketFixtures.filter(f=>f.kind==='checkout').map(f=>[f.x+.865,f.v+.04]);
-for(const [x,z] of staffStools)blocks.push([x,z,.172,.199]);
+for(const stool of staffStools)blocks.push([...stool,.172,.199,stool]);
 export const marketRing=f=>floorPlan.map(p=>f.at(...p));
 export function insideMarket(x,v){
  return x>=L&&x<=R&&v<=0&&v>=(x<C?N:B)
 }
-export function shopSpace(x,v,r){
+export function shopSpace(x,v,r,ignore,eye=false){
  if(v>.79||v<N||x<L||x>R)return;
  if(v>0&&Math.abs(x)>1.73)return;
  if(v<0&&!insideMarket(x,v))return;
  if(v>-.15-r&&Math.abs(x)>market.halfDoor-r)return false;
  if(x<L+.07+r||x>R-.08-r||v<N+.06+r)return false;
  if(v<B+.08+r&&x>C-.08-r)return false;
- for(const [u,z,w,d] of blocks){
+ for(const [u,z,w,d,stool] of eye?tall:blocks){
+   if(ignore&&ignore===stool)continue;
    if(Math.abs(x-u)>w+r||Math.abs(v-z)>d+r)continue;
    if(Math.max(0,Math.abs(x-u)-w)**2+Math.max(0,Math.abs(v-z)-d)**2<r*r)return false
  }

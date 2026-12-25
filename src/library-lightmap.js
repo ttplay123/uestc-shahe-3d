@@ -37,7 +37,7 @@ export function libraryLightmap(low){
      for(const {x,d,w,b} of interior[n].shelves)shade(x+.102,d+.075,w,b,.564,.702);
      for(const {x,d,w,b} of interior[n].tables)shade(x+.08,d+.076,w,b,.442,.753);
      for(const [x,d,w,b] of interior[n].pillars)shade(x,d,w,b,.526,.635);
-     for(const {x,d} of interior[n].chairs)shade(x+.035,d+.044,.388,.411,.321,.317);
+     // Movable chairs carry their own contact shadows, including during a pull.
      for(const s of sides){
        shade(27.872*s,37.651,1.995,.858,.503,.479);
        shade(30.33*s,42.176,2.832,.283,.462,.495)

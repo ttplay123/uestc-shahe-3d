@@ -62,7 +62,7 @@ function desk(k){
    part('desktop',u,3.946,1.129,PI);
    part('volumes',u+.493,3.937,1.126,.52)
  }
- for(const {x,d,az,kind} of serviceSeats)part(chairModel[kind],x,d,0,az);
+ for(const c of serviceSeats)k.chair(chairModel[c.kind],c,c.az);
  box(0,7.537,.461,2.486,.389,.911,'#73573d','wood');
  box(0,7.536,.058,2.761,.489,.114,'#66513d','wood');
  box(0,7.649,1.157,3.386,.149,1.013,'#a08052','wood',0,.364);

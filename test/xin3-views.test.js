@@ -28,7 +28,7 @@ test('Xin 3 render cuts retain the roof and adjacent fronts but remove the old p
 });
 test('All floors have the expected geometry, signs, return flight and number of appliance drums',()=>{
  for(let n=1;n<=6;n++){
-   const boxes=[],numbers=[],plates=[],hoops=[];
+   const boxes=[],numbers=[],plates=[],hoops=[],movable=[];
    function check(...values){assert.ok(values.every(Number.isFinite))}
    const d={
      box(x,z,y,w,h,t,col,type=0,...angles){
@@ -39,7 +39,11 @@ test('All floors have the expected geometry, signs, return flight and number of 
      rod(a,b,d){check(...a,...b,d);assert.ok(d>0)},
      hoop(x,z,y,d){check(x,z,y,d);hoops.push(d)},
      panel(id,x,z,y,w,h){check(x,z,y,w,h);(typeof id==='number'?numbers:plates).push(id)},
-     shade(...v){check(...v)}
+     shade(...v){check(...v)},
+     movable(build){
+       const before=boxes.length;build();
+       movable.push(boxes.slice(before))
+     }
    };
    outerWalls(d,n,d);circulation(d,n);
    for(const e of ends){stairFacade(d,e.stairs,n);stairs(d,n,e);wetArea(d,n,e)}
@@ -49,6 +53,8 @@ test('All floors have the expected geometry, signs, return flight and number of 
    assert.equal(plates.filter(t=>t==='淋浴室').length,2);
    assert.equal(hoops.filter(d=>d===.446).length,3);
    assert.equal(boxes.filter(([,,,w,h,t])=>w===.397&&t===.403&&h===.058).length,n===5?1:0);
+   assert.equal(movable.length,n===5?1:0);
+   if(n===5)assert.ok(movable[0].some(([,,,w,h,t])=>w===.397&&t===.403&&h===.058));
    for(const e of ends)for(const x of [e.stairs+.839,e.stairs-.839]){
      if(n===6)continue;
      for(let j=0;j<P.steps;j++){

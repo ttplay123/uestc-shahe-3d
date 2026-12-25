@@ -1,3 +1,4 @@
+import {chairBoxes} from './chair-rig.js';
 import * as T from 'three';
 import {pavementMaterial} from './paving.js';
 import {apron,bays,cycads,outdoorSeats,pots,outline} from './gui-terrace.js';
@@ -85,6 +86,7 @@ export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment,posts
  // Long lit strips above the doors and a shallow steel framework underneath.
  main(.169,2.995,4.395,4.991,.068,.084,ink);
  for(const x of [-1.463,1.698])main(x,2.994,4.336,.372,.06,.191,'#d8edff',glowing);
+ const chairs=chairBoxes(scene);
  for(const [f,u,v,color] of outdoorSeats){
    const q=draw(f),y=height;
    q(u,v,y+.713,1.52,.065,.786,'#8a6b46');
@@ -93,15 +95,16 @@ export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment,posts
    q(u,v,y+.409,.091,.639,.091,slate);
    q(u,v,y+.094,.896,.065,.426,iron);
    for(const a of sides)for(const b of sides){
-     const x=u+a*.404,z=v+b*.632;
-     q(x,z,y+.453,.422,.057,.41,color);
-     q(x,z+b*.208,y+.72,.432,.281,.049,color);
+     const x=u+a*.404,z=v+b*.632,part=chairs.draw(f.at(x,z),q);
+     part(x,z,y+.453,.422,.057,.41,color);
+     part(x,z+b*.208,y+.72,.432,.281,.049,color);
      for(const s of sides){
-       q(x+s*.172,z+b*.187,y+.371,.033,.693,.032,ink);
-       if(!low)q(x+s*.168,z-b*.14,y+.233,.029,.448,.032,ink)
+       part(x+s*.172,z+b*.187,y+.371,.033,.693,.032,ink);
+       if(!low)part(x+s*.168,z-b*.14,y+.233,.029,.448,.032,ink)
      }
    }
  }
+ chairs.finish();
  const foliage=['#6b8046','#829150','#526c45','#736e40','#405f3f'];
  for(const [i,x] of pots.entries()){
    const z=depth+.376;

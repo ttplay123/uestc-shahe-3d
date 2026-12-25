@@ -77,12 +77,14 @@ export function movement(rig,app){
    notice.querySelector('span').textContent=door.message||'室内场景暂未开放';
    notice.hidden=false
  }
- function walkState({third,inLibrary,running,fast,nearby,crouched,jumping,auto,interact,busy,bike,braking,seated}){
+ const sitting={approach:'走向座位',turn:'转身',grasp:'准备拉椅',pull:'拉开椅子',release:'松手',
+   align:'走到椅前',lower:'正在坐下',settle:'调整坐姿',seated:'坐下休息',leaving:'离开座位'};
+ function walkState({third,inLibrary,running,fast,nearby,crouched,jumping,auto,interact,busy,bike,braking,seated,phase}){
    if(walkBar.hidden)return;
    const on=!!bike;
    if(on!==riding())controls(on);
    if(!wasJourney){
-     const label=on?Math.round(bike.speed*3.6)+' km/h':seated?'坐下休息':'自由漫游';
+     const label=on?Math.round(bike.speed*3.6)+' km/h':sitting[phase]||'自由漫游';
      const station=$('#stationTitle');
      if(station.textContent!==label)station.textContent=label
    }
@@ -107,6 +109,7 @@ export function movement(rig,app){
    bend.ariaLabel=bend.querySelector('span').textContent=on?'下车':crouched?'起身':'蹲下';
    jump.setAttribute('aria-pressed',String(on?!!braking:jumping));
    if(use.querySelector('span').textContent!==interact)use.querySelector('span').textContent=interact;
+   use.toggleAttribute('data-seat',seated||interact==='坐下');
    use.disabled=busy;use.hidden=!interact;
    if(interact&&currentDoor&&!currentDoor.priority)clearNotice();
    $('#distance').textContent=on?(bike.stopping?'正在停车':braking?'刹车':running?'加速骑行':nearby||'单车骑行'):nearby||startName

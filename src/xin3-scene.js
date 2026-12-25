@@ -1,6 +1,7 @@
+import {bindChair} from './chair-rig.js';
 import * as T from 'three';
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
-import {plan as P,home,ends,storey,insideDorm,floorOf} from './xin3-plan.js';
+import {plan as P,home,ends,storey,dormAt,insideDorm,floorOf} from './xin3-plan.js';
 import {makeKit,dormRenderLayer,F} from './xin3-kit.js';
 import {outerWalls,circulation} from './xin3-hall.js';
 import {stairs,stairFacade} from './xin3-stairs.js';
@@ -75,8 +76,11 @@ export function xin3Building(scene,low){
        const here=open&&e.D(x)<(low?13:19)&&v<5;
        if(here&&!wet[i]){
          const d=kit.batch(level,e.left?'左侧卫浴':'右侧卫浴');
-         wetArea(d,n,e);
-         const room=d.finish();
+         const chair=wetArea(d,n,e),room=d.finish();
+         if(chair){
+           const {item,move}=chair;
+           bindChair(root,dormAt(item.x,item.v,n),(dx,dz)=>move(dx,dz,0))
+         }
          wet[i]={room,animate:screens(room,e),panels:movingPartitions(kit,room,n,e)}
        }
        if(wet[i]){

@@ -39,6 +39,8 @@ export const extension=s=>[[L.corner,room.cornerD],[recessX,room.alcove],[room.e
 // and the short tables on the way into A; it never projects into the aisle.
 export const cornerRoom={inner:7.38,outer:8.66,front:.302,back:2.672};
 export const queue=[7.42,1.26,1.996];
+// At the left entrance the long table projects farther into the hall.
+export const binsX=s=>s<0?-7.197:8.171;
 const sizes={round:1.06,reader:1.21,ledge:.529,square:1.246,history:1.088,
  pair:1.014,sideDesk:.612,study:1.126,joined:1.128};
 export function furniture(n){
@@ -77,13 +79,17 @@ export function furniture(n){
    }
  }
  function lounge(s,x,d,colors,extra=false,turnClearance=0){
+   // Keep the front opening of the third high-back chair clear of both
+   // armrests and the low table without narrowing the window aisle.
+   const third=d-.852;
+   if(extra)d+=.319;
    const center={x:x*s,d,w:.696,b:.696,kind:'tea'};
    lounges.push(center);tables.push(center);
    for(const j of sides){
      const angle=s*j*(Math.PI*.5-.21);
      tables.push({x:s*(x+.876*j),d:d+.046*j+(j<0?turnClearance:0),w:.805,b:.836,kind:'wing',az:angle,model:colors[+(j>0)]})
    }
-   if(extra)tables.push({x:s*x,d:d-.852,w:.816,b:.832,kind:'wing',az:s*.14,model:'petrol'})
+   if(extra)tables.push({x:s*x,d:third,w:.816,b:.832,kind:'wing',az:s*.14,model:'petrol'})
  }
  if(n===1)for(const s of sides){
    if(s>0){

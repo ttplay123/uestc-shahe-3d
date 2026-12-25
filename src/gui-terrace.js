@@ -13,7 +13,7 @@ export const forecourt=[...outline(0),facade.at(end+1.09,0),facade.at(27.49,12.5
  facade.at(2.01,12.68),facade.at(-.93,13.55),facade.at(-3.83,15.71),
  facade.at(-5.5,19.1),facade.at(-22.32,17.79),wing.at(start-1.31,0)];
 export const bays=[
- {face:wing,lo:start,hi:-depth*bevel,posts:[start+.1,-15.87,-12.88,-6.51,-.77]},
+ {face:wing,lo:start,hi:-depth*bevel,posts:[start+.1,-15.87,-12.88,-5.93,-.77]},
  {face:facade,lo:right,hi:end,posts:[right,6.89,11.02,15.11,19.18,23.35]}
 ];
 export const shopfronts=[

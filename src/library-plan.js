@@ -2,7 +2,7 @@ import {body} from './posture.js';
 import {spatialIndex} from './solids.js';
 import {roomPanels,panelBlocked,focusPanel,togglePanel,tickPanels,closePanels} from './xin3-panels.js';
 import {L,nearLibrary,libLayer,at,local,library,libFloor,base,interior,sides,wet,acUnits,
-  machines,room,cornerRoom,queue,cartX,serviceSeats,shoulder,loungeFront,stairsInGarden,courtAt,islands,trees,benches,parasols} from './library-furniture.js';
+  machines,room,binsX,cornerRoom,queue,cartX,serviceSeats,shoulder,loungeFront,stairsInGarden,courtAt,islands,trees,benches,parasols} from './library-furniture.js';
 import {walls,gateReaders,returnShelf,isBalustrade} from './library-walls.js';
 
 const clip=t=>Math.min(1,Math.max(0,t));
@@ -82,14 +82,17 @@ function footprint(n){
  }
  if(n<=2){
    const {chairs,tables,pillars,shelves}=interior[n];
-   for(const {x,d,w,b} of tables)box(x,d,w,b);
-   for(const {x,d} of chairs)box(x,d,.439,.435);
+   for(const t of tables){
+     if(t.kind==='tea'||t.kind==='round')low.disc([t.x,t.d],t.w/2,t);
+     else low.box([t.x,t.d],0,t.w,t.b,t)
+   }
+   for(const c of chairs)low.box([c.x,c.d],0,.439,.435,c);
    for(const p of pillars)box(...p,true);
    for(const {x,d,w,b,kind} of shelves)box(x,d,w,b,kind!=='low');
  }
  if(n===1){
    // Reach the staff chairs through the side gaps beside the directory.
-   for(const {x,d} of serviceSeats)box(x,d,.45,.452);
+   for(const c of serviceSeats)low.box([c.x,c.d],0,.45,.452,c);
    low.disc([1.481,2.036],.443);
    box(-6.094,10.681,.4,1.413);
    box(-5.615,9.718,.418,.248);
@@ -101,7 +104,7 @@ function footprint(n){
      low.disc([s*3.395,.497],.321);
      low.disc([s*7.148,.391],.248);
      if(s>0)box(queue[0],(queue[1]+queue[2])/2,.25,queue[2]-queue[1]+.178);
-     box(8.171*s,4.437,.916,.411);
+     box(binsX(s),4.437,.916,.411);
      box(s*5.61,10.65,.494,1.615,true);
      if(s>0)low.disc([5.977,10.095],.113);
      low.disc([3.653*s,2.247],.171);
@@ -113,12 +116,12 @@ function footprint(n){
    for(const obj of machines)box(...obj,true);
    for(const ring of islands)low.polygon(ring);
    for(const [x,d] of trees)high.disc([x,d],.164);
-   for(const [x,d] of benches)box(x,d,.621,2.4);
-   for(const t of parasols){low.disc(t,1.49);high.disc(t,.085)}
+   for(const b of benches)low.box(b,0,.621,2.4,b);
+   for(const t of parasols){low.disc(t,1.49,t);high.disc(t,.085)}
  }
  return {high,low}
 }
-export function librarySpace(p,eye=false,r=eye?.135:body.radius){
+export function librarySpace(p,eye=false,r=eye?.135:body.radius,ignore){
  const tagged=libLayer(p[2]);
  if(!nearLibrary(p))return tagged?false:undefined;
  const [x,d]=local(p),u=Math.abs(x),n=libFloor(p);
@@ -141,7 +144,7 @@ export function librarySpace(p,eye=false,r=eye?.135:body.radius){
  if(high.blocked(q,r))return false;
  // Over a low kerb the lens may look across the court. It must not
  // clip through a parapet or switch to a different floor at an opening.
- return eye||!low.blocked(q,r)
+ return eye||!low.blocked(q,r,ignore)
 }
 
 function stairHeight(u,d,n,feet){

@@ -1,3 +1,4 @@
+import {chairBoxes} from './chair-rig.js';
 import * as T from 'three';
 import {offset,limit} from './north-grid.js';
 import {food,room,longTables,booths} from './food-plan.js';
@@ -5,7 +6,7 @@ import {foodMaterials} from './food-finishes.js';
 
 const y=room.floor,dark='#361e17',trim='#45261b',snow='#fffdf3',metal='#bbc2be';
 function woodTables(k){
- const {draw,wood,marble,matte,posts}=k;
+ const {draw,wood,marble,matte,posts}=k,chairs=chairBoxes(k.scene);
  for(const f of longTables){
   const q=draw(f);
   for(const s of [-1,1]){
@@ -14,17 +15,18 @@ function woodTables(k){
    q(.332*s,0,y+.674,.064,.138,2.998,dark,matte);
    q(.332*s,0,y+.593,.051,.044,2.93,trim,matte);
    for(let j=-1;j<3;j++){
-    const x=s*.597,z=(j-.5)*.719;
-    q(x,z,y+.444,.352,.051,.37,'#eee7df',wood);
+    const x=s*.597,z=(j-.5)*.719,part=chairs.draw(f.at(x,z),q);
+    part(x,z,y+.444,.352,.051,.37,'#eee7df');
     for(const i of [-1,1]){
-     for(const l of [-1,1])q(x+.132*i,z+.137*l,y+.212,.047,.424,.048,dark,matte);
-     q(x+.132*i,z,y+.22,.033,.043,.275,trim,matte)
+     for(const l of [-1,1])part(x+.132*i,z+.137*l,y+.212,.047,.424,.048,dark);
+     part(x+.132*i,z,y+.22,.033,.043,.275,trim)
     }
-    q(x,z,y+.156,.252,.044,.046,trim,matte)
+    part(x,z,y+.156,.252,.044,.046,trim)
    }
    for(const sign of [-1,1])for(const z of [.12,1.401])q(s*.312,z*sign,y+.371,.079,.746,.082,dark,matte)
   }
  }
+ chairs.finish();
  const leather='#573327';
  function booth(f,w){
   const q=draw(f);

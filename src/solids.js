@@ -11,7 +11,7 @@ export function spatialIndex(size=8) {
        cells.get(key).push(value)
      }
  }
- function disc([x,y],radius){put(x,y,radius,radius,{x,y,radius})}
+ function disc([x,y],radius,owner){put(x,y,radius,radius,{x,y,radius,owner})}
  function box([x,y],a,w,d,owner){
    const c=Math.cos(a),s=Math.sin(a);
    put(x,y,(Math.abs(c*w)+Math.abs(s*d))/2,(Math.abs(s*w)+Math.abs(c*d))/2,{x,y,c,s,u:w/2,v:d/2,owner})
@@ -27,11 +27,11 @@ export function spatialIndex(size=8) {
    }
    put((l+h)/2,(b+t)/2,(h-l)/2,(t-b)/2,{ring})
  }
- function blocked([x,y],r){
+ function blocked([x,y],r,ignore){
    const cell=cells.get(hash(Math.floor(x/size),Math.floor(y/size)));
    if(!cell)return false;
    for(const b of cell){
-     if(b.owner?.away)continue;
+     if(b.owner?.away||ignore&&b.owner===ignore)continue;
      if(b.ring){
        let inside=false;
        for(let i=0,j=b.ring.length-1;i<b.ring.length;j=i++){

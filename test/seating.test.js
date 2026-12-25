@@ -10,11 +10,64 @@ import {sections,aisle,run,standLayer} from '../src/stand-plan.js';
 import {dormAction} from '../src/xin3-plan.js';
 import {seats,seatAt} from '../src/campus-seats.js';
 import {sitDown,updateSeat,seatLens,lookAround} from '../src/seat-view.js';
+import {seatSpace} from '../src/seat-space.js';
 
 const toward=(p,q)=>Math.atan2(q[0]-p[0],q[1]-p[1]);
 const norm=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
 const where=s=>s.area+' #'+s.id+' '+s.kind+' '+s.p;
 const librarySeats=seats.filter(s=>s.area==='library');
+
+// Test the path the user sees, including the narrow gap after pulling
+// an individual chair out of a batch. Keep the original walkability
+// checks: the last automatic step must still end on the original tile.
+function sit(state,seat){
+ assert.ok(state,'no plan '+where(seat));
+ const space=seatSpace(seat);
+ const dt=1/23;
+ let before=state.point,draw=0,contact=false,entered=false;
+ assert.ok(state.plan.duration>0&&state.plan.duration<9,where(seat));
+ for(let i=0;i<215&&state.moving;i++){
+   assert.ok(updateSeat(state,dt,true));
+   const d=norm(state.point,before);
+   assert.ok(d<.142,'jump '+d+' '+where(seat));
+   assert.equal(state.point[2],seat.p[2]);
+   assert.ok(state.seat===seat);
+   if(state.t===0){
+     const point=space.local(state.point),shift=space.local(state.chair);
+     assert.ok(space.clear(point,state.plan.r-.004,shift),'obstruction '+where(seat)+' '+state.phase+' '+point);
+     if(state.draw>0&&state.draw<1){
+       assert.ok(state.grasp>.99&&state.hand&&state.walking,where(seat));
+       contact=true
+     }
+   }else if(!entered){
+     assert.equal(state.draw,seat.loose?1:0,where(seat));
+     assert.ok(norm(before,state.plan.world(state.plan.stage))<.092,'early lowering '+where(seat));
+     entered=true
+   }
+   if(state.t===1)assert.ok(norm(state.point,state.chair)<.00001,where(seat));
+   if(!seat.loose)assert.deepEqual(state.chair,seat.p);
+   before=state.point;draw=Math.max(draw,state.draw)
+ }
+ assert.equal(state.phase,'seated',where(seat));
+ assert.ok(entered&&state.t===1&&state.draw===0&&norm(state.point,seat.p)<.00001);
+ assert.equal(draw,seat.loose?1:0);
+ assert.equal(contact,!!seat.loose)
+}
+function leave(state){
+ const {seat,origin}=state;
+ state.leaving=true;
+ let done=false;
+ for(let i=0;i<205;i++){
+   const point=state.point;
+   const more=updateSeat(state,1/25,false);
+   assert.ok(norm(state.point,point)<.161,'return jump '+where(seat));
+   if(!more){done=true;break}
+ }
+ assert.ok(done,'stuck '+where(seat));
+ assert.ok(norm(state.point,origin)<.00001&&canWalk(state.point));
+ assert.deepEqual(state.chair,seat.p);
+ assert.equal(state.t,0)
+}
 
 // Flood from the lobby, not from the individual seats. No exterior
 // shortcuts, no jumping over a counter and no selecting through glass.
@@ -69,7 +122,7 @@ for(const n of [1,2])test('Walk from the '+n+'F lobby to every library seat, sit
    }
    const origin=point(hit);
    const state=sitDown(seat,origin,toward(origin,seat.p),-.16,true);
-   updateSeat(state,1,true);
+   sit(state,seat);
    const cam=seatLens(state,true,false,null,0);
    assert.ok(cam.dist>1.34&&librarySpace(cam.point,true,.11),where(seat));
    assert.ok(norm(state.point,seat.p)<.001);
@@ -79,9 +132,7 @@ for(const n of [1,2])test('Walk from the '+n+'F lobby to every library seat, sit
    const eyes=seatLens(state,false,true,cam,.1);
    assert.ok(eyes.eye>seat.floor+seat.h+.75&&eyes.eye<seat.floor+seat.h+.85);
    assert.ok(librarySpace(eyes.point,true,.07));
-   state.leaving=true;
-   assert.equal(updateSeat(state,1,false),false);
-   assert.ok(norm(state.point,origin)<.00001&&canWalk(state.point))
+   leave(state)
  }
 });
 
@@ -99,6 +150,10 @@ test('Walk both ways along every bleacher row. The lower arcade never picks seat
        assert.ok(q[2]===standLayer&&norm(p,q)>.02&&Math.abs(v-t)<.15&&canWalk(q),'blocked '+[s,t]);
        const chair=seatAt(q,Math.PI-stand.az);
        if(chair){
+         if(!found.has(chair.id)){
+           const view=sitDown(chair,q,Math.PI-stand.az,-.15,true);
+           sit(view,chair);leave(view)
+         }
          found.add(chair.id);
          assert.equal(seatAt(q.slice(0,2),Math.PI-stand.az),undefined)
        }
@@ -146,7 +201,8 @@ test('Every other seat has an unblocked standing approach and a third person cam
    }
    assert.ok(point,where(s));
    const view=sitDown(s,point,toward(point,s.p),-.15,true);
-   updateSeat(view,1,true);
-   assert.ok(seatLens(view,true,false,null,0).dist>1.32,where(s))
+   sit(view,s);
+   assert.ok(seatLens(view,true,false,null,0).dist>1.32,where(s));
+   leave(view)
  }
 });

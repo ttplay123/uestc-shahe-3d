@@ -1,4 +1,4 @@
-import {L,sides,interior,room,chairModel,chairAngle} from './library-furniture.js';
+import {L,sides,interior,room,binsX,chairModel,chairAngle} from './library-furniture.js';
 import {walls} from './library-walls.js';
 import {H,PI,chrome,milk,split,lamp,fan,random,floorShade} from './library-kit.js';
 import {bookWalls} from './library-books.js';
@@ -124,8 +124,8 @@ export function reading(k){
    for(const z of [6.85,8.51])k.beam(12.461*s,z,2.846,12.461*s,z,3.588,.01,chrome);
    label(12.419*s,7.677,2.635,2.145,.419,-s*H,'一楼'+(s<0?'A':'B')+'区','#34427a','#fff4de','Area '+(s<0?'A':'B')+', 1F','zone');
    for(let i=0;i<2;i++){
-     box((7.931+i*.478)*s,4.437,.339,.42,.398,.673,'#393f40','metal');
-     box((7.931+i*.478)*s,4.437,.686,.36,.331,.037,'#202527')
+     box(binsX(s)+(i-.5)*.478*s,4.437,.339,.42,.398,.673,'#393f40','metal');
+     box(binsX(s)+(i-.5)*.478*s,4.437,.686,.36,.331,.037,'#202527')
    }
  }else{
    // P65: the name is only legible on the right-hand door. Keep signage
@@ -217,15 +217,12 @@ function seating(k,item,rng){
  }
 }
 export function desks(k){
- const {n,side,part,shade}=k,{desks,chairs}=interior[n];
+ const {n,side}=k,{desks,chairs}=interior[n];
  const rand=random(13+n*124+side*782);
  const want=x=>side===0?Math.abs(x)<7.38:Math.sign(x)===side&&Math.abs(x)>=7.38;
  for(const it of desks)if(want(it.x))seating(k,it,rand);
  for(const seat of chairs){
-   const {x,d,kind,id}=seat;
-   if(!want(desks[id].x))continue;
-   const angle=chairAngle(seat,desks);
-   part(chairModel[kind],x,d,0,angle);
-   shade(x,d,.731,.706,.007,.341,angle)
+   if(!want(desks[seat.id].x))continue;
+   k.chair(chairModel[seat.kind],seat,chairAngle(seat,desks))
  }
 }

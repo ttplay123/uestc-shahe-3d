@@ -99,7 +99,7 @@ export function student(scene,actor){
    visual.visible=shadow.visible=coverage>0
    let h=reset?0:Math.min(.1,Math.max(0,dt))
    const vel=h>1e-6?distance/h:0
-   const speed=bike||seated||vel<.016?0:vel
+   const speed=bike||vel<.016?0:seated?Math.min(vel,1.58):vel
    const aim=seated?seated.yaw:bike?bike.yaw:motor?.yaw??yaw
    if(bike||seated||motor?.keyed)facing=aim
    else facing+=wrap(aim-facing)*(1-Math.exp(-h*31))
@@ -127,7 +127,7 @@ export function student(scene,actor){
    avatar.position.set(point[0],seated?height:bike?bike.height:low+stance.lift,-point[1]);avatar.rotation.y=-facing
    shadow.position.y=height-low-stance.lift+.0105
    shadow.scale.setScalar(1-.18*stance.air)
-   if(bike||seated)shadow.visible=false
+   if(bike||seated&&seated.t>.16)shadow.visible=false
    finalH=height
    const state=drive.update({x:point[0],y:point[1],speed,yaw:facing,dt:h,reverse:motor?.reverse,lead:motor?.lead||0,slope,stance})
    if(bike)pedal(bike)
@@ -141,7 +141,7 @@ export function student(scene,actor){
    soft.value=reset||night!==lastNight?bounce:bounce+(soft.value-bounce)*Math.exp(-h*10)
    if(Math.abs(soft.value-bounce)<.001)soft.value=bounce
    lastNight=night
-   const desc=seated?'sit':bike?'cycle':stance.jumping?'jump':stance.crouched?'crouch':speed?(running?'jog':'walk'):'idle'
+   const desc=seated?(seated.walking?'walk':seated.t>0?'sit':'idle'):bike?'cycle':stance.jumping?'jump':stance.crouched?'crouch':speed?(running?'jog':'walk'):'idle'
    if(document.body.dataset.figure!==desc)document.body.dataset.figure=desc
    const moving=!!(soft.value!==bounce||stance.changing||state.settling||speed||Math.abs(low-target)>.001||Math.abs(wrap(aim-facing))>.002||age>0)
    // Render idle breathing at a lower rate. Never drive autonomous movement on a hidden tab.

@@ -1,3 +1,4 @@
+import {xin} from './places.js';
 import {marketFixtures} from './market-plan.js';
 
 const pale='#fff9ef',dark='#242628',aluminium='#a5acad',brass='#b8a88d',oak='#b68b64';
@@ -61,9 +62,11 @@ export function marketCounters(kit){
    }
    if(!left){
      // A tucked-in stool and metal foot rail behind each till.
-     q(.04,-.865,.497,.398,.069,.342,'#573427');
-     q(.04,-1,.735,.394,.465,.049,'#53382c');
-     for(const a of pair)for(const c of pair)q(.04+a*.157,-.866+c*.133,.234,.047,.468,.046,'#4d3021');
+     kit.chair(xin.store.at(x+.865,v+.04),()=>{
+       q(.04,-.865,.497,.398,.069,.342,'#573427');
+       q(.04,-1,.735,.394,.465,.049,'#53382c');
+       for(const a of pair)for(const c of pair)q(.04+a*.157,-.866+c*.133,.234,.047,.468,.046,'#4d3021');
+     });
      q(0,-.564,.14,d-.19,.033,.033,aluminium)
    }
  }

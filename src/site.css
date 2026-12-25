@@ -322,6 +322,10 @@ body:not([data-active=walk]) #playerActions,body[data-recovering] #playerActions
 #interact{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 78px);background:#0b463df2;color:white;padding:10px 13px;border:1px solid #ffffff6b;border-radius:12px;gap:5px;font-weight:600;box-shadow:0 3px 14px #12211c38}
 #interact span{margin:0 7px 0 2px}
 #interact:disabled{opacity:.84}
+/* Keep the hands, chair and feet visible throughout the one-tap action. */
+@media(min-width:901px) and (pointer:fine){
+ #pad[hidden]~#playerActions #interact[data-seat]{left:calc(50% + min(21vw,304px))}
+}
 #interact:hover:not(:disabled){background:#006a59}
 .thumbKey{position:absolute;display:flex;flex-direction:column;gap:2px;border:1px solid #ffffffc7;background:#112e2eb3;color:white;border-radius:50%;width:59px;height:59px;font-size:12px;font-weight:600;text-shadow:0 1px 2px #13231f59;box-shadow:0 3px 10px #102d282b,inset 0 0 0 3px #ffffff1f}
 .thumbKey:hover:not(:disabled){color:white}

@@ -150,7 +150,7 @@ test('The end-wall sash has an open half and a privacy leaf. Both sides keep the
  const closed=dormVisibility();
  const cam=new PerspectiveCamera(67,.51,.04,1500);
  for(let n=1;n<=P.floors;n++){
-   const boxes=[],d={box:(...args)=>boxes.push(args),rod(){},shade(){},panel(){},hoop(){}};
+   const boxes=[],d={box:(...args)=>boxes.push(args),rod(){},shade(){},panel(){},hoop(){},movable:build=>build()};
    outerWalls(d,n,{box(){}});
    for(const e of ends){
      wetArea(d,n,e);

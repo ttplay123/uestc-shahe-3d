@@ -10,7 +10,7 @@ export const fourth=fourthFace;
 export const software=fieldDoor;
 export const gymPorch=offset(gymSides[1],-9.18,0);
 export const gardenArt=grid(11.31,-119.41,-.31);
-export const gardenSeats=[grid(-47.2,-114.13,-Math.PI/2),grid(-47.2,-107.84,-Math.PI/2),
+export const gardenSeats=[grid(-46.29,-114.13,-Math.PI/2),grid(-47.2,-107.84,-Math.PI/2),
  grid(24.47,-124.92),grid(35.87,-125.5),grid(46.35,-125.55)];
 export const AC=spatialIndex(9);
 for(const s of [-1,1]){

@@ -50,6 +50,7 @@ import {walkLens} from './walk-lens.js';
 import {seatAt} from './campus-seats.js';
 import {sitDown,updateSeat,lookAround,seatLens} from './seat-view.js';
 import {seatMarker} from './seat-marker.js';
+import {moveChair} from './chair-rig.js';
 import {steering,stickAxes,footLevel,groundLevel,structuralLevel,touchesTerrain,cameraCeiling} from './walking.js';
 import {approachingDoor} from './closed-doors.js';
 import {hallZone,indoorPortals} from './hall.js';
@@ -804,14 +805,18 @@ export async function makeCamera(ui){
  let stickRun=false,lastLens=null,seated=null;
  const markSeat=engine&&seatMarker(engine.scene);
  function clearSeat(){
+   if(seated&&engine)moveChair(engine.scene,null);
    seated=null;
+   document.body.removeAttribute('data-seat-phase');
    markSeat?.(null);
    document.body.removeAttribute('data-seated')
  }
  function takeSeat(seat){
+   const state=sitDown(seat,position,theta,pitch,third);
+   if(!state){ui.hint('前面有遮挡，请从座椅旁边靠近');return}
    releaseInputs();pose.reset();
    keys.view(false,performance.now());
-   seated=sitDown(seat,position,theta,pitch,third);
+   seated=state;
    document.body.setAttribute('data-seated','');
    ui.doorNotice(null,false)
  }
@@ -989,13 +994,18 @@ export async function makeCamera(ui){
      extra+=clamp(needed-lens.field,0,38)*(1-(trip.length-run)/6)
    }
    setLens(extra,.085);
-   engine.doorway(position,third?lens.point:undefined);
+   if(seated){
+     moveChair(engine.scene,seated);
+     const phase=seated.leaving?'leaving':seated.phase;
+     if(document.body.dataset.seatPhase!==phase)document.body.dataset.seatPhase=phase
+   }
+   engine.doorway(seated?.point??position,third?lens.point:undefined);
    camera.position.copy(v3(lens.point,lens.eye));
    camera.rotation.set(lens.tilt,-theta,0,'YXZ');camera.updateMatrixWorld();
    if(third||(bike||seated)&&avatar){
      if(dist>.0001)actorYaw=Math.atan2(position[0]-previous[0],position[1]-previous[1]);
      else if(!dt)actorYaw=theta;
-     if(avatar.pose({point:seated?.point??position,height:seated?.height??footLevel(position),yaw:actorYaw,distance:dist,dt,running:sprint(),visible:true,coverage:third?lens.coverage:1,pov:!third,
+     if(avatar.pose({point:seated?.point??position,height:seated?.height??footLevel(position),yaw:actorYaw,distance:seated?.distance??dist,dt,running:sprint(),visible:true,coverage:third?lens.coverage:1,pov:!third,
        bike,seated,motor:active==='walk'&&!bike&&!seated?steeringInput.receipt:null,redraw:dirty,continuous:active==='walk'&&!reduced(),stance}))dirty()
    }else avatar?.hide();
    // Foot and tyre pressure also works with a hidden first-person model.
@@ -1009,7 +1019,8 @@ export async function makeCamera(ui){
    const cycle=available&&!chair&&cycleAt(position,theta);
    ui.walkState({third,inLibrary:insideLibrary(position),running:!!sprint(),fast:!!sprint()&&steeringInput.receipt?.real>4.79,nearby,crouched:stance.crouched,jumping:stance.jumping,
      auto:stickRun&&!running&&!pose.slow,bike,braking:!!bike&&(brakes.size>0||keys.braking||joy[1]>.14||bike.stopping),
-     seated:!!seated,interact:seated?'起身':panel?panelLabel(panel):chair?'坐下':cycle?'骑单车':'',
+     seated:!!seated,phase:seated?.leaving?'leaving':seated?.phase,
+     interact:seated?(seated.leaving?'起身中':seated.moving?'取消':'起身'):panel?panelLabel(panel):chair?'坐下':cycle?'骑单车':'',
      busy:!!seated?.leaving||!!panel&&inMotion(panel)});
  }
  function changeView(){

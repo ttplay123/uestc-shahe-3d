@@ -1,3 +1,4 @@
+import {chairBoxes} from './chair-rig.js';
 import * as T from 'three';
 import {gui,alleyCabinet,joinEdge,grade,spur,spurGrade} from './gui.js';
 import {xin} from './places.js';
@@ -158,7 +159,7 @@ function ochrePlaster(){
 
 // Only the stainless surround, dark front, notice panel and chair are
 // visible at the edge of the reference image. Leave the cabinet unbranded.
-function cabinet(q,mirrors,base){
+function cabinet(q,mirrors,base,scene){
  const {t,x,w,d}=alleyCabinet,face=x+d*.5;
  q(t,x,base+.986,w,1.962,d,'#999e9b');
  q(t,face+.004,base+.982,w-.084,1.822,.039,'#454845',mirrors);
@@ -171,9 +172,11 @@ function cabinet(q,mirrors,base){
  }
  for(const h of [.134,1.424,1.784,1.918])q(t,face+.032,base+h,w-.042,.028,.027,'#cacac0');
  q(t,face+.027,base+1.848,w-.096,.09,.024,'#d9d8c7');
- q(7.182,x+.059,base+.44,.414,.055,.417,'#b69d73');
- q(7.182,x-.134,base+.739,.411,.216,.038,'#bc9e75');
- for(const s of pair)for(const j of pair)q(7.182+s*.166,x+.059+j*.166,base+(j<0?.358:.216),.028,j<0?.713:.431,.027,ink)
+ const chairs=chairBoxes(scene),part=chairs.draw(hall.at(7.182,x+.059),q);
+ part(7.182,x+.059,base+.44,.414,.055,.417,'#b69d73');
+ part(7.182,x-.134,base+.739,.411,.216,.038,'#bc9e75');
+ for(const s of pair)for(const j of pair)part(7.182+s*.166,x+.059+j*.166,base+(j<0?.358:.216),.028,j<0?.713:.431,.027,ink);
+ chairs.finish()
 }
 
 // Reuse the paving texture. The covered stretch is darker near the two
@@ -231,7 +234,7 @@ function alley(scene,{draw,bricks,posts,rod,glowing,low,plant,mirrors,label}){
  a(4.611,.221,y+1.018,.03,.441,.037,cream);
  for(const u of [4.182,4.252,4.321])a(u,.21,3.56,.032,1.696,.061,ink);
  // Clerestory windows stop above the planters. No passage through the wall.
- cabinet(q,mirrors,y);
+ cabinet(q,mirrors,y,scene);
  const plaster=new T.Mesh(new T.BoxGeometry(11.06,2.697,.312),ochrePlaster());
  const [px,pz]=hall.at(6.97,wall);
  plaster.position.set(px,1.352,-pz);plaster.rotation.y=hall.az;plaster.receiveShadow=true;scene.add(plaster);

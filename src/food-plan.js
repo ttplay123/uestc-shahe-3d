@@ -32,7 +32,7 @@ for(const x of [2.397,4.713,7.206]){
   for(const s of [-1,1])for(let i=-1;i<3;i++)place(x+.597*s,z+(i-.5)*.719,.347,.369,'stool')
  }
 }
-for(const [x,z,turn,w] of [[11.47,-6.21,0,1.96],[11.47,-3.36,0,1.96],[11.58,3.51,0,1.67],
+for(const [x,z,turn,w] of [[11.47,-6.21,0,1.96],[11.71,-3.36,0,1.48],[11.58,3.51,0,1.67],
  [1.39,6.681,1,2.01],[4.03,6.681,1,2.01],[6.67,6.681,1,2.01]]){
  const f=offset(food,x,z,Math.PI*.5*turn);
  booths.push({f,w,turn});place(x,z,turn?2.43:w,turn?w:2.43,'booth')

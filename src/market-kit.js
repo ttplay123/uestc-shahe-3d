@@ -1,3 +1,4 @@
+import {chairInstance} from './chair-rig.js';
 import * as T from 'three';
 import {xin} from './places.js';
 import {market} from './market-plan.js';
@@ -86,6 +87,11 @@ export function buildKit(parent,map,low){
    }
    return {at,child,box,panel,floor}
  }
+ function chair(p,put){
+   const start=boxes.length;
+   put();
+   for(let j=start;j<boxes.length;j++)boxes[j].chair=p
+ }
  function batch(list,geometry,material){
    if(!list.length)return;
    const m=new T.InstancedMesh(geometry,material,list.length);
@@ -93,7 +99,9 @@ export function buildKit(parent,map,low){
    let i=0;
    for(const [x,y,z,az,w,h,d,c,tilt] of list){
      o.position.set(x,y,z);o.rotation.set(tilt,az,0,'YXZ');o.scale.set(w,h,d);
-     o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i++,col.set(c))
+     o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(c));
+     if(list[i].chair)chairInstance(parent,list[i].chair,m,i);
+     i++
    }
    list.length=0;parent.add(m)
  }
@@ -105,7 +113,7 @@ export function buildKit(parent,map,low){
    batch(bulbs,cube,new T.MeshBasicMaterial());
    foil.finish(parent)
  };
- return {parent,frame,round,glass,bulbs,foil,finish,low,map}
+ return {parent,frame,round,glass,bulbs,foil,finish,low,map,chair}
 }
 
 // Soft contact shadows and reflections of the actual linear light strips.
