@@ -6,7 +6,6 @@ import {gymFace} from './west-layout.js';
 import {gymRise,gymFlights,rearGym,smallDoor} from './gym-plan.js';
 import {site as mapped,st,stand} from './north-grid.js';
 import {turnStair,escalator} from './food-plan.js';
-import {mainDoors,porchSides} from './south-layout.js';
 import {south,basis,angle,main,data,places,d2,xin} from './places.js';
 import {canWalk} from './routes.js';
 import {windows} from './windows.js';
@@ -39,11 +38,6 @@ entrance('A38',gymPorch.at(0,1.27),gymPorch.az,5.78,'体育馆侧门',.306);
 entrance('A38',gymFace.at(1,.74),gymFace.az,5.48);
 entrance('A38',rearGym.at(smallDoor,1.3),rearGym.az,2.76,'体育馆后门',.56);
 for(const {f,landing} of gymFlights)entrance('A38',f.at(landing,1),f.az,3.05,'体育馆二层',gymRise);
-entrance('A54',south.first.at(0,-3.39),south.first.az,8.61);
-entrance('A47',south.front.at(0,.21),south.front.az,6.12);
-for(const f of south.arcades)entrance('A47',f.at(0,.27),f.az,f.width-.73,'二教 · '+f.side+'侧通道');
-for(const x of mainDoors)entrance('A51',main(x,1.69),angle,x===0?5.55:2.38);
-for(const f of porchSides)entrance('A51',f.at(0,.46),f.az,2.51,'主楼侧门');
 entrance('A58',sitePoint(sideDoor.x+.448,sideDoor.z),site.az+Math.PI/2,4.1,'图书馆侧门');
 entrance('L05',dining(stair.u,1.49),stair.az,2.45,places.L05.name,stair.rise);
 entrance('A12',mapped(129.84,170.22),angle+Math.PI,1.122,'风华餐厅后勤通道');
@@ -80,7 +74,7 @@ for(const {id,p,az,door} of shops){
  entrance(id,basis(p,az)(door,.895),az,{L15:3.18,L16:1.74,L17:1.88,L18:1.65,L19:1.98}[id])
 }
 
-for(const {id,f,glass,title,h} of surveyedDoors)entrance(id,f.at(0,.18),f.az,glass,title,h);
+for(const {id,f,glass,title,h} of surveyedDoors)if(!['A54','A51','A47'].includes(id))entrance(id,f.at(0,.18),f.az,glass,title,h);
 
 // Named buildings without a surveyed portal get one illustrative entrance.
 // Align it to a ground-floor bay reachable from the public path, never a passage.
@@ -88,7 +82,7 @@ export const estimatedDoors=[];
 const candidates=new Map();
 const dedicated=new Set(closedDoors.map(d=>d.id));
 for(const b of data.buildings){
- if(!places[b.id]||dedicated.has(b.id)||['A15','A12','A17','B09','B06','B04','A08','A10'].includes(b.id))continue;
+ if(!places[b.id]||dedicated.has(b.id)||['A51','A47','A54','A15','A12','A17','B09','B06','B04','A08','A10'].includes(b.id))continue;
  if(b.kind==='roof'||b.kind==='grandstand')continue;
  candidates.set(b.id,[])
 }

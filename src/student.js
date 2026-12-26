@@ -1,4 +1,6 @@
 import {insideLibrary} from './library-plan.js';
+import {teachingLayer} from './teaching-view.js';
+import {viewMaterial} from './view-material.js';
 import * as T from 'three'
 import {rider} from './rider.js'
 import {seatedPose} from './seated-pose.js'
@@ -45,7 +47,7 @@ export function student(scene,actor){
  scene.add(avatar)
  avatar.add(visual);visual.rotation.y=Math.PI
  const soft={value:.04},visibility={value:1},onBoard={value:false}
- const shadow=new T.Mesh(new T.PlaneGeometry(.88,.65),new T.ShaderMaterial({
+ const shadow=new T.Mesh(new T.PlaneGeometry(.88,.65),viewMaterial({
    uniforms:{visibility},transparent:true,depthWrite:false, vertexShader:'varying vec2 v; void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'uniform float visibility;varying vec2 v;void main(){gl_FragColor=vec4(.024,.019,.012,visibility*.4*(1.-smoothstep(.03,.5,length(v))));}'
  }))
@@ -79,7 +81,7 @@ export function student(scene,actor){
     `)
    }
  })
- avatar.traverse(x=>{x.layers.enable(shopLayer);x.layers.enable(dormRenderLayer);x.layers.enable(5)})
+ avatar.traverse(x=>{x.layers.enable(shopLayer);x.layers.enable(dormRenderLayer);x.layers.enable(teachingLayer);x.layers.enable(5)})
  avatar.visible=false
  const pedal=rider(visual),sit=seatedPose(visual),drive=locomotion(actor)
  let facing=0,age=0,low=0,previous=null,finalH=0,timer=0,lastNight=null

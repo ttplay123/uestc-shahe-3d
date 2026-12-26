@@ -63,7 +63,7 @@ const source=`
 `;
 const result=await build({stdin:{contents:source,resolveDir:process.cwd()},bundle:true,write:false,
  loader:{'.jpg':'dataurl','.webp':'dataurl'},
- define:{__LIBRARY_MESH__:JSON.stringify(await libraryMesh()),__LAWN_ATLAS__:JSON.stringify(await packedLawn()),__CAMPUS_FILES__:'{}'},
+ define:{__TEACHING_MESH__:JSON.stringify(await libraryMesh('teaching-fittings')),__LIBRARY_MESH__:JSON.stringify(await libraryMesh()),__LAWN_ATLAS__:JSON.stringify(await packedLawn()),__CAMPUS_FILES__:'{}'},
  plugins:[{name:'omit-previous-atlas',setup(b){
    b.onLoad({filter:/entry-views\.json$/},()=>({contents:'{"keys":[],"cols":1,"rows":1,"data":""}',loader:'json'}))
  }}],target:'chrome110',format:'iife'});

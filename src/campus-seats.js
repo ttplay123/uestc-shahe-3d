@@ -3,6 +3,7 @@
 import {frame,grid,offset,st} from './north-grid.js';
 import {library,at,base,L,interior,serviceSeats,chairAngle,benches,parasols,sides} from './library-furniture.js';
 import {libraryPoint,plazaBenches} from './library-layout.js';
+import {teachingLevels,teachingSpace} from './teaching-plan.js';
 import {librarySpace} from './library-plan.js';
 import {tables,inHall,atRear,rear as hallRear} from './hall.js';
 import {guiSeats,alongGui,gui,inGui,inAlley} from './gui.js';
@@ -136,6 +137,11 @@ for(const slab of plazaBenches){
 }
 
 // Only inspect the neighbouring bins when the interaction is locked.
+for(const l of teachingLevels)for(const {p,face,floor,h,kind,desk,owner} of l.seats){
+ const edge={shell:l.id==='A51'?.546:.504,staff:.35,patio:.631}[kind];
+ add('teaching',p,face,floor,h,kind,desk,{owner,edge,loose:!!edge})
+}
+
 // Adjacent seats in the same row are obstacles even if they share a mesh.
 export function seatsNear(seat,r){
  const [x,y,n]=seat.p,near=[];
@@ -168,6 +174,8 @@ function clear(p,seat,d){
    if(p[2])v.push(p[2]);
    if(lib){
      if(!librarySpace(v,true,.063)||r<end&&!librarySpace(v,false,.043))return false
+   }else if(area==='teaching'){
+     if(!teachingSpace(v,.047,false,seat.owner))return false
    }else if(area==='dorm'?!dormSpace(v,true,.06):r<end&&!lensSpace(v,-.123))return false
  }
  return true

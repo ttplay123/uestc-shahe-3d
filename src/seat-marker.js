@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {teachingLayer} from './teaching-view.js';
 import {shopLayer} from './market-view.js';
 import {dormRenderLayer} from './xin3-kit.js';
 import {smooth} from './motor.js';
@@ -27,6 +28,7 @@ export function seatMarker(scene){
  pin.center.set(.5,.07);
  pin.layers.enable(shopLayer);
  pin.layers.enable(dormRenderLayer);
+ pin.layers.enable(teachingLayer);
  pin.renderOrder=12;
  scene.add(pin);
  return (seat,camera,pixels,actor,feet)=>{

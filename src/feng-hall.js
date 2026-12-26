@@ -62,7 +62,7 @@ function servingLine(k,art){
    put(0,.462,3.32,w,.253,.087,'#203e78');
    put(0,.081,3.617,w,.526,.793,milk);
    put(0,.107,2.754,w,.974,.647,n===0?'#47382d':blue);
-   put(0,.44,2.747,w,.936,.05,tint,k.neon);
+   put(0,.44,2.747,w-.026,.936,.05,tint,k.neon);
    const col=n===9?'#482b23':n===2||n===1||n===8||!n?'#fffdf3':'#b57826';
    art.face(f,0,.478,y+2.756,w-.03,.924,(c,W,H,t)=>{
      c.fillStyle=tint;c.fillRect(0,0,W,H);

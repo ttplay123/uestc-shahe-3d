@@ -220,8 +220,8 @@ function alley(scene,{draw,bricks,posts,rod,glowing,low,plant,mirrors,label}){
  for(const [start,end] of [[-11.49,-1.763],[1.768,12.1]]){
    const w=end-start,u=(end+start)/2;
    a(u,.084,2.31,w,4.622,.166,white,bricks);
-   a(u,.178,.67,w,.308,.105,'#aa9a84');
-   a(u,.186,1.714,w,.048,.074,'#baa999')
+   a(u,.178,.67,w-.034,.308,.105,'#aa9a84');
+   a(u,.186,1.714,w-.034,.048,.074,'#baa999')
  }
  for(const s of pair)a(s*1.47,.184,2.451,.071,1.62,.1,metal);
  a(0,.141,3.89,3.62,1.02,.16,white,bricks);

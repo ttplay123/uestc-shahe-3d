@@ -3,9 +3,9 @@ import {readFile} from 'node:fs/promises';
 
 // Separating quantised coordinates, normals and pigment channels keeps a
 // bevel or a cream-coloured panel cheap. Index deltas are usually tiny.
-export async function libraryMesh(){
- const b=await readFile(new URL('../src/art/library-fittings.bin',import.meta.url));
- if(b.toString('ascii',0,4)!=='LBR2')throw Error('Rebuild the library fittings in Blender');
+export async function libraryMesh(source='library-fittings'){
+ const b=await readFile(new URL('../src/art/'+source+'.bin',import.meta.url));
+ if(b.toString('ascii',0,4)!=='LBR2')throw Error('Rebuild '+source+' in Blender');
  const out=Buffer.alloc(b.length);
  let o=6;
  b.copy(out,0,0,o);

@@ -4,7 +4,7 @@ import {east,printShop} from './east-plan.js';
 import {third,software} from './academic-plan.js';
 import {site as mapped,st} from './north-grid.js';
 import {west,sideGate} from './west-layout.js';
-import {basis,data,xin} from './places.js';
+import {basis,data,xin,south,main} from './places.js';
 import {canWalk} from './routes.js';
 import {estimatedDoors} from './closed-doors.js';
 import {fronts} from './porticos.js';
@@ -35,8 +35,9 @@ for(const {id,center,az} of estimatedDoors){
 }
 standing.A44={pos:third.at(0,9.67),target:third.center,pitch:.149};
 standing.A27={pos:software.at(0,9.96),target:software.center,pitch:.215};
-standing.A47.pitch=.205;
-standing.A54.pitch=.165;
+standing.A51={pos:main(2.125,13.91),target:main(2.125,-9),pitch:.062};
+standing.A47={pos:south.front.at(0,10.87),target:south.front.center,pitch:.058};
+standing.A54={pos:south.first.at(0,11.07),target:south.first.center,pitch:.071};
 standing.T02={pos:deck.at(deck.len-1.25,0),target:deck.from,pitch:-.089};
 standing.G03={pos:west.at(-.31,7.96),target:west.at(0,-2),pitch:.1};
 standing.G05={pos:sideGate.at(.14,5.04),target:sideGate.at(0,-6),pitch:.073};

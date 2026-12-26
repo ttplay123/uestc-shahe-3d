@@ -6,13 +6,19 @@ import {parking,nearbyCycle} from './bike-parking.js';
 import {inArcade} from './stand-plan.js';
 import {onBridge,nearExit} from './crossings.js';
 import {inCovered} from './covered.js';
-import {sportAt} from './field-plan.js';
+import {sportAt,sportFinish} from './field-plan.js';
 import {gates} from './north-grid.js';
-import {tunnelLocal,tunnel} from './passage.js';
+import {tunnelLocal,tunnel,passageTyre,levelAt} from './passage.js';
 
 const TAU=Math.PI*2,spinRadius=.336,wheelbase=1.058;
 export const cruise=6.4,rapid=9;
-const portals=Object.values(gates);
+const tc=Math.cos(tunnel.az),ts=Math.sin(tunnel.az);
+// Different layers share the plan at the bridge and road crossings.
+function underpass(p){
+ if(p[0]>-131||p[0]<-263||p[1]>-141||p[1]<-198)return;
+ const [u,v]=tunnelLocal(p);
+ if(u>0&&u<tunnel.len&&Math.abs(v)<tunnel.halfWidth)return u
+}
 const between=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 function at(p,yaw,z,x=0){
  const c=Math.cos(yaw),s=Math.sin(yaw);
@@ -26,11 +32,15 @@ function axle(){
 }
 function tyre(w,b,s,c,d,dt){
  const x=b.bikePoint[0]+s*d,y=b.bikePoint[1]+c*d;
- const floor=Math.max(.007+tyreLift(x,y,s,c),structuralLevel([x,y])+.005);
+ const p=[x,y],u=underpass(p),deck=u===undefined?structuralLevel(p):0;
+ const finish=u===undefined&&x<0?sportFinish(p,deck):undefined;
+ const floor=u!==undefined?.007+passageTyre(u,s*tc+c*ts,spinRadius):
+   finish!==undefined?.006+finish:Math.max(.007+tyreLift(x,y,s,c),deck+.005);
  const rise=floor-w.base;
- w.turf=grassWeight(x,y);
+ const terrain=u===undefined&&finish===undefined&&deck<.12;
+ w.turf=terrain?grassWeight(x,y):0;
  const speed=b.speed,hard=dt?smooth(1.4,8.8,speed):0;
- const edge=hard&&Math.abs(rise)>.0004?lipWeight(x,y):0;
+ const edge=terrain&&hard&&Math.abs(rise)>.0004?lipWeight(x,y):0;
  const impact=hard*edge;
  let level=floor;
  if(dt&&(w.gap>0||w.v||impact)){
@@ -82,19 +92,30 @@ const tooClose='前方有障碍，请转向或下车';
 const chooseSpot='空间不足，请移到宽一些的路面再取车';
 
 export function pedestrianZone(p){
- if(p[2]||indoorAxis(p)!==undefined||inArcade(p)||inCovered(p))return true;
+ if(p[2])return true;
+ // Underground only. Surface obstacles, bridge exits and the campus
+ // parcel edge are above the rider. The portal rails remain physical.
+ if(underpass(p)!==undefined)return false;
+ if(indoorAxis(p)!==undefined||inArcade(p)||inCovered(p)||onBridge(p)||nearExit(p,1.1)||!onCampus(p))return true;
  const h=structuralLevel(p);
- if(h<-.002||h>.117||onBridge(p)||nearExit(p,1.1))return true;
- const [u,v]=tunnelLocal(p);
- if(u>-.35&&u<tunnel.len+.35&&Math.abs(v)<tunnel.halfWidth+.04)return true;
- if(portals.some(({center:[x,y]})=>(p[0]-x)**2+(p[1]-y)**2<1.45**2))return true;
- return !!sportAt(p)||!onCampus(p)
+ if(h<-.002)return true;
+ const sport=sportAt(p);
+ return sport==='S01'||sport==='S05'?false:!!sport||h>.117
 }
 const clear=(p,source)=>cycleSpace(p,source)&&!pedestrianZone(p);
 // Three overlapping body disks cover the 1.72 m silhouette. Even at
 // top speed, both axle probes move by less than 12 cm per substep.
 export function canRide(p,yaw){
- return !p[2]&&clear(p)&&clear(at(p,yaw,.544))&&clear(at(p,yaw,-.538))
+ if(p[2]||!clear(p))return false;
+ const front=at(p,yaw,.544),rear=at(p,yaw,-.538);
+ if(!clear(front)||!clear(rear))return false;
+ // A wheel may span a tread but never straddle a retaining wall.
+ if(p[0]<-130&&p[0]>-264&&p[1]<-140&&p[1]>-199){
+   const level=q=>levelAt(underpass(q)??0);
+   const y=level(p);
+   if(Math.max(Math.abs(y-level(front)),Math.abs(y-level(rear)))>.22)return false
+ }
+ return true
 }
 function aisle(a,b,source){
  const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.17);
@@ -145,7 +166,7 @@ function stepOff(p,yaw,side){
 // The point follows the rider while getting on/off. The bike stays put.
 // Shared views start at rest and must pass the same sweep as a local ride.
 export function mountBike(p,theta,source=null,restore=false){
- if(pedestrianZone(p))return {message:'这里是步行区域，请到室外道路上取车'};
+ if(pedestrianZone(p))return {message:'这里是步行区域，请到道路或开放场地取车'};
  const spot=restore?(canRide(p,theta)?[p,theta]:null):readySpot(p,theta,source);
  if(!spot)return {message:chooseSpot};
  const [center,yaw]=spot;
@@ -206,12 +227,42 @@ function scanAhead(b){
 function tip(b,message){
  b.message=message;b.wait=1.55
 }
+// Assist only an almost straight approach to a narrow turnstile.
+// Match the nearest clear lane over several metres with the same swept
+// wheel checks as free riding. Steering input always takes over.
+const narrow=[gates.A,gates.B,gates.C];
+function gateLine(p,yaw){
+ if(p[0]>-72||p[1]<18)return;
+ for(const f of narrow){
+   const approach=f===gates.A?24:8;
+   if(Math.abs(p[0]-f.center[0])>approach||Math.abs(p[1]-f.center[1])>approach)continue;
+   const [x,z]=f.local(p);
+   if(Math.abs(x)>f.half||z>6.5||z< -approach)return;
+   const heading=Math.PI-f.az,dir=Math.cos(heading-yaw)>0?1:-1;
+   const turn=angle(heading+(dir<0?Math.PI:0)-yaw);
+   if(z< -6.5)return Math.abs(turn)<.088?{f,x,z,turn,lane:x}:undefined;
+   if(Math.abs(turn)>.245||z*dir>1.3)return;
+   const lane=f.lanes.reduce((a,b)=>Math.abs(x-b)<Math.abs(x-a)?b:a);
+   if(Math.abs(x-lane)>(f===gates.B?.67:.475))return;
+   return {f,x,z,turn,lane}
+ }
+}
 function travel(b,h,throttle,steering,fast,brake){
  b.scan-=h;
  if(b.scan<=0)scanAhead(b);
  const turn=Math.abs(steering);
  const wanted=throttle*(fast?rapid:cruise)*(1-.247*b.grass);
- const limit=(fast?rapid:cruise)-(fast?4.75:2.15)*turn*turn;
+ let limit=(fast?rapid:cruise)-(fast?4.75:2.15)*turn*turn;
+ // Ease off before the first riser, apply climbing resistance, and
+ // release the speed cap on the long, level part of the tunnel.
+ const [u,side]=tunnelLocal(b.bikePoint);
+ if(Math.abs(side)<tunnel.halfWidth&&u>-6&&u<tunnel.len+6){
+   const gap=Math.max(-u,u-tunnel.len,Math.min(u-tunnel.left,tunnel.len-tunnel.right-u));
+   const slow=(fast?4.45:3.64)-1.05*smooth(.01,.28,b.grade);
+   limit=Math.min(limit,slow+smooth(0,5.75,gap)*rapid)
+ }
+ const lane=!turn&&throttle&&!brake&&gateLine(b.bikePoint,b.yaw);
+ if(lane)limit=Math.min(limit,3.1+5.9*smooth(1.4,6.5,Math.abs(lane.z)));
  const stopping=Math.sqrt(Math.max(0,b.clearance-.39)*14.8);
  const braking=brake||b.speed>stopping||!!(throttle&&stopping===0);
  const target=brake?0:Math.min(limit,wanted,stopping);
@@ -220,9 +271,22 @@ function travel(b,h,throttle,steering,fast,brake){
    throttle?5.25+1.1*b.grass:1.17+.13*b.speed+b.grass*(1.28+.186*b.speed);
  const next=approach(b.speed,target,h*rate);
  const v=(b.speed+next)/2;
- const omega=steering*(2.32-1.47*smooth(1.3,8.8,v));
+ let omega=lane?clamp(lane.turn*6,-.96,.96):steering*(2.32-1.47*smooth(1.3,8.8,v));
+ // Keep a straight line on the long descent once the rider has lined
+ // up with the rails. Do not correct a turn or a deliberate diagonal.
+ if(!turn&&throttle&&v>.12&&Math.abs(side)<tunnel.halfWidth&&u>0&&u<tunnel.len){
+   const delta=angle(Math.PI/2-tunnel.az-b.yaw);
+   const near=angle(delta+(Math.abs(delta)>Math.PI/2?Math.PI:0));
+   if(Math.abs(near)<.09)omega=near*7
+ }
  const a=b.yaw+h*omega,d=v*h;
- const q=at(b.bikePoint,b.yaw+h*omega*.5,d);
+ let q=at(b.bikePoint,b.yaw+h*omega*.5,d);
+ if(lane&&d){
+   const [x,z]=lane.f.local(q),gap=Math.abs(lane.z);
+   const mix=smooth(6.5,3,gap);
+   const dx=clamp((lane.lane-x)*Math.min(1,d*1.96),-d*.265,d*.265);
+   q=lane.f.at(x+dx*mix,z)
+ }
  let moved=false,turned=false;
  if(d>0||omega){
    if(canRide(q,a)){

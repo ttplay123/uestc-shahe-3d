@@ -13,12 +13,9 @@ const lane=(w,...points)=>path('asphalt',w,...points);
 const foot=(w,...points)=>path('slabs',w,...points);
 const area=(list,...boxes)=>list.push(...boxes.map(b=>rectUV(...b)));
 
-// 01. The side door and the illuminated name on the entrance hall are
-// on the long side facing the inter-building road. Retain the main doors
-// of the academic exchange centre facing the library.
-export const firstLong=door('A54','第一教学楼',grid(201.31,-252.08,Math.PI),5.589,.679,5,5.16,1.851,0,'gold',4.471);
-export const firstSide=door('A54','一教侧门',grid(253.26,-244.28,Math.PI),5.66,.617,4,2.07,1.59,0,'side',3.06);
-for(const s of [-1,1])box(firstSide.f,2.491*s,.334,.749,.799);
+// D faces Teaching 2. Its frame and the ramp share the same plan
+// with the interior. The other steps lead to an open portico.
+export const firstSide={f:grid(253.26,-244.28,Math.PI),w:5.523,h:.617,style:'side',title:'一教侧门'};
 // A stone-clad reveal surrounds the inset doors. The plate at the head
 // is continuous, but the side returns stop at the stair landing.
 export const firstFace=grid(239.4,-243.68,Math.PI+.00352);
@@ -29,7 +26,7 @@ export const firstCurtains=[[[-17.614,.972]],Array.from({length:7},(_,i)=>[-9.64
 export const paneSetback=.124;
 for(const [l,r] of firstWalls)box(firstFace,(l+r)/2,-.362,r-l,.742);
 export const sideRamp=grid(258.93,-242.26);
-box(sideRamp,0,-.627,5.91,.096);box(sideRamp,0,.617,5.91,.096);
+
 export const firstStops=[
  [[280.4,-224.9],[280.4,-235.43]],
  [[262.09,-246.1],[278.09,-246.1]],
@@ -121,7 +118,7 @@ for(const x of [209,221,233,245])bench(x,-107.08+(x-201)*.0062,.0062,2.784);
 for(const v of [-119,-123,-148,-153.1])bench(256.99,v,left,2.311);
 for(let i=0;i<13;i++)if(i!==5)ball(195.04,-152.07+i*2.792,.22);
 mark(260.81,-107.38,1.053,3.831);
-box(yifu.f,-4.15,1.345,.829,.482);mark(213.17,-246.76,5.179,.314,-.04);
+box(yifu.f,-4.15,1.345,.829,.482);mark(214.32,-245.057,4.941,.184,.58);
 mark(220.709,23.12,7.649,2.147);
 for(const tree of plazaTrees)box(tree,0,0,1.812,1.812);
 light(192.61,-160.04,192.61,-119.28,4,right);
@@ -246,8 +243,7 @@ bays('A67',whiteFront,-14.25,3.36,6,3,1.788,1.652,[1,4]);
 bays('A67',offset(whiteFront,-15.997,-10.227,-Math.PI/2),-8.02,8.1,5,3,1.426,1.572,[1]);
 bays('A67',offset(whiteFront,0,-20.446,Math.PI),-14.27,14.28,9,3,1.67,1.832);
 bays('A67',offset(whiteFront,15.997,-12.809,Math.PI/2),-5.403,5.415,4,3,1.31,1.544);
-bays('A54',firstFace,-19.34,20.37,12,4,1.663,2.24,Array.from({length:12},(_,i)=>i));
-for(const [entry,depth] of [[softLobby,3.12],[annexLobby,.739],[teaching3,1.76],[thirdSide,1.255],[firstSide,.46]]){
+for(const [entry,depth] of [[softLobby,3.12],[annexLobby,.739],[teaching3,1.76],[thirdSide,1.255]]){
  entry.depth=depth;box(entry.f,0,-depth/2,entry.w,depth)
 }
 area(slabs,[190.52,40.301,202.955,79.04],[191.45,-18.7,196.94,43.6],[196.641,9.81,203.561,12.925]);
@@ -270,7 +266,5 @@ for(const v of [-131.22,-140.74,-148.59,-183.45,-190.48,-196.11])row(300.3,v,334
 for(const v of [-227.14,-231.66])row(290.66,v,340.81,v,10,3.313,12.76,'plane');
 
 export function regraded(p,foot=false){
- const [u,v]=sideRamp.local(p);
- if(Math.abs(u)<2.97&&Math.abs(v)<.67)return .617*(2.97-u)/5.94;
  return medicalLevel(p,foot)||plazaLevel(p,foot)
 }

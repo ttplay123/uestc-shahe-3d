@@ -40,7 +40,7 @@ test('Unsurveyed named entrances can be approached from the walking start',()=>{
 });
 
 test('Keyboard and stick keep the original approach heading when stopped at a closed door',()=>{
- for(const id of ['A58','A51','B10','L03','L13','L05','男洗手间','女洗手间']){
+ for(const id of ['A58','A44','B10','L03','L13','L05','男洗手间','女洗手间']){
    const door=closedDoors.find(d=>d.id===id);
    for(const stick of [false,true]){
      const steer=steering();

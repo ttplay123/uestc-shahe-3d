@@ -67,11 +67,12 @@ function schoolWall(kit){
 }
 
 // Silver screen over a dark recessed façade. One repeat contains a pair
-// of diagonal trusses and four finer rosettes. Use a cut-out surface so
-// oblique and distant views use mipmaps instead of sub-pixel metal rods.
+// of diagonal trusses and four finer rosettes. Bake the dark backing in
+// the same mip chain so the mesh fades smoothly at track distance.
 function screenMaterial(){
  const c=document.createElement('canvas').getContext('2d');
  c.canvas.width=c.canvas.height=256;c.lineCap='round';c.lineJoin='round';
+ c.fillStyle='#30393f';c.fillRect(0,0,256,256);
  const line=(x,y,u,v,w)=>{
    c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.stroke()
  };
@@ -90,7 +91,7 @@ function screenMaterial(){
  }
  const map=new T.CanvasTexture(c.canvas);map.colorSpace=T.SRGBColorSpace;
  map.anisotropy=6;map.wrapS=map.wrapT=T.RepeatWrapping;
- return new T.MeshLambertMaterial({map,alphaTest:.32})
+ return new T.MeshLambertMaterial({map})
 }
 function screens(kit,gym,screen){
  const {scene,draw,rod,boxes,stone}=kit,f=draw(gym);
@@ -116,8 +117,7 @@ function screens(kit,gym,screen){
      for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/1.867,p.getY(i)/1.867);
      return geometry
    };
-   place(scene,gym,0,1.019,0,new T.Mesh(sheet(.194),new T.MeshLambertMaterial({color:'#30393f'})));
-   place(scene,gym,0,1.047,0,new T.Mesh(sheet(.207),screen));
+   place(scene,gym,0,1.047,0,new T.Mesh(sheet(.194),screen));
    f(s*(inner+28.34)/2,.446,8.247,28.34-inner+.46,8.53,.167,'#202429');
    for(const outer of [true,false]){
      const p=curve(outer,0);

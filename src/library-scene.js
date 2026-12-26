@@ -9,7 +9,7 @@ import {libraryAreas} from './library-design.js';
 import {distantLibrary} from './library-far.js';
 import {finishId,finishes,punchedSteel} from './library-material.js';
 import {unpackLibrary} from './library-mesh.js';
-import {plates,plateKey} from './library-graphics.js';
+import {paintPages,plateKey} from './library-graphics.js';
 
 const up=new T.Vector3(0,1,0);
 const taskLayer=5;
@@ -188,15 +188,21 @@ export function libraryInterior(scene,low){
  scene.add(root);root.updateMatrixWorld(true);
  const areas=libraryAreas(),zones=areas.concat(distantLibrary()),materials=finishes(low),reflect=mirror(root,low);
  let elements,atlas,last,eye;
- function graphics(){
-   if(atlas)return atlas;
-   const records=areas.map(a=>a.record??=a.make());
-   atlas=plates(records,low?1536:2048);
+ let painter;
+ function paint(){
+   if(!painter)painter=paintPages(areas.map(a=>a.record??=a.make()),low?1536:2048);
+   const step=painter.next();
+   if(!step.done)return;
+   atlas=step.value;
+   painter=null;
    atlas.materials=atlas.pages.map(page=>{
      const tex=new T.CanvasTexture(page);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=low?4:8;
      tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
      return new T.MeshBasicMaterial({map:tex,alphaTest:.49})
    });
+ }
+ function graphics(){
+   while(!atlas)paint();
    return atlas
  }
  const parts=()=>elements??=unpackLibrary(__LIBRARY_MESH__);
@@ -209,7 +215,28 @@ export function libraryInterior(scene,low){
    const it=zone.built;
    if(it){it.g.visible=on;if(on)it.move?.(actor,eye)}
  }
- for(const z of zones)if(['shell','skin','roof'].includes(z.role))show(z,true);
+ // Queue the shared furniture, contact and gate programs alongside the
+ // shell. The yard has no text atlas, and stays hidden until in range.
+ for(const z of zones)if(['shell','skin','roof','yard'].includes(z.role)){
+   show(z,true);
+   if(z.role==='yard')show(z,false)
+ }
+ // Keep all work required for the view from the street out of the
+ // camera interpolation. Other floors and washrooms can stay lazy.
+ async function prepare(pause){
+   for(const z of areas){
+     z.record??=z.make();
+     if(pause())await new Promise(resolve=>setTimeout(resolve,0))
+   }
+   while(!atlas){
+     paint();
+     if(pause())await new Promise(resolve=>setTimeout(resolve,0))
+   }
+   for(const z of zones)if(!z.built&&z.role!=='wet'){
+     show(z,true);show(z,false);
+     if(pause())await new Promise(resolve=>setTimeout(resolve,0))
+   }
+ }
  function update(camera){
    const [x,d]=local([camera.position.x,-camera.position.z]),h=camera.position.y;
    const here=insideLibrary(last),visitor=here?local(last):last&&Math.abs(d)<6?local(last):null;
@@ -243,5 +270,5 @@ export function libraryInterior(scene,low){
    }
    reflect(camera,x,d,n,here)
  }
- return {doors(p,v){last=p;eye=v?local(v):null},update,apply(value){materials.night.value=value}}
+ return {prepare,doors(p,v){last=p;eye=v?local(v):null},update,apply(value){materials.night.value=value}}
 }

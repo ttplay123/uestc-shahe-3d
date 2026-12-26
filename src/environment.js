@@ -1,3 +1,9 @@
+import platesURL from './art/teaching-print.webp';
+import {teachingLayer,teachingVisibility} from './teaching-view.js';
+import {viewMaterial} from './view-material.js';
+import shadeURL from './art/teaching-shade.webp';
+import fieldURL from './art/teaching-light.webp';
+import {reflectionMaps} from './reflections.js';
 import {shortGrass} from './lawn-blades.js';
 import {groundLawn} from './lawn-surface.js';
 import {unpackLawn} from './lawn-grid.js';
@@ -113,14 +119,14 @@ const daylight=[
  {sky:'#edcbcd',earth:'#998484',skyPower:1.53,sun:'#ffc275',power:2.70,pos:[-705,316,140],haze:'#dfb6a0',density:.00124,emissive:.41},
  {sky:'#b3d3ff',earth:'#677fa9',skyPower:.58,sun:'#93afe6',power:.49,pos:[362,520,-310],haze:'#23385a',density:.00176,emissive:1}
 ];
-export async function world(canvas,low,images,camera,loading){
+export async function world(canvas,low,images,camera,loading,redraw){
  // A depth-only mobile swapchain may provide only 16 bits. Prefer the
  // packed depth/stencil format there, with a plain-context fallback for
  // devices that cannot allocate it. Keep MSAA for thin rails and books.
  const options={alpha:false,depth:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false};
  const gl=(low&&canvas.getContext('webgl2',{...options,stencil:true}))||canvas.getContext('webgl2',options);
  if(!gl)throw Error('WebGL2 unavailable');
- const renderer=new T.WebGLRenderer({...options,canvas,context:gl,stencil:!!gl.getContextAttributes()?.stencil});
+ const renderer=new T.WebGLRenderer({...options,canvas,context:gl,logarithmicDepthBuffer:true,stencil:!!gl.getContextAttributes()?.stencil});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  const scene=new T.Scene();scene.fog=new T.FogExp2('#d7e1e5',.00115);scene.background=new T.Color('#d7e1e5');
  const hemi=new T.HemisphereLight(0xffffff,0xbbbbc1,1.68),sun=new T.DirectionalLight(0xfff0d5,2.45);
@@ -141,7 +147,7 @@ export async function world(canvas,low,images,camera,loading){
  ground.anisotropy=low?2:4;detail.anisotropy=low?4:8;
  day.wrapS=dusk.wrapS=T.RepeatWrapping;
  const uni={dayTex:{value:day},duskTex:{value:dusk},amber:{value:0},night:{value:0},haze:{value:scene.fog.color}};
- const sky=new T.Mesh(new T.SphereGeometry(1970,52,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:uni,vertexShader:skyVertex,fragmentShader:skyFragment}));
+ const sky=new T.Mesh(new T.SphereGeometry(1970,52,28),viewMaterial({side:T.BackSide,depthWrite:false,uniforms:uni,vertexShader:skyVertex,fragmentShader:skyFragment}));
  sky.renderOrder=-2;sky.frustumCulled=false;scene.add(sky);
  const atlas=unpackLawn(__LAWN_ATLAS__),paintLawn=groundLawn(scene,atlas);
  const litGround={value:0},noise=roadNoise();
@@ -172,40 +178,56 @@ export async function world(canvas,low,images,camera,loading){
  markEdges(scene,groundState);
  const floor=new T.Mesh(landscapeFloor(extent,atlas,groundState.faces),groundMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const far=new T.Mesh(new T.PlaneGeometry(6400,6400),new T.MeshLambertMaterial({color:'#9ca995'}));far.position.y=-8;far.rotation.x=-Math.PI/2;scene.add(far);
- const reflection=new T.WebGLCubeRenderTarget(low?96:256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
- const probe=new T.CubeCamera(.35,760,reflection);
- probe.position.copy(v3(libraryPoint(0,6.5),8.6));
+ const reflection=reflectionMaps(low,redraw);
  const libraryFocus=v3(libraryPoint(0,-5),0);
  const westFocus=v3(west.at(5,2),4);
  const southFocus=v3(main(17,27),6),teachingFocus=v3(main(150,17),6);
- const southEye=v3(main(8,22),7.4),teachingEye=v3(main(141.86,17.91),6.1);
- const libraryEye=probe.position.clone(),westEye=v3(west.at(-11.4,8.56),6.417);
- let capture=true,focused=null;
+ let light=0,focused=null;
  // Queue shader work while the next area is being built, so the driver
  // need not link its programs one by one during the first draw. A
  // temporary traversal list references the originals without reparenting.
  let warmed=0;
- const work=[];
+ const work=[],programs=new Set(),maps=new Set();
+ // Three's parallel linker does not resolve the active attributes and
+ // uniforms until first use. A synchronous query immediately after a
+ // large campus draw can wait on that entire draw. Initialise them as
+ // soon as the driver reports completion, while the GPU queue is short.
+ function prime(group){
+   group.traverse(o=>{
+     if(!o.material)return;
+     for(const m of Array.isArray(o.material)?o.material:[o.material]){
+       const prop=renderer.properties.get(m);
+       prop.programs?.forEach(p=>{
+         if(programs.has(p)||!p.isReady?.())return;
+         p.getAttributes?.();p.getUniforms?.();
+         programs.add(p)
+       });
+       if(m.map?.isCanvasTexture&&m.map.image.width*m.map.image.height>110000)maps.add(m.map)
+     }
+   })
+ }
  async function batch(label){
    const group=new T.Group();
    group.children=scene.children.slice(warmed).filter(m=>!m.isLight);
    warmed=scene.children.length;
-   if(group.children.length)work.push(renderer.compileAsync(group,camera,scene));
+   if(group.children.length)work.push(renderer.compileAsync(group,camera,scene).then(()=>prime(group)));
    if(label)await loading?.(label)
  }
- const built=await architecture(scene,low,reflection.texture,signs,leaf,batch,limestone);
+ const built=await architecture(scene,low,reflection.texture,signs,leaf,batch,limestone,[platesURL,fieldURL,shadeURL]);
  plantOsmanthus(scene,low);
- // Objects using this probe may not sample its target during capture.
- const reflective=[];
- scene.traverse(o=>{
-   if(o.isMesh&&[o.material].flat().some(m=>m?.envMap===reflection.texture))reflective.push(o)
+ let slice=performance.now();
+ work.push(built.prepareMirror(renderer,prime));
+ const preparation=built.prepare(()=>{
+   const now=performance.now();
+   if(now-slice<8.5)return false;
+   slice=now;return true
  });
  const msaa=!!gl.getContextAttributes()?.antialias;
  const urban=woodland(scene,streetTrees,false,low,leaf,msaa),ginkgo=woodland(scene,golden,true,low,null,msaa);
  const litter=fallenLeaves(scene),grass=shortGrass(scene,atlas,low);
  // An emissive pool at the base of each symbolic street light.
  const poolGeom=new T.PlaneGeometry(13,13);
- const glows=new T.InstancedMesh(poolGeom,new T.ShaderMaterial({
+ const glows=new T.InstancedMesh(poolGeom,viewMaterial({
   transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{power:litGround},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 v;uniform float power;void main(){float a=pow(max(0.,1.-length(v-.5)*2.),2.);gl_FragColor=vec4(1.,.64,.23,a*power*.51);}'
@@ -221,7 +243,7 @@ export async function world(canvas,low,images,camera,loading){
    return !sight.intersectObjects(built.pick,false).some(hit=>hit.object.userData.key!==key)
  }
  function setTime(index){
-   capture=true;
+   light=index;
    const s=daylight[index];hemi.color.set(s.sky);hemi.groundColor.set(s.earth);hemi.intensity=s.skyPower;
    sun.position.fromArray(s.pos);if(focused)sun.position.add(focused);
    sun.color.set(s.sun);sun.intensity=s.power;
@@ -230,21 +252,22 @@ export async function world(canvas,low,images,camera,loading){
    litGround.value=s.emissive;glows.visible=!!s.emissive;renderer.shadowMap.needsUpdate=true
  }
  setTime(0);
+ const school=teachingVisibility();
  const isolated=marketVisibility(),enclosed=dormVisibility(),housing=xinyuanOcclusion(scene,eye=>westScreens(eye)??southSight(eye));
- for(const light of [hemi,sun]){light.layers.enable(shopLayer);light.layers.enable(dormRenderLayer)}
+ for(const light of [hemi,sun]){light.layers.enable(shopLayer);light.layers.enable(dormRenderLayer);light.layers.enable(teachingLayer)}
  const campusView=campusVisibility(scene);
  let shadowFlush=false;
- function render(camera){
+ function render(camera,flying=false){
    camera.layers.enable(1);
-   built.update?.(camera);
-   // A nearby, stable cube map keeps the entrances readable even on a
-   // direct link. Hysteresis prevents a new capture on every step.
+   built.update?.(camera,renderer,flying);
+   // Cross the campus using the existing lighting. Reposition the shadow
+   // frustum only on arrival, including after cancelling a flight.
    const distance=camera.position.distanceToSquared(westFocus);
    const close=distance<(focused===westFocus?107:86)**2?westFocus:
     camera.position.distanceToSquared(libraryFocus)<(focused===libraryFocus?136:115)**2?libraryFocus:
     camera.position.distanceToSquared(teachingFocus)<(focused===teachingFocus?92:74)**2?teachingFocus:
     camera.position.distanceToSquared(southFocus)<(focused===southFocus?119:105)**2?southFocus:null;
-   if(close!==focused){
+   if(!flying&&close!==focused){
      if(focused)sun.position.sub(focused);
      focused=close;
      const range=focused?149:455,cam=sun.shadow.camera;
@@ -254,49 +277,34 @@ export async function world(canvas,low,images,camera,loading){
      sun.shadow.bias=focused?-.000027:-.00007;
      if(focused){sun.position.add(focused);sun.target.position.copy(focused)}
      else sun.target.position.set(0,0,-13);
-     const eye=focused===westFocus?westEye:focused===teachingFocus?teachingEye:
-       focused===southFocus?southEye:libraryEye;
-     if(!probe.position.equals(eye)){probe.position.copy(eye);capture=true}
      renderer.shadowMap.needsUpdate=true
    }
+   reflection.select(focused===westFocus?3:focused===teachingFocus?2:focused===southFocus?1:0,light);
    litter.visible=camera.position.y<95;
    scene.fog.density=baseDensity/Math.max(1,camera.position.y/240);
    const size=2*Math.tan(camera.fov*Math.PI/360)*Math.max(36,camera.position.y)/Math.max(1,canvas.clientHeight);
    for(const line of pathway.children)if(line.material.dashed){
      line.material.dashSize=size*8;line.material.gapSize=size*4;
    }
-   const probeDue=capture&&camera.position.distanceToSquared(probe.position)<145**2;
    // WebGLRenderer advances its frame counter between projection and
    // WebGLShadowMap. The next projection can therefore see an instance
    // buffer marked as already uploaded by the previous shadow pass.
-   // Preserve both count and order for that one draw. A cube probe has
-   // already rendered five more faces after the initial shadow update.
-   const refresh=probeDue||renderer.shadowMap.needsUpdate;
+   // Preserve both count and order for that one draw.
+   const refresh=renderer.shadowMap.needsUpdate;
    const full=refresh||shadowFlush;
-   const test=full?null:viewTest(camera);
-   if(refresh||!shadowFlush){urban(camera,test);ginkgo(camera,test)}
-   shadowFlush=renderer.shadowMap.needsUpdate&&!probeDue;
+   const indoors=!full&&!flying&&school(camera);
+   const test=full||indoors?null:viewTest(camera);
+   if(!indoors&&(refresh||!shadowFlush)){urban(camera,test);ginkgo(camera,test)}
+   shadowFlush=refresh;
    if(full)campusView.apply(null);
-   if(probeDue){
-     capture=false;
-     const path=pathway.visible;pathway.visible=false;
-     sky.position.copy(probe.position);
-     const visible=reflective.filter(o=>o.visible);
-     try{
-       for(const o of visible)o.visible=false;
-       probe.update(renderer,scene)
-     }finally{
-       for(const o of visible)o.visible=true;
-       pathway.visible=path
-     }
-   }
-   grass(camera,test??viewTest(camera),glows.visible);
+   if(!indoors)grass(camera,test??viewTest(camera),glows.visible);
    sky.position.copy(camera.position);
    // A changed time of day must still repopulate the outdoor shadow map.
    const normal=camera.layers.mask;
    try{
      if(!renderer.shadowMap.needsUpdate){
-       if(isolated(camera))camera.layers.set(shopLayer);
+       if(indoors)camera.layers.set(teachingLayer);
+       else if(isolated(camera))camera.layers.set(shopLayer);
        else if(enclosed(camera))camera.layers.set(dormRenderLayer);
        else housing.conceal(camera.position);
        if(test)campusView.apply(test)
@@ -369,7 +377,23 @@ export async function world(canvas,low,images,camera,loading){
    }
  }
  await batch();
- const shaders=Promise.all(work).then(()=>{});
- const textures={ground:[ground,detail],signs:[signs[0],signs[1],signs[3]],shop:signs[2]};
+ const shaders=(async()=>{
+   await preparation;
+   // Newly created reading desks, book backs and signs now share the
+   // same programs and textures across all five library views.
+   await renderer.compileAsync(scene,camera);
+   prime(scene);
+   await Promise.all([...work,reflection.ready]);
+   prime(scene);
+   for(const map of maps){
+     renderer.initTexture(map);
+     if(performance.now()-slice>10){
+       await new Promise(resolve=>setTimeout(resolve,0));slice=performance.now()
+     }
+   }
+   programs.clear();maps.clear()
+ })();
+ const textures={ground:[ground,detail],signs:[signs[0],signs[1],signs[3]],shop:signs[2],
+   upload:map=>{if(!gl.isContextLost())renderer.initTexture(map)}};
  return{renderer,scene,shaders,textures,setTime,render,pick,visible,highlightPlace,setRoute,doorway:built.doorway,overlay:on=>{pathway.visible=highlight.visible=on},refresh:()=>renderer.shadowMap.needsUpdate=true}
 }

@@ -4,6 +4,7 @@
 import clip from 'polygon-clipping';
 import {main,south as plan} from './places.js';
 import {trees} from './trees.js';
+import {wingInfo,spine} from './faculty-plan.js';
 import {compilePaving} from './paving-mesh.js';
 import {avenue as a,pits,secondGate} from './south-layout.js';
 const rect=(l,t,r,b)=>[[l,t],[r,t],[r,b],[l,b]];
@@ -28,7 +29,15 @@ for(const [x,width] of [[west,3.58],[east,4.64]]){
  }
 }
 // The portal, auditorium and diagonal entrance all meet the same forecourt.
+// Every short-side door has its own level landing across the
+// verge. The first pair joins the avenue, the other pair crosses the
+// garden seam. Keep the grass mask and the curb mesh on the same cut.
+const approaches=wingInfo.flatMap(({s,edge,rear})=>[spine,rear].map(z=>{
+ const outer=z===spine?125.84:s<0?125.31:125.89;
+ return rect(...(s<0?[-outer,z-1.961,-edge+.08,z+1.961]:[edge-.08,z-1.961,outer,z+1.961]))
+}));
 const forecourts=union([
+ ...approaches,
  rect(61.66,14.076,67.551,19.41),
  rect(west-3.58,-62,west+7.29,70.8),rect(-137.88,-5,west,70.8),
  rect(east-7.02,-52.78,east+8.51,secondGate.z),

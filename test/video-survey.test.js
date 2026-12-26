@@ -253,7 +253,7 @@ test('Three reader pedestals and a vehicle stop guard the approach to the closed
 });
 
 test('Entry schedule is aligned to the observed fronts, gardens and garage thresholds',()=>{
- for(const [id,count] of Object.entries({A54:2,A26:2,A41:1,A22:1,A19:1,A28:2,A35:1,A51:3,A27:3,A33:3})){
+ for(const [id,count] of Object.entries({A54:0,A26:2,A41:1,A22:1,A19:1,A28:2,A35:1,A51:0,A27:3,A33:3})){
    assert.equal(surveyedDoors.filter(d=>d.id===id).length,count,id)
  }
  for(const {f,toe,title} of surveyedDoors){

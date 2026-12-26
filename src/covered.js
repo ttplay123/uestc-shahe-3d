@@ -26,7 +26,7 @@ export function coveredSides([ring]){
 export function cover(plane,glowing){
  const f=plane(start,az);
  f(len/2,0,3.73,len+.16,1.04,width+.09,'#d5cdbc');
- f(len/2,0,4.45,len+.16,.44,width+.12,'#e5dfd2');
+ f(len/2,0,4.45,len+.202,.44,width+.12,'#e5dfd2');
  f(len/2,0,.015,len+.08,.03,width,'#ada8a1');
  for(const y of [-1,1])f(len/2,y*(width/2-.04),.62,len,.94,.09,'#a69987');
  for(let i=1;i<=3;i++)f(len*i*.25,0,3.19,.19,.068,1.5,'#fff4cd',glowing)

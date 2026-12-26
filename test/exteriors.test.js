@@ -12,6 +12,8 @@ import {paneCount} from '../src/frontage-details.js';
 import {faceWest,faceSouth,landing} from '../src/medical-plan.js';
 import {glassKey} from '../src/entry-glass.js';
 import atlas from '../src/art/entry-views.json' with {type:'json'};
+import {firstHall,firstUpper,upperY,upperTop} from '../src/first-plan.js';
+import {design} from '../src/teaching-design.js';
 import {windows,windowBlocked} from '../src/windows.js';
 import {canWalk,onCampus} from '../src/routes.js';
 import {footLevel,groundLevel} from '../src/walking.js';
@@ -105,7 +107,14 @@ test('Continuous gallery glazing stops at both doorways and at the return flight
 
 test('A54 recessed fixed panes and A26 perforated blocks have real clearances',()=>{
  const panes=windows.filter(b=>b.id==='A54');
- assert.equal(panes.filter(b=>!b.ground).length,36);
+ // The old upper strip was 36 simulated windows over three fake
+ // storeys. The second floor has a continuous, transparent 5-bay wall.
+ assert.equal(panes.filter(b=>!b.ground).length,0);
+ const windows2=design(firstUpper).shapes.filter(s=>s.type==='glass'&&s.c==='sky');
+ assert.equal(windows2.length,5);
+ assert.ok(windows2.every(o=>o.y-o.h/2>upperY&&o.y+o.h/2<upperTop&&o.w>4.4));
+ const side=firstHall.doors.find(o=>o.type==='darkGlass');
+ assert.ok(side.w>3.2&&side.leaf>1);
  assert.equal(panes.filter(b=>b.ground).length,firstCurtains.flat().length);
  for(const [x,w] of firstCurtains.flat()){
    const p=firstFace.at(x,-paneSetback);
@@ -131,7 +140,7 @@ test('Changing distance, quality or light updates every glass pane with its own 
    const get=key=>scene.getObjectByName('Elevation · '+key);
    assert.ok(g.fittings.pipeTie.length>0);
    assert.ok(g.fittings.pipeTie.every(v=>g.fittings.rainPipe.includes(v)));
-   for(const [location,divisions] of [[site(304,-92),3],[site(221,-15),4],[site(249,-237),2]]){
+   for(const [location,divisions] of [[site(304,-92),3],[site(221,-15),4],[site(195,74),2]]){
      visit(location);
      const pane=get('glass'+divisions);
      assert.ok(pane.count>0);
@@ -160,7 +169,8 @@ test('The WebP reflection atlas has a distinct cell per portal and covers the su
    const [u,v]=f.at(x,.105),y=landing.height+.041+3.217/2;
    assert.ok(atlas.keys.includes(glassKey(new T.Matrix4().makeTranslation(u,y,-v))),'missing corner glass reflection')
  }
- for(const entry of [firstSide,teaching3,softLobby,annexLobby]){
+ // D now has open glass leaves with direct views through to the hall.
+ for(const entry of [teaching3,softLobby,annexLobby]){
    const [x,y]=entry.f.at(0,.203),h=entry.h+(entry.style==='side'?3.44:3.89)*.5;
    const key=glassKey(new T.Matrix4().makeTranslation(x,h,-y));
    assert.ok(atlas.keys.includes(key),entry.title+' '+key)

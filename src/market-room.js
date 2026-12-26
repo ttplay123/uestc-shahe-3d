@@ -173,7 +173,7 @@ function shopfront(group,kit){
    q(mid,.046,1.136,w,3.574,.181,cover);
    q(mid,.156,.122,w,.973,.153,'#a9917a');
    q(mid,.217,1.687,w-.061,2.243,.132,dark);
-   q(mid,-.087,1.283,w,2.64,.093,'#b8bbc0');
+   q(mid,-.087,1.283,w-.032,2.64,.093,'#b8bbc0');
    q(mid,-.148,.059,w,.125,.098,'#766e67');
    q(mid,-.14,2.476,w,.081,.084,aluminium);
    for(let i=0;i<count;i++){
@@ -238,6 +238,10 @@ export function marketRoom(scene,{marketMap:map,low}){
  const backdrop=new T.Mesh(new T.BoxGeometry(market.glassRight-market.glassLeft+.12,2.82,.08),new T.MeshBasicMaterial({color:'#939a97'}));
  backdrop.position.set((market.glassRight+market.glassLeft)/2,1.29,-.31);group.add(backdrop);
  const room=new T.Group();group.add(room);
+ // Register the floor's custom shader with the startup compiler. Stock
+ // and fittings are still created only on the first close approach.
+ marketFloor(room,marketFixtures,floorPlan);
+ room.visible=false;
  let built=false;
  function update(camera){
    const {x,y,z}=camera.position;
@@ -247,7 +251,6 @@ export function marketRoom(scene,{marketMap:map,low}){
    backdrop.visible=!near;room.visible=near;
    if(!near||built)return;
    const kit=buildKit(room,map,low);
-   marketFloor(room,marketFixtures,floorPlan);
    services(kit);marketCounters(kit);stock(kit);kit.finish();
    group.traverse(o=>o.layers.enable(shopLayer));
    built=true

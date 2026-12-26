@@ -113,7 +113,7 @@ export function guiGallery(scene,{draw,rod,posts,glowing,low,label,segment,posts
    if(!low)for(let k=-4;k<=4;k++)main(x+k*.142,z+.244,.262,.031,.312,.017,'#907451');
    for(let j=-2;j<=2;j++){
      const y=.532+.121*Math.sin(j*43+i*31);
-     main(x+j*.249,z,y,.265,.231,.296,foliage[(2+i+j)%5]);
+     main(x+j*.249,z,y,.265,.231,.296+.024*Math.cos(j*2.9),foliage[(2+i+j)%5]);
      if(!low&&(i+j)%3)main(x+j*.259,z+.034,y+.164,.082,.091,.069,j%2?'#d67987':'#e4b16e')
    }
  }

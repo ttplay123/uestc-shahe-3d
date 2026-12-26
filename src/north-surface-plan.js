@@ -15,7 +15,7 @@ import {westSurfaces} from './west-surface-plan.js';
 import {southSurfaces} from './south-surface-plan.js';
 import {sitePoint,apronPaving,rearFlags,bikePad} from './worksite.js';
 import {libraryPoint} from './library-layout.js';
-import {data} from './places.js';
+import {data,main} from './places.js';
 import {plateau,ramps,poolWall,pitchFence,frames,lawnTennis,within} from './field-plan.js';
 import {carParks} from './garage-layout.js';
 import {east,gatePaving} from './east-plan.js';
@@ -238,6 +238,8 @@ export const reservedGround=[
  ...data.grounds.filter(([k])=>k==='tennis').map(([,r])=>r[0]),
  ...ramps.map(({f,half,len})=>ring(f.at,-half,-len,half,0)),
  ring(libraryPoint,-31.72,5.08,32.68,40.24),
+ // B1 is paved, right down to the foot of the arched staircase.
+ ring(main,162.773,-29.749,190.382,-3.093),
  ...siteGround.map(([outer])=>outer.slice(0,-1).map(p=>sitePoint(...p)))
 ];
 const snap=([x,y])=>[Math.round(x*10000)/10000,Math.round(y*10000)/10000];
@@ -307,7 +309,7 @@ finish('grass',
  // the long, former one-metre break next to the software school.
  [115.79,-39.7,179.32,92.07],[163.54,-163,178.31,-126.45],
  [168.83,78.67,291.13,172.05],[274.97,-236.34,346.53,81],
- [217.37,-205.46,247.24,-179.75],[223.64,-288.33,278.55,-241],
+ [223.64,-288.33,278.55,-241],
  [198,-275.47,211.27,-270.94],[-36.07,-207.92,146.33,-191.2],
  [-170,-289.69,-108.49,-132.26],[-68.64,-155.32,-53,-146.44],[14.9,170.34,17.74,176.28],
  [25.89,97.13,30.89,98.41]);

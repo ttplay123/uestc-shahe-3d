@@ -1,6 +1,6 @@
 import {data,lerpXY} from './places.js';
 import {spatialIndex} from './solids.js';
-import {grid,site,gates,st,span,gymBarrier,gymReturn,limit,frame,offset} from './north-grid.js';
+import {courtFrame,grid,site,gates,st,span,gymBarrier,gymReturn,limit,frame,offset} from './north-grid.js';
 
 // The high side of the retaining kerb is the entire playing surface.
 // This is a relative rise estimated from the brick approach, not GPS altitude.
@@ -203,6 +203,27 @@ export function fieldHeight(p){
    }
  }
  return within(p,plateau)?grade:0
+}
+// Tyres sit on the painted / synthetic finishes above the slab. Use
+// the same frames as the rendered courts, even where the survey polygons
+// are skewed. On the C ramp the height of the apron is interpolated.
+const basketball=data.grounds.filter(([k])=>k==='basketball').map(([,ring])=>courtFrame(ring[0]));
+export function sportFinish(p,h){
+ if(h>=grade-.0001){
+   for(const f of basketball){
+     if(Math.abs(p[0]-f.center[0])>17||Math.abs(p[1]-f.center[1])>17)continue;
+     const [x,z]=f.local(p);
+     if(Math.abs(x)<14.4&&Math.abs(z)<7.9)return h+.033
+   }
+   const [x,z]=track.local(p),g=laneGeometry;
+   if(Math.hypot(Math.max(0,Math.abs(x)-g.bend),z)<g.radius+g.trackWidth)return h+.024;
+   return h
+ }
+ if(h>0&&Math.abs(p[0]-C.center[0])<12&&Math.abs(p[1]-C.center[1])<12)return h+.042*(1-h/grade);
+ if(p[0]<-53&&p[0]>-181&&p[1]>-79&&p[1]<25){
+   if(within(p,pitchWalk))return .042;
+   if(within(p,pitchTurf))return .024
+ }
 }
 export function onPitch(p){return within(p,pitchFence)}
 

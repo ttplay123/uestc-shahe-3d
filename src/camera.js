@@ -1,5 +1,7 @@
 import {at as libraryAt,local as libraryLocal,library as libraryFrame,libLayer} from './library-furniture.js';
 import {insideLibrary,libraryLocation,libraryNotice,libraryAction,useLibraryAction,animateLibrary,resetLibrary} from './library-plan.js';
+import {teachingLocation,teachingNotice,secondLayer} from './teaching-plan.js';
+import {miniTeaching} from './teaching-map.js';
 import {miniLibrary} from './library-map.js';
 import {surveyLocation} from './survey-location.js';
 import {videoRoom,parcel,pf} from './video-rooms.js';
@@ -277,11 +279,11 @@ export async function makeCamera(ui){
  // Decode in parallel with construction. Avoid an unhandled rejection if
  // this browser falls back to the plan while the file is in flight.
  const actor=readStudent().catch(error=>{console.warn('人物载入失败',error);return null});
- try{engine=await world(canvas,isLow,maps,camera,ui.loading)}
+ try{engine=await world(canvas,isLow,maps,camera,ui.loading,dirty)}
  catch(e){console.warn('二维渲染回退',e);plan=true;ui.noGL()}
  if(!engine)await Promise.allSettled(maps.map(image=>image.decode()));
  else await ui.loading?.('正在准备漫游角色');
- const enhance=details(maps,engine?.textures,dirty);
+ const enhance=details(maps,engine?.textures,dirty,()=>!!transition);
  let shiftX=0,shiftY=0,transTime=680;
  const cssShift=()=>{
    const side=ui.overlay();
@@ -766,7 +768,7 @@ export async function makeCamera(ui){
   tiny.setTransform(d,0,0,d,0,0);
   const shop=active==='walk'&&(position[0]<-294?
     (miniDorm(tiny,w,h,position,theta)?'dorm':miniMarket(tiny,w,h,position,theta)&&'market'):
-    (miniLibrary(tiny,w,h,position,theta)?'library':miniNorth(tiny,w,h,position,theta)));
+    (miniTeaching(tiny,w,h,position,theta)?'teaching':miniLibrary(tiny,w,h,position,theta)?'library':miniNorth(tiny,w,h,position,theta)));
   if(shop!==indoorLocator){indoorLocator=shop;ui.locatorChanged(plan,shop)}
   if(shop)return;
   const mid=[-12,19],s=Math.min((w-8)/855,(h-7)/699);
@@ -884,7 +886,7 @@ export async function makeCamera(ui){
    dirty()
  }
  function placeAt(p){
-   const lib=libraryLocation(p);if(lib)return lib;
+   const lib=teachingLocation(p)??libraryLocation(p);if(lib)return lib;
    const filmed=videoRoom(p);
    if(filmed==='feng')return '风华餐厅 · 一楼';
    if(filmed==='parcel')return '菜鸟驿站 · 取件区';
@@ -1127,7 +1129,7 @@ export async function makeCamera(ui){
    const inLibrary=insideLibrary(position);
    if((inLibrary?animateLibrary:animateDorm)(dt,position))dirty();
    const closed=inLibrary?libraryNotice(position,control.heading):insideDorm(position)?dormNotice(position,control.heading):
-     hospitalNotice(position)??gateNotice(position)??(structuralLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
+     teachingNotice(position,control.heading)??hospitalNotice(position)??gateNotice(position)??(structuralLevel(position)===0?westNotice(position,control.heading)??southNotice(position,control.heading):null)??guiNotice(position,control.heading)??marketNotice(xin.store,position,control.heading)??boundaryNotice(position,control.heading)??campusNotice(position,control.heading)??
      (control.heading===null?null:approachingDoor(position,control.heading,structuralLevel(position)));
    ui.doorNotice(closed,control.heading===null);
    // Re-arm only after clearing the reader. A short shuffle after
@@ -1168,7 +1170,7 @@ export async function makeCamera(ui){
    }
    if(plan){
      prepareMap();paintMap(flatctx,W,H,mapCenter,scale)
-   }else if(engine){drawBikes?.(camera,bike);engine.render(camera)}
+   }else if(engine){drawBikes?.(camera,bike);engine.render(camera,!!transition)}
    tinyMap();
    ui.renderTicks({W,H,project,plan,reservedPins,visible:(pt,h,id)=>plan||engine.visible(camera,pt,h,id),zoom:plan?scale/base:235/(camera.position.distanceTo(controls.target)||1),selection,trip,active,showPins,
      angle:plan?0:active==='walk'||active==='journey'?-theta:controls.getAzimuthalAngle(),busy:!!transition});
@@ -1411,9 +1413,9 @@ export async function makeCamera(ui){
      keys.view(false,performance.now());lastLens=null;avatar?.hide();aimWalk();dirty();return true
    }
    const layer=number[6];
-   const saved=layer===1?surface(number.slice(0,2)):layer===pavementLayer||layer===standLayer||dormLayer(layer)||libLayer(layer)?[number[0],number[1],layer]:number.slice(0,2);
+   const saved=layer===1?surface(number.slice(0,2)):layer===secondLayer||layer===pavementLayer||layer===standLayer||dormLayer(layer)||libLayer(layer)?[number[0],number[1],layer]:number.slice(0,2);
    if(type==='w'&&[4,6,7].includes(number.length)&&number.slice(4,6).every(n=>n===1||n===0)&&
-      (number.length<7||[0,1,pavementLayer,standLayer].includes(layer)||dormLayer(layer)||libLayer(layer))&&canWalk(saved)&&engine){
+      (number.length<7||[0,1,pavementLayer,standLayer,secondLayer].includes(layer)||dormLayer(layer)||libLayer(layer))&&canWalk(saved)&&engine){
      third=!!avatar&&number[4]!==0;running=!!number[5];
      ui.resumeWalk();clearSeat();position=saved;steeringInput.reset();avatar?.hide();theta=number[2];pitch=clamp(number[3],-1.19,1.09);aimWalk();dirty();return true
    }
@@ -1422,7 +1424,7 @@ export async function makeCamera(ui){
  function clock(n){clockMode=n;setLaneLight(n,active==='walk'?position:null);engine?.setTime(n);dirty()}
  function pins(n){showPins=n;dirty()}
  // Three restores its renderer, but an idle view has no animation loop to
- // draw the first frame. Restore light probes, shadow maps and that frame here.
+ // draw the first frame. Restore lighting, shadow maps and that frame here.
  if(engine){
    const lost=e=>{
      e?.preventDefault();interrupted=true;releaseInputs();

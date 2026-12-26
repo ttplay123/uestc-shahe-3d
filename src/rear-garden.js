@@ -2,7 +2,7 @@ import {grid,offset,uv} from './north-grid.js';
 import {data} from './places.js';
 import {plaques} from './video-kit.js';
 import {crest,sortBins,serif} from './survey-props.js';
-import {lightSchool,northDoors,shuttles,rearBoard,sculptureUnits} from './rear-plan.js';
+import {lightSchool,rearBay,shuttles,rearBoard,sculptureUnits} from './rear-plan.js';
 import {gardenArt} from './academic-plan.js';
 import {coach} from './east-campus.js';
 
@@ -114,9 +114,8 @@ function rearSteps(k,art){
    k.reveal(a,sign*2.838,-1.244,1.83,H,2.475,k.glass,'#35494c',2,'#d5d5ca');
    q(sign*2.816,-.563,4.864,2.643,.221,1.831,'#d6d0c3',stone)
  }
- for(const [i,{f,w,h}] of northDoors.entries()){
-   const q=draw(f);
-   if(i===1){
+ {
+     const {f,w,h}=rearBay,q=draw(f);
      q(0,1.056,4.621,w+.241,.413,2.651,'#cdc7b8',stone);
      q(0,2.351,4.702,w+.344,.169,.183,'#e2dbce');
      for(const s of [-1,1]){
@@ -124,10 +123,6 @@ function rearSteps(k,art){
        rail(f,s*5.531,.373,s*5.531,2.839,h,.062,.991,'#b4b6aa')
      }
      crest(art,f,0,.241,5.79,.924)
-   }else{
-     q(0,.454,4.071,w+.306,.415,1.457,'#aba693',stone);
-     for(const s of [-1,1])q(s*(w/2-.219),.283,2.034,.492,4,.646,'#c2bdaf',stone)
-   }
  }
  for(const [u,v] of [[34.7,-176.9],[52.45,-169.76],[58.24,-169.76],[73.29,-175.8],[12.27,-148.8],[93.3,-143.26]]){
    const f=grid(u,v);

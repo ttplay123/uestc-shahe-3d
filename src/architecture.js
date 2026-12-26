@@ -24,6 +24,7 @@ import {sunshineStreet} from './sunshine-street.js';
 import {inLoop} from './loop-layout.js';
 import {styleFor,omitted,windowPitch} from './windows.js';
 import {glazing} from './glazing.js';
+import {teachingInterior} from './teaching-scene.js';
 import {libraryInterior} from './library-scene.js';
 import {buildLibrary} from './library.js';
 import {localLibrary} from './library-layout.js';
@@ -181,7 +182,7 @@ function blockGeo(rings,h,base,n,width,door=false,market=false,dorm='',court='')
  geo.rotateX(-Math.PI/2);geo.translate(0,base,0);
  return geo;
 }
-export async function architecture(scene,low,reflection,signs,leaf,batch,limestone){
+export async function architecture(scene,low,reflection,signs,leaf,batch,limestone,teachingMaps){
  const glazingLOD=glazing(scene,low);
  const palette={},lit=[],pick=[],factory={},caps=roofTexture();
  const roofColors=['#ded8cc','#e8e6dc','#ccc3ad','#d9d9d4','#e1ddd3','#cac8c2'];
@@ -263,16 +264,21 @@ export async function architecture(scene,low,reflection,signs,leaf,batch,limesto
    if(omitted.includes(b.id))return;
    if(poly[0].length<4)return;
    const n=part||b.levels||Math.min(...(b.partlevels.length?b.partlevels:[Math.round(height(b)/3.8)]))||1;
-   const h=height(b,part),isRoof=b.kind==='roof',z0=isRoof?h-.42:base;
+   const h=height(b,part),isRoof=b.kind==='roof';
+   // A surveyed ground plan replaces the lower extrusion. Keep the
+   // mapped skyline above the corridors and a single thin roof on A54.
+   const sill=b.id==='A51'?(n===5?5.487:4.531):b.id==='A47'?4.582:b.id==='A54'?10.274:0;
+   const z0=isRoof?h-.42:Math.max(base,sill);
    const style=styleFor(b);
    const isDining=b.id==='A15'||b.id==='B09';
    if(isDining)poly=openWalls(poly);
    if(b.id==='B06')poly=xin3Skin(poly);
-   // Keep the mapped rear volume. The lower western block of A54 has an
-   // open porch beneath a curtain wall and is built from its own sections.
-   if(b.id==='A54'){
-     const wall=poly[0],end=[...wall.slice(0,9),main(161.49,63.59)];
-     poly=[[...end,end[0]]]
+   if(b.id==='A47'&&n===3){
+     // Open up the two upper galleries around the court. The old solid
+     // followed the *outer* edge of their parapets and even filled the stair.
+     const r=poly[0],bay=(u,v)=>main(144+u,v-47);
+     poly=[[...r.slice(0,13),bay(50.56,42.993),bay(50.56,13.44),
+       bay(19.74,13.44),...r.slice(-8)]]
    }
    const dorm=['B06','B08','B07'].includes(b.id)?b.id:'';
    const court=courtBlocks.includes(b.id);
@@ -284,7 +290,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch,limesto
    pick.push(mesh);
    // A58 stays available to picking. Only its open, four-storey model is drawn.
    if(b.id!=='A58')scene.add(mesh);
-   if(court||style==='limestone'||isRoof||b.id==='A58'||b.id==='B04'||b.id==='A47'||b.id==='A51')return;
+   if(b.id==='A54'||court||style==='limestone'||isRoof||b.id==='A58'||b.id==='B04'||b.id==='A47'||b.id==='A51')return;
    for(const ring of poly){
     for(let j=1;j<ring.length;j++){
      const p=ring[j-1],q=ring[j],l=d2(p,q);
@@ -296,7 +302,7 @@ export async function architecture(scene,low,reflection,signs,leaf,batch,limesto
      if(b.id==='B12'&&Math.abs(xin.reform.local(p)[1])<.1&&Math.abs(xin.reform.local(q)[1])<.1)continue;
      if(['B06','B07','B10','B08','B11'].includes(b.id)&&
         [xin.home,xin.two,xin.one,...xin.backs,...xin.ends].some(f=>Math.abs(f.local(p)[1])<.13&&Math.abs(f.local(q)[1])<.13))continue;
-     segment(p,q,h+.23,.29,.47,'#e5dfd2',roofPieces);
+     segment(p,q,h+.23,.29,.47,'#e5dfd2',roofPieces,isDining?.063:0);
      if(l>3.5)segment(p,q,h-.11,.72,.23,'#bfb6a6',roofPieces,.036);
      if(inCourts)continue;
      if(l>5&&style!=='gym'&&!(isDining&&partitionHeight(p,q))){
@@ -546,6 +552,8 @@ export async function architecture(scene,low,reflection,signs,leaf,batch,limesto
  await batch('正在布置主楼广场和教学区');
  await entryGlass(scene,portalsGlass);
  const southCampus=buildSouth({...diningKit,scene,localBatches,leaf,litPanes});
+ await batch('正在布置教学楼、天井与长廊');
+ const teaching=await teachingInterior(scene,low,teachingMaps);
  await batch('正在准备图书馆和林荫道');
  const lib=libraryInterior(scene,low);
  const libraryTime=buildLibrary(scene,{...localKit,fittings:glazingLOD.fittings,low,leaf,lights,litPanes,finishBatch,localBatches,reflection});
@@ -638,9 +646,14 @@ export async function architecture(scene,low,reflection,signs,leaf,batch,limesto
  spr.fillStyle=gl;spr.fillRect(0,0,64,64);
  const halos=new T.Points(new T.BufferGeometry().setFromPoints(lights.map(p=>v3(p,p[2]??5.3))),new T.PointsMaterial({size:5.2,map:texture(spr,false),transparent:true,depthWrite:false,opacity:0,blending:T.AdditiveBlending}));
  scene.add(halos);
- return{pick,lights,doorway,update(camera){lib.update(camera);glazingLOD.update(camera);housing.update(camera);updateCrossings(camera);southCampus.update(camera);northCampus.update(camera)},apply(night){
+ return {pick,lights,doorway,prepare:lib.prepare,prepareMirror:teaching.prepare,
+   update(camera,renderer,flying){
+     teaching.update(camera,renderer,flying);
+     lib.update(camera);glazingLOD.update(camera);housing.update(camera);
+     updateCrossings(camera);southCampus.update(camera);northCampus.update(camera)
+   },apply(night){
     glazingLOD.light(night);housing.apply(night);
-    siteTime(night);libraryTime(night);lib.apply(night);southCampus.apply(night);northCampus.apply(night);
+    siteTime(night);libraryTime(night);lib.apply(night);teaching.apply(night);southCampus.apply(night);northCampus.apply(night);
     eveningGlass.emissiveIntensity=night*.46;doorGlass.emissiveIntensity=night*.54;
     for(const m of lit)m.emissiveIntensity=night*.96;
     for(const m of names)m.emissiveIntensity=night*.43;

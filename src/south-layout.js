@@ -9,8 +9,7 @@ export const southBlocked=solids.blocked;
 export const avenue={west:-131.28,east:131.32,z:24,half:4.65,corner:5.2,square:33.6};
 export const mainDoors=[-15.28,-10.94,-6.46,0,6.46,10.94,15.28];
 export const mainPosts=[-18.31,-17.14,-10.32,-3.46,3.46,10.32,17.14,18.31];
-export const porchSides=[face(-57.71,-.88),face(58.03,-1.13),
- face(-108.66,-17.78,-Math.PI/2),face(109.02,-16.31,Math.PI/2)];
+export const porchSides=[face(-57.71,-.88),face(58.03,-1.13)];
 export const ramp={start:19.46,end:30.75,back:1.17,front:3.53};
 export const tower=face(-147.29,18,Math.PI/2),alumni=face(-158.27,41.48,Math.PI/2);
 export const monument=face(.94,71.48);
@@ -66,10 +65,9 @@ for(const x of gateChecks)rect(x,75.77,.29,1.43);
 for(const x of [-1,1])for(const z of [-1,1])rect(gateCanopy.x+x*5.68,gateCanopy.z+z*2.33,.15,.15);
 rect(33.201,75.97,2.06,3.29);
 rect(14.24,74,1.58,5.81);
-rect(0,1.45,37.85,.48);
+for(const s of [-1,1])rect(11.03*s,1.56,15.79,.296);
 rect(25.09,3.95,11.23,.81);
 for(const f of porchSides){
- solids.box(f.at(0,.121),f.az,4.48,.332);
  for(const s of [-1,1])solids.disc(f.at(s*2.73,3.23),.265)
 }
 for(const s of [-1,1]){
@@ -88,8 +86,6 @@ for(const s of [-1,1]){
  solids.box(first.at(s*3.87,.06),first.az,.81,1.09);
  solids.box(first.at(s*6.7,.02),first.az,.85,1.01);
 }
-solids.box(south.returnBay.at(1.156,.011),south.returnBay.az,.863,.671);
-solids.box(front.at(0,.145),front.az,6.94,.173);
 // Low rails border the short return ramp, outside the main doorway.
 path(axis,163.03,7.79,161.36,7.79,.062);
 path(axis,161.36,7.79,161.36,4.49,.062);
@@ -192,18 +188,6 @@ export function southZone(p,r=0){
     x>118-r&&x<211+r&&z> -47-r&&z<79+r||
     x>=-169-r&&x<=169+r&&z>=80.1-r&&z<110.16+r
 }
-export function firstLanding(p,r){
- const [u,v]=first.local(p);
- if(u< -7.6&&u>=-12.06&&v< -3&&v> -12.53){
-   const [x,z]=south.returnBay.local(p);
-   if(z< -3.24||z>.6)return;
-   return x> -1.04+r&&x<7.37-r&&z> -2.83+r
- }
- // The measured front wall is a little skew to the step nosings. Overlap
- // the old wall buffer across its entire width, including both end treads.
- if(v< -4.2||v>1||Math.abs(u)>=6.72-r)return;
- return v> -3.32+r
-}
 export function southLevel(p,steps){
  const [x,z]=axis.local(p);
  if(x< -19.46&&x> -21.68&&z>=.78&&z<=4.5){
@@ -212,13 +196,6 @@ export function southLevel(p,steps){
  }
  if(x>=ramp.start&&x<=ramp.end&&z>=ramp.back&&z<=ramp.front)
    return .9*(ramp.end-x)/(ramp.end-ramp.start);
- if(x>136&&x<144&&z>44&&z<60){
-   const [u,v]=first.local(p);
-   if(Math.abs(u)<6.72&&v>=-3.6&&v<1.74){
-     const n=Math.min(6,(1.74-v)/.355);
-     return (steps?Math.ceil(n):n)*.15
-   }
- }
  return 0
 }
 export function southCeiling(p){

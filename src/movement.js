@@ -100,7 +100,7 @@ export function movement(rig,app){
    if(wasJourney)return;
    const toggle=$('#cycleToggle');
    toggle.hidden=seated||!!inLibrary&&!on;
-   set(toggle,on,'Bike',bike?.stopping?'停车':on?'下车':'单车',on?'停车下车 (1 / B)':'室外骑车 (1 / B)');
+   set(toggle,on,'Bike',bike?.stopping?'停车':on?'下车':'单车',on?'停车下车 (1 / B)':'取用单车 (1 / B)');
    if(on)set($('#gait'),running,'Gauge',running?'加速中':'加速',running?'切回巡航速度 (R)':'加速骑行 (R)');
    else set($('#gait'),running,running?'Gauge':'Footprints',fast?'加速跑':running?'跑步':crouched?'蹲行':'步行',running?'切换到步行':'切换到跑步');
    run.setAttribute('aria-pressed',String(running));

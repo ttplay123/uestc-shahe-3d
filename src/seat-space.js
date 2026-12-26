@@ -1,4 +1,5 @@
 import {seatsNear} from './campus-seats.js';
+import {teachingSpace} from './teaching-plan.js';
 import {librarySpace} from './library-plan.js';
 import {diningLens} from './video-rooms.js';
 import {hallSpace} from './hall.js';
@@ -38,6 +39,7 @@ const shapes={
  alley:[.207,.212,.209,.847,-.193],club:[.266,.252,.252,.879,-.212]
 };
 export function shape(s){
+ if(s.area==='teaching')return [s.owner.w/2,s.owner.d/2,s.owner.d/2,s.h+(s.kind==='patio'?.389:.372),.042-s.owner.d/2];
  if(s.area==='plaza')return [.35,s.owner.d/2,s.owner.d/2];
  return s.kind==='booth'?shapes.booth:shapes[s.area]??shapes[s.kind]
 }
@@ -58,6 +60,7 @@ export function seatSpace(seat){
  function free([x,z],r){
    if(kind==='stand')return z>.138&&z<.766;
    const p=world([x,z]);
+   if(area==='teaching')return !!teachingSpace(p,r,false,owner);
    if(room){
      if(!librarySpace(p,false,r,owner))return false;
      if(kind!=='patio')return true;
@@ -93,7 +96,7 @@ export function seatSpace(seat){
      if(!outside(x+(span[0]-span[1])/2,z,(span[0]+span[1])/2,b,f,r))return false
    }else if(kind==='booth'){
      if(x*seat.end<w+r&&z<f+r&&z>-b-r)return false
-   }else if(kind==='patio'){
+   }else if(kind==='patio'&&area!=='teaching'){
      if(x*x+z*z<(w+r)**2)return false
    }else if(!outside(x,z,w,b,f,r))return false;
    return free(p,r)

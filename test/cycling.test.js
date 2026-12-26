@@ -6,7 +6,6 @@ import {canWalk} from '../src/routes.js';
 import {dormAt} from '../src/xin3-plan.js';
 import {food} from '../src/food-plan.js';
 import {deck} from '../src/crossings.js';
-import {tunnelWorld} from '../src/passage.js';
 import {walkKeys} from '../src/walk-keys.js';
 import {SPRINT} from '../src/motor.js';
 import {walkLens} from '../src/walk-lens.js';
@@ -106,9 +105,9 @@ test('An immediate second tap finishes the step over the frame, leaves the feet 
  assert.ok(b.done&&canWalk(b.point)&&parking.parked);
  close(b.look,-1.1)
 });
-test('No joining from a dorm, restaurant, store, tunnel, overpass or off-map link',()=>{
+test('No joining from a dorm, restaurant, store, overpass or off-map link',()=>{
  for(const p of [dormAt(0,-.64,1),dormAt(1,-5.98,5),food.at(10.6,1),[-322.25624,-131.96382],
-   tunnelWorld(10),deck.at(12,0),[999,999],[130,-207,3]]){
+   deck.at(12,0),[999,999],[130,-207,3]]){
    assert.ok(!canRide(p,0));
    assert.ok(!mountBike(p,0).bike);
    assert.ok(!mountBike(p,0,null,true).bike)

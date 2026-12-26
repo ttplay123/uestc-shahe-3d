@@ -18,6 +18,7 @@ import {admissionsFace} from '../src/west-layout.js';
 import {lawn,planting,awningBeds,marketBeds} from '../src/xin-layout.js';
 import {palmBed} from '../src/xin-verges.js';
 import {reservedGround} from '../src/north-surface-plan.js';
+import {tunnel,tunnelWorld,portal} from '../src/passage.js';
 import {lawnTennis} from '../src/field-plan.js';
 import {site,plantingCuts,groveSoil} from '../src/worksite.js';
 import {standRing,hallRing,turnWall} from '../src/stand-layout.js';
@@ -132,6 +133,11 @@ export async function growable(){
  // Fully modelled courtyard. Keep map-derived turf and blades below the brick walks.
  clear(libraryPoint,0,-31.32,38.64,36.61);
  clear(libraryPoint,0,-47.25,65.54,4.67);
+ // The terrain shader cuts away the stairwells at grade. Do the same
+ // in the planting pass so no blades float above the descending treads.
+ for(const [end,span] of [[0,tunnel.left],[tunnel.len,tunnel.right]]){
+   clear(tunnelWorld,end+(end?-1:1)*span/2,0,span+1.23,2*(portal.wall+portal.cap+.23))
+ }
  for(const lake of data.context.water)paint(mask,lake,0);
  return mask
 }

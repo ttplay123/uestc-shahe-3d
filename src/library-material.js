@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {viewMaterial} from './view-material.js';
 import {libraryLightmap} from './library-lightmap.js';
 import {random} from './library-kit.js';
 
@@ -24,7 +25,9 @@ export function punchedSteel({columns,rows,holes,radius}){
  mat.forceSinglePass=true;
  return mat
 }
-function noise(){
+let sharedGrain;
+export function noise(){
+ if(sharedGrain)return sharedGrain;
  const n=256,bytes=new Uint8Array(n*n*4),r=random(55473);
  const field=Array.from({length:n*n},()=>r());
  const fade=t=>t*t*(3-2*t);
@@ -46,7 +49,7 @@ function noise(){
  const tex=new T.DataTexture(bytes,n,n,T.RGBAFormat);
  tex.generateMipmaps=true;tex.wrapS=tex.wrapT=T.RepeatWrapping;
  tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
- tex.needsUpdate=true;return tex
+ tex.needsUpdate=true;return sharedGrain=tex
 }
 const vs=`
  attribute float finish;
@@ -278,12 +281,12 @@ const fs=`
 export function finishes(low){
  const shadowPlan={value:libraryLightmap(low)};
  const night={value:0},grain={value:noise()};
- const create=(options,defines={})=>new T.ShaderMaterial({
+ const create=(options,defines={})=>viewMaterial({
    uniforms:{grain,night,shadowPlan},defines,vertexShader:vs,fragmentShader:fs,...options
  });
  const regular=create({}),fittings=create({vertexColors:true,side:T.DoubleSide});
  const glass=create({transparent:true,depthWrite:false},{CLEAR_PANE:1});
- const blob=new T.ShaderMaterial({
+ const blob=viewMaterial({
    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
    vertexShader:`attribute float alpha;varying vec2 q;varying float a;
     void main(){a=alpha;q=uv-.5;

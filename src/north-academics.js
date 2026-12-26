@@ -40,7 +40,7 @@ function thirdDepartment(k){
  const dark='#514f4a';
  // The angled camera in the photograph is outside the tiled recess.
  // The route ends under this lintel, in front of the three closed doors.
- q(0,.059,1.968,7.17,3.92,.15,'#796e5d',stone);
+ q(0,.059,1.968,7.17,3.92,.18,'#796e5d',stone);
  for(const s of [-1,1]){
    q(s*3.58,1.686,2.054,.408,4.092,3.44,'#857c6d',stone);
    q(s*3.58,3.396,2.23,.406,4.448,.193,'#bcb8ae',stone);

@@ -192,7 +192,16 @@ export function printPlate(c,w,h,[caption,bg,fg,sub,mode]){
 export function plateKey(item){
  return JSON.stringify([Math.round(item[4]/item[5]*8),...item.slice(7)])
 }
-export function plates(records,size=2048){
+// The manifest exporter drains this iterator synchronously. In a browser
+// each chunk fits between progress paints while the shaders are linking.
+export function plates(records,size){
+ const it=paintPages(records,size);
+ for(;;){
+   const step=it.next();
+   if(step.done)return step.value
+ }
+}
+export function* paintPages(records,size=2048){
  const entries=new Map(),pages=[];
  for(const {items} of records)for(const q of items)if(q[0]==='l'){
    const key=plateKey(q),m=q[11],ratio=q[4]/q[5];
@@ -205,22 +214,43 @@ export function plates(records,size=2048){
  // levels viewed obliquely must not mix bright signs with dark books.
  const pad=6;
  let cx=size,cy=size,row=0,c;
+ const tiles=[];
+ // Self-draws of a canvas can copy the entire backing surface. Extrude
+ // every tile in one pass per page instead, preserving corners and alpha.
+ function finishPage(){
+   if(!tiles.length)return;
+   const image=c.getImageData(0,0,size,size),pixels=new Uint32Array(image.data.buffer);
+   for(const [x,y,w,h] of tiles){
+     for(let j=y*size+x,n=j+h*size;j<n;j+=size){
+       pixels.fill(pixels[j],j-pad,j);
+       pixels.fill(pixels[j+w-1],j+w,j+w+pad)
+     }
+     const top=y*size+x-pad,end=top+w+2*pad,step=(h-1)*size;
+     for(let i=1;i<=pad;i++){
+       pixels.copyWithin(top-i*size,top,end);
+       pixels.copyWithin(top+step+i*size,top+step,end+step)
+     }
+   }
+   c.putImageData(image,0,0);tiles.length=0
+ }
  for(const t of [...entries.values()].sort((a,b)=>b.h-a.h)){
    if(cx+t.w+pad>size){cx=pad;cy+=row+2*pad;row=0}
    if(cy+t.h+pad>size){
+     if(tiles.length){yield;finishPage();yield}
      const canvas=document.createElement('canvas');
      canvas.width=canvas.height=size;
-     c=canvas.getContext('2d');pages.push(canvas);cy=pad
+     // Gutter copies read the same canvas hundreds of times. Keep this
+     // offline drawing pass on the CPU to avoid one GPU stall per label.
+     c=canvas.getContext('2d',{willReadFrequently:true});pages.push(canvas);cy=pad
    }
    const {w,h}=t;
    t.page=pages.length-1;t.u=cx/size;t.v=1-(cy+h)/size;t.du=w/size;t.dv=h/size;
    c.save();c.translate(cx,cy);c.beginPath();c.rect(0,0,w,h);c.clip();
    printPlate(c,w,h,t.data);c.restore();
-   c.drawImage(c.canvas,cx,cy,w,1,cx,cy-pad,w,pad);
-   c.drawImage(c.canvas,cx,cy+h-1,w,1,cx,cy+h,w,pad);
-   c.drawImage(c.canvas,cx,cy-pad,1,h+2*pad,cx-pad,cy-pad,pad,h+2*pad);
-   c.drawImage(c.canvas,cx+w-1,cy-pad,1,h+2*pad,cx+w,cy-pad,pad,h+2*pad);
-   row=Math.max(row,h);cx+=w+2*pad
+   tiles.push([cx,cy,w,h]);
+   row=Math.max(row,h);cx+=w+2*pad;
+   yield
  }
+ finishPage();
  return {pages,entries}
 }

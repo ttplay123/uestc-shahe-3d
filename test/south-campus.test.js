@@ -37,24 +37,21 @@ test('The auditorium entrance, approach, title and walk start face the library, 
  near(first.local(places.A54.entry)[0],0);
  assert.ok(first.local(places.A54.entry)[1]>1.74);
  const entries=closedDoors.filter(d=>d.id==='A54');
- assert.equal(entries.length,3);
- assert.equal(entries.filter(d=>d.az===first.az).length,1);
- assert.equal(entries.filter(d=>d.az===south.returnBay.az).length,2);
- assert.equal(approachingDoor(first.at(0,-2.1),-first.az,.9)?.id,'A54');
- assert.equal(approachingDoor(first.at(0,-2.1),Math.PI-first.az,.9),undefined);
- assert.equal(approachingDoor(south.returnBay.at(4,-1.72),-south.returnBay.az)?.id,'A54');
- assert.equal(approachingDoor(south.returnBay.at(4,-1.72),Math.PI-south.returnBay.az),undefined);
- assert.ok(canWalk(south.returnBay.at(4,-1.72)));
- assert.ok(!canWalk(south.returnBay.at(4,-3.48)));
- assert.ok(!canWalk(south.returnBay.at(1.156,.011)));
+ assert.equal(entries.length,0);
+ for(const u of [0,-1.8]){
+   for(const p of between(south.returnBay,u,4.23,-9.04)){
+     assert.ok(canWalk(p));
+     assert.equal(approachingDoor(p,-south.returnBay.az,groundLevel(p)),undefined)
+   }
+ }
  for(const u of [-2.7,0,2.7])for(const p of between(first,u,-2.86,13.71)){
    assert.ok(canWalk(p));
    assert.ok(groundLevel(p)>=0&&groundLevel(p)<=.901)
  }
- for(let j=0;j<6;j++)near(footLevel(first.at(0,1.74-.355*(j+.5))),.15*(j+1));
+ for(let j=0;j<6;j++)near(footLevel(first.at(0,1.74-.29*(j+.5))),.15*(j+1));
  near(groundLevel(first.at(0,-1.45)),.9);
- assert.ok(!canWalk(first.at(0,-3.46)));
- for(const s of [-1,1])for(const u of [3.87,6.7,8.5])assert.ok(!canWalk(first.at(u*s,.06)))
+ for(const p of between(first,0,-18,-3.46))assert.ok(canWalk(p));
+ for(const s of [-1,1])for(const u of [3.87,8.5])assert.ok(!canWalk(first.at(u*s,.06)))
 });
 
 test('One diagonal public entrance and two differently oriented pedestrian recesses at Teaching 2',()=>{
@@ -63,9 +60,8 @@ test('One diagonal public entrance and two differently oriented pedestrian reces
  assert.equal(standing.A47.target,front.center);
  assert.equal(estimatedDoors.some(d=>d.id==='A47'||d.id==='A54'),false);
  const entries=closedDoors.filter(d=>d.id==='A47');
- assert.equal(entries.length,3);
- assert.equal(entries.filter(d=>d.name===places.A47.name).length,1);
- assert.equal(approachingDoor(front.at(0,1.39),-front.az)?.name,places.A47.name);
+ assert.equal(entries.length,0);
+ assert.equal(approachingDoor(front.at(0,1.39),-front.az),undefined);
  near(front.local(places.A47.entry)[0],0);
  near(front.local(places.A47.entry)[1],2.16);
  for(const [i,f] of arcades.entries()){
@@ -73,17 +69,17 @@ test('One diagonal public entrance and two differently oriented pedestrian reces
    near(f.az,i?angle:angle-Math.PI/2);
    assert.ok(f.local(places[i?'A54':'A51'].xy)[1]>0);
    assert.ok(f.depth>8);
-   assert.ok(approachingDoor(f.at(.4,1.03),-f.az)?.name.includes(f.side));
+   assert.equal(approachingDoor(f.at(.4,1.03),-f.az),undefined);
    assert.equal(approachingDoor(f.at(0,f.depth),-f.az),undefined);
    for(const s of [-1,1])assert.ok(!canWalk(f.at(s*(f.width/2-.23),2.71)))
  }
  for(const f of [front,...arcades]){
-   assert.ok(!canWalk(f.at(0,.25)));
-   assert.ok(!canWalk(f.at(0,-1.18)));
+   assert.ok(canWalk(f.at(0,.25)));
+   assert.ok(canWalk(f.at(0,-1.18)));
    for(const u of f===front?[-2,-1,0,1,2]:[-1.42,0,1.42])
      for(const p of between(f,u,.76,f===front?19.5:f.depth+4)){
        assert.ok(canWalk(p)&&canWalk(p,true));
-       near(groundLevel(p),0)
+       assert.ok(groundLevel(p)>=0&&groundLevel(p)<.327)
      }
  }
 });
@@ -147,7 +143,8 @@ test('The main building has a continuous landing, front steps, side stairs and a
  for(const x of mainPosts)assert.ok(!canWalk(main(x,4.13)));
  for(const f of porchSides){
    assert.ok(canWalk(f.at(0,1.52)));
-   assert.equal(approachingDoor(f.at(0,1.52),-f.az)?.id,'A51');
+   assert.equal(approachingDoor(f.at(0,1.52),-f.az),undefined);
+   for(const q of between(f,0,6.98,-6.8))assert.ok(canWalk(q))
    assert.ok(!canWalk(f.at(2.73,3.23)))
  }
  for(const [a,b] of [[main(0,7.15),main(0,2.59)],[main(31.64,2.392),main(19.14,2.392)],[main(-22.16,2.51),main(-19.13,2.51)]]){

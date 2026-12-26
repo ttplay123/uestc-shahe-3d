@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {viewMaterial} from './view-material.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {inflateSync} from 'three/examples/jsm/libs/fflate.module.js';
@@ -119,7 +120,7 @@ function rig(root,material){
 }
 
 function contact(){
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,
+ const mat=viewMaterial({transparent:true,depthWrite:false,
    vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
    fragmentShader:`varying vec2 v;void main(){
      float wide=1.-smoothstep(.0,.5,length(v));
@@ -135,6 +136,10 @@ export function bicycleScene(scene,low,dirty){
  const root=new T.Group(),dark=contact(),dummy=new T.Object3D();
  let live=rig(src,mat),near,revision=-1,loadStarted=false;
  const far=new T.InstancedMesh(flatten(src),mat,racks.length);
+ // Register the paint attribute before the first render. Some start
+ // views have no bikes in range. Changing the shader on reaching a rack
+ // would otherwise cause a synchronous link halfway through a flight.
+ far.setColorAt(0,tint);
  far.frustumCulled=dark.frustumCulled=false;
  root.name='CampusBicycle';root.add(src);root.visible=false;
  scene.add(root,far,dark);
@@ -199,7 +204,7 @@ export function bicycleScene(scene,low,dirty){
      const bytes=inflateSync(await bicycleBytes());
      const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer,'');
      const mesh=gltf.scene;
-     near=new T.InstancedMesh(flatten(mesh),mat,maxDetail);near.frustumCulled=false;
+     near=new T.InstancedMesh(flatten(mesh),mat,maxDetail);near.setColorAt(0,tint);near.frustumCulled=false;
      scene.add(near);root.remove(src);root.add(mesh);
      src.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
      live=rig(mesh,mat);revision=-1;dirty()

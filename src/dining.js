@@ -15,7 +15,7 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
 
  // A dark display over the main entrance. The activity-centre entrance is separate.
  front(0,3.3,.032,18.65,.066,8.1,'#bab8af');
- front(0,2.1,4.14,18.6,.93,.46,'#eee9d6');
+ front(0,2.1,4.14,18.552,.93,.46,'#eee9d6');
  front(0,2.17,3.89,7.86,2.33,.26,'#23262b');
  front(0,2.32,3.89,7.61,2.13,.055,'#15191a');
  front(0,2.2,2.725,4.94,.14,.34,black);
@@ -104,7 +104,9 @@ export function diningRoom(scene,{plane,label,selectable,glowing,indoor,posts,lo
 
  for(const {x,t,w,d} of floors){
    room(x,-t,.049,w,.058,d,'#bfbdb4');
-   room(x,-t,4.103,w,.17,d,'#acaaa2');
+   // Recess the front edge of the ceiling behind the facade crown.
+   const reveal=t-d/2<.01?.087:0;
+   room(x,-t-reveal/2,4.103,w,.17,d-reveal,'#acaaa2');
    for(let a=Math.ceil((x-w/2+1)/4.2);a*4.2<x+w/2-1;a++){
      for(let b=Math.ceil((t-d/2+.56)/3.54);b*3.54<t+d/2-.44;b++){
        room(a*4.2,-b*3.54,3.97,1.83,.089,.61,'#8f9090');

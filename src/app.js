@@ -1,3 +1,4 @@
+import {teachingDiagram} from './teaching-map.js';
 import {libraryDiagram} from './library-map.js';
 import {places,data} from './places.js';
 import {routeFrom,canWalk} from './routes.js';
@@ -96,7 +97,7 @@ function tag(on){
  pins=on;press($('#tagView'),on);rig.pins(on)
 }
 function locatorChanged(flat,shop=false){
- const local={library:['楼层图','查看图书馆当前楼层图'],dorm:['楼层图','查看欣三当前楼层图'],food:['店内图','查看西北美食屋平面图'],
+ const local={teaching:['楼层图','查看当前楼层和出入口'],library:['楼层图','查看图书馆当前楼层图'],dorm:['楼层图','查看欣三当前楼层图'],food:['店内图','查看西北美食屋平面图'],
    feng:['餐厅图','查看风华餐厅一楼的窗口和出口'],parcel:['驿站图','查看取件架和收银门'],
    tier:['看台图','查看看台座席和侧梯'],arcade:['看台图','查看看台下檐廊'],market:['店内图','查看超市平面图']}[shop];
  const name=local?.[0]??(flat?'三维视图':'平面图');
@@ -182,7 +183,7 @@ function connect(){
  $('#mapSwitch').onclick=()=>{
     if(body.dataset.active==='walk'){
       const [,x,z,yaw,,,,layer]=rig.state(),p=[x,z,layer];
-      const north=libraryDiagram(p,yaw)||northDiagram(p,yaw),dorm=dormDiagram(p,yaw),plan=north?.plan||dorm||marketDiagram(p,yaw);
+      const north=teachingDiagram(p,yaw)||libraryDiagram(p,yaw)||northDiagram(p,yaw),dorm=dormDiagram(p,yaw),plan=north?.plan||dorm||marketDiagram(p,yaw);
       if(plan){
         $('#shopTitle').textContent=north?.title??(dorm?'欣苑 3 栋 · '+Math.max(1,floorOf(p))+' 楼':'校园超市三分店');
         $('#marketMap').innerHTML=plan;

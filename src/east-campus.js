@@ -6,7 +6,7 @@ import {memorialPlaza} from './memorial-plaza.js';
 import {checkpoint,laneEdge} from './east-approach.js';
 import {grid,site,span,offset} from './north-grid.js';
 import {plaques} from './video-kit.js';
-import {hotelWindows,firstLong,firstSide,sideRamp,arcColumns,yifuCurve,yifu,teaching3,thirdSide,softLobby,annexLobby,
+import {hotelWindows,firstSide,sideRamp,arcColumns,yifuCurve,yifu,teaching3,thirdSide,softLobby,annexLobby,
  buses,whiteFront,avenueBin} from './east-campus-plan.js';
 import {crest,cyclePanel,sortBins} from './survey-props.js';
 
@@ -15,15 +15,6 @@ const brush='"STKaiti","KaiTi","Kaiti SC",serif';
 
 function betweenHalls(k,art){
  const {draw,rod,stone,glowing,glass,rail}=k;
- // The inset entrance occupies the existing bay under the glazed gallery,
- // not the west-facing entrance of the Academic Exchange Centre.
- const f=firstLong.f,q=draw(f);
- q(0,.101,3.311,5.48,.307,.471,dark);
- for(const x of [-1.648,0,1.648])q(x,1.75,3.995,.166,.039,.157,'#fff2c8',glowing);
- const plaque=offset(f,-3.23,3.175);
- const brass=draw(plaque);
- brass(0,0,2.79,.55,.374,.047,'#b19b55');
- art.sign(plaque,0,.026,2.79,.529,.325,'学术交流中心','#3f301c','#d8c583',225);
  const side=firstSide.f,b=draw(side);
  for(const s of [-1,1]){
    b(2.491*s,.328,2.144,.722,4.322,.719,'#cdcfc9',stone);
@@ -32,7 +23,6 @@ function betweenHalls(k,art){
  b(0,.29,4.271,5.691,.37,.856,'#cccfc9',stone);
  b(0,.511,4.061,.915,.039,.131,'#f7eed0',glowing);
  for(let i=0;i<3;i++)b(0,.301,3.61+.068*i,3.067,.041,.064,dark,k.fine);
- k.incline(sideRamp,-2.97,2.97,0,.555,-.061,.124,1.311,'#a19f99',stone);
  for(const z of [-.624,.624]){
    for(const y of [.224,.547,.961])rod(sideRamp,[-2.97,z,.617+y],[2.97,z,y],.048,iron);
    for(let i=0;i<=5;i++){
@@ -43,16 +33,21 @@ function betweenHalls(k,art){
  }
  firstElevation(k);
  // A fixed alumni backdrop stood against the pier during the survey.
- const board=grid(213.17,-246.76,Math.PI-.04),t=draw(board);
- t(0,0,1.568,5.14,3.087,.131,'#486699');
- art.face(board,0,.076,1.572,5.092,3.039,(c,W,H,put)=>{
+ const board=grid(214.32,-245.057,Math.PI+.58),t=draw(board);
+ t(0,0,1.568,4.925,3.087,.131,'#b6b4ac');
+ art.face(board,0,.076,1.572,4.902,3.039,(c,W,H,put)=>{
    const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#123b80');bg.addColorStop(.52,'#578acc');bg.addColorStop(.86,'#d0e1f6');bg.addColorStop(1,'#e4ba9b');c.fillStyle=bg;c.fillRect(0,0,W,H);
    for(let i=0;i<18;i++){c.strokeStyle='rgba(226,241,245,.32)';c.lineWidth=2;
      c.beginPath();c.moveTo(0,H*(.82+i*.016));c.bezierCurveTo(W*.56,H*.98,W*.67,H*(.33+i*.012),W,H*(.39+i*.012));c.stroke()}
    put('电子科技大学',W*.226,H*.186,H*.087,'#f2f3ff',W*.361);
    put('求实求真  大气大为',W*.462,H*.491,H*.155,'#ffffff',W*.848,brush)
  });
- for(const s of [-1,1])t(s*2.257,-.364,.105,.147,.185,.859,iron)
+ for(const z of [.091,1.546,3.044])t(0,-.089,z,4.909,.051,.041,aluminium);
+ for(const s of [-1,1]){
+   t(s*2.257,-.364,.105,.147,.185,.859,iron);
+   t(s*2.257,-.097,1.562,.052,3.095,.047,aluminium);
+   rod(board,[s*2.257,-.741,.156],[s*2.257,-.128,2.977],.026,aluminium)
+ }
 }
 function yifuArc(k,art){
  const {draw,stone,caps,rod}=k;
@@ -174,7 +169,7 @@ export function coach(k,art,f,idx){
  }
  for(const s of [-1,1]){
    const end=offset(f,5.29*s,0,s*Math.PI/2),a=k.draw(end);
-   a(0,.017,2.106,2.376,1.661,.155,blue,k.glass);
+   a(0,.046,2.106,2.376,1.661,.155,blue,k.glass);
    a(0,.107,1.162,2.337,.117,.083,'#c1cacb');
    a(0,.12,.756,.634,.227,.058,idx%2?'#e8b444':'#d9be5d');
    for(const x of [-.978,.978])a(x,.118,.958,.291,.224,.078,s>0?'#fbf2d0':'#ac482b');

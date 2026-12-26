@@ -1,5 +1,5 @@
 import {grid,offset} from './north-grid.js';
-import {frontageBays,firstFace,firstWalls,firstCurtains,paneSetback,teaching3,screenBays} from './east-campus-plan.js';
+import {firstFace,firstWalls,firstCurtains,paneSetback,teaching3,screenBays} from './east-campus-plan.js';
 import {streetParts} from './street-mesh.js';
 
 // The uprights are masonry returns. The curtain and the fixed pane sit
@@ -7,21 +7,31 @@ import {streetParts} from './street-mesh.js';
 export function firstElevation(k){
  const f=firstFace,q=k.draw(f),stone=k.stone;
  const panel='#dcdad2',head='#e0e0d9',joint='#abaea7',metal='#797e79';
- const linen=[],vents=[],top=15.57;
+ const linen=[],vents=[],top=10.647;
  const sheet=(l,r,b,t,shade=panel)=>{
    if(r<=l)return;
-   q((l+r)/2,-.461,(b+t)/2,r-l,t-b,.922,shade,stone);
+   // The street facade is 0.20 degrees off the indoor axis. Put
+   // the stone reveal ahead of both ends of the upper window frame.
+   const front=b>=4.44?.184:0;
+   // At D the stone stops inside the jamb, clear of the interior lining.
+   const depth=b>=4.44?.922:.761;
+   q((l+r)/2,front-depth/2,(b+t)/2,r-l,t-b,depth,shade,stone);
    const cols=Math.round((r-l)/1.35);
    for(let i=1;i<cols;i++){
-     q(l+(r-l)*i/cols,.006,(b+t)/2,.012,t-b,.012,joint,k.fine)
+     q(l+(r-l)*i/cols,front+.009,(b+t)/2,.012,t-b,.014,joint,k.fine)
    }
    for(let i=Math.ceil((b+.001)/.808);i*.808<t;i++)
-     q((l+r)/2,.011,i*.808,r-l,.012,.012,joint,k.fine)
+     q((l+r)/2,front+.015,i*.808,r-l,.012,.012,joint,k.fine)
  };
  const [left,right]=firstWalls;
  // The side door remains inset. The two cheeks meet the landing, leaving
  // the ramp and its handrail in the clear.
- sheet(left[0],right[1],4.44,top,head);
+ // A continuous sill to the second-floor reading windows, not three
+ // more storeys of false windows on the same wall.
+ sheet(left[0],right[1],4.44,5.703,head);
+ sheet(left[0],-12.24,5.703,top,head);
+ sheet(13.429,right[1],5.703,top,head);
+ sheet(-12.24,13.429,9.992,top,head);
  q(.032,-.318,top+.086,45.592,.181,1.29,'#dbdbd1',stone);
  q(.032,.28,top-.03,45.633,.062,.138,'#918f84');
  for(const [i,[l,r]] of firstWalls.entries()){
@@ -49,10 +59,6 @@ export function firstElevation(k){
  }
  streetParts(k.scene,'linen',linen,false);
  streetParts(k.scene,'louvre',vents);
- for(const {id,x,y} of frontageBays)if(id==='A54'){
-   for(const s of [-1,1])q(x+s*.888,.058,y,.108,2.41,.128,s<0?'#c0bdb6':'#cdcbc3',k.bars);
-   q(x,.044,y+1.195,1.88,.109,.142,'#c6c6bf',k.bars)
- }
 }
 
 // The top of the perforated wall is tied back to the entrance canopy.

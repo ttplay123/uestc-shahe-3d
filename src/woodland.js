@@ -147,10 +147,24 @@ export function trimCourtyard(geometry,matrix,side='dorm'){
  }
  g.computeVertexNormals();g.computeBoundingSphere();return g
 }
+// Above the far threshold the root flare and the rim each span a
+// fraction of a pixel. Keep the full limewash height and a continuous
+// joint with the trunk, sharing its texture, tint and lighting.
+function distantFoot(){
+ const geo=new T.CylinderGeometry(.947,1.094,1.385,11,1,true);
+ geo.rotateY(Math.PI*.5).translate(0,.5725,0);
+ const p=geo.attributes.position,colors=[],top=new T.Color('#fffefa'),soil=new T.Color('#d9d5ca');
+ for(let i=0;i<p.count;i++)colors.push(...(p.getY(i)>1?top:soil).toArray());
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ return geo
+}
 export function woodland(scene,trees,autumn,low,leaf,msaa=false){
  const rng=prng(autumn?457:981),o=new T.Object3D();
  const total=trees.length,stem=new T.InstancedMesh(new T.CylinderGeometry(.411,.907,1,low?7:10,1,true),barkFinish(false),total);
  const wash=new T.InstancedMesh(streetGeometry('treeFoot'),barkFinish(true),total);
+ const farWash=new T.InstancedMesh(distantFoot(),wash.material,total);
+ farWash.frustumCulled=false;farWash.receiveShadow=true;
+ if(total)farWash.setColorAt(0,new T.Color(0xffffff));
  const closeRange=low?27:40,midRange=low?78:121;
  const eye=new T.Vector3(),fade=new T.Vector4(closeRange*.57,closeRange-2.1,midRange*.67,midRange-2.1);
  const bark=new T.MeshLambertMaterial({vertexColors:true}),spray=leaves(autumn,msaa);
@@ -210,7 +224,7 @@ export function woodland(scene,trees,autumn,low,leaf,msaa=false){
    const box={x,y:h*.5,z:-y,a:reach,b:h*.69,e:reach};
    return {x,y,m,color,box,level:-1,index:i}
  });
- stem.castShadow=stem.receiveShadow=wash.receiveShadow=true;scene.add(stem,wash);
+ stem.castShadow=stem.receiveShadow=wash.receiveShadow=true;scene.add(stem,wash,farWash);
  const bases=[stem,wash].map(mesh=>{
    mesh.frustumCulled=false;
    return {mesh,matrix:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor.array.slice()}
@@ -244,12 +258,14 @@ export function woodland(scene,trees,autumn,low,leaf,msaa=false){
    if(count===priorCount&&!dirty)return;
    priorCount=count;
    for(const list of batches)for(const m of list)m.count=0;
+   stem.count=wash.count=farWash.count=0;
    for(let j=0;j<count;j++){
      const i=selected[j],t=records[i];
      for(const {mesh,matrix,colors} of bases){
-       const mat=mesh.instanceMatrix.array,col=mesh.instanceColor.array;
-       for(let k=0;k<16;k++)mat[j*16+k]=matrix[i*16+k];
-       for(let k=0;k<3;k++)col[j*3+k]=colors[i*3+k]
+       const dst=mesh===wash&&t.level===0?farWash:mesh,n=dst.count++;
+       const mat=dst.instanceMatrix.array,col=dst.instanceColor.array;
+       for(let k=0;k<16;k++)mat[n*16+k]=matrix[i*16+k];
+       for(let k=0;k<3;k++)col[n*3+k]=colors[i*3+k]
      }
      if(t.trimmed)continue;
      for(const m of batches[t.level]){
@@ -258,7 +274,7 @@ export function woodland(scene,trees,autumn,low,leaf,msaa=false){
        m.count++
      }
    }
-   for(const {mesh} of bases){mesh.count=count;mark(mesh)}
+   mark(stem);mark(wash);mark(farWash);
    for(const list of batches)for(const m of list)mark(m)
  }
 }

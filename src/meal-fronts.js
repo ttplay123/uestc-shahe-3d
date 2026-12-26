@@ -16,6 +16,11 @@ function tread(k,f,x,X,z,Z,half,h,depth,color){
 function cheek(k,f,at,n,lo,hi,color,base=.88){
  for(let i=0;i<n;i++){
   const a=at(i/n),b=at((i+1)/n);
+  // The cheek end covers part of the first and last risers. Carry it
+  // past both vertical faces, including the flared foot of the Y.
+  const overhang=.016*Math.sign(b[1]-a[1]);
+  if(!i)a[1]-=overhang;
+  if(i===n-1)b[1]+=overhang;
   const p=(v,dx,dy)=>k.pt(f.at(v[0]+dx,v[1]),Math.max(.04,v[2]+dy));
   for(const s of [-.106,.106])k.quad(p(a,s,lo),p(b,s,lo),p(b,s,hi),p(a,s,hi),color);
   k.quad(p(a,-.106,hi),p(b,-.106,hi),p(b,.106,hi),p(a,.106,hi),cream);

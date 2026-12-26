@@ -8,6 +8,7 @@ import {guiSpace,inAlley} from './gui.js';
 import {gallery,guiOutdoorBlocked} from './gui-terrace.js';
 import {foodSpace} from './food-plan.js';
 import {diningLens} from './video-rooms.js';
+import {teachingSpace} from './teaching-plan.js';
 import {librarySpace} from './library-plan.js';
 import {cameraCeiling,footLevel} from './walking.js';
 
@@ -23,7 +24,9 @@ function sweep(p,yaw,seat,stop=Infinity){
  let length=0,limit=Infinity,clear=false;
  for(let i=1;i<=34;i++){
    const d=max*i/34,point=shift(p,yaw,-d);
-   if(seat.area==='library'){
+   if(seat.area==='teaching'){
+     if(!teachingSpace(point,.112,false,seat.owner))break
+   }else if(seat.area==='library'){
      if(!librarySpace(point,true,.118))break
    }else if(seat.area==='feng'||seat.area==='apron'){
      if(!diningLens(point,.114))break

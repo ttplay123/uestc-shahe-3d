@@ -15,7 +15,7 @@ export function southSurvey(network,main,angle,basis,walkEnds){
    {...face(153.23,-25.91,-Math.PI/2),width:5.34,depth:9.02,side:'主楼'},
    {...face(186.45,7.84),width:6.82,depth:8.86,side:'一教'}
  ];
- const first=face(139.46,52.04,-Math.PI/2),returnBay=face(150.47,40.56,Math.PI);
+ const first=face(139.46,52.04,-Math.PI/2),returnBay=face(146.061,40.56,Math.PI);
  const {anchors,nodes,edges}=network;
  // The main gate driveways are chained shut and South Gate 2 is fenced.
  // Keep the recorded approaches intact, stopping short of each barrier.

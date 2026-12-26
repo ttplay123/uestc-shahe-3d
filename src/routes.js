@@ -1,3 +1,4 @@
+import {teachingSpace} from './teaching-plan.js';
 import {librarySpace} from './library-plan.js';
 import {leafBlocked,afterDark} from './swim-lane.js';
 import {districtBlocked} from './video-districts.js';
@@ -7,7 +8,7 @@ import {academicBlocked} from './academic-plan.js';
 import {landBlocked} from './north-land-plan.js';
 import {garageBlocked} from './garage-layout.js';
 import {gymSpace} from './gym-plan.js';
-import {southBlocked,firstLanding} from './south-layout.js';
+import {southBlocked} from './south-layout.js';
 import {body} from './posture.js';
 import {campusRailBlocked} from './campus-boundary.js';
 import dijkstra from 'dijkstrajs';
@@ -348,6 +349,8 @@ function freeSpace(p,eye,padding,cycle=false,source){
  const[x,y]=p;
  const r=eye?.16+padding:body.street;
  if(!eye&&!cycle&&parkedObstacle(p,r))return false;
+ const lecture=teachingSpace(p,eye?.135+padding:body.radius,cycle);
+ if(lecture!==undefined)return lecture;
  const lib=librarySpace(p,eye,eye?.135+padding:body.radius);
  if(lib!==undefined)return lib&&!cycle;
  const dorm=dormSpace(p,eye,eye?.135+padding:undefined);
@@ -404,10 +407,6 @@ function freeSpace(p,eye,padding,cycle=false,source){
    }))return false
  }
  if(inCovered(p,r))return true;
- if(x>220&&x<330){
-   const first=firstLanding(p,r);
-   if(first!==undefined)return first
- }
  const clearance=r+.2;
  for(const[x0,y0,x1,y1,poly,id]of walls){
   if(x<x0-clearance||x>x1+clearance||y<y0-clearance||y>y1+clearance)continue;

@@ -70,7 +70,8 @@ export function panels(app){
    if(p.b){
      const b=p.b;
      const levels=[...new Set([b.levels,...b.partlevels].filter(Boolean))].sort((a,b)=>a-b);
-     if(levels.length)facts.push('地图记录 '+levels.join('、')+' 层');
+     if(p.id==='A54')facts.push('实拍校正 · 两层');
+     else if(levels.length)facts.push('地图记录 '+levels.join('、')+' 层');
      facts.push('模型最高约 '+Math.round(topOf(b))+' 米')
    }else if(p.id==='B00')facts.push('欣苑 1 至 6 栋 · 男生宿舍');
    const refs=p.refs.map((r,i)=>links(panoramaUrl(r),p.refs.length===1?'校园全景':shortRef(r,i),'Camera'));
@@ -87,7 +88,7 @@ export function panels(app){
    const food={A12:'风华餐厅',L13:'万友餐厅',A14:'新疆菜',L12:'校园文创店',L09:'西北美食屋',L10:'文印中心',G02:'东门'};
    const cafe={A15:'阳光餐厅',A12:'风华餐厅',L13:'万友餐厅',L10:'文印中心',G02:'东门'};
    const sports={S01:'西操场',S02:'篮球场',A23:'看台',A21:'羽毛球馆',S03:'游泳池',S04:'网球场',S06:'板式网球场',A38:'体育馆',S05:'五人制足球场'};
-   const teaching={A44:'三系楼',A33:'四教',A27:'科技实验大楼',A58:'图书馆',S02:'篮球场'};
+   const teaching={A51:'主楼',A54:'一教',A47:'二教',A44:'三系楼',A33:'四教',A27:'科技实验大楼',A58:'图书馆',S02:'篮球场'};
    const crossing={A38:'体育馆',G05:'西门侧门',G03:'西门',T02:'过街天桥',G04:'欣苑大门',L11:'桂苑临街门',B09:'桂苑院内门',B00:'欣苑公寓'};
    const guiDoors={B09:'桂苑正门',L21:'桂苑侧门',L11:'桂苑临街门',L02:'校园超市',G04:'欣苑大门',T02:'过街天桥',B13:'继续教育学院'};
    const shortcut={L11:['G04','沿街到欣苑大门'],G04:['L11','沿街到桂苑'],L21:['L02','经过热泵到超市'],L02:['L21','去桂苑侧门']}[p.id];
@@ -130,7 +131,7 @@ export function panels(app){
      '<div class="headerrow"><h3 class="placeTitle">'+esc(p.name)+'</h3><span class="glyph" data-kind="'+p.kind+'">'+icon(symbol(p),19)+'</span></div>'+
      '<p class="intro">'+esc(p.detail)+'</p>'+(facts.length?'<p class="source">'+esc(facts.join(' · '))+'</p>':'')+dormWalk+libraryWalk+nearby+pitchLinks+shortcuts+
      '<div class="actions"><button class="primary" id="routeHere">'+icon('Route')+(construction?'到围挡外':'到这里')+'</button>'+
-     (app.can3D()?'<button class="secondary" id="walkHere">'+icon('Footprints')+(construction?'便道步行':p.id==='T00'?'从出口步行':'附近步行')+'</button>':'')+'</div>'+
+     (app.can3D()?'<button class="secondary" id="walkHere">'+icon('Footprints')+(construction?'便道步行':p.id==='T00'?'从出口步行':['A51','A47','A54'].includes(p.id)?'从正门步行':'附近步行')+'</button>':'')+'</div>'+
      (refs.length?'<div class="extra">'+refs.join('')+'</div>':'')+'</div>');
    for(const b of all('[data-dorm]'))b.onclick=()=>app.select(b.dataset.dorm);
    for(const b of all('[data-field]'))b.onclick=()=>app.select(b.dataset.field);

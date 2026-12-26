@@ -16,9 +16,12 @@ export function buildLibrary(scene,kit){
  for(let i=0;i<steps;i++){
    const depth=front+(i+.5)*run,top=bottom-i*rise/steps;
    q(0,depth,(top-.027)/2,half*2-.016,top-.027,run,'#5d5e5a');
-   q(0,depth,top-.014,half*2,.028,run+.026,'#99958b');
-   q(0,depth+.138,top+.003,half*2,.006,.034,'#cbc6b6');
-   for(let j=-13;j<=13;j++)q(j*1.14,depth-.032,top+.001,.01,.004,run-.076,'#545552')
+   // A flush anti-slip inlay, not a second long thin box resting on
+   // the polished tread. Keep joints on the landward stone only.
+   const edge=run/2+.013;
+   for(const [a,b,paint] of [[-edge,.121,'#99958b'],[.121,.155,'#cbc6b6'],[.155,edge,'#99958b']])
+     q(0,depth+(a+b)/2,top-.014,half*2,.028,b-a,paint);
+   for(let j=-13;j<=13;j++)q(j*1.14,depth-.032,top-.002,.01,.01,run-.076,'#545552')
  }
  const canopyH=5.62;
  q(0,1.91,canopyH,33.15,1.38,3.88,gap);

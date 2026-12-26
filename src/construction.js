@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {viewMaterial} from './view-material.js';
 import {pavement} from './paving.js';
 import {prng} from './architecture.js';
 import {rearLamps,at as libraryAt} from './library-furniture.js';
@@ -83,11 +84,14 @@ export function buildSite(scene,{label,hitBox,low,reflection}){
  group.add(wash);
  const lights=new T.BufferGeometry().setFromPoints(beacons.map(([x,z,y])=>new T.Vector3(x,y,z)));
  lights.setAttribute('size',new T.Float32BufferAttribute(beacons.map(p=>p[3]),1));
- const sparkle=new T.Points(lights,new T.ShaderMaterial({
+ const sparkle=new T.Points(lights,viewMaterial({
    uniforms:{level:power},transparent:true,blending:T.AdditiveBlending,depthWrite:false,
    vertexShader:`attribute float size;void main(){
      vec4 view=modelViewMatrix*vec4(position,1.);
-     gl_Position=projectionMatrix*view;gl_Position.z-=.000012*gl_Position.w;
+     // Bias the point towards the viewer in metres, retaining its exact
+     // screen centre even with a logarithmic depth buffer.
+     view.xyz*=max(.95,1.-.073/max(.01,-view.z));
+     gl_Position=projectionMatrix*view;
      gl_PointSize=clamp(4800.*size/(-view.z),4.,152.);}`,
    fragmentShader:`uniform float level;void main(){
      float r=length(gl_PointCoord-.5)*2.;
@@ -102,7 +106,7 @@ export function buildSite(scene,{label,hitBox,low,reflection}){
 // Keep the light on the ground, below the height of rims, tyres and
 // garden paving. The falloff stays in local metres at both phone and PC LOD.
 function lightPaving(power,lamps){
- const mat=new T.ShaderMaterial({
+ const mat=viewMaterial({
    transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:{power},
    vertexShader:`varying vec2 offset;void main(){
      offset=uv-.5;

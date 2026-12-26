@@ -85,7 +85,7 @@ export function viewTest(camera){
 // Keep each GPU draw call even for a street of twelve thousand slats.
 // Within the draw, adjacent instances form small static runs. Only a
 // change to the set of visible runs uploads an updated prefix. The
-// complete matrices are restored for shadow and reflection captures.
+// complete matrices are restored for shadow passes.
 export function staticPack(mesh,list){
  const g=mesh.geometry;
  if(list.length<119||mesh.material.transparent)return false;

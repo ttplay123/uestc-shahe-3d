@@ -9,6 +9,7 @@ import {st,site} from '../src/north-grid.js';
 import {data,main,xin} from '../src/places.js';
 import {libraryPoint} from '../src/library-layout.js';
 import {sitePoint} from '../src/worksite.js';
+import {tunnel,tunnelWorld} from '../src/passage.js';
 import {track} from '../src/field-plan.js';
 import {atRear,floors} from '../src/hall.js';
 import {canWalk} from '../src/routes.js';
@@ -17,6 +18,15 @@ const atlas=await growable();
 const at=p=>atlas[cell(...p)];
 const blade=p=>groundForBlade(atlas,...p);
 
+test('Grass never crosses the open underpass stairwells at street height',()=>{
+ for(const sign of [1,-1]){
+   const span=sign>0?tunnel.left:tunnel.right;
+   for(let d=0;d<=span;d+=.16)for(let x=-2.36;x<=2.36;x+=.16){
+     const pt=tunnelWorld(sign>0?d:tunnel.len-d,x);
+     assert.equal(at(pt),0);assert.equal(blade(pt),-1)
+   }
+ }
+});
 test('the packed map retains the height of each walkable lawn, including the former diagonal seam',async()=>{
  assert.equal(atlas.length,atlasWidth*atlasHeight);
  const packed=await packedLawn(atlas);

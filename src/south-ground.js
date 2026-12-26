@@ -131,6 +131,41 @@ function outside(kit){
  }
 }
 
+// Mark the two fire-lane aprons in the paving material itself. Raised
+// kerbs, the grade at each joint and the wear on the stone stay intact.
+// No nearly coplanar decals at the intersections of the yellow stripes.
+function keepClear(mat,size){
+ const coords=south.arcades.map((f,i)=>{
+   const depth=i?2.361:5.772;
+   const [x,z]=axis.local(f.at(0,f.depth+.21+depth/2));
+   const half=(f.width-.316)/2;
+   const pair=([u,v])=>'vec2('+[u,v].map(s=>s.toFixed(4)).join(',')+')';
+   return 'fireBox(localP-'+pair([x,z])+','+pair(i?[half,depth/2]:[depth/2,half])+')'
+ });
+ mat.customProgramCacheKey=()=>'south-fire-aprons';
+ mat.onBeforeCompile=s=>{
+   s.fragmentShader=`
+     float fireBox(vec2 uv, vec2 extent){
+       vec2 edge=extent-abs(uv);
+       float e=min(edge.x,edge.y);
+       float fw=max(.001,fwidth(e));
+       vec2 diag=vec2(uv.x+uv.y,uv.x-uv.y)/2.21;
+       vec2 aa=max(fwidth(diag),vec2(.001));
+       vec2 gap=abs(fract(diag+.5)-.5);
+       vec2 stroke=(1.-smoothstep(.039-.5*aa,.039+.5*aa,gap))*min(.078/aa,1.);
+       float rim=1.-smoothstep(.123-.5*fw,.123+.5*fw,e);
+       return smoothstep(-.5*fw,.5*fw,e)*max(rim,max(stroke.x,stroke.y));
+     }
+   `+s.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     vec2 localP=vMapUv*vec2(${size},-${size});
+     float line=max(${coords.join(',')});
+     float wear=clamp(.21+1.35*diffuseColor.g,.46,.88);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.848,.596,.137),wear*line);
+   `)
+ }
+}
+
 export function southGround(kit){
  const ao=contact();
  for(const [key,type,size,tint] of [
@@ -138,7 +173,8 @@ export function southGround(kit){
    ['bands','plaza',6.4,'#989b9e'],['lawn','lawn',1,'#ffffff'],['beds','grass',5.5,'#857567']
  ]){
    const mesh=surface(kit.scene,southSurfaces[key],type,axis,size,ao,.036);
-   mesh.material.color.set(tint);mesh.name='south-'+key
+   mesh.material.color.set(tint);mesh.name='south-'+key;
+   if(key==='slabs')keepClear(mesh.material,size)
  }
  treeWells(kit.scene,southSurfaces.beds,grove,axis.az,.71,.036);
  markings(kit);outside(kit)

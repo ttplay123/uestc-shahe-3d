@@ -122,7 +122,9 @@ export function exitPassage({plane,label,indoor,glowing}){
  const light='#eee6d5',stone='#c5bdb3',brown='#a28b76';
  const end=link.vestibule;
  const wall=(from,to)=>{
-   const u=(from+to)/2,w=to-from;
+   // End the washroom return behind the street cladding.
+   const inset=from===0?.048:0;
+   const u=(from+to+inset)/2,w=to-from-inset;
    block(u,-.12,2.03,w,4.06,.24,light);
    block(u,.012,.76,w,1.42,.03,stone);
    for(let k=0;k<3;k++)block(u,.033,.58+k*.434,w,.017,.014,'#9b938c');

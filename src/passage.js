@@ -35,6 +35,23 @@ export function passage(p){
  const [u,w]=tunnelLocal(p);
  return Math.abs(w)<tunnel.halfWidth?levelAt(u):0
 }
+// The same risers that make up the mesh support the tyres. The pitch
+// of each tread is greater than the wheel radius, so only the nearest
+// uphill edge can touch the back of the tyre. Flat landings use their
+// own height and the last half-step gets the same treatment at the toe.
+export function passageTyre(u,along,radius){
+ const side=Number(u>len*.5),d=(side?len-u:u)-portal.setback;
+ const {count,run,gap,steps}=tunnelFlights[side];
+ if(d<0)return .042;
+ const flight=Math.min(count-1,Math.floor(d/(run+gap)));
+ const step=run/steps,fall=tunnel.height/count/steps;
+ const x=d-flight*(run+gap),j=Math.min(steps,Math.floor(x/step));
+ const top=-(flight*steps+j)*fall;
+ const tread=j===steps?top:top-.5*fall;
+ const edge=j===0?(flight?top:.042):top+.5*fall;
+ const back=(x-j*step)/Math.max(.001,Math.abs(along));
+ return back>=radius?tread:Math.max(tread,edge+Math.sqrt(radius*radius-back*back)-radius)
+}
 export function cutawayShader(){
  return [
    'vec2 tunnelDelta=m-vec2('+from[0]+','+from[1]+');',

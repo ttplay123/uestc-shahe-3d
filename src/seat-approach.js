@@ -17,6 +17,7 @@ function fixed(seat,space,start,r){
  const sides=end?[end]:signs(start[0]);
  const targets=[];
  if(kind==='stand')targets.push([0,.451,0]);
+ else if(kind==='ruby'||kind==='stone')targets.push([0,space.f+.21,0]);
  else if(kind==='bench'){
    for(const z of seat.area==='plaza'?[space.f+.194]:[.491,.458,.434])targets.push([0,z,0])
  }else if(kind==='wing'){

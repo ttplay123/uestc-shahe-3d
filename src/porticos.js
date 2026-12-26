@@ -93,8 +93,7 @@ export function entryAt(pt){
 export function entrySolid(entry,r){
  if(!entry)return false;
  const {site:{id,w,post,row},u,v}=entry,x=Math.abs(u);
- if(id==='A51')return x<18.25+r&&v<1.69+r||
-   Math.abs(v-4.13)<.615+r&&mainPosts.some(column=>Math.abs(u-column)<.615+r);
+ if(id==='A51')return Math.abs(v-4.13)<.615+r&&mainPosts.some(column=>Math.abs(u-column)<.615+r);
  if(Math.abs(x-post)<.265+r&&Math.abs(v-row)<.265+r)return true;
  if(id==='A15'&&Math.abs(x-4.25)<.295+r&&Math.abs(v-.31)<.295+r)return true;
  if(id==='A15'||id==='B09')return false; // both dining halls have passable doors

@@ -23,18 +23,15 @@ line(54.736,-87.34,54.736,-40,.138,'#f2e7bc',5.37);
 line(116.33,-96.504,178.19,-96.504,.099,'#d7ba63',6.12);
 export const lightSchool=door('A35','光电科学与工程学院',grid(78.71,-82.901),8.208,.171,1,2.651,.49,2.392,'bare',5.93);
 lightSchool.depth=.497;box(lightSchool.f,0,-.25,8.208,.496);
-export const northDoors=[[-7,-191.411,4.957,.401,3,1.719,1.096],[55.041,-174.299,11.811,.768,5,2.839,1.898],
- [112.64,-191.289,4.856,.514,4,1.914,1.49]].map(([u,v,w,h,n,z,r],i)=>
- door('A51',i===1?'主楼中庭后门':'主楼后门',grid(u,v,back),w,h,n,z,r,0,'side',i===1?6.42:2.737));
-// Solid side jambs and the under-canopy columns stop at the landing.
+// Only the two doors behind the side stairs lead outside. This
+// middle recess is the closed back of the raised central volume.
+export const rearBay={f:grid(55.041,-174.299,back),w:11.811,h:.768};
+rear.stair(rearBay.f,rearBay.w,rearBay.h,5,2.839,1.898);
+box(rearBay.f,0,.048,6.73,.227);
 for(const s of [-1,1]){
  box(lightSchool.f,s*3.681,1.233,.702,2.462);
- for(const [i,{f,w}] of northDoors.entries()){
-   if(i===1){
-     box(f,s*4.433,1.544,.578,.641);
-     box(f,s*5.531,1.606,.069,2.465)
-   }else box(f,s*(w/2-.219),.283,.492,.646)
- }
+ box(rearBay.f,s*4.433,1.544,.578,.641);
+ box(rearBay.f,s*5.531,1.606,.069,2.465)
 }
 export const rearBoard=grid(-10.747,-160.37,Math.PI/2);
 box(rearBoard,0,0,3.461,.317);

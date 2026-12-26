@@ -230,7 +230,10 @@ export function northResidences(kit){
        q(0,foot-(i+.5)*tread,y/2,width,y,tread,i?'#474548':'#605e5a')
      }
      const lip=foot-2*tread;
-     q(0,(lip-.96)/2,rise,width,step,lip+.96,'#655f58');
+     // The lobby finish starts at the threshold. Do not tile a
+     // second horizontal face over the last 67 cm of the granite.
+     const inner=-2.23+3.887/2;
+     q(0,(lip+inner)/2,rise,width,step,lip-inner,'#655f58');
      for(const x of [-1.166,1.166])q(x,-.191,.266,.145,.007,.911,'#e7d29f')
    }else{
      block(-4.02,-d,buff);block(d,39.371,buff);
