@@ -1,0 +1,75 @@
+name: Publish campus
+run-name: Campus ${{ inputs.digest }}
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: SHA-256 of the reviewed static package
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and unpack the temporary site archive
+        env:
+          ARCHIVE: ${{ secrets.SITE_ARCHIVE_URL }}
+          DIGEST: ${{ inputs.digest }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, pathlib, re, urllib.parse, urllib.request, zipfile
+          address = os.environ["ARCHIVE"]
+          u = urllib.parse.urlsplit(address)
+          if u.scheme != "https" or u.hostname not in {"release-assets.githubusercontent.com", "objects.githubusercontent.com"}:
+              raise SystemExit("Invalid archive host")
+          try:
+              with urllib.request.urlopen(address, timeout=90) as response:
+                  data = response.read(48 * 1024**2)
+          except Exception:
+              raise SystemExit("Temporary archive unavailable")
+          if hashlib.sha256(data).hexdigest() != os.environ["DIGEST"]:
+              raise SystemExit("Incorrect archive digest")
+          pathlib.Path("site.zip").write_bytes(data)
+          pathlib.Path("site/assets").mkdir(parents=True)
+          with zipfile.ZipFile("site.zip") as z:
+              if sum(i.file_size for i in z.infolist()) > 80 * 1024**2 or "index.html" not in z.namelist():
+                  raise SystemExit("Invalid archive")
+              for item in z.infolist():
+                  name = item.filename
+                  match = re.fullmatch(r"assets/[a-z][a-z0-9-]*-([a-f0-9]{16})\.(?:js|webp)", name)
+                  if name != "index.html" and not match:
+                      raise SystemExit("Unexpected path")
+                  content = z.read(item)
+                  if match and not hashlib.sha256(content).hexdigest().startswith(match[1]):
+                      raise SystemExit("Unexpected asset digest")
+                  with (pathlib.Path("site") / name).open("xb") as output:
+                      output.write(content)
+          PY
+      - name: Package for Pages
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 1
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
